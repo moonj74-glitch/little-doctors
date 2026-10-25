@@ -5006,7 +5006,7 @@ function completeCase(viaBackup){
       '<div class="stamp">🌟</div>' +
     '</div>' +
     '<h3 style="margin:0;">'+title+' '+sayBtn(title + " " + lines.join(" "))+'</h3>' +
-    lines.map(function(l){ return '<p style="margin:0;color:var(--ink-soft);">'+l+'</p>'; }).join("");
+    lines.map(function(l){ return '<p style="margin:0;color:var(--ink-soft);">'+esc(l)+'</p>'; }).join("");
 
   if(c.drawing){
     html += '<div class="drawingcard">' +
@@ -5063,7 +5063,7 @@ function finishIntro(){
     "🗣️ <b>Read to me</b> (top of the screen) reads everything out loud. 🔊 reads one line.",
     "🩺 You'll take turns being a nurse and a doctor — and you'll meet the rest of the hospital team too."
   ];
-  w.innerHTML = '<div class="stamp">🧼</div><h3 style="margin:0;">'+t+' '+sayBtn(t)+'</h3>' +
+  w.innerHTML = '<div class="stamp">🧼</div><h3 style="margin:0;">'+esc(t)+' '+sayBtn(t)+'</h3>' +
     tips.map(function(x){ return '<p style="margin:0;text-align:left;">'+x+'</p>'; }).join("") +
     '<div class="row"><button class="btn" id="btn-intro-done" type="button">Go to the hospital →</button></div>';
   host.appendChild(w);
