@@ -5178,14 +5178,20 @@ function renderStickerBook(){
   el.memoriesTitle.hidden = !memoryIds.length;
   el.memoriesGrid.innerHTML = "";
   memoryIds.forEach(function(id){
-    var mem = state.memories[id];
     var patient = caseById(id);
+    var savedMemory = plainObj(state.memories[id]);
+    var fallbackMemory = plainObj(patient.drawing);
+    var mem = {};
+    ["art", "caption", "fact"].forEach(function(field){
+      mem[field] = typeof savedMemory[field] === "string" ? savedMemory[field] :
+        (typeof fallbackMemory[field] === "string" ? fallbackMemory[field] : "");
+    });
     var div = document.createElement("div");
     div.className = "memory";
     div.innerHTML =
-      '<div class="art">'+mem.art+'</div>' +
-      '<div><p class="caption">'+mem.caption+'</p>' +
-      '<p class="fact">— from '+patient.name+'. '+mem.fact+'</p></div>';
+      '<div class="art">'+esc(mem.art)+'</div>' +
+      '<div><p class="caption">'+esc(mem.caption)+'</p>' +
+      '<p class="fact">— from '+patient.name+'. '+esc(mem.fact)+'</p></div>';
     el.memoriesGrid.appendChild(div);
   });
 
