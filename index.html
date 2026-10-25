@@ -600,6 +600,20 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
 
     <button class="btn secondary block" id="btn-stickerbook">📖 Open my fact book</button>
 
+    <details class="card">
+      <summary>Save a backup or restore progress</summary>
+      <p>Download a save file before clearing browser data, or keep a spare copy after playing. Restore that file here, even in a new browser. The file includes your name and progress; keep it somewhere safe.</p>
+      <div class="row"><button class="btn secondary" id="btn-download-save" type="button">Download game save</button>
+        <label>Restore from a save file <input id="restore-save-file" type="file" accept=".json,application/json"></label></div>
+      <p id="save-transfer-status" role="status" aria-live="polite"></p>
+      <div id="save-restore-preview" hidden>
+        <p id="save-restore-summary"></p>
+        <p>This replaces progress in this browser. Download your current save first if you want to keep both.</p>
+        <div class="row"><button class="btn" id="btn-restore-save" type="button">Replace with this save</button>
+          <button class="btn ghost" id="btn-cancel-restore" type="button">Cancel</button></div>
+      </div>
+    </details>
+
     <footer>
       <div>A calm learning game about the body — no timers, no danger, every patient gets the care they need.</div>
       <div class="savenote" id="saveNote" hidden>For grown-ups: this browser isn't letting the game save, so stars and badges will reset when the page is closed. A normal (not private) browser window keeps progress.</div>
@@ -3275,6 +3289,62 @@ function saveState(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
 }
 
+var SAVE_FILE_LIMIT = 1024 * 1024;
+function validateSaveBackup(p){
+  function fail(){ throw new Error("This is not a supported Little Doctors save file."); }
+  function obj(o){
+    if(!o || typeof o !== "object" || Array.isArray(o) || Object.getPrototypeOf(o) !== Object.prototype) fail();
+    Object.keys(o).forEach(function(k){ if(k === "__proto__" || k === "constructor" || k === "prototype") fail(); });
+  }
+  function shape(o, keys){ obj(o); if(Object.keys(o).length !== keys.length || keys.some(function(k){return !Object.prototype.hasOwnProperty.call(o,k);})) fail(); }
+  function str(v,n){ if(typeof v !== "string" || v.length > n) fail(); }
+  function bool(v){ if(typeof v !== "boolean") fail(); }
+  function integer(v,max){ if(!Number.isSafeInteger(v) || v < 0 || v > max) fail(); }
+  function caseMap(o,check){ obj(o); Object.keys(o).forEach(function(id){ var c=caseById(id); if(!c) fail(); check(o[id],c); }); }
+  function badges(o){ obj(o); Object.keys(o).forEach(function(k){ if(!Object.prototype.hasOwnProperty.call(SPECIALTIES,k)) fail(); bool(o[k]); }); }
+  shape(p,["app","format","state"]);
+  if(p.app !== "little-doctors" || p.format !== 1) fail();
+  var s=p.state;
+  shape(s,["schema","stars","completedCaseIds","memories","followups","playerName","settings","stepsDone","earnedBadges","legacyBadges","introDone","activeVisit","celebrated"]);
+  if(s.schema !== 5) fail();
+  integer(s.stars,100000); str(s.playerName,200);
+  if(!Array.isArray(s.completedCaseIds) || s.completedCaseIds.length > CASES.length) fail();
+  s.completedCaseIds.forEach(function(id,i){ if(typeof id !== "string" || !caseById(id) || s.completedCaseIds.indexOf(id) !== i) fail(); });
+  caseMap(s.memories,function(m){ shape(m,["art","caption","fact"]); str(m.art,8192); str(m.caption,8192); str(m.fact,8192); });
+  caseMap(s.followups,function(v){ if(["pending","ready","done"].indexOf(v) < 0) fail(); });
+  caseMap(s.stepsDone,function(v,c){
+    if(!Array.isArray(v) || v.length > c.flow.length) fail();
+    v.forEach(function(n,i){ integer(n,c.flow.length-1); if(v.indexOf(n) !== i) fail(); });
+  });
+  badges(s.earnedBadges); badges(s.legacyBadges);
+  shape(s.settings,["sound","readAloud"]); bool(s.settings.sound); bool(s.settings.readAloud);
+  bool(s.introDone); bool(s.celebrated);
+  if(s.activeVisit !== null){ shape(s.activeVisit,["caseId","step"]); var c=caseById(s.activeVisit.caseId); if(!c) fail(); integer(s.activeVisit.step,c.flow.length-1); }
+  return p;
+}
+function parseSaveBackup(text){
+  if(typeof text !== "string" || text.length > SAVE_FILE_LIMIT) throw new Error("The save file is too large.");
+  return validateSaveBackup(JSON.parse(text));
+}
+function serializeSaveBackup(s){
+  var text=JSON.stringify({app:"little-doctors",format:1,state:s});
+  parseSaveBackup(text);
+  return text;
+}
+function persistSaveBackup(p,expectedRaw){
+  validateSaveBackup(p);
+  var text=JSON.stringify(p.state), old=localStorage.getItem(STORAGE_KEY);
+  if(old !== expectedRaw) throw new Error("Progress changed after you chose the file. Choose it again to review the replacement.");
+  // localStorage replaces one key atomically: a quota failure keeps the previous save.
+  localStorage.setItem(STORAGE_KEY,text);
+  try{ if(localStorage.getItem(STORAGE_KEY) !== text) throw new Error("Save verification failed."); }
+  catch(e){
+    if(old === null) localStorage.removeItem(STORAGE_KEY); else localStorage.setItem(STORAGE_KEY,old);
+    throw e;
+  }
+  return p.state;
+}
+
 var state = loadState();
 var activeCase = null;
 var flowIndex = 0;
@@ -3289,8 +3359,49 @@ var el = {};
  "btn-read","btn-sound","heroTitle","heroText","roleChips","nameForm","nameInput","btn-rename",
  "resumeCard","resumeText","btn-resume","celebrateCard","btn-celebrate","celebrateBody","btn-leave-celebrate",
  "btn-sources","btn-leave-sources","sourcesIntro","sourcesList","versionTag",
- "screen-room","btn-leave-room","roomHeader","roomPatients","saveNote"
+ "screen-room","btn-leave-room","roomHeader","roomPatients","saveNote",
+ "btn-download-save","restore-save-file","save-transfer-status","save-restore-preview","save-restore-summary","btn-restore-save","btn-cancel-restore"
 ].forEach(function(id){ el[id.replace(/-([a-z])/g,function(_,c){return c.toUpperCase();})] = document.getElementById(id); });
+
+var pendingSaveRestore=null, restoreSelection=0;
+function cancelSaveRestore(){
+  restoreSelection++; pendingSaveRestore=null;
+  el.saveRestorePreview.hidden=true; el.restoreSaveFile.value="";
+}
+el.btnDownloadSave.addEventListener("click",function(){
+  try{
+    var text=serializeSaveBackup(state), blob=new Blob([text],{type:"application/json;charset=utf-8"});
+    if(blob.size > SAVE_FILE_LIMIT) throw new Error("This save is too large to back up.");
+    var url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download="little-doctors-save-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },30000);
+    el.saveTransferStatus.textContent="Save download requested. Check that the file is saved before clearing browser data.";
+  }catch(e){ el.saveTransferStatus.textContent="Could not create the backup. Your current progress has not been replaced."; }
+});
+el.restoreSaveFile.addEventListener("change",async function(){
+  var file=el.restoreSaveFile.files[0]; cancelSaveRestore(); var ticket=restoreSelection;
+  if(!file) return;
+  try{
+    if(file.size > SAVE_FILE_LIMIT) throw new Error("File too large.");
+    var p=parseSaveBackup(await file.text()); if(ticket !== restoreSelection) return;
+    pendingSaveRestore={packet:p,before:JSON.stringify(state),raw:localStorage.getItem(STORAGE_KEY)};
+    el.saveRestoreSummary.textContent=(p.state.playerName || "Unnamed player")+": "+p.state.completedCaseIds.length+" of "+CASES.length+" patients helped, "+p.state.stars+" stars.";
+    el.saveRestorePreview.hidden=false; el.saveTransferStatus.textContent="File checked. Review it before replacing progress.";
+    el.btnRestoreSave.focus();
+  }catch(e){ if(ticket === restoreSelection) el.saveTransferStatus.textContent="Could not read a supported save file, or browser saving is unavailable. Current progress is unchanged."; }
+});
+el.btnCancelRestore.addEventListener("click",function(){ cancelSaveRestore(); el.saveTransferStatus.textContent="Restore cancelled. Current progress is unchanged."; });
+el.btnRestoreSave.addEventListener("click",function(){
+  if(!pendingSaveRestore) return;
+  try{
+    if(pendingSaveRestore.before !== JSON.stringify(state)) throw new Error("Progress changed. Choose the file again.");
+    var restored=persistSaveBackup(pendingSaveRestore.packet,pendingSaveRestore.raw);
+    state=restored; activeCase=null; flowIndex=0; pendingCaseAlreadyCounted=false; visitRoleSteps={};
+    cancelSaveRestore(); stopSpeech(); goHub(); el.saveNote.hidden=true;
+    el.saveTransferStatus.textContent="Save restored and stored in this browser. Keep your downloaded file as a spare copy.";
+  }catch(e){ cancelSaveRestore(); el.saveTransferStatus.textContent="Restore could not be completed. No success was recorded. Check browser saving, then choose the file again."; }
+});
 
 function stopSpeech(){
   if(canSpeak){ try{ window.speechSynthesis.cancel(); }catch(e){} }
