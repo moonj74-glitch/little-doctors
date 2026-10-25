@@ -5006,7 +5006,7 @@ function completeCase(viaBackup){
       '<div class="stamp">🌟</div>' +
     '</div>' +
     '<h3 style="margin:0;">'+title+' '+sayBtn(title + " " + lines.join(" "))+'</h3>' +
-    lines.map(function(l){ return '<p style="margin:0;color:var(--ink-soft);">'+l+'</p>'; }).join("");
+    lines.map(function(l){ return '<p style="margin:0;color:var(--ink-soft);">'+esc(l)+'</p>'; }).join("");
 
   if(c.drawing){
     html += '<div class="drawingcard">' +
@@ -5063,7 +5063,7 @@ function finishIntro(){
     "🗣️ <b>Read to me</b> (top of the screen) reads everything out loud. 🔊 reads one line.",
     "🩺 You'll take turns being a nurse and a doctor — and you'll meet the rest of the hospital team too."
   ];
-  w.innerHTML = '<div class="stamp">🧼</div><h3 style="margin:0;">'+t+' '+sayBtn(t)+'</h3>' +
+  w.innerHTML = '<div class="stamp">🧼</div><h3 style="margin:0;">'+esc(t)+' '+sayBtn(t)+'</h3>' +
     tips.map(function(x){ return '<p style="margin:0;text-align:left;">'+x+'</p>'; }).join("") +
     '<div class="row"><button class="btn" id="btn-intro-done" type="button">Go to the hospital →</button></div>';
   host.appendChild(w);
@@ -5178,14 +5178,20 @@ function renderStickerBook(){
   el.memoriesTitle.hidden = !memoryIds.length;
   el.memoriesGrid.innerHTML = "";
   memoryIds.forEach(function(id){
-    var mem = state.memories[id];
     var patient = caseById(id);
+    var savedMemory = plainObj(state.memories[id]);
+    var fallbackMemory = plainObj(patient.drawing);
+    var mem = {};
+    ["art", "caption", "fact"].forEach(function(field){
+      mem[field] = typeof savedMemory[field] === "string" ? savedMemory[field] :
+        (typeof fallbackMemory[field] === "string" ? fallbackMemory[field] : "");
+    });
     var div = document.createElement("div");
     div.className = "memory";
     div.innerHTML =
-      '<div class="art">'+mem.art+'</div>' +
-      '<div><p class="caption">'+mem.caption+'</p>' +
-      '<p class="fact">— from '+patient.name+'. '+mem.fact+'</p></div>';
+      '<div class="art">'+esc(mem.art)+'</div>' +
+      '<div><p class="caption">'+esc(mem.caption)+'</p>' +
+      '<p class="fact">— from '+patient.name+'. '+esc(mem.fact)+'</p></div>';
     el.memoriesGrid.appendChild(div);
   });
 
