@@ -1,6 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Little Doctors</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="referrer" content="no-referrer">
 <style>
 /* Layout: a single-screen "app" swapping Hospital Hub, a generic step-driven Case flow, and the Fact Book, inside one phone-safe frame */
 :root{
@@ -263,10 +268,14 @@ h1,h2,h3,.display{font-family:'Baloo 2',system-ui,sans-serif;}
 .choice:hover{border-color:var(--sky);}
 .choice.picked{border-color:var(--sky);background:color-mix(in srgb, var(--sky) 14%, var(--panel));}
 .choice.good{border-color:var(--teal);background:color-mix(in srgb, var(--teal) 14%, var(--panel));}
-.choice.good::before{content:"✓ ";color:var(--teal-deep);font-weight:800;}
 .choice.think{border-color:var(--yellow-deep);background:color-mix(in srgb, var(--yellow) 16%, var(--panel));}
 .explain.good{border-left:4px solid var(--teal);}
 .explain.think{border-left:4px solid var(--yellow-deep);}
+.choice .verdict{display:block;margin-top:4px;font-size:.8rem;font-weight:800;}
+.choice.good .verdict{color:var(--teal-deep);}
+.choice.think .verdict{color:var(--ink);}
+.stepcard h3:focus,.rewardcard h3:focus{outline:none;}
+.stepcard h3:focus-visible,.rewardcard h3:focus-visible{outline:3px solid var(--yellow-deep);outline-offset:2px;border-radius:6px;}
 .explain{
   font-size:.88rem;color:var(--ink-soft);background:var(--bg);
   border-radius:12px;padding:10px 12px;margin-top:4px;
@@ -540,6 +549,8 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
   .hint,.bodywrap.giggle svg,.journeymarker,.beating,.breathing{animation:none;transition:none;}
 }
 </style>
+</head>
+<body>
 
 <div class="app" id="app">
 
@@ -556,6 +567,11 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
       <button class="iconbtn" id="btn-sound" aria-pressed="true" aria-label="Sound effects" title="Sound">🔊</button>
       <div class="starpill">⭐ <span id="starCount">0</span></div>
     </div>
+  </div>
+
+  <div class="savenote" id="saveNote" hidden role="status" aria-live="polite">
+    <p>For grown-ups: the latest progress could not be saved. You can keep playing, but recent progress may be lost when this page closes.</p>
+    <button class="btn secondary" id="btn-retry-save" type="button">Try saving again</button>
   </div>
 
   <!-- HUB -->
@@ -616,7 +632,6 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
 
     <footer>
       <div>A calm learning game about the body — no timers, no danger, every patient gets the care they need.</div>
-      <div class="savenote" id="saveNote" hidden>For grown-ups: this browser isn't letting the game save, so stars and badges will reset when the page is closed. A normal (not private) browser window keeps progress.</div>
       <div class="versiontag">Little Doctors <span id="versionTag"></span> · <button class="linkbtn" id="btn-sources" type="button">For grown-ups: sources &amp; notes</button></div>
     </footer>
   </div>
@@ -676,7 +691,7 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
     <div class="card celebrate" id="celebrateBody"></div>
   </div>
 
-  <div class="overlay" id="backupOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <div class="overlay" id="backupOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="backupTitle" aria-describedby="backupText">
     <div class="card">
       <h3 id="backupTitle">Call for backup?</h3>
       <p id="backupText" style="margin:0;"></p>
@@ -694,7 +709,7 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
 "use strict";
 if(!document.documentElement.getAttribute("lang")) document.documentElement.setAttribute("lang", "en");
 
-var GAME_VERSION = "v1.1";
+var GAME_VERSION = "v1.1.2";
 var BADGE_CASES = 3;
 var SPECIALTIES = {
   ortho:  {name:"Orthopedics", sub:"Bones, joints, muscles & recovery", icon:"🦴", badge:"Bones & Movement Specialist"},
@@ -1401,7 +1416,7 @@ var CASES = [
         instruction:"Find where Ben's sore spot is.",
         tool:"🔦", toolName:"the little flashlight", found:"Aaah — yep, right there.",
         hotspots:[
-          {x:50,y:22,label:"throat and neck", correct:true, say:"His throat hurts, and the glands in his neck are a bit swollen. The thermometer shows a fever."},
+          {x:50,y:22,label:"throat and neck", correct:true, say:"His throat hurts, and the glands in his neck are a bit swollen. The thermometer shows a fever. He doesn't have a cough or a runny nose."},
           {x:32,y:14,label:"ear", correct:false, say:"That's his ear. It feels okay."},
           {x:50,y:46,label:"tummy", correct:false, say:"That's his tummy. No trouble there."}
         ]},
@@ -1437,20 +1452,21 @@ var CASES = [
     ],
     drawing:{art:"🖍️🧪", caption:"“I saw the two lines myself!”",
       fact:"Ben drew his test with its two lines. He can explain that a throat swab test checks for strep germs, and that most sore throats are caused by viruses."},
-    fact:{title:"Throat fact", text:"Most sore throats are caused by viruses. Only a test can show if it's strep — and strep is treated with medicine called antibiotics."},
-    more:"Tonsils sit at the back of your throat and help catch germs coming in through your mouth and nose. They're part of the lymphatic system, which is part of your immune system. After about 12 hours of antibiotics, kids with strep usually can't spread it anymore — but they keep taking it for the full course their doctor prescribed.",
-    followup:{title:"Ben gives you a big (germ-free) wave!", text:"“I took my medicine for the whole course, just like Dr. Ada said. My throat feels totally normal now!”"},
+    fact:{title:"Throat fact", text:"Most sore throats are caused by viruses. Only a test can show if it's strep. Antibiotics fight strep bacteria. They do not work on viruses."},
+    more:"Tonsils sit at the back of your throat and help catch germs coming in through your mouth and nose. They're part of the lymphatic system, which is part of your immune system. Appropriate antibiotics reduce the chance of spreading strep. Ben stays home until he has no fever and his care team says enough time has passed after starting treatment. He keeps taking his medicine for the full course Dr. Ada prescribed.",
+    followup:{title:"Ben gives you a big wave!", text:"“I took my medicine for the whole course, just like Dr. Ada said. My throat feels totally normal now!”"},
     sources:[
       {url:"https://kidshealth.org/en/kids/strep.html", supports:"Strep throat is caused by group A strep bacteria; sore throat, fever, swollen glands, red tonsils with white patches."},
-      {url:"https://kidshealth.org/en/parents/strep-throat.html", supports:"Most sore throats are viral; antibiotics; usually not contagious after about 12 hours of antibiotics; take the full course."},
+      {url:"https://kidshealth.org/en/parents/strep-throat.html", supports:"Most sore throats are viral; strep is treated with antibiotics; take the full course."},
+      {url:"https://www.cdc.gov/group-a-strep/testing/index.html", supports:"Antibiotics shorten illness and help stop strep spreading to others; stay home until the fever is gone and enough time has passed after starting antibiotics — ask the healthcare provider how long."},
       {url:"https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html", supports:"Rapid antigen detection tests for strep; in children 3 and older with symptoms, a negative rapid test should be followed by a throat culture."},
-      {url:"https://www.cdc.gov/antibiotic-use/about/index.html", supports:"Take antibiotics exactly as prescribed; don't stop early unless your doctor says so; don't share antibiotics or take someone else's."},
+      {url:"https://www.cdc.gov/antibiotic-use/about/index.html", supports:"Antibiotics do not work on viruses; take antibiotics exactly as prescribed; don't stop early unless your doctor says so; don't share antibiotics or take someone else's."},
       {url:"https://medlineplus.gov/lab-tests/strep-a-test/", supports:"A test is needed to diagnose strep throat; throat swab."},
       {url:"https://kidshealth.org/en/parents/test-rapid-strep.html", supports:"Rapid strep test results in about 15 minutes."},
       {url:"https://kidshealth.org/en/kids/tonsillitis.html", supports:"Tonsils help fight germs from the mouth and nose."}
     ],
     simplified:["The test strip is a drawing of a typical rapid antigen test; real tests look different by brand.","The 15-minute wait is skipped in the game.","For grown-ups: CDC advises that when a child aged 3 or older with sore-throat symptoms has a negative rapid antigen test, it is followed by a throat culture. Ben's test was positive, so in the story no culture was needed."],
-    fiction:"Ben, his symptoms and his test result are made up."
+    fiction:"Ben, his symptoms (a sore throat and fever, with no cough or runny nose) and his test result are made up."
   },
   {
     id:"zoe-heart", specialty:"cardio",
@@ -2097,7 +2113,7 @@ var CASES = [
         ],
         doneText:"Things that set off a flare-up are called triggers. Triggers are different for everyone — and colds are the most common trigger in kids."},
       {type:"lab", role:"Nurse", title:"Peak flow check",
-        instruction:"A peak flow meter measures how hard and fast Noah can blow air out. He does three good tries, and the highest one counts.",
+        instruction:"A peak flow meter measures how fast air comes out during a hard, fast blow. Noah does three good tries, and the highest one counts.",
         prep:[
           {icon:"0️⃣", label:"Reset the marker", say:"First, slide the marker on the meter down to zero."},
           {icon:"💨", label:"Try 1", say:"Noah stands up straight, takes a big breath in, closes his lips around the mouthpiece and blows out once, hard and fast."},
@@ -2155,7 +2171,7 @@ var CASES = [
     drawing:{art:"🖍️⚽", caption:"“Back in the green zone!”",
       fact:"Noah drew himself scoring a goal, with his action plan stuck on the fridge. He can explain that during a flare-up airways swell, fill with mucus and tighten."},
     fact:{title:"Asthma fact", text:"During an asthma flare-up, the airways swell, fill with sticky mucus, and the muscles around them get tight. That makes the airways narrow, so breathing is harder."},
-    more:"A peak flow meter measures how well you can blow air out. Green means go, yellow means caution, red means get help — and each child's doctor sets their zones. Rescue medicine relaxes tight airway muscles quickly; controller medicine is usually taken every day to keep airways calm. A spacer helps the medicine reach the lungs.",
+    more:"A peak flow meter measures how fast air comes out during a hard, fast blow. Green means go, yellow means caution, red means get help — and each child's doctor sets their zones. Rescue medicine relaxes tight airway muscles quickly; controller medicine is usually taken every day to keep airways calm. A spacer helps the medicine reach the lungs.",
     followup:{title:"Noah scored a goal!", text:"“My asthma's back in the green zone. I still use my controller medicine like my plan says.”"},
     sources:[
       {url:"https://kidshealth.org/en/kids/asthma.html", supports:"Airways swell, make mucus and tighten during asthma."},
@@ -3091,7 +3107,7 @@ var CASES = [
             wrong:{sticker:"Stickers come at the end!"}},
           {say:"All done! Let's show Tomás his tooth.", correct:"mirror",
             tools:[{id:"mirror", icon:"🪞", label:"Hand mirror"},{id:"drill", icon:"🦷", label:"Drill again"}],
-            done:"Tomás sees his fixed tooth. Good as new!",
+            done:"Tomás sees his repaired tooth. The filling helps it work again.",
             wrong:{drill:"No more drilling — the filling is done."}}
         ],
         doneLine:"Lovely teamwork. Tomás picked a dinosaur sticker.",
@@ -3230,6 +3246,17 @@ function isDone(id){ return state.completedCaseIds.indexOf(id) !== -1; }
 function roomCases(key){ return CASES.filter(function(c){ return c.specialty === key; }); }
 function roomDoneCount(key){ return roomCases(key).filter(function(c){ return isDone(c.id); }).length; }
 
+// First evaluated answer for each decision, keyed like the step-credit ledger ("caseId#stepIndex").
+function normalizeAnswers(a){
+  var out = {};
+  a = plainObj(a);
+  Object.keys(a).forEach(function(k){
+    var v = plainObj(a[k]);
+    if(typeof v.first === "number") out[k] = {first: v.first};
+  });
+  return out;
+}
+
 function normalizeState(p){
   p = plainObj(p);
   var settings = plainObj(p.settings);
@@ -3248,7 +3275,8 @@ function normalizeState(p){
     legacyBadges: plainObj(p.legacyBadges),
     introDone: p.introDone === true,
     activeVisit: null,
-    celebrated: p.celebrated === true
+    celebrated: p.celebrated === true,
+    answers: normalizeAnswers(p.answers)
   };
   var oldBadges = plainObj(p.earnedBadges);
   if(!(p.schema >= 4)){
@@ -3278,16 +3306,35 @@ function normalizeState(p){
   }
   return s;
 }
+var savedRaw;
+var saveFailed = false;
 function loadState(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
+    savedRaw = raw;
     if(raw) return normalizeState(JSON.parse(raw));
-  }catch(e){}
+  }catch(e){ saveFailed = true; savedRaw = undefined; }
   return normalizeState(null);
 }
-function saveState(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+function showSaveStatus(){
+  if(typeof el !== "undefined" && el.saveNote) el.saveNote.hidden = !saveFailed;
 }
+function saveState(){
+  try{
+    var current = localStorage.getItem(STORAGE_KEY);
+    // A different tab or an unreadable existing save must not be overwritten silently.
+    if(current !== (savedRaw === undefined ? null : savedRaw)) throw new Error("Stored progress changed.");
+    var text = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, text);
+    savedRaw = text;
+    if(localStorage.getItem(STORAGE_KEY) !== text) throw new Error("Save verification failed.");
+    saveFailed = false;
+  }catch(e){ saveFailed = true; }
+  showSaveStatus();
+  return !saveFailed;
+}
+
+function retryFailedSave(){ if(saveFailed) saveState(); }
 
 var SAVE_FILE_LIMIT = 1024 * 1024;
 function validateSaveBackup(p){
@@ -3305,7 +3352,9 @@ function validateSaveBackup(p){
   shape(p,["app","format","state"]);
   if(p.app !== "little-doctors" || p.format !== 1) fail();
   var s=p.state;
-  shape(s,["schema","stars","completedCaseIds","memories","followups","playerName","settings","stepsDone","earnedBadges","legacyBadges","introDone","activeVisit","celebrated"]);
+  var stateKeys=["schema","stars","completedCaseIds","memories","followups","playerName","settings","stepsDone","earnedBadges","legacyBadges","introDone","activeVisit","celebrated"];
+  if(Object.prototype.hasOwnProperty.call(s,"answers")) stateKeys.push("answers");
+  shape(s,stateKeys);
   if(s.schema !== 5) fail();
   integer(s.stars,100000); str(s.playerName,200);
   if(!Array.isArray(s.completedCaseIds) || s.completedCaseIds.length > CASES.length) fail();
@@ -3316,6 +3365,16 @@ function validateSaveBackup(p){
     if(!Array.isArray(v) || v.length > c.flow.length) fail();
     v.forEach(function(n,i){ integer(n,c.flow.length-1); if(v.indexOf(n) !== i) fail(); });
   });
+  if(Object.prototype.hasOwnProperty.call(s,"answers")){
+    obj(s.answers);
+    Object.keys(s.answers).forEach(function(k){
+      var parts=k.split("#"), c=caseById(parts[0]);
+      if(parts.length !== 2 || !c || !/^(0|[1-9][0-9]*)$/.test(parts[1])) fail();
+      var st=c.flow[Number(parts[1])];
+      if(!st || st.type !== "decision") fail();
+      shape(s.answers[k],["first"]); integer(s.answers[k].first,st.options.length-1);
+    });
+  }
   badges(s.earnedBadges); badges(s.legacyBadges);
   shape(s.settings,["sound","readAloud"]); bool(s.settings.sound); bool(s.settings.readAloud);
   bool(s.introDone); bool(s.celebrated);
@@ -3346,12 +3405,13 @@ function persistSaveBackup(p,expectedRaw){
 }
 
 var state = loadState();
+var el = null;
 var activeCase = null;
 var flowIndex = 0;
 var pendingCaseAlreadyCounted = false;
 var visitRoleSteps = {};
 
-var el = {};
+el = {};
 ["screen-hub","screen-case","screen-book","screen-sources","screen-celebrate","rooms","starCount","btn-next-patient","btn-stickerbook",
  "btn-leave-case","patientcard","stepdots","stepHost","btn-backup","backupOverlay","backupText","btn-backup-yes","btn-backup-no",
  "btn-leave-book","stickerGrid","memoriesGrid","memoriesTitle","teamGrid",
@@ -3360,8 +3420,10 @@ var el = {};
  "resumeCard","resumeText","btn-resume","celebrateCard","btn-celebrate","celebrateBody","btn-leave-celebrate",
  "btn-sources","btn-leave-sources","sourcesIntro","sourcesList","versionTag",
  "screen-room","btn-leave-room","roomHeader","roomPatients","saveNote",
- "btn-download-save","restore-save-file","save-transfer-status","save-restore-preview","save-restore-summary","btn-restore-save","btn-cancel-restore"
+ "btn-download-save","restore-save-file","save-transfer-status","save-restore-preview","save-restore-summary","btn-restore-save","btn-cancel-restore","btn-retry-save"
 ].forEach(function(id){ el[id.replace(/-([a-z])/g,function(_,c){return c.toUpperCase();})] = document.getElementById(id); });
+
+el.btnRetrySave.addEventListener("click", function(){ saveState(); });
 
 var pendingSaveRestore=null, restoreSelection=0;
 function cancelSaveRestore(){
@@ -3397,8 +3459,9 @@ el.btnRestoreSave.addEventListener("click",function(){
   try{
     if(pendingSaveRestore.before !== JSON.stringify(state)) throw new Error("Progress changed. Choose the file again.");
     var restored=persistSaveBackup(pendingSaveRestore.packet,pendingSaveRestore.raw);
-    state=restored; activeCase=null; flowIndex=0; pendingCaseAlreadyCounted=false; visitRoleSteps={};
-    cancelSaveRestore(); stopSpeech(); goHub(); el.saveNote.hidden=true;
+    state=normalizeState(restored); savedRaw=JSON.stringify(restored); saveFailed=false;
+    activeCase=null; flowIndex=0; pendingCaseAlreadyCounted=false; visitRoleSteps={};
+    cancelSaveRestore(); stopSpeech(); goHub(); showSaveStatus();
     el.saveTransferStatus.textContent="Save restored and stored in this browser. Keep your downloaded file as a spare copy.";
   }catch(e){ cancelSaveRestore(); el.saveTransferStatus.textContent="Restore could not be completed. No success was recorded. Check browser saving, then choose the file again."; }
 });
@@ -3582,6 +3645,7 @@ function renderFollowup(){
 
 function showScreen(name){
   stopSpeech();
+  viewGeneration++;
   el.backupOverlay.hidden = true;
   ["hub","case","book","sources","celebrate","room"].forEach(function(n){
     el["screen" + n.charAt(0).toUpperCase() + n.slice(1)].hidden = n !== name;
@@ -3629,15 +3693,117 @@ function stepPrompt(step){
   return step.instruction || step.question || step.prompt || "";
 }
 
-function markStepDone(c, idx){
-  if(!c || c.isIntro) return;
-  var list = Array.isArray(state.stepsDone[c.id]) ? state.stepsDone[c.id] : [];
-  if(list.indexOf(idx) === -1){
-    list.push(idx);
-    var role = c.flow[idx] && c.flow[idx].role;
-    if(role) visitRoleSteps[role] = (visitRoleSteps[role] || 0) + 1;
+// Adds one step to the existing credit ledger (stepsDone) of a state object.
+// Returns the role that newly earned credit, or "" if the step was already credited.
+function creditStepIn(target, c, idx){
+  if(!c || c.isIntro) return "";
+  var list = Array.isArray(target.stepsDone[c.id]) ? target.stepsDone[c.id] : [];
+  target.stepsDone[c.id] = list;
+  if(list.indexOf(idx) !== -1) return "";
+  list.push(idx);
+  return (c.flow[idx] && c.flow[idx].role) || "";
+}
+function noteVisitCredit(role){ if(role) visitRoleSteps[role] = (visitRoleSteps[role] || 0) + 1; }
+function markStepDone(c, idx){ noteVisitCredit(creditStepIn(state, c, idx)); }
+
+// Builds a complete candidate snapshot, installs it in RAM, then attempts the real save.
+function commitProgress(mutate){
+  var next = JSON.parse(JSON.stringify(state));
+  var result = mutate(next);
+  state = next;
+  saveState();
+  return result;
+}
+
+// Credits the step shown in `view` once the player has demonstrated it (before Next/Continue,
+// so Call for backup keeps it). Events from a step that is no longer on screen are ignored.
+function creditShownStep(view){
+  if(!view || view.gen !== viewGeneration || !activeCase || activeCase.isIntro || activeCase.id !== view.caseId) return;
+  var done = state.stepsDone[view.caseId];
+  if(Array.isArray(done) && done.indexOf(view.idx) !== -1) return;
+  noteVisitCredit(commitProgress(function(next){ return creditStepIn(next, activeCase, view.idx); }));
+}
+
+// ---------- Answer events ----------
+// Each answer action gets one id (session nonce + counter); a duplicate delivery of the same DOM event
+// reuses it. Events from an old view (question replaced, visit left, page reloaded) are ignored.
+var SESSION_NONCE = (function(){
+  try{ var a = new Uint32Array(2); window.crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36); }
+  catch(e){ return String(Math.random()).slice(2, 12); }
+})();
+var viewGeneration = 0;
+var currentStepView = null;
+var eventSerial = 0;
+var eventIdsByDomEvent = typeof WeakMap === "function" ? new WeakMap() : null;
+var answerEvents = {};   // event id -> "pending" | "done", for the question on screen
+var answerBusy = false;
+var TEST_HOOKS = (window.__LD_TEST_HOOKS__ && typeof window.__LD_TEST_HOOKS__ === "object") ? window.__LD_TEST_HOOKS__ : null;
+function viewToken(){ return SESSION_NONCE + ":" + viewGeneration; }
+function answerEventId(domEvent){
+  var id = (eventIdsByDomEvent && domEvent) ? eventIdsByDomEvent.get(domEvent) : null;
+  if(!id){
+    id = SESSION_NONCE + "-" + (++eventSerial);
+    if(eventIdsByDomEvent && domEvent) eventIdsByDomEvent.set(domEvent, id);
   }
-  state.stepsDone[c.id] = list;
+  return id;
+}
+// q: {key, token, options, caseData, idx}. Returns {good} for an event that was evaluated now,
+// or null for a stale, duplicate or busy event (those show and announce nothing).
+function deliverAnswer(ev, q){
+  if(!ev || !q || ev.token !== viewToken() || ev.token !== q.token || ev.question !== q.key ||
+     !activeCase || activeCase !== q.caseData || flowIndex !== q.idx ||
+     !Number.isInteger(ev.option) || ev.option < 0 || ev.option >= q.options.length) return null;
+  if(answerEvents[ev.id] || answerBusy) return null;
+  answerEvents[ev.id] = "pending";
+  answerBusy = true;
+  try{
+    if(TEST_HOOKS && typeof TEST_HOOKS.onPending === "function") TEST_HOOKS.onPending(ev);
+    if(ev.token !== viewToken()) return null;
+    var good = isGoodOption(q.options[ev.option], ev.option);
+    var earned = "";
+    if(!q.caseData.isIntro){
+      var next = JSON.parse(JSON.stringify(state));
+      next.answers = plainObj(next.answers);
+      if(!next.answers[q.key]) next.answers[q.key] = {first: ev.option};
+      if(good) earned = creditStepIn(next, q.caseData, q.idx);
+      state = next;
+    }
+    answerEvents[ev.id] = "done";
+    noteVisitCredit(earned);
+    if(!q.caseData.isIntro) saveState();
+    return {good: good};
+  }catch(e){
+    delete answerEvents[ev.id];
+    throw e;
+  }finally{
+    if(answerEvents[ev.id] === "pending") delete answerEvents[ev.id];
+    answerBusy = false;
+  }
+}
+
+// Built-in read-aloud and screen-reader live regions never both announce the same feedback.
+function syncLiveRegions(){
+  var mode = state.settings.readAloud ? "off" : "polite";
+  document.querySelectorAll("[data-live]").forEach(function(n){ n.setAttribute("aria-live", mode); });
+}
+function focusHeading(h){
+  if(!h) return;
+  var note = h.parentNode && h.parentNode.querySelector(".stepnote");
+  if(note){
+    if(!note.id) note.id = "stepnote-" + viewGeneration;
+    h.setAttribute("aria-describedby", note.id);
+  }
+  h.setAttribute("tabindex", "-1");
+  try{ h.focus({preventScroll: true}); }catch(e){ h.focus(); }
+  var r = h.getBoundingClientRect();
+  if(r.top < 0 || r.bottom > window.innerHeight){ try{ h.scrollIntoView({block: "nearest"}); }catch(e){} }
+}
+function afterStepRender(){
+  syncLiveRegions();
+  focusHeading(el.stepHost.querySelector(".stepcard h3"));
+}
+function listJoin(items){
+  return items.length < 2 ? items.join("") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 }
 
 function updateDots(){
@@ -3714,6 +3880,11 @@ function enableToolDrag(tool, hotspotHost, isSolved){
 function renderFlowStep(){
   stopSpeech();
   updateDots();
+  viewGeneration++;
+  answerEvents = {};
+  answerBusy = false;
+  currentStepView = {gen: viewGeneration, idx: flowIndex, caseId: activeCase.id};
+  var view = currentStepView;
   var step = activeCase.flow[flowIndex];
   var host = el.stepHost;
   host.innerHTML = "";
@@ -3724,6 +3895,7 @@ function renderFlowStep(){
   }
   if(STEP_RENDERERS[step.type]){
     STEP_RENDERERS[step.type](step, host);
+    afterStepRender();
     return;
   }
 
@@ -3741,7 +3913,7 @@ function renderFlowStep(){
           ? '<div class="toolrow"><div class="tool" aria-hidden="true">'+step.tool+'</div>' +
             '<span class="toolhint">Drag '+step.toolName+' onto '+activeCase.name+' — or just tap the right spot.</span></div>'
           : '') +
-        '<div class="examine-msg" aria-live="polite">Tap the body to find the right spot.</div>' +
+        '<div class="examine-msg" data-live aria-live="polite">Tap the body to find the right spot.</div>' +
         '<div class="row">' +
           '<button class="btn secondary nextbtn" type="button" hidden>Next →</button>' +
           '<button class="btn ghost helpbtn" type="button">💡 Help me</button>' +
@@ -3756,7 +3928,7 @@ function renderFlowStep(){
     var nextBtn = wrap.querySelector(".nextbtn");
     var helpBtn = wrap.querySelector(".helpbtn");
     var solved = false;
-    var correctDot = null;
+    var correctDot = null, correctLabel = "";
     narrate(step.instruction);
 
     step.hotspots.forEach(function(h){
@@ -3766,13 +3938,14 @@ function renderFlowStep(){
       dot.style.left = h.x+"%";
       dot.style.top = h.y+"%";
       dot.setAttribute("aria-label", h.label);
-      if(h.correct) correctDot = dot;
+      if(h.correct){ correctDot = dot; correctLabel = h.label; }
       dot.addEventListener("click", function(){
         if(solved) return;
         msg.textContent = h.say;
         bubble.hidden = false;
         if(h.correct){
           solved = true;
+          creditShownStep(view);
           msg.className = "examine-msg good";
           dot.classList.remove("hint");
           bodywrap.querySelector(".mouth").setAttribute("d", MOUTHS.ok);
@@ -3801,7 +3974,7 @@ function renderFlowStep(){
       if(solved) return;
       correctDot.classList.add("hint");
       msg.className = "examine-msg";
-      msg.textContent = mentor + " points to the glowing spot. Try there!";
+      msg.textContent = mentor + " points to the glowing spot: the " + correctLabel + ". Try there!";
       Sound.tap();
       narrate(msg.textContent);
     });
@@ -3816,7 +3989,7 @@ function renderFlowStep(){
       '<h3>Your call '+roleTag(step.role)+'</h3>' +
       '<p class="stepnote">'+step.question+' '+sayBtn(step.question)+'</p>' +
       '<div class="choices"></div>' +
-      '<div class="explain" role="status" aria-live="polite" hidden></div>' +
+      '<div class="explain" data-live aria-live="polite" aria-atomic="true" hidden></div>' +
       '<p class="helper-note" hidden>Curious? Tap another answer to see how it would go.</p>' +
       '<div class="row" style="margin-top:12px;">' +
         '<button class="btn secondary nextbtn" type="button" hidden>Continue →</button>' +
@@ -3830,45 +4003,68 @@ function renderFlowStep(){
     var curious = ewrap.querySelector(".helper-note");
     var continueBtn = ewrap.querySelector(".nextbtn");
     var decHelp = ewrap.querySelector(".helpbtn");
-    var foundGood = false;
-    var goodBtns = [];
+    var question = {key: activeCase.id + "#" + flowIndex, token: viewToken(), options: step.options, caseData: activeCase, idx: flowIndex};
+    var unlocked = false;
+    var choiceBtns = [], goodBtns = [], goodTexts = [];
+
+    // Feedback for one evaluated answer: visible words + icon on the choice and in the explanation.
+    var showFeedback = function(oi, good){
+      var btn = choiceBtns[oi];
+      choiceBtns.forEach(function(b){ b.classList.remove("picked"); b.setAttribute("aria-pressed", "false"); });
+      btn.classList.remove("hint");
+      btn.classList.add("picked", good ? "good" : "think");
+      btn.setAttribute("aria-pressed", "true");
+      if(!btn.querySelector(".verdict")){
+        var v = document.createElement("span");
+        v.className = "verdict";
+        v.innerHTML = good ? '<span aria-hidden="true">✅</span> Good choice' : '<span aria-hidden="true">🤔</span> Think again';
+        btn.appendChild(v);
+      }
+      var label = good ? "Good choice." : "Have another think.";
+      var tail = good ? "" : " Try a different answer.";
+      explainBox2.hidden = false;
+      explainBox2.className = "explain " + (good ? "good" : "think");
+      explainBox2.innerHTML = '<strong><span aria-hidden="true">' + (good ? "✅" : "🤔") + '</span> ' + label + '</strong> ' + esc(step.options[oi].note) + tail;
+      if(good){
+        if(!unlocked){ unlocked = true; Sound.good(); } else Sound.tap();
+        continueBtn.hidden = false;
+        decHelp.hidden = true;
+        curious.hidden = false;
+      } else {
+        Sound.tap();
+      }
+      narrate(label + " " + step.options[oi].note + tail);
+    };
+    var answer = function(oi, id, token){
+      var res = deliverAnswer(Object.freeze({id: id, token: token || question.token, question: question.key, option: oi}), question);
+      if(res) showFeedback(oi, res.good);
+      return res;
+    };
+
     step.options.forEach(function(opt, oi){
-      var good = isGoodOption(opt, oi);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "choice";
       btn.textContent = opt.text;
-      if(good) goodBtns.push(btn);
-      btn.addEventListener("click", function(){
-        optHost.querySelectorAll(".picked").forEach(function(b){ b.classList.remove("picked"); });
-        btn.classList.remove("hint");
-        btn.classList.add("picked", good ? "good" : "think");
-        btn.setAttribute("aria-pressed", "true");
-        explainBox2.hidden = false;
-        explainBox2.className = "explain " + (good ? "good" : "think");
-        explainBox2.textContent = good ? opt.note : opt.note + " Have another think and try a different answer.";
-        if(good){
-          if(!foundGood){ foundGood = true; Sound.good(); } else Sound.tap();
-          continueBtn.hidden = false;
-          decHelp.hidden = true;
-          curious.hidden = false;
-        } else {
-          Sound.tap();
-        }
-        narrate(explainBox2.textContent);
-      });
+      btn.setAttribute("aria-pressed", "false");
+      if(isGoodOption(opt, oi)){ goodBtns.push(btn); goodTexts.push("“" + opt.text + "”"); }
+      btn.addEventListener("click", function(e){ answer(oi, answerEventId(e), question.token); });
+      choiceBtns.push(btn);
       optHost.appendChild(btn);
     });
     decHelp.addEventListener("click", function(){
-      if(foundGood) return;
+      if(unlocked) return;
       Sound.tap();
       goodBtns.forEach(function(b){ b.classList.add("hint"); });
+      var said = (MENTORS[step.role] || "A colleague") + " says: " + listJoin(goodTexts) +
+        (goodTexts.length === 1 ? " is a good choice." : " are all good choices.") + " " + (goodTexts.length === 1 ? "It's" : "They're") + " glowing now.";
       explainBox2.hidden = false;
       explainBox2.className = "explain";
-      explainBox2.textContent = (MENTORS[step.role] || "A colleague") + " says: “The glowing answer is a great choice. Have a look at why!”";
-      narrate(explainBox2.textContent);
+      explainBox2.textContent = said;
+      narrate(said);
     });
-    continueBtn.addEventListener("click", function(){ Sound.tap(); advanceFlow(); });
+    continueBtn.addEventListener("click", function(){ if(question.token !== viewToken() || !unlocked) return; Sound.tap(); advanceFlow(); });
+    if(TEST_HOOKS) TEST_HOOKS.question = {key: question.key, token: question.token, answer: answer, newId: function(){ return answerEventId(null); }};
   }
 
   else if(step.type === "journey"){
@@ -3892,7 +4088,7 @@ function renderFlowStep(){
       '<h3>Teaching model '+roleTag(step.role)+'</h3>' +
       '<p class="stepnote">'+step.instruction+' '+sayBtn(step.instruction)+'</p>' +
       '<div class="journeydiagram"><svg viewBox="0 0 220 220" aria-hidden="true">'+svgParts+'</svg></div>' +
-      '<div class="journey-msg" aria-live="polite">Tap stop 1 to begin.</div>' +
+      '<div class="journey-msg" data-live aria-live="polite">Tap stop 1 to begin.</div>' +
       '<div class="journeyboard"></div>' +
       '<div class="row">' +
         '<button class="btn secondary nextbtn" type="button" hidden>Next →</button>' +
@@ -3910,6 +4106,7 @@ function renderFlowStep(){
     var nextIdx = 0;
 
     function finishJourney(text){
+      creditShownStep(view);
       jmsg.className = "journey-msg good";
       jmsg.textContent = text;
       Sound.good();
@@ -3923,7 +4120,7 @@ function renderFlowStep(){
       if(!target) return;
       target.classList.add("hint");
       jmsg.className = "journey-msg";
-      jmsg.textContent = (MENTORS[step.role] || "A colleague") + " points: the glowing stop comes next!";
+      jmsg.textContent = (MENTORS[step.role] || "A colleague") + " points: “" + step.nodes[nextIdx].label + "” comes next — it's glowing.";
       Sound.tap();
       narrate(jmsg.textContent);
     });
@@ -3964,6 +4161,7 @@ function renderFlowStep(){
               finishJourney(step.loopMessage);
             }, 1200);
           } else {
+            creditShownStep(view);
             jHelp.hidden = true;
             jNext.hidden = false;
             if(step.closingMessage){
@@ -3986,6 +4184,7 @@ function renderFlowStep(){
       board.appendChild(nbtn);
     });
   }
+  afterStepRender();
 }
 
 function confetti(){
@@ -4609,12 +4808,13 @@ function stepShell(step, title){
     (step.simNote ? '<p class="modelnote">🧑‍⚕️ Practice simulation: in real life, trained grown-ups do this. '+(step.supervisor || MENTORS.Doctor)+' is right beside you.</p>' : '') +
     '<p class="stepnote">'+prompt+' '+sayBtn(prompt)+'</p>' +
     '<div class="stepbody"></div>' +
-    '<div class="examine-msg stepmsg" aria-live="polite"></div>' +
+    '<div class="examine-msg stepmsg" data-live aria-live="polite"></div>' +
     '<div class="row">' +
       '<button class="btn secondary nextbtn" type="button" hidden>Next →</button>' +
       '<button class="btn ghost helpbtn" type="button">💡 Help me</button>' +
     '</div>';
   wrap.querySelector(".nextbtn").addEventListener("click", function(){ Sound.tap(); advanceFlow(); });
+  wrap.__view = currentStepView;
   narrate(prompt);
   return wrap;
 }
@@ -4625,6 +4825,7 @@ function setMsg(wrap, text, kind){
   narrate(text);
 }
 function finishStep(wrap, text){
+  creditShownStep(wrap.__view);
   wrap.querySelector(".helpbtn").hidden = true;
   wrap.querySelector(".nextbtn").hidden = false;
   if(text) setMsg(wrap, text, "good");
@@ -4647,12 +4848,13 @@ STEP_RENDERERS.compare = function(step, host){
     (step.action ? '<div class="row" style="justify-content:center;"><button class="btn coral actionbtn" type="button" hidden>'+step.action.label+'</button></div>' : '');
   host.appendChild(wrap);
   setMsg(wrap, step.startMsg || "Look closely at both pictures. Tap where something looks different.");
-  var solved = false, correctZone = null;
+  var solved = false, correctZone = null, correctZoneLabel = "";
   var spots = body.querySelector(".hotspots");
   var answerBtn = body.querySelector(".answerbtn");
   var actionBtn = body.querySelector(".actionbtn");
   function solve(text){
     solved = true;
+    creditShownStep(wrap.__view);
     if(answerBtn) answerBtn.disabled = true;
     if(actionBtn){
       actionBtn.hidden = false;
@@ -4670,7 +4872,7 @@ STEP_RENDERERS.compare = function(step, host){
     b.style.left = z.x + "%";
     b.style.top = z.y + "%";
     b.setAttribute("aria-label", z.label);
-    if(z.correct) correctZone = b;
+    if(z.correct){ correctZone = b; correctZoneLabel = z.label; }
     b.addEventListener("click", function(){
       if(solved) return;
       b.classList.remove("hint");
@@ -4693,7 +4895,7 @@ STEP_RENDERERS.compare = function(step, host){
     if(solved) return;
     var target = correctZone || answerBtn;
     target.classList.add("hint");
-    setMsg(wrap, helperName(step) + " points to the glowing " + (correctZone ? "spot" : "button") + ". " + (step.helpText || ""));
+    setMsg(wrap, helperName(step) + " points to the glowing " + (correctZone ? "spot: the " + correctZoneLabel : "button: “" + step.answer.label + "”") + ". " + (step.helpText || ""));
   });
 };
 
@@ -4816,7 +5018,8 @@ STEP_RENDERERS.sort = function(step, host){
     }
     Object.keys(binEls).forEach(function(k){ binEls[k].classList.remove("hint"); });
     binEls[selected.item.bin].classList.add("hint");
-    setMsg(wrap, helperName(step) + " says: “" + selected.item.label + "” goes in the glowing group.");
+    var bin = step.bins.filter(function(b){ return b.id === selected.item.bin; })[0];
+    setMsg(wrap, helperName(step) + " says: “" + selected.item.label + "” goes in “" + bin.label + "” — the glowing group.");
   });
 };
 
@@ -4920,7 +5123,7 @@ STEP_RENDERERS.stimulus = function(step, host){
     for(var i=0;i<btns.length;i++){
       if(tried.indexOf(i) === -1){
         btns[i].classList.add("hint");
-        setMsg(wrap, helperName(step) + " says: try the glowing one next.");
+        setMsg(wrap, helperName(step) + " says: try “" + step.stimuli[i].label + "” next — it's glowing.");
         return;
       }
     }
@@ -4986,11 +5189,12 @@ STEP_RENDERERS.lab = function(step, host){
     if(solved) return;
     if(prepBtns[prepIndex]){
       prepBtns[prepIndex].classList.add("hint");
-      setMsg(wrap, helperName(step) + " points to the next job.");
+      setMsg(wrap, helperName(step) + " points to the next job: “" + step.prep[prepIndex].label + "”.");
       return;
     }
-    optBtns.forEach(function(x){ if(x.o.correct) x.b.classList.add("hint"); });
-    setMsg(wrap, helperName(step) + ": " + (step.helpText || "Compare carefully — the glowing one matches."));
+    var right = "";
+    optBtns.forEach(function(x){ if(x.o.correct){ x.b.classList.add("hint"); right = x.o.label; } });
+    setMsg(wrap, helperName(step) + ": " + (step.helpText || "Compare carefully.") + " The matching answer is “" + right + "” — it's glowing.");
   });
 };
 
@@ -5045,9 +5249,11 @@ STEP_RENDERERS.procedure = function(step, host){
   show();
   onHelp(wrap, function(){
     if(stage >= step.stages.length) return;
-    var b = tray.querySelector('[data-tool="'+step.stages[stage].correct+'"]');
+    var st = step.stages[stage];
+    var b = tray.querySelector('[data-tool="'+st.correct+'"]');
     if(b) b.classList.add("hint");
-    setMsg(wrap, (step.supervisor || MENTORS.Doctor) + " points to the right tool.");
+    var tool = st.tools.filter(function(t){ return t.id === st.correct; })[0];
+    setMsg(wrap, (step.supervisor || MENTORS.Doctor) + " points to the right tool: “" + tool.label + "” — it's glowing.");
   });
 };
 
@@ -5063,13 +5269,14 @@ var roleBefore = {Nurse:0, Doctor:0};
 
 function completeCase(viaBackup){
   stopSpeech();
+  viewGeneration++;
   el.backupOverlay.hidden = true;
   el.btnBackup.hidden = true;
   if(activeCase.isIntro){ finishIntro(); return; }
 
   var c = activeCase;
   var sp = SPECIALTIES[c.specialty];
-  var firstTime = !pendingCaseAlreadyCounted;
+  var firstTime = !isDone(c.id);
   state.activeVisit = null;
   if(firstTime){
     state.stars += 1;
@@ -5156,6 +5363,7 @@ function completeCase(viaBackup){
     Sound.tap();
     goHub();
   });
+  focusHeading(rwrap.querySelector("h3"));
 }
 
 function finishIntro(){
@@ -5181,9 +5389,12 @@ function finishIntro(){
   Sound.fanfare();
   narrate(t + " " + w.textContent.replace(t, ""));
   w.querySelector("#btn-intro-done").addEventListener("click", function(){ Sound.tap(); goHub(); });
+  focusHeading(w.querySelector("h3"));
 }
 
+var backupOpener = null;
 function openBackup(){
+  backupOpener = document.activeElement;
   var who = MENTORS.Doctor;
   el.backupText.textContent = activeCase.isIntro
     ? "Nurse Kofi will finish the handwashing with you. You can do the welcome tour again any time."
@@ -5206,9 +5417,25 @@ el.btnNextPatient.addEventListener("click", function(){ Sound.tap(); startCase(p
 el.btnLeaveCase.addEventListener("click", function(){ Sound.tap(); goHub(); });
 el.btnBackup.addEventListener("click", function(){ Sound.tap(); openBackup(); });
 el.btnBackupYes.addEventListener("click", function(){ completeCase(true); });
-el.btnBackupNo.addEventListener("click", function(){ el.backupOverlay.hidden = true; stopSpeech(); el.btnBackup.focus(); });
+// Closing without confirming returns focus to whatever opened the dialog (normally Call for backup).
+function closeBackup(){
+  el.backupOverlay.hidden = true;
+  stopSpeech();
+  var back = backupOpener && document.body.contains(backupOpener) && backupOpener.offsetParent !== null ? backupOpener : el.btnBackup;
+  backupOpener = null;
+  back.focus();
+}
+el.btnBackupNo.addEventListener("click", closeBackup);
 document.addEventListener("keydown", function(e){
-  if(e.key === "Escape" && !el.backupOverlay.hidden){ el.backupOverlay.hidden = true; el.btnBackup.focus(); }
+  if(el.backupOverlay.hidden) return;
+  if(e.key === "Escape"){ e.preventDefault(); closeBackup(); return; }
+  if(e.key === "Tab"){
+    // Keep keyboard focus inside the dialog while it is open.
+    var stops = [el.btnBackupYes, el.btnBackupNo];
+    var at = stops.indexOf(document.activeElement);
+    e.preventDefault();
+    stops[at === -1 ? 0 : (at + (e.shiftKey ? stops.length - 1 : 1)) % stops.length].focus();
+  }
 });
 el.btnResume.addEventListener("click", function(){
   var av = state.activeVisit;
@@ -5265,6 +5492,7 @@ el.btnRead.addEventListener("click", function(){
   state.settings.readAloud = !state.settings.readAloud;
   saveState();
   renderHero();
+  syncLiveRegions();
   if(state.settings.readAloud) speak("Okay! I'll read everything out loud.");
   else stopSpeech();
 });
@@ -5378,21 +5606,16 @@ function renderCelebration(){
   narrate("Thank you, " + name + "! Every patient at Riverbend Kids' Hospital has been cared for.");
 }
 
-function storageWorks(){
-  try{
-    var k = STORAGE_KEY + ".check";
-    localStorage.setItem(k, "1");
-    var ok = localStorage.getItem(k) === "1";
-    localStorage.removeItem(k);
-    return ok;
-  }catch(e){ return false; }
-}
+// After a failed save, try again with the latest RAM snapshot when the page is hidden, closed or
+// refocused (nothing is re-evaluated and no credit is awarded again).
+document.addEventListener("visibilitychange", retryFailedSave);
+window.addEventListener("pagehide", retryFailedSave);
+window.addEventListener("focus", retryFailedSave);
 
 function start(initialData){
   if(initialData && typeof initialData === "object" && Object.keys(initialData).length){
     state = normalizeState(initialData);
   }
-  el.saveNote.hidden = storageWorks();
   saveState();
   goHub();
 }
@@ -5415,3 +5638,6 @@ if(window.claude && window.claude.hot){
 
 })();
 </script>
+
+</body>
+</html>
