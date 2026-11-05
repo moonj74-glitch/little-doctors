@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const source=html.match(/<script>([\s\S]*?)<\/script>/)[1];new vm.Script(source);
+const source=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('STORAGE_KEY'));new vm.Script(source);
 let checks=0,writes=0,failRead=false,failWrite=false,reenter=null;
 const data=new Map(),hooks={};
 const localStorage={getItem(k){if(failRead)throw Error('blocked');return data.get(k)??null;},setItem(k,v){if(failWrite&&v.length>1)throw Error('quota');writes++;data.set(k,v);if(reenter)reenter();},removeItem(k){data.delete(k);}};
