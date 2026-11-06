@@ -1,5 +1,5 @@
 'use strict';
-// Browser checks for v1.5.1 in headless Chromium (Playwright), served with the exact _headers
+// Browser checks for v1.6 (file name kept from v1.5.1) in headless Chromium (Playwright), served with the exact _headers
 // Content-Security-Policy. Not Safari, not a phone: real-device testing is separate.
 //   node tests/browser-v151.js      (needs Playwright with its Chromium; exit 2 if it is missing)
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
@@ -40,7 +40,7 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#screen-hub:not([hidden])');
     // (the map is visible in the markup, so "the game ran" is the version tag the script fills in)
     check('The game starts under the _headers CSP and shows the hospital map', await shown(page, 'screen-hub') && (await page.textContent('#versionTag')).trim() !== '');
-    check('The version tag says v1.5.1', (await page.textContent('#versionTag')).trim() === 'v1.5.1');
+    check('The version tag says v1.6', (await page.textContent('#versionTag')).trim() === 'v1.6');
     check('The returning player\'s name is shown', /Avery/.test(await page.textContent('#heroTitle')));
     // 2. The 3D hospital still opens (three.js is the second inline script; its hash must match).
     await page.click('#btn-walk');
@@ -76,7 +76,7 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#save-restore-preview:not([hidden])');
     await page.click('#btn-restore-save');
     await page.waitForSelector('#screen-hub:not([hidden])');
-    check('A v1.1.2 save file restores in v1.5.1', JSON.parse(await stored(page)).playerName === 'QA Legacy Restore' && /QA Legacy Restore/.test(await page.textContent('#heroTitle')));
+    check('A v1.1.2 save file restores in v1.6', JSON.parse(await stored(page)).playerName === 'QA Legacy Restore' && /QA Legacy Restore/.test(await page.textContent('#heroTitle')));
     // 5. Another tab changed the save: this tab does not overwrite it and says why.
     const other = JSON.stringify({ schema: 5, playerName: 'Other tab', introDone: true, stars: 9 });
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, other]);
@@ -87,11 +87,22 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#screen-hub:not([hidden])');
     await page.click('#btn-sound');
     check('After a reload this tab carries on from the other tab\'s progress and saves again', JSON.parse(await stored(page)).playerName === 'Other tab' && !(await shown(page, 'saveNote')));
-    // 6. Nothing left the page, nothing was blocked, no errors.
+    // 6. v1.6: a compare step's pictures are described, and "Bigger picture" opens and closes under the CSP.
+    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ schema: 5, playerName: 'Avery', introDone: true, activeVisit: { caseId: 'milo-arm', step: 4 } })), KEY);
+    await page.reload();
+    await page.click('#btn-resume');
+    await page.waitForSelector('#stepHost .zoombtn');
+    check('The compare pictures carry hidden descriptions', (await page.locator('#stepHost .xraywrap .picdesc').count()) === 2 && /radius has a jagged break/.test(await page.locator('#stepHost .xraywrap .picdesc').nth(1).textContent()));
+    await page.click('#stepHost .zoombtn');
+    await page.waitForSelector('.zoomov');
+    const z = await page.evaluate(() => [...document.querySelectorAll('.zoomov svg')].map((s) => s.getBoundingClientRect().width));
+    await page.keyboard.press('Escape');
+    check('"Bigger picture" shows both pictures sized by the script, and Escape closes it', z.length === 2 && z.every((w) => w > 100) && await page.evaluate(() => !document.querySelector('.zoomov') && document.activeElement.classList.contains('zoombtn')), z.join(','));
+    // 7. Nothing left the page, nothing was blocked, no errors.
     check('No requests to other sites (no Google Fonts)', outside.length === 0, outside.join(', '));
     const blocked = csp.concat(await page.evaluate(() => window.__csp || []));
     check('No Content-Security-Policy violations', blocked.length === 0, blocked.join(' | '));
     check('No page errors', errors.length === 0, errors.join(' | '));
-    console.log(checks + ' v1.5.1 browser checks passed (Chromium, served with the _headers CSP). Real devices and Safari are separate.');
+    console.log(checks + ' v1.6 browser checks passed (Chromium, served with the _headers CSP). Real devices and Safari are separate.');
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error('FAIL  ' + e.message); process.exit(1); });
