@@ -36,7 +36,8 @@
     text-shadow:2px 2px 0 #202020;z-index:4;text-align:center;max-width:96%;}
   @media (orientation:portrait){
     #hint{top:auto;bottom:142px;left:8px;transform:none;text-align:left;max-width:62%;font-size:10px;}  /* never overlaps the wrapped button rows or the joystick */
-    #topbar{max-width:calc(100% - 132px);}
+    #topbar{max-width:calc(100% - 144px);}                 /* NESv10: clear of the 132 px minimap */
+    #prompt{bottom:204px;}                                  /* NESv10: above the portrait hint text */
   }
 </style>
 </head>
@@ -133,7 +134,8 @@ Mesher.prototype.build = function(){
 var flatMat; // MeshBasicMaterial + vertexColors: flat 8-bit colours, no lighting cost
 var solids = [];  // {x1,z1,x2,z2} AABBs for collision
 var walls = [];   // same AABBs + height, for camera occlusion
-function addSolid(x1,z1,x2,z2,h){ var s={x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h||WALL_H}; solids.push(s); walls.push(s); }
+function addSolid(x1,z1,x2,z2,h){ var s={x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h||WALL_H,y0:0}; solids.push(s); walls.push(s); }
+function addCamBlock(x1,z1,x2,z2,y0,h){ walls.push({x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h,y0:y0}); }  // camera-only (e.g. door lintels)
 function wallSeg(m, x1,z1,x2,z2, color, h){
   var w=Math.abs(x2-x1)||WALL_T, d=Math.abs(z2-z1)||WALL_T, cx=(x1+x2)/2, cz=(z1+z2)/2, H=h||WALL_H;
   m.box(w,H,d,color,cx,H/2,cz);
@@ -163,12 +165,14 @@ function buildShell(){
     var col = d.room==="cardio" ? PAL.red : PAL.yellow;
     [-0.9, 0.9].forEach(function(o){ m.box(0.18, 2.4, WALL_T, col, d.x+o, 1.2, 0); });
     m.box(2.0, 0.6, WALL_T, PAL.frame, d.x, 2.7, 0);
+    addCamBlock(d.x-1.0, -WALL_T/2, d.x+1.0, WALL_T/2, 2.4, 3.0);   // NESv10: the camera may not look through the lintel
   });
   // room shells: back wall, outer side, inner side, wainscot + sign on the BACK wall
   [ROOM_L, ROOM_R].forEach(function(R){
     var col = R===ROOM_L?PAL.red:PAL.yellow;
     wallSeg(m, R.x1, R.z1, R.x2, R.z1, PAL.wall);
-    wallSeg(m, R.x1, R.z1, R.x1, R.z2, PAL.wall);
+    var outerX = R===ROOM_L ? R.x1 : R.x2;                // NESv10: Orthopedics' outer wall is at x2 (was built at x1 twice)
+    wallSeg(m, outerX, R.z1, outerX, R.z2, PAL.wall);
     var innerX = R===ROOM_L ? R.x2 : R.x1;
     wallSeg(m, innerX, R.z1, innerX, R.z2, PAL.wall);
     m.box(R.x2-R.x1, 0.9, 0.06, PAL.low, (R.x1+R.x2)/2, 0.45, R.z1+0.03);          // wainscot on back wall
@@ -185,18 +189,18 @@ function buildShell(){
   m.box(0.05, 0.16, 3.0, PAL.white, LOBBY.x1+0.06, 2.6, 5);
   m.box(0.05, 0.16, 3.0, PAL.white, LOBBY.x2-0.06, 2.6, 5);
   // reception desk + sign
-  m.box(3.2, 1.05, 1.1, PAL.desk, 4.6, 0.525, 8.2); addSolid(2.9, 7.6, 6.3, 8.8);
+  m.box(3.2, 1.05, 1.1, PAL.desk, 4.6, 0.525, 8.2); addSolid(2.9, 7.6, 6.3, 8.8, 1.2);
   m.box(3.4, 0.08, 1.3, PAL.white, 4.6, 1.1, 8.2);
   m.box(2.2, 0.7, 0.1, PAL.blue, 0, 2.3, LOBBY.z2-0.13);
   // plant in a corner (leaves now with correct cyl args)
-  m.box(0.7,0.5,0.7, PAL.pot, -7.2, 0.25, 9.2); addSolid(-7.6, 8.8, -6.8, 9.6);
+  m.box(0.7,0.5,0.7, PAL.pot, -7.2, 0.25, 9.2); addSolid(-7.6, 8.8, -6.8, 9.6, 1.5);
   for(var i=0;i<5;i++) m.cyl(0.09, 0.9, PAL.plant, -7.2+((i%3)-1)*0.22, 0.95, 9.2+((i%2)?0.18:-0.12));
   scene.add(m.build());
 }
 
 // ---------- equipment ----------
 function machineCart(m, x, z, screenCol){
-  m.box(0.8, 0.85, 0.6, PAL.white, x, 0.425, z); addSolid(x-0.45, z-0.35, x+0.45, z+0.35);
+  m.box(0.8, 0.85, 0.6, PAL.white, x, 0.425, z); addSolid(x-0.45, z-0.35, x+0.45, z+0.35, 1.9);
   m.box(0.9, 0.06, 0.7, PAL.metal, x, 0.88, z);
   m.cyl(0.04, 0.9, PAL.metal, x, 1.35, z);
   [[-0.3,-0.22],[0.3,-0.22],[-0.3,0.22],[0.3,0.22]].forEach(function(o){ m.cyl(0.06, 0.06, PAL.dark, x+o[0], 0.06, z+o[1]); });
@@ -208,9 +212,9 @@ function buildEquipment(){
   m.box(1.4, 0.5, 0.1, PAL.red, -4.5, 2.2, -7.85);
   machineCart(m, 4.5, -6.6, PAL.yellow);           // X-ray viewer in Orthopedics
   m.box(1.4, 0.5, 0.1, PAL.yellow, 4.5, 2.2, -7.85);
-  m.box(0.9, 1.8, 0.5, PAL.white, 7.4, 0.9, -1.2); addSolid(6.9, -1.5, 7.9, -0.9);
+  m.box(0.9, 1.8, 0.5, PAL.white, 7.4, 0.9, -1.2); addSolid(6.9, -1.5, 7.9, -0.9, 1.85);
   m.box(0.8, 0.25, 0.45, PAL.blanketB, 7.4, 0.95, -1.35);
-  m.box(0.9, 1.8, 0.5, PAL.white, -7.4, 0.9, -1.2); addSolid(-7.9, -1.5, -6.9, -0.9);
+  m.box(0.9, 1.8, 0.5, PAL.white, -7.4, 0.9, -1.2); addSolid(-7.9, -1.5, -6.9, -0.9, 1.85);
   m.box(0.8, 0.25, 0.45, PAL.blanketA, -7.4, 0.95, -1.35);
   scene.add(m.build());
 }
@@ -307,13 +311,19 @@ function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- input ----------
 var lastTouchUp = 0;
-function bindBtn(b, fn){
+function bindBtn(b, fn, hud){
   // L1: touch uses pointerup (taps right after a gesture still register);
   // NEW-1: mouse and keyboard (Enter/Space on a focused button) use click — guarded so touch never double-fires.
   b.addEventListener("pointerup", function(e){
-    if(e.pointerType==="touch"){ lastTouchUp = Date.now(); e.preventDefault(); fn(); }
+    if(e.pointerType==="touch"){ lastTouchUp = Date.now(); e.preventDefault(); if(!b.disabled) fn(); if(hud && canvas) canvas.focus(); }
   });
-  b.addEventListener("click", function(){ if(Date.now()-lastTouchUp < 700) return; fn(); });
+  b.addEventListener("click", function(e){
+    if(Date.now()-lastTouchUp < 700) return;
+    if(!b.disabled) fn();
+    // NESv10 NEW-3: after a mouse click on a HUD button, give focus back to the game view so a later Space/Enter
+    // means "use" instead of pressing that button again. Keyboard activation (detail 0) keeps focus on the button.
+    if(hud && e.detail > 0 && canvas) canvas.focus();
+  });
 }
 function overlayOpen(){ return el.overlay.style.display==="flex"; }
 function bindInput(){
@@ -382,13 +392,13 @@ function bindInput(){
   function joyEnd(e){ if(e.pointerId===joy.id){ joy.id=null; joy.x=joy.y=0; stick.style.left="50%"; stick.style.top="50%"; } }
   joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
   // HUD buttons
-  bindBtn(el.bCam, function(){ toggleCam(); });
-  bindBtn(el.bRotL, function(){ camYaw += 0.35; });
-  bindBtn(el.bRotR, function(){ camYaw -= 0.35; });
-  bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); });
-  bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); });
-  bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; });
-  bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; });
+  bindBtn(el.bCam, function(){ toggleCam(); }, true);
+  bindBtn(el.bRotL, function(){ camYaw += 0.35; }, true);
+  bindBtn(el.bRotR, function(){ camYaw -= 0.35; }, true);
+  bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); }, true);
+  bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); }, true);
+  bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }, true);
+  bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }, true);
 }
 function toggleCam(){
   camMode = camMode==="high" ? "close" : "high";
@@ -410,19 +420,42 @@ function tryMove(dx, dz){
 function pointFree(x, y, z){
   if(y < 0.5) return false;
   for(var j=0;j<walls.length;j++){ var w=walls[j];
-    if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h) return false; }
+    if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h && y>(w.y0||0)-0.25) return false; }
   return true;
 }
-function camClamp(from, to){
-  // NESv7 H2: pick the FARTHEST free point along the head->camera ray, so the camera
-  // never travels through or beyond a wall (search from the far end backwards).
-  var steps=40;
-  for(var i=steps;i>=1;i--){
-    var t=i/steps;
-    var p={x:from.x+(to.x-from.x)*t, y:from.y+(to.y-from.y)*t, z:from.z+(to.z-from.z)*t};
-    if(pointFree(p.x,p.y,p.z)) return p;
+// NESv10 H2: line of sight. Returns the fraction t (0..1) along a->b where the segment first enters a wall box
+// (grown by `clr` metres), or Infinity when the whole segment is clear. Slab test against every wall/obstacle box.
+function segBlock(a, b, clr){
+  var best = Infinity, d = [b.x-a.x, b.y-a.y, b.z-a.z], o = [a.x, a.y, a.z];
+  for(var j=0;j<walls.length;j++){
+    var w=walls[j], lo=[w.x1-clr, (w.y0||0)-clr, w.z1-clr], hi=[w.x2+clr, w.h+clr, w.z2+clr], t0=0, t1=1, ok=true;
+    for(var k=0;k<3 && ok;k++){
+      if(Math.abs(d[k]) < 1e-9){ if(o[k] < lo[k] || o[k] > hi[k]) ok=false; continue; }
+      var ta=(lo[k]-o[k])/d[k], tb=(hi[k]-o[k])/d[k];
+      if(ta>tb){ var tt=ta; ta=tb; tb=tt; }
+      if(ta>t0) t0=ta; if(tb<t1) t1=tb;
+      if(t0>t1) ok=false;
+    }
+    if(ok && t0<best) best=t0;
   }
-  return {x:from.x, y:Math.min(2.9, from.y+1.4), z:from.z};   // fully boxed in: look straight down
+  return best;
+}
+function camPoint(head, yaw, pitch, dist){
+  return {x: head.x + Math.sin(yaw)*Math.cos(pitch)*dist, y: head.y + Math.sin(pitch)*dist, z: head.z + Math.cos(yaw)*Math.cos(pitch)*dist};
+}
+// Stop before the FIRST obstruction on the head->camera segment. If that would put the camera too close to the
+// player, raise it (the rooms are open-top, so a steeper view always has a clear line of sight).
+var CAM_CLR = 0.12, CAM_MIN = 1.3;
+function placeCamera(head, yaw, pitch, dist){
+  var want = camPoint(head, yaw, pitch, dist), t = segBlock(head, want, CAM_CLR);
+  if(t === Infinity) return want;
+  var near = t*dist - 0.1;
+  if(near >= CAM_MIN) return camPoint(head, yaw, pitch, near);
+  for(var p = pitch + 0.1; p < 1.52; p += 0.1){
+    var up = camPoint(head, yaw, p, dist);
+    if(segBlock(head, up, CAM_CLR) === Infinity) return up;
+  }
+  return {x: head.x + Math.sin(yaw)*0.05, y: head.y + dist*0.9, z: head.z + Math.cos(yaw)*0.05};   // straight above
 }
 
 // ---------- update loop ----------
@@ -462,20 +495,7 @@ function update(dt){
   var head = new T.Vector3(playerPos.x, 1.45, playerPos.z);
   var pitch = camMode==="high" ? 0.62 : 0.42;   // HIGH: elevated open-top follow; CLOSE: low, below wall tops
   var dist = (camMode==="high" ? 7.0 : 3.4) * zoom;
-  var want = new T.Vector3(
-    playerPos.x + Math.sin(camYaw)*Math.cos(pitch)*dist,
-    1.45 + Math.sin(pitch)*dist,
-    playerPos.z + Math.cos(camYaw)*Math.cos(pitch)*dist
-  );
-  var cp = camClamp(head, want);
-  // H2: keep a minimum distance from the head, but only into a FREE point (never through a wall)
-  var dxc=cp.x-head.x, dyc=cp.y-head.y, dzc=cp.z-head.z;
-  var dd=Math.hypot(dxc,dyc,dzc);
-  if(dd<1.1){
-    var ux = dd>0.001 ? dxc/dd : Math.sin(camYaw), uz = dd>0.001 ? dzc/dd : Math.cos(camYaw);
-    var alt = {x: head.x+ux*1.1, y: Math.min(2.9, head.y+1.0), z: head.z+uz*1.1};
-    cp = pointFree(alt.x, alt.y, alt.z) ? alt : {x: head.x, y: 2.9, z: head.z};
-  }
+  var cp = placeCamera(head, camYaw, pitch, dist);          // NESv10 H2: clear line of sight to the player
   camera.position.set(cp.x, cp.y, cp.z);
   camera.lookAt(head.x, head.y-0.15, head.z);
   // interaction prompt
@@ -561,8 +581,8 @@ function openEcg(){
     sp.addEventListener("pointerup", function(e){ e.preventDefault(); place(); });
     sp.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); place(); } });  // NEW-1: keyboard operable
   });
-  el.card.querySelector("#aBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
-  el.card.querySelector("#aNext").addEventListener("pointerup", function(e){ e.preventDefault(); if(!e.currentTarget.disabled) step2(); });
+  bindBtn(el.card.querySelector("#aBack"), hideCard);
+  bindBtn(el.card.querySelector("#aNext"), step2);
 }
 function step2(){
   showCard(
@@ -573,7 +593,7 @@ function step2(){
     '<button class="btn stepbtn" id="aNext2" disabled>Next: what is the tall spike? &#9654;</button>' +
     '<button class="btn stepbtn" id="aBack2">Back to the hospital (Esc)</button>'
   );
-  el.card.querySelector("#aBack2").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  bindBtn(el.card.querySelector("#aBack2"), hideCard);
   var cv=el.card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=performance.now();
   var labels=[["P",0.10],["QRS",0.21],["T",0.44]];
   function drawBeat(head){
@@ -596,7 +616,7 @@ function step2(){
     else { drawBeat(1.4); el.card.querySelector("#a2note").textContent="Trace recorded — that was one heartbeat!"; el.card.querySelector("#aNext2").disabled=false; }
   }
   requestAnimationFrame(frame);
-  el.card.querySelector("#aNext2").addEventListener("pointerup", function(e){ e.preventDefault(); if(!e.currentTarget.disabled) step3(); });
+  bindBtn(el.card.querySelector("#aNext2"), step3);
 }
 function step3(){
   showCard(
@@ -608,10 +628,9 @@ function step3(){
     '<button class="btn stepbtn" id="aDone" disabled>Finish &#9654;</button>' +
     '<button class="btn stepbtn" id="aBack3">Back to the hospital (Esc)</button>'
   );
-  el.card.querySelector("#aBack3").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  bindBtn(el.card.querySelector("#aBack3"), hideCard);
   el.card.querySelectorAll("[data-ok]").forEach(function(b){
-    b.addEventListener("pointerup", function(e){
-      e.preventDefault();
+    bindBtn(b, function(){                                 // NESv10 NEW-1b: keyboard, mouse and touch
       var ok=b.getAttribute("data-ok")==="1";
       var n=el.card.querySelector("#a3note");
       n.textContent = ok ? "Correct! The QRS spike is the signal that makes the ventricles squeeze." : "Not quite — the spike is the ventricles squeezing; a rest is the flat bit between beats.";
@@ -619,9 +638,7 @@ function step3(){
       if(ok) el.card.querySelector("#aDone").disabled=false;
     });
   });
-  el.card.querySelector("#aDone").addEventListener("pointerup", function(e){
-    e.preventDefault();
-    if(e.currentTarget.disabled) return;
+  bindBtn(el.card.querySelector("#aDone"), function(){
     activityDone=true;
     var s=loadDemoSave(); s.ecg=true; saveDemoSave(s);
     showCard(
@@ -630,7 +647,7 @@ function step3(){
       '<p style="color:#585858">You are exactly where you left off in the hospital.</p>' +
       '<button class="btn stepbtn" id="aClose">Back to the hospital &#9654;</button>'
     );
-    el.card.querySelector("#aClose").addEventListener("pointerup", function(ev){ ev.preventDefault(); hideCard(); });
+    bindBtn(el.card.querySelector("#aClose"), hideCard);
   });
 }
 function openXray(){   // M6: Orthopedics gets a real (if small) interaction
@@ -641,7 +658,7 @@ function openXray(){   // M6: Orthopedics gets a real (if small) interaction
     '<p style="font-size:11px;color:#585858">Sources: kidshealth.org/en/parents/xrays.html (lead shield / taking the picture — as in the game\'s X-ray visit) and kidshealth.org/en/kids/bones.html.</p>' +
     '<button class="btn stepbtn" id="xBack">Back to the hospital &#9654;</button>'
   );
-  el.card.querySelector("#xBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  bindBtn(el.card.querySelector("#xBack"), hideCard);
 }
 
 // ---------- minimap ----------
@@ -668,7 +685,7 @@ function fitBuffer(){
   // H1 (NESv7): buffer aspect ALWAYS equals the screen aspect (square pixels), min width 140 so
   // portrait phones (e.g. 390x844 -> 140x270) keep correct proportions instead of stretching ~1.9x.
   var w = window.innerWidth || 480, h = window.innerHeight || 270;
-  LOW_W = clamp(Math.round(LOW_H * (w/h)), 140, 960);
+  LOW_W = clamp(Math.round(LOW_H * (w/h)), 100, 960);   // NESv10: 100 keeps square pixels on every phone in portrait
   renderer.setSize(LOW_W, LOW_H, false);
   camera.aspect = LOW_W / LOW_H;
   camera.fov = (LOW_W/LOW_H < 0.8) ? 78 : 60;   // wider view on narrow portrait screens

@@ -33,7 +33,7 @@ const src = scripts[1];
   ok(() => assert.ok(src.includes(tok), 'demo script contains ' + tok)));
 // NESv7 regression tokens
 ok(() => assert.ok(src.includes('pointFree'), 'camera occlusion uses free-point search (H2)'));
-ok(() => assert.ok(src.includes('140, 960'), 'portrait buffer min width 140 keeps square pixels (H1)'));
+ok(() => assert.ok(src.includes('100, 960'), 'portrait buffer min width 100 keeps square pixels (H1, NESv10)'));
 ok(() => assert.ok(src.includes('cx="72"'), 'left-leg electrode on patient\'s left leg (NEW-2)'));
 ok(() => assert.ok(src.includes('addEventListener("click"'), 'keyboard/mouse activation via click (NEW-1)'));
 ok(() => assert.ok(src.includes('parents/xrays.html'), 'X-ray card cites the main game\'s X-ray source (LOW)'));
