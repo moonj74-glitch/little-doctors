@@ -1,49 +1,39 @@
 # CURRENT_WORK.md — Little Doctors
 
-PROJECT: Little Doctors (educational hospital game, single-file index.html, three.js r158)
-REPOSITORY: moonj74-glitch/little-doctors (private)
-CURRENT VERSION: v1.6 codebase + Vibe visual/machine upgrade (GAME_VERSION string still "v1.6" — see KNOWN PROBLEMS)
-ACTIVE BRANCH: vibe/hospital-improve-c3452c
-LATEST PUSHED COMMIT: (set at push time; base main @ e53df874086af227e614b8183922b4013e311145)
-CURRENT PROGRAMMER: Mistral Vibe Code (model mistral-large-4-0)
+PROJECT: Little Doctors (single-file index.html, three.js r158)
+REPOSITORY: moonj74-glitch/little-doctors
+CURRENT VERSION: main = v1.6 (e53df87, approved). This branch = Vibe's 5ad0e4a (3D graphics + machines) plus a QA report. No game code changed here.
+ACTIVE BRANCH: claude/qa-vibe-5ad0e4a (starts from Vibe's commit 5ad0e4a3c58ceb6d0344d87ca015f3ea40f342dd)
+LATEST PUSHED COMMIT: see `git log -1 origin/claude/qa-vibe-5ad0e4a`
+CURRENT PROGRAMMER: Claude Code (QA only, for Jason's LD QA-PREVIEWv1)
 
 COMPLETED WORK:
-- GitHub connection verified (Mistral App installation 179408584); HANDOFFv4 installed on branch vibe/ghc-handoffv4 (draft PR #6).
-- Graphics upgrade in index.html: MeshLambertMaterial -> MeshStandardMaterial (vertex colors kept); real PCFSoft shadow map from the directional light (1024, camera widened to cover the whole map, bias set), gated off when adaptive quality drops to <=0.6; floor material standard with a richer tile texture (grout, tile insets, speckle, center seams); textured ceiling grid; emissive white ceiling light strips in the corridor; 3 distance-limited PointLights (reception + corridor); corridor handrails with supports; cast/receive shadows set on room/common/atlas meshes, floors receive, people cast; blob contact shadows kept as fallback.
-- One physical interactive machine per ward room (MACHINES map in decorate()): cart + pole + screen (atlas PAINT art per specialty) + wheels + name tag + hitBox. Tapping a machine starts that room's first unfinished case at its first procedure/lab step (or the first case for practise; if none, an info line via say()).
-- Disclaimer age retargeted: "children about 7–12" -> "young people about 11–15".
-- _headers CSP script-src hashes recomputed for the changed inline script (three.js hash unchanged).
+- Browser QA of Vibe's 5ad0e4a: qa/vibe-5ad0e4a/QA-REPORT.md and 12 screenshots (qa/vibe-5ad0e4a/*.jpg).
+- Private temporary preview of that exact build for Jason: https://claude.ai/artifact/CjYow1wv3TypM5i8NLFb4n (owner-only; live link unchanged).
 
 WORK IN PROGRESS:
-- Not yet done: animated machine screens (e.g. scrolling ECG waveform on a CanvasTexture), deeper 11-15 tone pass over case wording/distractors, shift/progression mode, real-device + screen-reader playtest.
+- None. The repairs below are not started (Jason asked for a report, not a new development cycle).
 
 FILES CHANGED:
-- index.html (renderer/materials/lights/shadows/corridor/machines/disclaimer)
-- _headers (CSP hash for the game script)
-- CURRENT_WORK.md (this file)
-- No changes to CASES data, step order, save fields, or tests/.
+- CURRENT_WORK.md (this file, replacing Vibe's copy on this branch only), qa/vibe-5ad0e4a/ (report + screenshots). index.html, _headers and tests/ are exactly Vibe's.
 
-TEST RESULTS:
-- node tests/backup-unit.js: 77/77 passed ("36 cases and 12 rooms preserved").
-- node tests/progress-unit.js: 1055/1055 passed (158 steps, 56 decisions, 36 cases, 12 rooms).
-- node --check on the extracted game script: OK.
-- tests/browser-v151.js NOT run: Playwright/Chromium not installed in this sandbox (script exits 2 by design). Must be run where Playwright is available before merge.
-- 3D scene build() was not executed here (needs WebGL); changes are inside build()/decorate() and syntax+data tests pass, but a visual smoke test in a browser is still required.
+TEST RESULTS (on index.html MD5 c8646d836b8c9834198d02918472e449, headless Chromium + software WebGL):
+- Repo: backup-unit 77, progress-unit 1,055, browser-v151 17/17 (real _headers CSP).
+- Claude Code's suites: game 120/120, v11 60/60, v16 41/41, v15 162/168 (failures 10.1, 10.5, 11.2, 14.5 = machine takes over each room's first patient; 2.5, 13.8 = slower drawing).
+- Not run: real phones, Safari/WebKit, real GPU, a real screen reader.
 
-KNOWN PROBLEMS:
-- GAME_VERSION still says "v1.6"; browser-v151.js was updated by the previous build to accept v1.6. If version is bumped to v1.7, that check must be updated too. Left unchanged deliberately.
-- Live public link served v1.0 at the v1.6 receipt; publishing is Jason's decision.
-- Exact remaining usage is not exposed to this Vibe session (usage-limits tool errors) — stated honestly per HANDOFFv4 rule 6; checkpoints pushed at milestones.
-- Shadow camera bounds are a best-effort fit; verify no shadow clipping at the far corridor end on a real device.
+KNOWN PROBLEMS (details and causes in the QA report):
+1. A machine starts a visit at a late step (Milo: step 4 of 5) and the star is still awarded.
+2. In all 12 rooms the machine's target point overlaps the first patient, so that patient can't be visited from the 3D hospital without hitting the machine.
+3. Go to → machine faces away from it; machines stand in front of the room helpers.
+4. About 3–4× slower drawing than v1.6 under software graphics; needs a real-phone check.
+5. Needs Jason: the age text changed from 7–12 to 11–15; ventilator/dialysis machines; machine sentences have no sources.
 
 PROTECTED WORK:
-- Saves from v1.0-v1.6 must keep loading (verified by backup-unit/progress-unit suites).
-- CSP in _headers must match the inline script hashes exactly (done).
-- No merge/deploy/publish/force-push without Jason's authorization. Do not work on other games' repos.
+- main = v1.6 stays as approved. Don't merge PR #5, #6 or #7 without Jason. The live link stays on v1.0.
+- Don't change CASES, step order or save fields. Keep the _headers hash in step with index.html.
 
 EXACT NEXT STEPS:
-1. Read GHC-HANDOFF.md (on vibe/ghc-handoffv4) before continuing.
-2. On a machine with Playwright: node tests/browser-v151.js — must pass with the new _headers before merge.
-3. Visual smoke test: open index.html, "Walk the hospital", check shadows/handrails/machines render and machines are tappable.
-4. If good: Jason merges the PR; bump GAME_VERSION + update browser-v151 version check at that time.
-5. Optional next: animated machine screens, tone pass for 11-15, shift mode.
+1. Jason decides finding 5 (age text, which machines).
+2. Whoever repairs (Vibe on its branch, or Claude on a new branch from 5ad0e4a): make the machine scenery-only or open visits from the start, move its target point onto the machine, face Go to toward it, and keep it clear of patients and helpers.
+3. Rerun tests/v15.test.js (checks 10.1, 10.5, 11.2, 14.5 must pass) and the repo tests; recheck speed on a real phone.
