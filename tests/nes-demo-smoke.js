@@ -29,7 +29,7 @@ ok(() => {
 // demo script compiles and exposes the required features
 ok(() => new vm.Script(scripts[1]));
 const src = scripts[1];
-['camMode', 'toggleCam', '__NES_DEMO__', 'joy', 'drawMap', 'openActivity', 'littleDoctors.nesDemo.v1', 'LOW_W'].forEach(tok =>
+['camMode', 'toggleCam', '__NES_DEMO__', 'joy', 'drawMap', 'openEcg', 'openXray', 'fitBuffer', 'REDUCED', 'littleDoctors.nesDemo.v1', 'LOW_W'].forEach(tok =>
   ok(() => assert.ok(src.includes(tok), 'demo script contains ' + tok)));
 ok(() => assert.ok(html.includes('image-rendering:pixelated'), 'canvas CSS upscales with nearest-neighbour (8-bit look)'));
 

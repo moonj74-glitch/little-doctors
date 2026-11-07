@@ -16,17 +16,35 @@ COMPLETED WORK:
 - One learning activity: ECG machine in Cardiology — walk up, E/tap, place 3 sensor stickers, watch animated heartbeat trace with P/QRS/T labels, answer one question, finish; returns to the exact spot. Content mirrors the game's sourced ECG teaching (kidshealth.org/en/kids/heart.html). Progress in separate key `littleDoctors.nesDemo.v1`; main save untouched.
 - Test hooks `window.__NES_DEMO__` exposed for Claude's Playwright checks (pos/cam/setCam/start/interact/near/activityDone/closeOverlay/fps).
 
+NESv4 REPAIRS (per claude/qa-nes-demo-v2 @ 4e1ae61 REPORT.md, read-only):
+- H1 aspect distortion: fitBuffer() keeps render height 270 and widens the buffer to the screen aspect (clamped 240-960), camera.aspect updated on resize. No letterbox, no squashed portrait.
+- H2 camera-in-head near walls: camClamp keeps a 1.2 m minimum distance from the head (raised variant if clamped).
+- H3 headless characters: head now uses real materials on all 6 sides (skin sides, hair top, 16px face front).
+- H4 walking backwards: playerYaw = atan2(mx, mz) (face toward travel); roamer too.
+- H5 ECG waveform: correct P/QRS(up)/T(up) via shared ecgY(); labels at the wave peaks; question text now says "electrical signal that makes the ventricles squeeze"; monitor screen uses the same waveform.
+- H6 input isolation: while a card is open, all keys are swallowed except Escape (closes); no movement/E/Space behind the card; overlay has role=dialog + aria-modal + focus on open, focus returns to canvas.
+- M1 geometry: door lintels/posts re-oriented, room wainscot + signs moved onto back walls, plant cyl() arg bug (NaN bounding sphere console error) fixed, monitor screen now faces the room, wall top shading added.
+- M2 dollhouse: HIGH pitch 0.98->0.66 / dist 8->7.2, CLOSE 0.60->0.42 / 3.7->3.4 (cameras stay near/below ceiling line).
+- M3 touch: HUD buttons min 44px, hint moved to top, topbar capped so it never overlaps the minimap.
+- M4 advertised controls now exist: Q/E rotate keys, +/- zoom keys, two-pointer pinch zoom (pinch no longer rotates).
+- M5 ECG placement is a real task: body SVG with RA/LA/LL spots + a decoy chest spot (wrong tap gives feedback).
+- M6 Orthopedics: X-ray viewer is now a second interactable with a sourced info card.
+- L1 lost taps: all HUD/activity buttons bound via pointerup (not onclick).
+- L3 start view now faces the department doors (camYaw 0).
+- L4 partial: viewport allows page zoom, dialog role/aria, Escape, focus management, prefers-reduced-motion pauses walk bob + monitor + trace animation.
+- NESv4 additions honored: buffer-width approach for H1; ECG content mirrors index.html MACHINES id:"ecg" on claude/hospital-alternative-v16; __NES_DEMO__ hook names (pos/cam/fps/setCam/start/interact/near/activityDone/closeOverlay) unchanged.
+
 WORK IN PROGRESS:
-- None — demo delivered as proof-of-concept. Next milestone (not started): 2 departments x 3 deeper missions, Penny intro, careers.
+- None — repair pass delivered. Next milestone (not started): 2 departments x 3 deeper missions, Penny intro, careers.
 
 FILES CHANGED:
 - nes-demo.html (new), tests/nes-demo-smoke.js (new), _headers (added demo hash), CURRENT_WORK.md.
 - index.html and tests/backup-unit.js, progress-unit.js, browser-v151.js: unchanged.
 
 TEST RESULTS (executed here):
-- node tests/nes-demo-smoke.js: 15/15 (structure, all 3 CSP hashes, vm compile, feature tokens, index.html byte size + MD5 unchanged).
+- node tests/nes-demo-smoke.js: 18/18 (structure, all 3 CSP hashes, vm compile, feature tokens incl. fitBuffer/openEcg/openXray/REDUCED, index.html byte size + MD5 unchanged).
 - node tests/backup-unit.js: 77/77. node tests/progress-unit.js: 1055/1055 (main game intact).
-- NOT TESTED here: browser rendering, WebGL, touch, gameplay, fps — no Playwright/browser in this sandbox. tests/browser-v151.js also not runnable here (needs Playwright). Screenshots of both camera modes: NOT produced (no browser); capture via Claude's Playwright setup using __NES_DEMO__.setCam('high'/'close', yaw).
+- NOT TESTED here: browser rendering, WebGL, touch, gameplay, fps — no Playwright/browser in this sandbox. tests/browser-v151.js also not runnable here. Claude's QA (66 harness rows on 83beacc) is NOT re-run by me; NESv5 retest belongs to Claude on the new commit. Screenshots: NOT produced here.
 
 KNOWN PROBLEMS:
 - Performance unmeasured (no GPU/browser here); fps overlay included for Jason's iPhone test. Low-res 480x270 + flat materials should be cheap, but verify on iPhone Safari.
@@ -37,6 +55,6 @@ PROTECTED WORK:
 - index.html (all 36 cases, saves, CSP) untouched — smoke test asserts size+MD5. No merge/deploy/publish without Jason.
 
 EXACT NEXT STEPS:
-1. Jason plays it: on iPhone, either serve the branch folder (e.g. `python3 -m http.server` on a computer, then open the phone browser to that address) or open the repo's nes-demo.html via any static hosting he controls — do NOT publish without his authorization. file:// also works in Safari (no CSP then, still self-contained).
-2. Claude: Playwright pass on nes-demo.html — both camera modes, rotate/zoom, wall clamp, joystick/touch, ECG activity end-to-end, fps capture, screenshots; then rerun backup/progress/browser-v151 to confirm the main game is intact.
-3. If approved: build the 2-department x 3-mission milestone on a new branch off main (reuse nes-demo.html shell + CASES content).
+1. Claude (NESv5): rerun the 4 required suites (nes-demo-smoke, backup-unit, progress-unit, browser-v151) plus harness qa-nes.js / tapcam2 / charview / keys / phoneclose on the NEW commit of vibe/nes-demo-c3452c; verify H1-H6, M1-M6, L1 fixes; capture screenshots of both camera modes.
+2. Jason plays it: serve the branch folder (`python3 -m http.server 8000` in the repo root on a computer) and open `http://<computer-ip>:8000/nes-demo.html` on iPhone Safari (same Wi-Fi), or open the file directly. No publish/deploy without Jason's authorization.
+3. If approved: build the 2-department x 3-mission milestone on a new branch off main (reuse nes-demo.html shell + CASES content + generic interactables list — already started here via the interactables array).

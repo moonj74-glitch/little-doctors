@@ -2,41 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Little Doctors — NES Demo (Vibe)</title>
 <style>
   html,body{margin:0;height:100%;background:#5c94fc;overflow:hidden;touch-action:none;
     font-family:"Courier New",monospace;-webkit-user-select:none;user-select:none;}
   #view{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;}
   .hud{position:fixed;z-index:5;}
-  #topbar{top:6px;left:6px;display:flex;gap:6px;flex-wrap:wrap;max-width:70%;}
-  .btn{background:#f8f8f8;border:3px solid #585858;color:#202020;font:bold 14px "Courier New",monospace;
-    padding:6px 10px;cursor:pointer;box-shadow:3px 3px 0 #585858;border-radius:0;}
+  #topbar{top:6px;left:6px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 140px);}
+  .btn{background:#f8f8f8;border:3px solid #585858;color:#202020;font:bold 16px "Courier New",monospace;
+    min-height:44px;min-width:44px;padding:6px 10px;cursor:pointer;box-shadow:3px 3px 0 #585858;border-radius:0;}
   .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #585858;}
   .btn.on{background:#f8b800;}
   #map{top:6px;right:6px;background:#202020;border:3px solid #f8f8f8;}
-  #fps{top:6px;right:6px;margin-top:132px;background:#202020;color:#00d800;font:bold 13px "Courier New",monospace;
+  #fps{top:132px;right:6px;background:#202020;color:#00d800;font:bold 13px "Courier New",monospace;
     padding:4px 8px;border:2px solid #f8f8f8;display:none;}
-  #prompt{bottom:118px;left:50%;transform:translateX(-50%);background:#f8f8f8;border:3px solid #585858;
+  #prompt{bottom:128px;left:50%;transform:translateX(-50%);background:#f8f8f8;border:3px solid #585858;
     padding:8px 14px;font:bold 15px "Courier New",monospace;display:none;box-shadow:3px 3px 0 #585858;}
-  #joy{left:14px;bottom:14px;width:110px;height:110px;border:3px solid #f8f8f8;background:rgba(32,32,32,.35);border-radius:50%;}
-  #stick{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;background:#f8f8f8;
+  #joy{left:14px;bottom:14px;width:120px;height:120px;border:3px solid #f8f8f8;background:rgba(32,32,32,.35);border-radius:50%;}
+  #stick{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;background:#f8f8f8;
     border:3px solid #585858;border-radius:50%;}
   #overlay{position:fixed;inset:0;background:rgba(32,32,32,.72);display:none;align-items:center;justify-content:center;z-index:9;}
   #card{background:#f8f8f8;border:4px solid #585858;box-shadow:6px 6px 0 #202020;max-width:92%;width:430px;
     padding:14px;max-height:86%;overflow:auto;font:14px "Courier New",monospace;color:#202020;}
   #card h2{margin:0 0 8px;font-size:18px;}
   #card .stepbtn{display:block;width:100%;margin:6px 0;text-align:left;}
-  .spot{display:inline-block;width:26px;height:26px;margin:4px;border:3px solid #585858;background:#fff;cursor:pointer;vertical-align:middle;}
-  .spot.done{background:#00d800;color:#fff;text-align:center;line-height:20px;}
-  #ecgcv{border:3px solid #585858;background:#000;width:100%;height:110px;}
   #start{position:fixed;inset:0;background:#5c94fc;display:flex;align-items:center;justify-content:center;z-index:10;}
   #start .panel{background:#f8f8f8;border:4px solid #585858;box-shadow:6px 6px 0 #202020;padding:18px;width:340px;
     font:14px "Courier New",monospace;color:#202020;}
-  .swatch{display:inline-block;width:34px;height:34px;border:3px solid #585858;margin:4px;cursor:pointer;vertical-align:middle;}
+  .swatch{display:inline-block;width:40px;height:40px;border:3px solid #585858;margin:4px;cursor:pointer;vertical-align:middle;}
   .swatch.sel{outline:4px solid #f8b800;}
-  #hint{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);color:#fff;font:12px "Courier New",monospace;
-    text-shadow:2px 2px 0 #202020;z-index:4;text-align:center;}
+  #hint{position:fixed;top:54px;left:50%;transform:translateX(-50%);color:#fff;font:11px "Courier New",monospace;
+    text-shadow:2px 2px 0 #202020;z-index:4;text-align:center;max-width:96%;}
 </style>
 </head>
 <body>
@@ -50,11 +47,11 @@
   <button class="btn" id="bMap">MAP</button>
   <button class="btn" id="bFps">FPS</button>
 </div>
-<canvas class="hud" id="map" width="120" height="120" style="display:none"></canvas>
+<canvas class="hud" id="map" width="120" height="120" style="display:none" aria-label="Minimap"></canvas>
 <div class="hud" id="fps">-- fps</div>
-<div class="hud" id="prompt"></div>
-<div class="hud" id="joy"><div id="stick"></div></div>
-<div id="hint">WASD/arrows or stick to walk &middot; drag to rotate camera &middot; C camera &middot; Q/E rotate &middot; +/- zoom &middot; E use &middot; M map &middot; F fps</div>
+<div class="hud" id="prompt" role="status"></div>
+<div class="hud" id="joy" aria-label="Movement joystick"><div id="stick"></div></div>
+<div id="hint">WASD/arrows or stick to walk &middot; drag = rotate, pinch = zoom &middot; Q/E rotate &middot; C camera &middot; +/&#8722; zoom &middot; Space/Enter = use &middot; M map &middot; F fps &middot; Esc closes cards</div>
 <div id="overlay"><div id="card"></div></div>
 <div id="start"><div class="panel">
   <h2 style="margin:0 0 8px">LITTLE DOCTORS</h2>
@@ -74,19 +71,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
-/* Little Doctors — NES demo (Vibe build, LD NESv1). Isolated tech demo; index.html untouched.
-   Low-res 3D upscaled with nearest-neighbour = 8-bit look. Flat colours, no shadows, no textures. */
+/* Little Doctors — NES demo (Vibe build, LD NESv1 + NESv4 repairs). Isolated tech demo; index.html untouched.
+   Low-res 3D buffer (height 270, width matched to screen aspect) upscaled with nearest-neighbour = 8-bit look.
+   Flat colours, no shadows, no textures. */
 (function(){
 "use strict";
 var T = window.THREE;
 
 // ---------- NES-ish limited palette ----------
 var PAL = {
-  sky:"#5c94fc", wall:"#f8f8f8", low:"#00a8a8", floorA:"#d8d8d8", floorB:"#b8b8b8", ceil:"#f8f8f8",
-  frame:"#a85818", door:"#c8a068", desk:"#00a8a8", metal:"#a8a8a8", dark:"#585858", white:"#ffffff",
+  sky:"#5c94fc", wall:"#f8f8f8", wallShade:"#d8d8d8", low:"#00a8a8", floorA:"#d8d8d8", floorB:"#b8b8b8", ceil:"#e8e8e8",
+  frame:"#a85818", desk:"#00a8a8", metal:"#a8a8a8", dark:"#585858", white:"#ffffff",
   black:"#202020", teal:"#00a8a8", green:"#00d800", red:"#f83800", yellow:"#f8b800", blue:"#0058f8",
   lblue:"#3cbcfc", skin:"#f8c8a0", skin2:"#c88858", hair:"#402818", scrub:"#0058f8", scrub2:"#00a8a8",
-  blanketA:"#f83800", blanketB:"#3cbcfc", blanketC:"#f8b800", plant:"#00a800", pot:"#a85818"
+  blanketA:"#f83800", blanketB:"#3cbcfc", plant:"#00a800", pot:"#a85818"
 };
 
 // ---------- layout: lobby + cardiology (left) + ortho (right), doors in the back wall z=0 ----------
@@ -141,7 +139,6 @@ function wallSeg(m, x1,z1,x2,z2, color, h){
 // ---------- room shell ----------
 function buildShell(){
   var m = new Mesher();
-  // floors (checker of two greys) + ceilings
   function floorRect(x1,z1,x2,z2){
     for(var x=x1;x<x2-0.01;x+=1) for(var z=z1;z<z2-0.01;z+=1){
       var c = (((x-x1)|0)+((z-z1)|0))%2 ? PAL.floorA : PAL.floorB;
@@ -153,37 +150,39 @@ function buildShell(){
   floorRect(ROOM_R.x1,ROOM_R.z1,ROOM_R.x2,ROOM_R.z2);
   m.add(new T.PlaneGeometry(16,18), PAL.ceil, 0, WALL_H, 1, Math.PI/2, 0, 0); // one ceiling over all
   // outer walls of lobby (front z=10, sides x=±8, back z=0 with two door gaps)
-  wallSeg(m, LOBBY.x1, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);                       // front
-  wallSeg(m, LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, PAL.wall);                       // left
-  wallSeg(m, LOBBY.x2, LOBBY.z1, LOBBY.x2, LOBBY.z2, PAL.wall);                       // right
-  wallSeg(m, LOBBY.x1, 0, -5.4, 0, PAL.wall); wallSeg(m, -3.6, 0, 3.6, 0, PAL.wall); wallSeg(m, 5.4, 0, LOBBY.x2, 0, PAL.wall); // back with door gaps at ±4.5
-  // door frames + lintels
+  wallSeg(m, LOBBY.x1, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);
+  wallSeg(m, LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, PAL.wall);
+  wallSeg(m, LOBBY.x2, LOBBY.z1, LOBBY.x2, LOBBY.z2, PAL.wall);
+  wallSeg(m, LOBBY.x1, 0, -5.4, 0, PAL.wall); wallSeg(m, -3.6, 0, 3.6, 0, PAL.wall); wallSeg(m, 5.4, 0, LOBBY.x2, 0, PAL.wall);
+  // door frames (posts along x) + lintels (across the doorway, along x)
   DOORS.forEach(function(d){
-    [-0.9, 0.9].forEach(function(o){ m.box(WALL_T, 2.4, 0.18, d.room==="cardio"?PAL.red:PAL.yellow, d.x+o, 1.2, 0); });
-    m.box(WALL_T, 0.6, 2.0, PAL.frame, d.x, 2.7, 0);
+    var col = d.room==="cardio" ? PAL.red : PAL.yellow;
+    [-0.9, 0.9].forEach(function(o){ m.box(0.18, 2.4, WALL_T, col, d.x+o, 1.2, 0); });
+    m.box(2.0, 0.6, WALL_T, PAL.frame, d.x, 2.7, 0);
   });
-  // room shells
+  // room shells: back wall, outer side, inner side, wainscot + sign on the BACK wall
   [ROOM_L, ROOM_R].forEach(function(R){
     var col = R===ROOM_L?PAL.red:PAL.yellow;
-    wallSeg(m, R.x1, R.z1, R.x2, R.z1, PAL.wall);                    // back
-    wallSeg(m, R.x1, R.z1, R.x1, R.z2, PAL.wall);                    // outer side
-    if(R===ROOM_L) wallSeg(m, R.x2, R.z1, R.x2, 0, PAL.wall); else wallSeg(m, R.x1, R.z1, R.x1, 0, PAL.wall); // inner side
-    // wainscot strip + sign panel above door inside each room
-    m.box(0.06, 0.9, R.x2-R.x1, PAL.low, (R.x1+R.x2)/2, 0.45, R.z2+0.13);
-    m.box(1.8, 0.6, 0.08, col, R===ROOM_L?R.x2-0.12:R.x1+0.12, 2.2, -3.9);
+    wallSeg(m, R.x1, R.z1, R.x2, R.z1, PAL.wall);
+    wallSeg(m, R.x1, R.z1, R.x1, R.z2, PAL.wall);
+    var innerX = R===ROOM_L ? R.x2 : R.x1;
+    wallSeg(m, innerX, R.z1, innerX, R.z2, PAL.wall);
+    m.box(R.x2-R.x1, 0.9, 0.06, PAL.low, (R.x1+R.x2)/2, 0.45, R.z1+0.03);          // wainscot on back wall
+    m.box(1.8, 0.6, 0.08, col, (R.x1+R.x2)/2, 2.3, R.z1+0.05);                      // sign on back wall, faces room
   });
-  // lobby wainscot + ceiling light panels (bright = basic material)
+  // lobby wainscot + ceiling light panels + a darker top edge so walls read as walls
   m.box(16, 0.9, 0.06, PAL.low, 0, 0.45, LOBBY.z2-0.03);
   m.box(0.06, 0.9, 10, PAL.low, LOBBY.x1+0.03, 0.45, 5);
   m.box(0.06, 0.9, 10, PAL.low, LOBBY.x2-0.03, 0.45, 5);
+  m.box(16, 0.12, 0.07, PAL.wallShade, 0, WALL_H-0.06, LOBBY.z2-0.035);
   for(var lz=2; lz<=9; lz+=3.5) m.box(1.6, 0.05, 0.6, PAL.white, 0, WALL_H-0.03, lz);
   // reception desk + sign
   m.box(3.2, 1.05, 1.1, PAL.desk, 4.6, 0.525, 8.2); addSolid(2.9, 7.6, 6.3, 8.8);
   m.box(3.4, 0.08, 1.3, PAL.white, 4.6, 1.1, 8.2);
   m.box(2.2, 0.7, 0.1, PAL.blue, 0, 2.3, LOBBY.z2-0.13);
-  // plant in a corner (background detail)
+  // plant in a corner (leaves now with correct cyl args)
   m.box(0.7,0.5,0.7, PAL.pot, -7.2, 0.25, 9.2); addSolid(-7.6, 8.8, -6.8, 9.6);
-  for(var i=0;i<5;i++) m.cyl(0.16, 0.05, 0.9, PAL.plant, -7.2+((i%3)-1)*0.22, 0.9, 9.2+((i%2)?0.18:-0.12));
+  for(var i=0;i<5;i++) m.cyl(0.09, 0.9, PAL.plant, -7.2+((i%3)-1)*0.22, 0.95, 9.2+((i%2)?0.18:-0.12));
   scene.add(m.build());
 }
 
@@ -198,39 +197,39 @@ function machineCart(m, x, z, screenCol){
 function buildEquipment(){
   var m = new Mesher();
   machineCart(m, -4.5, -6.6, PAL.black);            // ECG machine in Cardiology
-  m.box(1.0, 0.5, 0.1, PAL.red, -4.5, 2.2, -7.9);   // sign
+  m.box(1.4, 0.5, 0.1, PAL.red, -4.5, 2.2, -7.85);
   machineCart(m, 4.5, -6.6, PAL.yellow);           // X-ray viewer in Orthopedics
-  m.box(1.2, 0.5, 0.1, PAL.yellow, 4.5, 2.2, -7.9);
-  m.box(0.9, 1.8, 0.5, PAL.white, 7.4, 0.9, -1.2); addSolid(6.9, -1.5, 7.9, -0.9); // bed in ortho
+  m.box(1.4, 0.5, 0.1, PAL.yellow, 4.5, 2.2, -7.85);
+  m.box(0.9, 1.8, 0.5, PAL.white, 7.4, 0.9, -1.2); addSolid(6.9, -1.5, 7.9, -0.9);
   m.box(0.8, 0.25, 0.45, PAL.blanketB, 7.4, 0.95, -1.35);
-  m.box(0.9, 1.8, 0.5, PAL.white, -7.4, 0.9, -1.2); addSolid(-7.9, -1.5, -6.9, -0.9); // bed in cardio
+  m.box(0.9, 1.8, 0.5, PAL.white, -7.4, 0.9, -1.2); addSolid(-7.9, -1.5, -6.9, -0.9);
   m.box(0.8, 0.25, 0.45, PAL.blanketA, -7.4, 0.95, -1.35);
   scene.add(m.build());
 }
 
-// animated vital-signs screen (the "background activity"): shared canvas, updated at ~8 Hz
+// animated vital-signs screen (background activity): shared canvas, ~8 Hz, faces the room
 var monCv, monCtx, monTex;
 function buildMonitor(){
   monCv = document.createElement("canvas"); monCv.width=128; monCv.height=64;
   monCtx = monCv.getContext("2d");
   monTex = new T.CanvasTexture(monCv); monTex.magFilter=T.NearestFilter; monTex.minFilter=T.NearestFilter;
   var mesh = new T.Mesh(new T.PlaneGeometry(0.62,0.42), new T.MeshBasicMaterial({map:monTex}));
-  mesh.position.set(-4.5, 1.62, -6.53); mesh.rotation.y = Math.PI; // face into the room
+  mesh.position.set(-4.5, 1.62, -6.55);            // +z side of the cart, faces into the room
   scene.add(mesh);
   drawMonitor(0);
 }
-var trace=[];
+function ecgY(ph){ // one heartbeat, ph in [0,1): P up, QRS tall up, T up — baseline 60
+  if(ph<0.10) return 60-9*Math.sin(ph/0.10*Math.PI);            // P wave (up)
+  if(ph<0.16) return 60+4*Math.sin((ph-0.10)/0.06*Math.PI);       // Q dip
+  if(ph<0.26) return 60-40*Math.sin((ph-0.16)/0.10*Math.PI);      // R spike (up)
+  if(ph<0.32) return 60+12*Math.sin((ph-0.26)/0.06*Math.PI);      // S dip
+  if(ph<0.55) return 60-15*Math.sin((ph-0.32)/0.23*Math.PI);      // T wave (up)
+  return 60;
+}
 function drawMonitor(t){
   var g=monCtx; g.fillStyle="#081008"; g.fillRect(0,0,128,64);
   g.strokeStyle=PAL.green; g.lineWidth=2; g.beginPath();
-  for(var x=0;x<128;x++){
-    var ph=(t*2.2 + x*0.055)%1.2;
-    var y = ph<0.08? 40-8*Math.sin(ph/0.08*Math.PI)
-          : ph<0.16? 40+16*Math.sin((ph-0.08)/0.08*Math.PI)
-          : ph<0.3? 40-4*Math.sin((ph-0.16)/0.14*Math.PI)
-          : 40;
-    g.lineTo(x, y);
-  }
+  for(var x=0;x<128;x++){ var y=ecgY(((t*1.6 + x*0.075)%1.3)/1.3); g.lineTo(x,y); }
   g.stroke();
   g.fillStyle=PAL.green; g.font="bold 14px monospace";
   g.fillText("♥ " + (72+Math.round(3*Math.sin(t*0.7))), 6, 16);
@@ -249,25 +248,28 @@ function faceTexture(hair){
   var t=new T.CanvasTexture(c); t.magFilter=T.NearestFilter; t.minFilter=T.NearestFilter;
   return t;
 }
-function buildPerson(shirt, skin, hair, opts){
-  opts = opts||{};
+function buildPerson(shirt, skin, hair){
   var g = new T.Group();
-  var mats = [PAL.dark,PAL.dark,PAL.dark,PAL.dark, new T.MeshBasicMaterial({map:faceTexture(hair)}), PAL.dark];
-  var head = new T.Mesh(new T.BoxGeometry(0.5,0.5,0.5), mats);
+  var skinMat = new T.MeshBasicMaterial({color:new T.Color(skin)});
+  var hairMat = new T.MeshBasicMaterial({color:new T.Color(hair)});
+  // box material order: +x, -x, +y(top), -y, +z(front face), -z(back)
+  var head = new T.Mesh(new T.BoxGeometry(0.5,0.5,0.5),
+    [skinMat, skinMat, hairMat, skinMat, new T.MeshBasicMaterial({map:faceTexture(hair)}), skinMat]);
   head.position.y = 1.45; g.add(head);
   var body = new T.Mesh(new T.BoxGeometry(0.56,0.62,0.34), new T.MeshBasicMaterial({color:new T.Color(shirt)}));
   body.position.y = 0.86; g.add(body);
-  var legL = new T.Mesh(new T.BoxGeometry(0.2,0.55,0.24), new T.MeshBasicMaterial({color:new T.Color(PAL.dark)}));
+  var legMat = new T.MeshBasicMaterial({color:new T.Color(PAL.dark)});
+  var legL = new T.Mesh(new T.BoxGeometry(0.2,0.55,0.24), legMat);
   var legR = legL.clone();
   legL.position.set(-0.14, 0.275, 0); legR.position.set(0.14, 0.275, 0);
   g.add(legL); g.add(legR);
-  return {group:g, head:head, legL:legL, legR:legR};
+  return {group:g, head:head, body:body, legL:legL, legR:legR};
 }
-function nameTag(text, col){
+function nameTag(text){
   var c=document.createElement("canvas"); c.width=128; c.height=24;
   var g=c.getContext("2d");
   g.fillStyle="rgba(32,32,32,0.75)"; g.fillRect(0,0,128,24);
-  g.fillStyle=col||"#ffffff"; g.font="bold 13px monospace"; g.textAlign="center";
+  g.fillStyle="#ffffff"; g.font="bold 13px monospace"; g.textAlign="center";
   g.fillText(text, 64, 17);
   var t=new T.CanvasTexture(c); t.magFilter=T.NearestFilter;
   var sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true}));
@@ -278,38 +280,69 @@ function nameTag(text, col){
 // ---------- state ----------
 var scene, camera, renderer, canvas;
 var player, playerPos = new T.Vector3(0, 0, 5.2), playerYaw = Math.PI;
-var receptionist, roamer, roamerT = 0;
+var receptionist, roamer, roamerT = 0, roamerPrev = {x:-6, z:2};
 var keys = {}, joy = {x:0, y:0, id:null};
-var camMode = "high", camYaw = Math.PI, zoom = 1;   // camYaw: 0 = camera at +z looking -z (behind player facing -z)
-var interactTarget = null, activityDone = false;
+var camMode = "high", camYaw = 0, zoom = 1;   // camYaw 0 = camera behind player (+z), looking toward the rooms (-z)
+var interactables = [
+  {id:"ecg", x:-4.5, z:-6.2, range:1.7, label:"ECG machine", replayLabel:"ECG machine — replay"},
+  {id:"xray", x:4.5, z:-6.2, range:1.7, label:"X-ray viewer", replayLabel:"X-ray viewer — look"}
+];
+var activityDone = false;
 var fpsOn = false, mapOn = false, frames=0, fpsT=0, fpsVal=0;
 var LOW_W = 480, LOW_H = 270;
 var SAVE_KEY = "littleDoctors.nesDemo.v1";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadDemoSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"); }catch(e){ return {}; } }
 function saveDemoSave(s){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }catch(e){} }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- input ----------
+function bindBtn(b, fn){ b.addEventListener("pointerup", function(e){ e.preventDefault(); fn(); }); }  // L1: pointerup so taps after gestures register
+function overlayOpen(){ return el.overlay.style.display==="flex"; }
 function bindInput(){
   window.addEventListener("keydown", function(e){
+    if(overlayOpen()){                                   // H6: input isolated while a card is open
+      if(e.code==="Escape") hideCard();
+      e.preventDefault();
+      return;
+    }
     keys[e.code]=true;
     if(e.code==="KeyC") toggleCam();
+    if(e.code==="KeyQ") camYaw += 0.12;                  // M4: advertised rotate keys
+    if(e.code==="KeyE") camYaw -= 0.12;
+    if(e.code==="Equal"||e.code==="NumpadAdd") zoom=clamp(zoom*0.92,0.55,1.7);   // M4: +/- zoom keys
+    if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
     if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
     if(e.code==="KeyF"){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }
-    if(e.code==="KeyE"||e.code==="Space"){ tryInteract(); }
+    if((e.code==="Space"||e.code==="Enter") && nearTarget()) tryInteract();       // use
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0) e.preventDefault();
   });
   window.addEventListener("keyup", function(e){ keys[e.code]=false; });
-  // drag rotate + pinch zoom on the 3D canvas
-  var dragId=null, lastX=0, pinchD=0;
+  // drag rotate (single pointer) + pinch zoom (two pointers) on the 3D canvas
+  var pts = {};
   canvas.addEventListener("pointerdown", function(e){
-    if(interactTarget && nearTarget()){ tryInteract(); return; }
-    dragId=e.pointerId; lastX=e.clientX; canvas.setPointerCapture(e.pointerId);
+    pts[e.pointerId] = {x:e.clientX, y:e.clientY};
+    canvas.setPointerCapture(e.pointerId);
+    if(Object.keys(pts).length===1 && nearTarget() && !overlayOpen()) tryInteract();  // tap to use
   });
   canvas.addEventListener("pointermove", function(e){
-    if(e.pointerId===dragId){ camYaw -= (e.clientX-lastX)*0.012; lastX=e.clientX; }
+    if(!pts[e.pointerId]) return;
+    var ids = Object.keys(pts);
+    if(ids.length===2){                                  // M4: pinch zoom instead of rotating
+      var a=pts[ids[0]], b=pts[ids[1]];
+      var d0=Math.hypot(a.x-b.x, a.y-b.y);
+      pts[e.pointerId]={x:e.clientX,y:e.clientY};
+      var d1=Math.hypot(pts[ids[0]].x-pts[ids[1]].x, pts[ids[0]].y-pts[ids[1]].y);
+      if(d0>0) zoom=clamp(zoom*d1/d0, 0.55, 1.7);
+    } else {
+      camYaw -= (e.clientX - pts[e.pointerId].x)*0.012;
+      pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    }
   });
-  canvas.addEventListener("pointerup", function(e){ if(e.pointerId===dragId) dragId=null; });
+  function pEnd(e){ delete pts[e.pointerId]; }
+  canvas.addEventListener("pointerup", pEnd);
+  canvas.addEventListener("pointercancel", pEnd);
   canvas.addEventListener("wheel", function(e){ e.preventDefault(); zoom=clamp(zoom*(e.deltaY>0?1.1:0.9), 0.55, 1.7); }, {passive:false});
   // joystick
   var joyEl=el.joy, stick=el.stick;
@@ -318,27 +351,26 @@ function bindInput(){
     var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width/2;
     var d=Math.hypot(dx,dy)||1, k=Math.min(1, d/max);
     joy.x=(dx/d)*k; joy.y=(dy/d)*k;
-    stick.style.left=(50+ (dx/d)*k*38)+"%"; stick.style.top=(50+(dy/d)*k*38)+"%";
+    stick.style.left=(50+(dx/d)*k*38)+"%"; stick.style.top=(50+(dy/d)*k*38)+"%";
   }
   joyEl.addEventListener("pointerdown", function(e){ joy.id=e.pointerId; joyEl.setPointerCapture(e.pointerId); joyMove(e); });
   joyEl.addEventListener("pointermove", function(e){ if(e.pointerId===joy.id) joyMove(e); });
   function joyEnd(e){ if(e.pointerId===joy.id){ joy.id=null; joy.x=joy.y=0; stick.style.left="50%"; stick.style.top="50%"; } }
   joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
   // HUD buttons
-  el.bCam.onclick=function(){ toggleCam(); };
-  el.bRotL.onclick=function(){ camYaw += 0.35; };
-  el.bRotR.onclick=function(){ camYaw -= 0.35; };
-  el.bZoomIn.onclick=function(){ zoom=clamp(zoom*0.88,0.55,1.7); };
-  el.bZoomOut.onclick=function(){ zoom=clamp(zoom*1.14,0.55,1.7); };
-  el.bMap.onclick=function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; };
-  el.bFps.onclick=function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; };
+  bindBtn(el.bCam, function(){ toggleCam(); });
+  bindBtn(el.bRotL, function(){ camYaw += 0.35; });
+  bindBtn(el.bRotR, function(){ camYaw -= 0.35; });
+  bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); });
+  bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); });
+  bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; });
+  bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; });
 }
 function toggleCam(){
   camMode = camMode==="high" ? "close" : "high";
   el.bCam.textContent = "CAM: " + (camMode==="high"?"HIGH":"CLOSE");
   el.bCam.classList.toggle("on", camMode==="close");
 }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- collision / camera occlusion ----------
 function blocked(x, z, r){
@@ -352,12 +384,12 @@ function tryMove(dx, dz){
   if(!blocked(playerPos.x, playerPos.z+dz, r)) playerPos.z+=dz;
 }
 function camClamp(from, to){
-  // walk from the head toward the desired camera spot; stop before the first wall
   var steps=10;
   for(var i=1;i<=steps;i++){
     var t=i/steps, x=from.x+(to.x-from.x)*t, y=from.y+(to.y-from.y)*t, z=from.z+(to.z-from.z)*t;
     for(var j=0;j<walls.length;j++){ var w=walls[j];
-      if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h) return {x:from.x+(to.x-from.x)*(i-1)/steps, y:Math.max(0.6, from.y+(to.y-from.y)*(i-1)/steps), z:from.z+(to.z-from.z)*(i-1)/steps};
+      if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h)
+        return {x:from.x+(to.x-from.x)*(i-1)/steps, y:Math.max(0.7, from.y+(to.y-from.y)*(i-1)/steps), z:from.z+(to.z-from.z)*(i-1)/steps};
     }
   }
   return to;
@@ -367,55 +399,62 @@ function camClamp(from, to){
 var clockT = 0, lastT = 0;
 function update(dt){
   clockT += dt;
-  // movement (camera-relative), keyboard + joystick
-  var ix = (keys.KeyD?1:0)-(keys.KeyA?1:0)+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+joy.x;
-  var iz = (keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y;
-  var len=Math.hypot(ix,iz);
-  if(len>0.01){
-    if(len>1){ ix/=len; iz/=len; }
-    // camera forward on the ground plane
-    var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);
-    var rx=-fz, rz=fx;
-    var sp=3.2*dt;
-    tryMove((fx*-iz + rx*ix)*sp, (fz*-iz + rz*ix)*sp);
-    playerYaw = Math.atan2(-(fx*-iz+rx*ix), -(fz*-iz+rz*ix));
-    walkAnim(clockT);
-  } else idleAnim();
-  player.group.position.copy(playerPos);
+  if(!overlayOpen()){
+    var ix = (keys.KeyD?1:0)-(keys.KeyA?1:0)+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+joy.x;
+    var iz = (keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y;
+    var len=Math.hypot(ix,iz);
+    if(len>0.01){
+      if(len>1){ ix/=len; iz/=len; }
+      var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);   // camera forward on the ground
+      var rx=-fz, rz=fx;
+      var mx = fx*-iz + rx*ix, mz = fz*-iz + rz*ix;
+      var sp=3.2*dt;
+      tryMove(mx*sp, mz*sp);
+      playerYaw = Math.atan2(mx, mz);                   // H4: face (+z) toward travel
+      if(!REDUCED) walkAnim(clockT);
+    } else if(!REDUCED) idleAnim();
+  }
+  player.group.position.x = playerPos.x; player.group.position.z = playerPos.z;
+  if(REDUCED) player.group.position.y = 0;
   player.group.rotation.y = playerYaw;
   // roamer patrol in the lobby
   roamerT += dt*0.5;
   var rp = patrol(roamerT);
   roamer.group.position.set(rp.x, 0, rp.z);
-  roamer.group.rotation.y = Math.atan2(-(rp.x-roamer.px), -(rp.z-roamer.pz));
-  roamer.px=rp.x; roamer.pz=rp.z;
-  if(Math.abs(roamer.px-roamer.group.position.x)>0.001 || true) walkAnimPerson(roamer, clockT);
-  // receptionist idle bob
-  receptionist.head.rotation.y = Math.sin(clockT*0.8)*0.4;
-  receptionist.group.position.y = Math.sin(clockT*2)*0.015;
-  // monitor animation at ~8 Hz
-  if(Math.floor(clockT*8) !== Math.floor((clockT-dt)*8)) drawMonitor(clockT);
-  // camera
+  roamer.group.rotation.y = Math.atan2(rp.x-roamerPrev.x, rp.z-roamerPrev.z);
+  roamerPrev = rp;
+  if(!REDUCED) walkAnimPerson(roamer, clockT);
+  // receptionist idle
+  receptionist.head.rotation.y = REDUCED ? 0 : Math.sin(clockT*0.8)*0.4;
+  // monitor animation at ~8 Hz (paused with reduced motion)
+  if(!REDUCED && Math.floor(clockT*8) !== Math.floor((clockT-dt)*8)) drawMonitor(clockT);
+  // camera: HIGH follow / CLOSE rotated, both low enough to read as rooms (M2)
   var head = new T.Vector3(playerPos.x, 1.45, playerPos.z);
-  var pitch = camMode==="high" ? 0.98 : 0.60;
-  var dist = (camMode==="high" ? 8.0 : 3.7) * zoom;
+  var pitch = camMode==="high" ? 0.66 : 0.42;
+  var dist = (camMode==="high" ? 7.2 : 3.4) * zoom;
   var want = new T.Vector3(
     playerPos.x + Math.sin(camYaw)*Math.cos(pitch)*dist,
     1.45 + Math.sin(pitch)*dist,
     playerPos.z + Math.cos(camYaw)*Math.cos(pitch)*dist
   );
   var cp = camClamp(head, want);
-  camera.position.copy(cp);
+  // H2: never let the camera collapse into the player's head — keep a minimum distance
+  var dxc=cp.x-head.x, dyc=cp.y-head.y, dzc=cp.z-head.z;
+  var dd=Math.hypot(dxc,dyc,dzc);
+  if(dd<1.2){
+    var ux = dd>0.001 ? dxc/dd : Math.sin(camYaw), uz = dd>0.001 ? dzc/dd : Math.cos(camYaw);
+    cp = {x: head.x+ux*1.2, y: Math.max(cp.y, head.y+0.9), z: head.z+uz*1.2};
+  }
+  camera.position.set(cp.x, cp.y, cp.z);
   camera.lookAt(head.x, head.y-0.15, head.z);
   // interaction prompt
-  interactTarget = nearTarget();
-  el.prompt.style.display = interactTarget ? "block" : "none";
-  if(interactTarget) el.prompt.textContent = (activityDone? "ECG machine — replay (E / tap)" : "ECG machine — press E / tap to use");
+  var tgt = nearTarget();
+  el.prompt.style.display = tgt ? "block" : "none";
+  if(tgt) el.prompt.textContent = (tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use");
   if(mapOn) drawMap();
 }
 function patrol(t){
-  // rectangular loop around the lobby: (±6, 2..8.5)
-  var pts=[[-6,2],[-6,8.5],[6,8.5],[6,2]], per=8, seg=Math.floor((t%per)/ (per/4))%4, f=((t%per)/(per/4))%1;
+  var pts=[[-6,2],[-6,8.5],[6,8.5],[6,2]], per=8, seg=Math.floor((t%per)/(per/4))%4, f=((t%per)/(per/4))%1;
   var a=pts[seg], b=pts[(seg+1)%4];
   return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f};
 }
@@ -430,99 +469,145 @@ function idleAnim(){
   player.group.position.y*=0.8;
 }
 function nearTarget(){
-  var d=Math.hypot(playerPos.x-(-4.5), playerPos.z-(-6.0));
-  return d<1.7 ? "ecg" : null;
+  for(var i=0;i<interactables.length;i++){
+    var t=interactables[i];
+    if(Math.hypot(playerPos.x-t.x, playerPos.z-t.z) < t.range) return t;
+  }
+  return null;
 }
 
-// ---------- ECG learning activity (content reused from the v1.6/v1.7 ECG teaching, kidshealth-sourced) ----------
+// ---------- activities ----------
 function tryInteract(){
-  if(!interactTarget) return;
-  openActivity();
+  var t = nearTarget();
+  if(!t || overlayOpen()) return;
+  if(t.id==="ecg") openEcg();
+  else openXray();
 }
-function openActivity(){
-  var card=el.card;
-  card.innerHTML =
+function showCard(html){
+  el.card.innerHTML = html;
+  el.overlay.setAttribute("role","dialog");          // L4: dialog semantics
+  el.overlay.setAttribute("aria-modal","true");
+  el.overlay.setAttribute("aria-label","Learning activity");
+  el.overlay.style.display="flex";
+  var f = el.card.querySelector("button, .spotdot");
+  if(f) f.focus();
+}
+function hideCard(){ el.overlay.style.display="none"; canvas.focus(); }
+
+var BODY_SVG =
+  '<svg viewBox="0 0 120 150" width="150" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
+  '<ellipse cx="60" cy="34" rx="20" ry="22" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
+  '<rect x="34" y="56" width="52" height="70" rx="14" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
+  '<rect x="8" y="60" width="24" height="14" rx="7" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
+  '<rect x="88" y="60" width="24" height="14" rx="7" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
+  '<rect x="40" y="126" width="16" height="20" fill="#585858"/><rect x="64" y="126" width="16" height="20" fill="#585858"/>' +
+  '<circle class="spotdot" data-s="0" data-ok="1" cx="14" cy="67" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Right arm sensor spot"/>' +
+  '<circle class="spotdot" data-s="1" data-ok="1" cx="106" cy="67" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left arm sensor spot"/>' +
+  '<circle class="spotdot" data-s="2" data-ok="1" cx="48" cy="140" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left leg sensor spot"/>' +
+  '<circle class="spotdot" data-s="3" data-ok="0" cx="60" cy="90" r="9" fill="#fff" stroke="#a02000" stroke-width="3" stroke-dasharray="4 3" style="cursor:pointer" tabindex="0" role="button" aria-label="Chest spot (not a sensor spot)"/>' +
+  '</svg>';
+
+function openEcg(){
+  showCard(
     '<h2>ECG machine</h2>' +
-    '<p><b>Step 1 — stick on the sensors.</b> Tap the 3 spots (right arm, left arm, left leg):</p>' +
-    '<p>' + [0,1,2].map(function(i){ return '<span class="spot" data-s="'+i+'" role="button" tabindex="0" aria-label="sensor spot '+(i+1)+'">?</span>'; }).join(" ") + '</p>' +
+    '<p><b>Step 1 — stick on the sensors.</b> Tap the 3 real sensor spots (right arm, left arm, left leg):</p>' +
+    '<p style="text-align:center">' + BODY_SVG + '</p>' +
     '<p id="a1note" style="color:#585858">The stickers feel the heart\'s tiny electrical signals — no shocks!</p>' +
     '<button class="btn stepbtn" id="aNext" disabled>Next: record the trace &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack">Back to the hospital</button>' +
-    '<p style="font-size:11px;color:#585858">Practice simulation. Source: kidshealth.org/en/kids/heart.html (as in the game\'s heart visits).</p>';
-  el.overlay.style.display="flex";
-  var spots=card.querySelectorAll(".spot"), left=3;
-  spots.forEach(function(sp){
-    function place(){ if(sp.classList.contains("done")) return; sp.classList.add("done"); sp.textContent="✓"; left--; if(left===0){ card.querySelector("#a1note").textContent="All 3 stickers on!"; card.querySelector("#aNext").disabled=false; } }
-    sp.addEventListener("click", place);
-    sp.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); place(); } });
+    '<button class="btn stepbtn" id="aBack">Back to the hospital (Esc)</button>' +
+    '<p style="font-size:11px;color:#585858">Practice simulation. Source: kidshealth.org/en/kids/heart.html (as in the game\'s heart visits).</p>'
+  );
+  var left=3;
+  el.card.querySelectorAll(".spotdot").forEach(function(sp){
+    function place(){
+      if(sp.dataset.done) return;
+      if(sp.dataset.ok!=="1"){ el.card.querySelector("#a1note").textContent="That spot isn't used for ECG — try the arms or the leg."; return; }
+      sp.dataset.done="1"; sp.setAttribute("fill","#00d800"); sp.setAttribute("stroke","#007800");
+      left--; if(left===0){ el.card.querySelector("#a1note").textContent="All 3 sensors on!"; el.card.querySelector("#aNext").disabled=false; }
+    }
+    sp.addEventListener("pointerup", function(e){ e.preventDefault(); place(); });
   });
-  card.querySelector("#aBack").onclick=function(){ el.overlay.style.display="none"; };
-  card.querySelector("#aNext").onclick=function(){ step2(card); };
+  el.card.querySelector("#aBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  el.card.querySelector("#aNext").addEventListener("pointerup", function(e){ e.preventDefault(); if(!e.currentTarget.disabled) step2(); });
 }
-function step2(card){
-  card.innerHTML =
+function step2(){
+  showCard(
     '<h2>ECG machine</h2>' +
-    '<p><b>Step 2 — record the trace.</b> Watch one heartbeat:</p>' +
-    '<canvas id="ecgcv" width="384" height="110"></canvas>' +
+    '<p><b>Step 2 — record the trace.</b> Watch one heartbeat (P, QRS, T):</p>' +
+    '<canvas id="ecgcv" width="384" height="110" style="width:100%"></canvas>' +
     '<p id="a2note" style="color:#585858"></p>' +
     '<button class="btn stepbtn" id="aNext2" disabled>Next: what is the tall spike? &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack2">Back to the hospital</button>';
-  card.querySelector("#aBack2").onclick=function(){ el.overlay.style.display="none"; };
-  var cv=card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=performance.now();
-  var labels=[["P",0.10],["QRS",0.22],["T",0.42]];
-  function frame(now){
-    var t=(now-t0)/1000;
+    '<button class="btn stepbtn" id="aBack2">Back to the hospital (Esc)</button>'
+  );
+  el.card.querySelector("#aBack2").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  var cv=el.card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=performance.now();
+  var labels=[["P",0.10],["QRS",0.21],["T",0.44]];
+  function drawBeat(head){
     g.fillStyle="#000"; g.fillRect(0,0,384,110);
     g.strokeStyle="#00d800"; g.lineWidth=3; g.beginPath();
-    var head=(t*1.4)%1.3;
     for(var x=0;x<384;x++){
-      var ph=(x/384*1.3+ (1.3-head))%1.3;
-      var y=60;
-      if(ph<0.10) y=60-10*Math.sin(ph/0.10*Math.PI);
-      else if(ph<0.20) y=60+34*Math.sin((ph-0.10)/0.10*Math.PI);
-      else if(ph<0.38) y=60-8*Math.sin((ph-0.20)/0.18*Math.PI);
-      else if(ph<0.55) y=60+16*Math.sin((ph-0.38)/0.17*Math.PI);
-      if(x/384 < head+0.001 || ph<head) g.lineTo(x,y); else g.moveTo(x,y);
+      var ph=x/384*1.4;
+      if(ph>head){ g.moveTo(x,60); continue; }
+      g.lineTo(x, ecgY(ph/1.4));                     // H5: correct P/QRS(up)/T waveform
     }
     g.stroke();
     g.fillStyle="#00d800"; g.font="bold 13px monospace";
-    labels.forEach(function(L){ if(head>L[1]) g.fillText(L[0], 30+L[1]*384/1.3, 20); });
-    g.fillText("♥ 75 bpm", 300, 20);
-    if(t<3.2) requestAnimationFrame(frame);
-    else { card.querySelector("#a2note").textContent="Trace recorded — that was one heartbeat!"; card.querySelector("#aNext2").disabled=false; }
+    labels.forEach(function(L){ if(head>L[1]) g.fillText(L[0], 20+L[1]*(384/1.4), 14); });
+    g.fillText("♥ 75 bpm", 300, 100);
+  }
+  function frame(now){
+    var t=(now-t0)/1000;
+    drawBeat(REDUCED ? 1.4 : (t*1.1)%1.4);
+    if(t<3.2 && !REDUCED) requestAnimationFrame(frame);
+    else { drawBeat(1.4); el.card.querySelector("#a2note").textContent="Trace recorded — that was one heartbeat!"; el.card.querySelector("#aNext2").disabled=false; }
   }
   requestAnimationFrame(frame);
-  card.querySelector("#aNext2").onclick=function(){ step3(card); };
+  el.card.querySelector("#aNext2").addEventListener("pointerup", function(e){ e.preventDefault(); if(!e.currentTarget.disabled) step3(); });
 }
-function step3(card){
-  card.innerHTML =
+function step3(){
+  showCard(
     '<h2>ECG machine</h2>' +
-    '<p><b>Step 3 — the tall spike (QRS) means:</b></p>' +
-    '<button class="btn stepbtn" data-ok="1">The big bottom chambers (ventricles) squeezing hard</button>' +
+    '<p><b>Step 3 — the tall spike (QRS) is:</b></p>' +
+    '<button class="btn stepbtn" data-ok="1">The electrical signal that makes the big bottom chambers (ventricles) squeeze</button>' +
     '<button class="btn stepbtn" data-ok="0">The heart taking a rest</button>' +
     '<p id="a3note" style="color:#585858"></p>' +
     '<button class="btn stepbtn" id="aDone" disabled>Finish &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack3">Back to the hospital</button>';
-  card.querySelector("#aBack3").onclick=function(){ el.overlay.style.display="none"; };
-  var btns=card.querySelectorAll("[data-ok]");
-  btns.forEach(function(b){
-    b.onclick=function(){
+    '<button class="btn stepbtn" id="aBack3">Back to the hospital (Esc)</button>'
+  );
+  el.card.querySelector("#aBack3").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
+  el.card.querySelectorAll("[data-ok]").forEach(function(b){
+    b.addEventListener("pointerup", function(e){
+      e.preventDefault();
       var ok=b.getAttribute("data-ok")==="1";
-      card.querySelector("#a3note").textContent = ok ? "Correct! The QRS spike is the ventricles squeezing." : "Not quite — the spike is the ventricles squeezing; resting is the flat bit.";
-      card.querySelector("#a3note").style.color = ok ? "#007800" : "#a02000";
-      if(ok) card.querySelector("#aDone").disabled=false;
-    };
+      var n=el.card.querySelector("#a3note");
+      n.textContent = ok ? "Correct! The QRS spike is the signal that makes the ventricles squeeze." : "Not quite — the spike is the ventricles squeezing; a rest is the flat bit between beats.";
+      n.style.color = ok ? "#007800" : "#a02000";
+      if(ok) el.card.querySelector("#aDone").disabled=false;
+    });
   });
-  card.querySelector("#aDone").onclick=function(){
+  el.card.querySelector("#aDone").addEventListener("pointerup", function(e){
+    e.preventDefault();
+    if(e.currentTarget.disabled) return;
     activityDone=true;
     var s=loadDemoSave(); s.ecg=true; saveDemoSave(s);
-    card.innerHTML =
+    showCard(
       '<h2>ECG done! ♥</h2>' +
-      '<p>You placed the stickers, recorded a heartbeat, and read the QRS spike.</p>' +
-      '<p style="color:#585858">Your player is exactly where you left them in the hospital.</p>' +
-      '<button class="btn stepbtn" id="aClose">Back to the hospital &#9654;</button>';
-    card.querySelector("#aClose").onclick=function(){ el.overlay.style.display="none"; };
-  };
+      '<p>You placed the sensors, recorded a heartbeat, and read the QRS spike.</p>' +
+      '<p style="color:#585858">You are exactly where you left off in the hospital.</p>' +
+      '<button class="btn stepbtn" id="aClose">Back to the hospital &#9654;</button>'
+    );
+    el.card.querySelector("#aClose").addEventListener("pointerup", function(ev){ ev.preventDefault(); hideCard(); });
+  });
+}
+function openXray(){   // M6: Orthopedics gets a real (if small) interaction
+  showCard(
+    '<h2>X-ray viewer</h2>' +
+    '<p>This light box shows X-ray pictures — bones look white, soft parts dark.</p>' +
+    '<p>In the full game you help the radiographer take Milo\'s arm X-ray: lead shield on first, then rest the arm gently and take the picture.</p>' +
+    '<p style="font-size:11px;color:#585858">Source: kidshealth.org/en/kids/bones.html (as in the game\'s orthopedics visits).</p>' +
+    '<button class="btn stepbtn" id="xBack">Back to the hospital &#9654;</button>'
+  );
+  el.card.querySelector("#xBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
 }
 
 // ---------- minimap ----------
@@ -531,62 +616,68 @@ function drawMap(){
   g.fillStyle="#202020"; g.fillRect(0,0,120,120);
   function rect(R,c){ g.fillStyle=c; g.fillRect((R.x1+8)*7.5, (R.z1+8)*6.7, (R.x2-R.x1)*7.5, (R.z2-R.z1)*6.7); }
   rect(LOBBY,"#3a3a3a"); rect(ROOM_L,"#5a2020"); rect(ROOM_R,"#5a4a20");
-  g.fillStyle=PAL.teal; g.fillRect(4.6*7.5, 8*6.7-1, 3, 2); // desk
-  g.fillStyle="#f8f8f8";
-  g.fillRect((-4.5+8)*7.5-2, (0+8)*6.7-2, 4, 4);
-  // player arrow
+  g.fillStyle=PAL.teal; g.fillRect((4.6+8)*7.5-2, (8.2+8)*6.7-2, 4, 4);
+  g.fillStyle=PAL.red; g.fillRect((-4.5+8)*7.5-2, (-6.6+8)*6.7-2, 4, 4);
+  g.fillStyle=PAL.yellow; g.fillRect((4.5+8)*7.5-2, (-6.6+8)*6.7-2, 4, 4);
   var px=(playerPos.x+8)*7.5, py=(playerPos.z+8)*6.7;
-  g.save(); g.translate(px,py); g.rotate(-playerYaw+Math.PI);
+  g.save(); g.translate(px,py); g.rotate(playerYaw);
   g.fillStyle=PAL.yellow; g.beginPath(); g.moveTo(0,-5); g.lineTo(4,4); g.lineTo(-4,4); g.closePath(); g.fill();
   g.restore();
-  // roamer + receptionist dots
   g.fillStyle=PAL.lblue; g.fillRect((roamer.group.position.x+8)*7.5-2, (roamer.group.position.z+8)*6.7-2, 4, 4);
-  g.fillStyle=PAL.green; g.fillRect((4.6+8)*7.5-2, (8.2+8)*6.7-2, 4, 4);
+  g.fillStyle=PAL.green; g.fillRect((4.6+8)*7.5-2, (7.6+8)*6.7-2, 4, 4);
 }
 
 // ---------- boot ----------
 var el = {};
 function $(id){ return document.getElementById(id); }
+function fitBuffer(){
+  // H1 fix (option 2): keep render height 270, widen the buffer to the screen's aspect ratio
+  var w = window.innerWidth || 480, h = window.innerHeight || 270;
+  LOW_W = clamp(Math.round(LOW_H * (w/h)), 240, 960);
+  renderer.setSize(LOW_W, LOW_H, false);
+  camera.aspect = LOW_W / LOW_H;
+  camera.updateProjectionMatrix();
+}
 function boot(){
   ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint"].forEach(function(id){ el[id]=$(id); });
   canvas = el.view;
+  canvas.tabIndex = 0;
   flatMat = new T.MeshBasicMaterial({vertexColors:true});
   renderer = new T.WebGLRenderer({canvas:canvas, antialias:false, powerPreference:"low-power"});
-  renderer.setSize(LOW_W, LOW_H, false);           // low-res buffer; CSS upscales it pixelated
   scene = new T.Scene();
   scene.background = new T.Color(PAL.sky);
   camera = new T.PerspectiveCamera(60, LOW_W/LOW_H, 0.1, 60);
+  fitBuffer();
+  window.addEventListener("resize", fitBuffer);
   buildShell();
   buildEquipment();
   buildMonitor();
-  // people
   receptionist = buildPerson(PAL.scrub2, PAL.skin2, "#181818");
   receptionist.group.position.set(4.6, 0, 7.6);
-  var tag1 = nameTag("Nurse Kofi · Reception", "#ffffff"); tag1.position.set(4.6, 2.1, 7.6); scene.add(tag1);
+  var tag1 = nameTag("Nurse Kofi · Reception"); tag1.position.set(4.6, 2.15, 7.6); scene.add(tag1);
   scene.add(receptionist.group);
-  roamer = buildPerson(PAL.blue, PAL.skin, PAL.hair); roamer.px=-6; roamer.pz=2;
-  var tag2 = nameTag("Dr. Ada", "#ffffff"); tag2.position.set(0, 2.1, 2); scene.add(tag2);
-  roamer.group.add(tag2); tag2.position.set(0, 0.75, 0);
+  roamer = buildPerson(PAL.blue, PAL.skin, PAL.hair);
+  roamer.group.position.set(-6, 0, 2);
+  var tag2 = nameTag("Dr. Ada"); roamer.group.add(tag2); tag2.position.set(0, 0.85, 0);
   scene.add(roamer.group);
-  // player (shirt chosen on start screen)
   var saved = loadDemoSave();
   activityDone = !!saved.ecg;
   var shirt = saved.shirt || PAL.blue;
   player = buildPerson(shirt, PAL.skin, PAL.hair);
   scene.add(player.group);
-  // start overlay: shirt swatches
   [PAL.blue, PAL.teal, PAL.red, PAL.green].forEach(function(c){
-    var s=document.createElement("span"); s.className="swatch"+(c===shirt?" sel":""); s.style.background=c; s.dataset.c=c;
-    s.onclick=function(){ el.swatches.querySelectorAll(".swatch").forEach(function(x){x.classList.remove("sel");}); s.classList.add("sel"); shirt=c; };
+    var s=document.createElement("span"); s.className="swatch"+(c===shirt?" sel":""); s.style.background=c;
+    s.setAttribute("role","button"); s.setAttribute("aria-label","scrubs colour"); s.tabIndex=0;
+    s.addEventListener("pointerup", function(e){ e.preventDefault(); el.swatches.querySelectorAll(".swatch").forEach(function(x){x.classList.remove("sel");}); s.classList.add("sel"); shirt=c; });
     el.swatches.appendChild(s);
   });
-  el.bStart.onclick=function(){
+  bindBtn(el.bStart, function(){
     var s=loadDemoSave(); s.shirt=shirt; saveDemoSave(s);
-    player.group.children[1].material = new T.MeshBasicMaterial({color:new T.Color(shirt)});
+    player.body.material = new T.MeshBasicMaterial({color:new T.Color(shirt)});
     el.start.style.display="none";
-  };
+    canvas.focus();
+  });
   bindInput();
-  window.addEventListener("resize", function(){ /* canvas is CSS-scaled; buffer stays 480x270 */ });
   requestAnimationFrame(loop);
 }
 function loop(t){
@@ -598,16 +689,16 @@ function loop(t){
   frames++; fpsT+=dt;
   if(fpsT>=0.5){ fpsVal=Math.round(frames/fpsT); frames=0; fpsT=0; if(fpsOn) el.fps.textContent=fpsVal+" fps"; }
 }
-// test hooks for automated checks (Claude/Playwright)
+// test hooks for automated checks (Claude/Playwright) — names kept stable per NESv4 addition 3
 window.__NES_DEMO__ = {
   pos:function(){ return {x:playerPos.x, z:playerPos.z, yaw:playerYaw}; },
   cam:function(){ return {mode:camMode, yaw:camYaw, zoom:zoom}; },
   setCam:function(mode, yaw, z){ camMode=mode; if(typeof yaw==="number") camYaw=yaw; if(typeof z==="number") zoom=z; },
-  start:function(){ if(el.start.style.display!=="none") el.bStart.onclick(); },
+  start:function(){ if(el.start.style.display!=="none") el.bStart.dispatchEvent(new PointerEvent("pointerup")); },
   interact:function(){ tryInteract(); },
-  near:function(){ return nearTarget(); },
+  near:function(){ var t=nearTarget(); return t?t.id:null; },
   activityDone:function(){ return activityDone; },
-  closeOverlay:function(){ el.overlay.style.display="none"; },
+  closeOverlay:function(){ hideCard(); },
   fps:function(){ return fpsVal; }
 };
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot); else boot();
