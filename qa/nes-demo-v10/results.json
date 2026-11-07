@@ -1,0 +1,661 @@
+{
+ "commit": "v10-final",
+ "results": [
+  {
+   "area": "H1",
+   "id": "Desktop: square pixels (same horizontal and vertical scale)",
+   "pass": true,
+   "detail": "{\"buf\":\"432x270\",\"css\":\"1280x800\",\"sx\":2.963,\"sy\":2.963}"
+  },
+  {
+   "area": "M1",
+   "id": "No NaN bounding-sphere console error on load",
+   "pass": true,
+   "detail": "0 NaN errors"
+  },
+  {
+   "area": "L3",
+   "id": "Start view faces the departments (camera yaw 0)",
+   "pass": true,
+   "detail": "{\"mode\":\"high\",\"yaw\":0,\"zoom\":1}"
+  },
+  {
+   "area": "H4",
+   "id": "Character faces the direction of travel (angle between facing and movement)",
+   "pass": true,
+   "detail": "KeyW 0°, KeyD 0°, KeyS 0°, KeyA 0°"
+  },
+  {
+   "area": "cam",
+   "id": "◀ button: 18 presses rotate ≥ 360°",
+   "pass": true,
+   "detail": "361°"
+  },
+  {
+   "area": "M4",
+   "id": "Q and E keys rotate the camera",
+   "pass": true,
+   "detail": "-0.00 → 0.12 → -0.12"
+  },
+  {
+   "area": "M4",
+   "id": "+ and − keys zoom",
+   "pass": true,
+   "detail": "1.00 → 0.92 → 1.09"
+  },
+  {
+   "area": "cam",
+   "id": "Zoom buttons and mouse wheel work",
+   "pass": true
+  },
+  {
+   "area": "cam",
+   "id": "Mouse drag rotates the camera",
+   "pass": true
+  },
+  {
+   "area": "cam",
+   "id": "CAM button switches to CLOSE and keeps the position",
+   "pass": true
+  },
+  {
+   "area": "perf",
+   "id": "desktop CAM CLOSE lobby",
+   "pass": null,
+   "detail": "{\"label\":\"desktop CAM CLOSE lobby\",\"fps\":60.3,\"callsPerFrame\":12,\"vertsPerFrame\":4974}"
+  },
+  {
+   "area": "cam",
+   "id": "C key switches back to HIGH",
+   "pass": true
+  },
+  {
+   "area": "perf",
+   "id": "desktop CAM HIGH lobby",
+   "pass": null,
+   "detail": "{\"label\":\"desktop CAM HIGH lobby\",\"fps\":60,\"callsPerFrame\":30.9,\"vertsPerFrame\":5263}"
+  },
+  {
+   "area": "staff",
+   "id": "Dr. Ada moves (minimap dot)",
+   "pass": true,
+   "detail": "[{\"x\":103,\"y\":66.5,\"n\":12},{\"x\":69,\"y\":66.5,\"n\":12}]"
+  },
+  {
+   "area": "nav",
+   "id": "Cardiology reachable (keyboard)",
+   "pass": true,
+   "detail": "{\"x\":-3.7967175110846796,\"z\":-5.0838184530086,\"yaw\":3.0547779607693815}"
+  },
+  {
+   "area": "ecg",
+   "id": "ECG prompt shown next to the machine",
+   "pass": true,
+   "detail": "ECG machine — Space/Enter or tap to use"
+  },
+  {
+   "area": "perf",
+   "id": "desktop CAM HIGH cardiology",
+   "pass": null,
+   "detail": "{\"label\":\"desktop CAM HIGH cardiology\",\"fps\":60.3,\"callsPerFrame\":12,\"vertsPerFrame\":4974}"
+  },
+  {
+   "area": "NEW-3",
+   "id": "After clicking HUD buttons with the mouse, Space next to the ECG still opens it (instead of re-pressing the focused HUD button)",
+   "pass": true,
+   "detail": "focus was on view; camera high → high; card opened: true"
+  },
+  {
+   "area": "ecg",
+   "id": "ECG activity opens (Space, or a click on the view)",
+   "pass": true
+  },
+  {
+   "area": "M5",
+   "id": "Diagram anatomy: the \"left leg\" spot is on the patient's left (viewer's right, like the left arm)",
+   "pass": true,
+   "detail": "left arm spot cx=106, left leg spot cx=72 (body centre 60; legs at x 40–56 and 64–80)"
+  },
+  {
+   "area": "L4",
+   "id": "Card has dialog semantics and focus moves into it",
+   "pass": true,
+   "detail": "Right arm sensor spot (patient's right, viewer's left)"
+  },
+  {
+   "area": "H6",
+   "id": "Arrow keys do not move the player behind the open card",
+   "pass": true,
+   "detail": "0.000 m"
+  },
+  {
+   "area": "H6",
+   "id": "Space / E / Enter do not restart or reopen the card",
+   "pass": true
+  },
+  {
+   "area": "L4",
+   "id": "Tab moves keyboard focus inside the card",
+   "pass": true,
+   "detail": "focus before Tab: Right arm sensor spot (patient's right, viewer's left), after: Left arm sensor spot"
+  },
+  {
+   "area": "L4",
+   "id": "Keyboard (Enter/Space) can place a sensor on a focused spot",
+   "pass": true,
+   "detail": "spot 0 placed by keyboard: true"
+  },
+  {
+   "area": "M5",
+   "id": "Decoy chest spot is refused with feedback",
+   "pass": true
+  },
+  {
+   "area": "M5",
+   "id": "Next disabled before all 3 sensors",
+   "pass": true
+  },
+  {
+   "area": "M5",
+   "id": "Right arm, left arm, left leg placed → Next enabled",
+   "pass": true
+  },
+  {
+   "area": "L4",
+   "id": "Keyboard Enter on the focused Next button advances",
+   "pass": true
+  },
+  {
+   "area": "ecg",
+   "id": "Step 2: Next disabled while the trace records",
+   "pass": true
+  },
+  {
+   "area": "H5",
+   "id": "ECG trace: tallest deflection points UP from the baseline (y=60)",
+   "pass": true,
+   "detail": "{\"minY\":19,\"maxY\":72,\"cols\":383}"
+  },
+  {
+   "area": "ecg",
+   "id": "Wrong answer: feedback, Finish stays disabled",
+   "pass": true
+  },
+  {
+   "area": "ecg",
+   "id": "Right answer enables Finish",
+   "pass": true
+  },
+  {
+   "area": "ecg",
+   "id": "Returns to the same spot after finishing",
+   "pass": true,
+   "detail": "{\"before\":{\"x\":-3.7967175110846796,\"z\":-5.0838184530086,\"yaw\":3.0547779607693815},\"after\":{\"x\":-3.7967175110846796,\"z\":-5.0838184530086,\"yaw\":3.0547779607693815}}"
+  },
+  {
+   "area": "saves",
+   "id": "Demo progress in its own key; main save byte-identical",
+   "pass": true,
+   "detail": "{\"shirt\":\"#00d800\",\"ecg\":true}"
+  },
+  {
+   "area": "L4",
+   "id": "Escape closes the card and focus returns to the 3D view",
+   "pass": true
+  },
+  {
+   "area": "nav",
+   "id": "Return from Cardiology",
+   "pass": true
+  },
+  {
+   "area": "nav",
+   "id": "Orthopedics reachable",
+   "pass": true,
+   "detail": "{\"x\":5.300109758848685,\"z\":-5.041472352874437,\"yaw\":3.0547779607693815}"
+  },
+  {
+   "area": "M6",
+   "id": "X-ray viewer card opens in Orthopedics",
+   "pass": true
+  },
+  {
+   "area": "nav",
+   "id": "Return from Orthopedics",
+   "pass": true
+  },
+  {
+   "area": "H2",
+   "id": "Wall test position (screenshots 16/17 analysed separately)",
+   "pass": null,
+   "detail": "{\"x\":0.02806458838388739,\"z\":0.3153803216765785,\"yaw\":3.0547779607693815}"
+  },
+  {
+   "area": "H2",
+   "id": "Corner test position",
+   "pass": null,
+   "detail": "{\"x\":-7.369900860319908,\"z\":-7.649693377405727,\"yaw\":-1.6576110196153084}"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Enter on the start screen starts the demo",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Tab reaches the scrubs swatches and Space picks one",
+   "pass": true,
+   "detail": "reached: true, green selected: true"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Tab to START SHIFT + Enter starts",
+   "pass": true,
+   "detail": "focus reached START: true, started: true, focus now: view"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Q/E rotate after a keyboard start",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: walked into Cardiology to the ECG",
+   "pass": true,
+   "detail": "{\"x\":-4.586560000000002,\"z\":-5.1465599999999965,\"yaw\":3.141592653589793}"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Space opens the ECG card",
+   "pass": true,
+   "detail": "focus in card: Right arm sensor spot (patient's right, viewer's left)"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Tab + Enter/Space place the 3 sensors",
+   "pass": true,
+   "detail": "spot0:true, spot1:true, spot2:true"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Tab to \"Next\" + Enter goes to step 2",
+   "pass": true,
+   "detail": "focus reached Next: true, card now: Step 2"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: step 2 → step 3 with Enter (exactly one step)",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: wrong answer refused, right answer (Space) enables Finish",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: ECG completed and closed with keys only",
+   "pass": true
+  },
+  {
+   "area": "H6",
+   "id": "Keyboard run: player did not move while the card was open",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Space opens the X-ray card",
+   "pass": true,
+   "detail": "focus in card: xBack"
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Enter on the X-ray card's \"Back to the hospital\" closes it",
+   "pass": true
+  },
+  {
+   "area": "NEW-1",
+   "id": "Keyboard: Escape closes the X-ray card",
+   "pass": true
+  },
+  {
+   "area": "L4",
+   "id": "Viewport allows browser zoom",
+   "pass": true,
+   "detail": "width=device-width, initial-scale=1, viewport-fit=cover"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L1-lobby-backwall",
+   "pass": null,
+   "detail": "{\"x\":0,\"z\":0.29}"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L2-cardio-doorway",
+   "pass": null,
+   "detail": "{\"x\":-4.62,\"z\":-0.04}"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L3-cardio-corner",
+   "pass": null,
+   "detail": "{\"x\":-7.68,\"z\":-5.1}"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L4-cardio-inner-wall",
+   "pass": null,
+   "detail": "{\"x\":-1.2,\"z\":-2.19}"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L5-lobby-front-corner",
+   "pass": null,
+   "detail": "{\"x\":-7.72,\"z\":8.51}"
+  },
+  {
+   "area": "H2",
+   "id": "sweep place L6-ortho-corner",
+   "pass": null,
+   "detail": "{\"x\":7.71,\"z\":-7.65}"
+  },
+  {
+   "area": "L4",
+   "id": "Reduced motion: walking still works",
+   "pass": true
+  },
+  {
+   "area": "H1",
+   "id": "phone-portrait: square pixels",
+   "pass": true,
+   "detail": "{\"buf\":\"125x270\",\"css\":\"390x844\",\"sx\":3.12,\"sy\":3.126}"
+  },
+  {
+   "area": "touch",
+   "id": "phone-portrait: joystick moves the character",
+   "pass": true,
+   "detail": "{\"from\":{\"x\":0,\"z\":5.2,\"yaw\":3.141592653589793},\"to\":{\"x\":0,\"z\":3.086984126984125,\"yaw\":3.141592653589793}}"
+  },
+  {
+   "area": "L1",
+   "id": "phone-portrait: CAM tap right after a joystick move registers",
+   "pass": true
+  },
+  {
+   "area": "touch",
+   "id": "phone-portrait: one-finger drag rotates",
+   "pass": true
+  },
+  {
+   "area": "L1",
+   "id": "phone-portrait: CAM tap right after a drag registers",
+   "pass": true
+  },
+  {
+   "area": "M4",
+   "id": "phone-portrait: two-finger pinch zooms (and does not rotate)",
+   "pass": true,
+   "detail": "zoom 1.00→1.70, yaw change 0.00"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait: HUD buttons ≥ 44×44",
+   "pass": true,
+   "detail": "min 44 px tall"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait: minimap clear of the buttons",
+   "pass": true,
+   "detail": "{\"map\":{\"x\":258,\"y\":6,\"w\":126,\"h\":126,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":246,\"h\":94,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait: hint text clear of the buttons and joystick",
+   "pass": true,
+   "detail": "{\"hint\":{\"x\":8,\"y\":658,\"w\":242,\"h\":44,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":246,\"h\":94,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait: nothing off screen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "area": "perf",
+   "id": "phone-portrait CAM HIGH",
+   "pass": null,
+   "detail": "{\"label\":\"phone-portrait CAM HIGH\",\"fps\":60,\"callsPerFrame\":13,\"vertsPerFrame\":4991}"
+  },
+  {
+   "area": "perf",
+   "id": "phone-portrait CAM CLOSE",
+   "pass": null,
+   "detail": "{\"label\":\"phone-portrait CAM CLOSE\",\"fps\":60,\"callsPerFrame\":11.6,\"vertsPerFrame\":4977}"
+  },
+  {
+   "area": "H1",
+   "id": "phone-portrait-360: square pixels",
+   "pass": true,
+   "detail": "{\"buf\":\"125x270\",\"css\":\"360x780\",\"sx\":2.88,\"sy\":2.889}"
+  },
+  {
+   "area": "touch",
+   "id": "phone-portrait-360: joystick moves the character",
+   "pass": true,
+   "detail": "{\"from\":{\"x\":0,\"z\":5.2,\"yaw\":3.141592653589793},\"to\":{\"x\":0,\"z\":2.9448431746031716,\"yaw\":3.141592653589793}}"
+  },
+  {
+   "area": "L1",
+   "id": "phone-portrait-360: CAM tap right after a joystick move registers",
+   "pass": true
+  },
+  {
+   "area": "touch",
+   "id": "phone-portrait-360: one-finger drag rotates",
+   "pass": true
+  },
+  {
+   "area": "L1",
+   "id": "phone-portrait-360: CAM tap right after a drag registers",
+   "pass": true
+  },
+  {
+   "area": "M4",
+   "id": "phone-portrait-360: two-finger pinch zooms (and does not rotate)",
+   "pass": true,
+   "detail": "zoom 1.00→1.70, yaw change 0.00"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait-360: HUD buttons ≥ 44×44",
+   "pass": true,
+   "detail": "min 44 px tall"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait-360: minimap clear of the buttons",
+   "pass": true,
+   "detail": "{\"map\":{\"x\":228,\"y\":6,\"w\":126,\"h\":126,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":216,\"h\":94,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait-360: hint text clear of the buttons and joystick",
+   "pass": true,
+   "detail": "{\"hint\":{\"x\":8,\"y\":594,\"w\":223,\"h\":44,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":216,\"h\":94,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-portrait-360: nothing off screen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "area": "perf",
+   "id": "phone-portrait-360 CAM HIGH",
+   "pass": null,
+   "detail": "{\"label\":\"phone-portrait-360 CAM HIGH\",\"fps\":60,\"callsPerFrame\":11.5,\"vertsPerFrame\":4973}"
+  },
+  {
+   "area": "perf",
+   "id": "phone-portrait-360 CAM CLOSE",
+   "pass": null,
+   "detail": "{\"label\":\"phone-portrait-360 CAM CLOSE\",\"fps\":60,\"callsPerFrame\":11.7,\"vertsPerFrame\":4978}"
+  },
+  {
+   "area": "H1",
+   "id": "phone-landscape: square pixels",
+   "pass": true,
+   "detail": "{\"buf\":\"584x270\",\"css\":\"844x390\",\"sx\":1.445,\"sy\":1.444}"
+  },
+  {
+   "area": "touch",
+   "id": "phone-landscape: joystick moves the character",
+   "pass": true,
+   "detail": "{\"from\":{\"x\":0,\"z\":5.2,\"yaw\":3.141592653589793},\"to\":{\"x\":0,\"z\":2.9449650793650775,\"yaw\":3.141592653589793}}"
+  },
+  {
+   "area": "L1",
+   "id": "phone-landscape: CAM tap right after a joystick move registers",
+   "pass": true
+  },
+  {
+   "area": "touch",
+   "id": "phone-landscape: one-finger drag rotates",
+   "pass": true
+  },
+  {
+   "area": "L1",
+   "id": "phone-landscape: CAM tap right after a drag registers",
+   "pass": true
+  },
+  {
+   "area": "M4",
+   "id": "phone-landscape: two-finger pinch zooms (and does not rotate)",
+   "pass": true,
+   "detail": "zoom 1.00→1.70, yaw change 0.00"
+  },
+  {
+   "area": "M3",
+   "id": "phone-landscape: HUD buttons ≥ 44×44",
+   "pass": true,
+   "detail": "min 44 px tall"
+  },
+  {
+   "area": "M3",
+   "id": "phone-landscape: minimap clear of the buttons",
+   "pass": true,
+   "detail": "{\"map\":{\"x\":712,\"y\":6,\"w\":126,\"h\":126,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":434,\"h\":44,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-landscape: hint text clear of the buttons and joystick",
+   "pass": true,
+   "detail": "{\"hint\":{\"x\":211,\"y\":54,\"w\":422,\"h\":36,\"shown\":true},\"topbar\":{\"x\":6,\"y\":6,\"w\":434,\"h\":44,\"shown\":true}}"
+  },
+  {
+   "area": "M3",
+   "id": "phone-landscape: nothing off screen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "area": "perf",
+   "id": "phone-landscape CAM HIGH",
+   "pass": null,
+   "detail": "{\"label\":\"phone-landscape CAM HIGH\",\"fps\":60,\"callsPerFrame\":31.9,\"vertsPerFrame\":5270}"
+  },
+  {
+   "area": "perf",
+   "id": "phone-landscape CAM CLOSE",
+   "pass": null,
+   "detail": "{\"label\":\"phone-landscape CAM CLOSE\",\"fps\":60,\"callsPerFrame\":31,\"vertsPerFrame\":5268}"
+  },
+  {
+   "area": "M3",
+   "id": "Phone portrait: the use-prompt next to the ECG does not cover the hint text",
+   "pass": true,
+   "detail": "{\"overlap\":false,\"hint\":[8,658,242,44],\"prompt\":[98,567,195,73],\"shown\":true}"
+  },
+  {
+   "area": "touch",
+   "id": "Phone: tapping the view next to the ECG opens it",
+   "pass": true
+  },
+  {
+   "area": "M3",
+   "id": "Phone: ECG sensor spots ≥ 44 px",
+   "pass": true,
+   "detail": "spot sizes 52, 52, 52, 52 px"
+  },
+  {
+   "area": "touch",
+   "id": "Phone: tapping the 3 spots enables Next",
+   "pass": true
+  },
+  {
+   "area": "console",
+   "id": "No CSP violations or page errors in any run",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "perf": [
+  {
+   "label": "desktop CAM CLOSE lobby",
+   "fps": 60.3,
+   "callsPerFrame": 12,
+   "vertsPerFrame": 4974
+  },
+  {
+   "label": "desktop CAM HIGH lobby",
+   "fps": 60,
+   "callsPerFrame": 30.9,
+   "vertsPerFrame": 5263
+  },
+  {
+   "label": "desktop CAM HIGH cardiology",
+   "fps": 60.3,
+   "callsPerFrame": 12,
+   "vertsPerFrame": 4974
+  },
+  {
+   "label": "phone-portrait CAM HIGH",
+   "fps": 60,
+   "callsPerFrame": 13,
+   "vertsPerFrame": 4991
+  },
+  {
+   "label": "phone-portrait CAM CLOSE",
+   "fps": 60,
+   "callsPerFrame": 11.6,
+   "vertsPerFrame": 4977
+  },
+  {
+   "label": "phone-portrait-360 CAM HIGH",
+   "fps": 60,
+   "callsPerFrame": 11.5,
+   "vertsPerFrame": 4973
+  },
+  {
+   "label": "phone-portrait-360 CAM CLOSE",
+   "fps": 60,
+   "callsPerFrame": 11.7,
+   "vertsPerFrame": 4978
+  },
+  {
+   "label": "phone-landscape CAM HIGH",
+   "fps": 60,
+   "callsPerFrame": 31.9,
+   "vertsPerFrame": 5270
+  },
+  {
+   "label": "phone-landscape CAM CLOSE",
+   "fps": 60,
+   "callsPerFrame": 31,
+   "vertsPerFrame": 5268
+  }
+ ],
+ "errors": []
+}
