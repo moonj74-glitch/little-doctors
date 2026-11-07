@@ -854,7 +854,7 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
     <div class="card modecard" id="modeCard">
       <div class="moderow">
         <button class="btn secondary" id="btn-walk" type="button">🚶 Walk the hospital in 3D</button>
-        <span class="modehint">Walk through all 12 rooms, the Skills Lab and the play corner. The map below always works too.</span>
+        <span class="modehint">Walk through all 12 rooms, the Skills Lab, Imaging, the engineering workshop and the play corner, and use the machines. The map below always works too.</span>
       </div>
       <p class="modehint" id="walkUnavailable" tabindex="-1" hidden>The 3D hospital can't open on this device. Every room and patient is on the map below.</p>
       <div class="moderow">
@@ -956,6 +956,7 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
           <p><b>Go to</b> lists every place and person as buttons, and can take you to a waiting patient.</p>
           <p><b>🧭 Little map</b> (or the M key): tap a room on it to go there. Green rooms are all done.</p>
           <p><b>🏅 Badge wall</b> in Reception shows every room badge you've earned.</p>
+          <p><b>🔧 Machines:</b> walk up to a machine with a blue name tag and press E to use it. Engineer Priya's workshop is at the far end.</p>
         </div>
         <div class="walkcard walkpanel" id="walkPanel" hidden></div>
         <div class="walkspacer"></div>
@@ -7400,7 +7401,7 @@ var World = (function(){
 
   // ----- layout: 7 doorways on each side of one corridor -----
   var SLOT_Z = function(i){ return -5 - 8 * i; };
-  var END_Z = SLOT_Z(6) - 4;
+  var END_Z = SLOT_Z(7) - 4;
   var LAYOUT = [
     {key: "lab", side: -1, slot: 0}, {key: "ortho", side: 1, slot: 0},
     {key: "ent", side: -1, slot: 1}, {key: "derm", side: 1, slot: 1},
@@ -7408,11 +7409,13 @@ var World = (function(){
     {key: "resp", side: -1, slot: 3}, {key: "optic", side: 1, slot: 3},
     {key: "kidney", side: -1, slot: 4}, {key: "neuro", side: 1, slot: 4},
     {key: "endo", side: -1, slot: 5}, {key: "immune", side: 1, slot: 5},
-    {key: "play", side: -1, slot: 6}, {key: "dental", side: 1, slot: 6}
+    {key: "play", side: -1, slot: 6}, {key: "dental", side: 1, slot: 6},
+    {key: "imaging", side: -1, slot: 7}, {key: "workshop", side: 1, slot: 7}
   ];
   var THEME = {
     lab: "#ffc24b", play: "#ff8fab", ortho: "#f6a6a6", derm: "#ffd98a", ent: "#c9b6f2", cardio: "#ff9f9f", gastro: "#b8e2c8",
-    optic: "#a7d8f0", resp: "#9fd3f0", neuro: "#f5b8cf", kidney: "#8fd0e8", immune: "#9fdccf", endo: "#d9c2f0", dental: "#bfe3e0"
+    optic: "#a7d8f0", resp: "#9fd3f0", neuro: "#f5b8cf", kidney: "#8fd0e8", immune: "#9fdccf", endo: "#d9c2f0", dental: "#bfe3e0",
+    imaging: "#b7c7f0", workshop: "#f2c48f"
   };
   var BEDS = {resp: 1, cardio: 1, gastro: 1, kidney: 1, immune: 1};
   var ROOMS = [], roomByKey = {}, roomAtSlot = {};
@@ -7423,13 +7426,16 @@ var World = (function(){
   function roomName(key){
     if(key === "lab") return "Skills Lab";
     if(key === "play") return "Play corner";
+    if(key === "imaging") return "Imaging (MRI)";
+    if(key === "workshop") return "Engineering workshop";
     return SPECIALTIES[key].name;
   }
-  function roomIcon(key){ return key === "lab" ? "🧪" : key === "play" ? "🧸" : SPECIALTIES[key].icon; }
+  function roomIcon(key){ return key === "lab" ? "🧪" : key === "play" ? "🧸" : key === "imaging" ? "🧲" : key === "workshop" ? "🔧" : SPECIALTIES[key].icon; }
+  function roomOrder(key){ return key === "lab" ? -2 : key === "imaging" ? 50 : key === "workshop" ? 51 : key === "play" ? 52 : Object.keys(SPECIALTIES).indexOf(key); }
   function setupRooms(){
     ROOMS = []; roomByKey = {}; roomAtSlot = {};
     LAYOUT.forEach(function(L){
-      if(L.key !== "lab" && L.key !== "play" && !(SPECIALTIES[L.key] && roomCases(L.key).length)) return;
+      if(L.key !== "lab" && L.key !== "play" && L.key !== "imaging" && L.key !== "workshop" && !(SPECIALTIES[L.key] && roomCases(L.key).length)) return;
       var r = {key: L.key, side: L.side, slot: L.slot, zc: SLOT_Z(L.slot)};
       r.p = function(d, l){ return {x: r.side * (2 + d), z: r.zc + l}; };
       r.inward = r.side > 0 ? -Math.PI / 2 : Math.PI / 2;       // yaw looking into the room
@@ -7750,7 +7756,7 @@ var World = (function(){
     }
   };
   var POSTER = {ortho: "bone", derm: "sun", ent: "ear", cardio: "heart", gastro: "plate", optic: "chart", resp: "lungs", neuro: "brain",
-    kidney: "drop", immune: "bubbles", endo: "ruler", dental: "tooth", lab: "skills", play: "rainbow"};
+    kidney: "drop", immune: "bubbles", endo: "ruler", dental: "tooth", lab: "skills", play: "rainbow", imaging: "brain", workshop: "skills"};
 
   // ----- people: a body mesh and a head mesh (the head can turn), from the same colours as the 2D drawings -----
   var SCRUBS = {Radiographer: "#5fb8e0", Physiotherapist: "#7ed3a1", Audiologist: "#c9b6f2", "Lab scientist": "#f4f4f4", Surgeon: "#9fdccf",
@@ -7854,6 +7860,8 @@ var World = (function(){
     var w = Math.abs(x2 - x1) || t, d = Math.abs(z2 - z1) || t, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
     m.box(w, H, d, color, cx, H / 2, cz);
     m.box(w + 0.02, 0.12, d + 0.02, "#c9d6d1", cx, 0.06, cz);                // skirting board
+    m.box(w + 0.025, 0.74, d + 0.025, mix(color, "#8fa9a2", 0.2), cx, 0.49, cz);    // v1.7: wipe-clean lower wall
+    m.box(w + 0.06, 0.06, d + 0.06, "#ffffff", cx, 0.88, cz);                  // bumper rail
     solid(cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2);
     var occ = new T.Mesh(new T.BoxGeometry(w, H, d), hiddenMat);              // invisible copy for tap picking
     occ.position.set(cx, H / 2, cz);
@@ -7921,6 +7929,291 @@ var World = (function(){
   }
 
   // ----- the hospital -----
+  // ----- v1.7 (Claude build): hospital equipment you can use, and shared animated screens -----
+  // Models are built in local coordinates (front faces +z, origin on the floor) and baked into the room's merged mesh,
+  // so a machine costs no extra draw calls. Screens use one small canvas texture that animates only while you walk.
+  var screenCanvas = null, screenTex = null, screenMat = null, screens = null, glowMat = null, glow = null, screenT = 0;
+  var GLOW_ON = "#ffffff";
+  function setupScreens(){
+    screenCanvas = document.createElement("canvas");
+    screenCanvas.width = 512; screenCanvas.height = 256;
+    screenTex = new T.CanvasTexture(screenCanvas);
+    screenTex.colorSpace = T.SRGBColorSpace;
+    screenMat = new T.MeshBasicMaterial({map: screenTex, vertexColors: true});
+    screens = new Mesher(); screens.uv = true;
+    glowMat = new T.MeshBasicMaterial({vertexColors: true});
+    glow = new Mesher();
+    paintScreens(0);
+  }
+  // Left half: a vital-signs display (trace scrolls); right half: a grey scan picture.
+  function paintScreens(t){
+    var g = screenCanvas.getContext("2d");
+    g.fillStyle = "#061014"; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = "#39e07a"; g.lineWidth = 5; g.beginPath();
+    var off = (t * 90) % 128;
+    for(var x = -128; x < 256; x += 128){
+      var b = x - off, y = 90;
+      g.moveTo(b, y); g.lineTo(b + 40, y); g.lineTo(b + 48, y - 10); g.lineTo(b + 54, y); g.lineTo(b + 62, y); g.lineTo(b + 68, y - 62); g.lineTo(b + 74, y + 22); g.lineTo(b + 80, y);
+      g.lineTo(b + 96, y); g.quadraticCurveTo(b + 104, y - 18, b + 112, y); g.lineTo(b + 128, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#3cc8f0"; g.lineWidth = 4; g.beginPath();
+    for(var px = 0; px <= 170; px += 4){ var yy = 168 - Math.max(0, Math.sin((px + off * 1.33) / 128 * Math.PI * 2)) * 26; if(px) g.lineTo(px, yy); else g.moveTo(px, yy); }
+    g.stroke();
+    g.font = "bold 58px sans-serif"; g.fillStyle = "#39e07a"; g.fillText("82", 178, 110);
+    g.fillStyle = "#3cc8f0"; g.fillText("98", 178, 190);
+    g.font = "bold 26px sans-serif"; g.fillStyle = "#ffd166"; g.fillText("RR 18", 12, 236); g.fillStyle = "#ff8f8f"; g.fillText("105/65", 120, 236);
+    if(t) return;
+    // the scan half is painted once
+    g.fillStyle = "#020202"; g.fillRect(256, 0, 256, 256);
+    g.save(); g.beginPath(); g.moveTo(370, 10); g.lineTo(398, 10); g.lineTo(500, 220); g.quadraticCurveTo(384, 270, 268, 220); g.closePath(); g.clip();
+    var seed = 3; for(var i = 0; i < 2600; i++){ seed = (seed * 16807) % 2147483647; var sx = 256 + (seed % 256); seed = (seed * 16807) % 2147483647; var sy = seed % 256; var v = 50 + (seed % 90); g.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; g.fillRect(sx, sy, 3, 2); }
+    g.fillStyle = "#050505"; g.beginPath(); g.ellipse(390, 140, 44, 26, 0.2, 0, 7); g.fill();
+    g.restore();
+  }
+  function tickScreens(dt){
+    if(!screenTex || reduced()) return;
+    screenT += dt;
+    if(screenT - (screenTex.__last || 0) < 0.08) return;
+    screenTex.__last = screenT;
+    paintScreens(screenT);
+    screenTex.needsUpdate = true;
+  }
+  // Bakes a local model into world meshers: m (vertex colours), glow (lit panels) and screens (textured).
+  function bake(m, x, z, ry, build){
+    var L = new Mesher(), G = new Mesher(), S = new Mesher();
+    S.uv = true;
+    build(L, G, S);
+    var mat = new T.Matrix4().compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry || 0, 0)), new T.Vector3(1, 1, 1));
+    L.parts.forEach(function(g){ g.applyMatrix4(mat); m.parts.push(g); });
+    G.parts.forEach(function(g){ g.applyMatrix4(mat); glow.parts.push(g); });
+    S.parts.forEach(function(g){ g.applyMatrix4(mat); screens.parts.push(g); });
+  }
+  function screenPanel(S, w, h, x, y, z, half){ S.panel(w, h, GLOW_ON, x, y, z, 0, half ? 0.5 : 0, 0, half ? 1 : 0.5, 1); }
+  function wheels(L, w, d){ [-1, 1].forEach(function(a){ [-1, 1].forEach(function(b){ L.ball(0.035, "#4d5a60", a * w / 2, 0.035, b * d / 2); }); }); }
+  var GREY = "#e9eef0", STEEL = "#b9c6cc", DARK = "#3b4a52";
+  var MACHINE_MODELS = {
+    monitor: function(L, G, S){
+      L.cyl(0.26, 0.26, 0.03, DARK, 0, 0.06, 0); wheels(L, 0.4, 0.4);
+      L.cyl(0.025, 0.025, 1.25, STEEL, 0, 0.68, 0);
+      L.box(0.52, 0.38, 0.12, GREY, 0, 1.38, 0); L.box(0.56, 0.06, 0.1, "#1fa38a", 0, 1.6, 0);
+      screenPanel(S, 0.44, 0.3, 0, 1.38, 0.061);
+      L.box(0.16, 0.12, 0.08, "#2e4f7a", 0.22, 1.05, 0.04); L.cyl(0.006, 0.006, 0.5, DARK, 0.2, 0.8, 0.06);
+      L.box(0.5, 0.45, 0.5, "#9fdccf", 0.62, 0.23, -0.05); L.box(0.5, 0.5, 0.08, "#9fdccf", 0.62, 0.65, -0.26);    // triage chair
+    },
+    pulseox: function(L, G, S){
+      L.box(0.6, 0.72, 0.45, GREY, 0, 0.38, 0); wheels(L, 0.5, 0.36); L.box(0.62, 0.04, 0.47, "#9fd3f0", 0, 0.76, 0);
+      L.box(0.22, 0.16, 0.12, "#4a6fa5", -0.1, 0.86, 0); screenPanel(S, 0.17, 0.1, -0.1, 0.87, 0.061);
+      L.cyl(0.006, 0.006, 0.3, DARK, 0.06, 0.8, 0.05, 0, Math.PI / 2); L.box(0.06, 0.04, 0.05, "#4a6fa5", 0.22, 0.8, 0.05);
+      G.box(0.015, 0.015, 0.015, "#ff3b3b", 0.22, 0.79, 0.08);
+      L.cyl(0.05, 0.05, 0.6, STEEL, 0.2, 0.3, -0.12);                                                         // oxygen cylinder
+      L.cyl(0.05, 0.05, 0.05, "#f4f4f4", 0.2, 0.62, -0.12);
+    },
+    ecg: function(L, G, S){
+      L.box(0.55, 0.08, 0.42, GREY, 0, 0.12, 0); wheels(L, 0.48, 0.36); L.cyl(0.03, 0.03, 0.7, STEEL, 0, 0.5, 0);
+      L.box(0.58, 0.12, 0.44, GREY, 0, 0.9, 0); L.box(0.5, 0.04, 0.3, "#c9d6d1", 0, 0.97, 0.02);
+      L.box(0.34, 0.24, 0.04, DARK, 0, 1.12, -0.12); screenPanel(S, 0.3, 0.2, 0, 1.12, -0.095);
+      L.cyl(0.04, 0.04, 0.4, "#ffffff", 0, 1.0, 0.16, 0, Math.PI / 2);                                       // paper roll
+      L.box(0.3, 0.005, 0.2, "#fff5f5", 0, 1.0, 0.3, 0);
+      ["#ffffff", "#2b2b2b", "#e85f41", "#7ed3a1", "#ffd166"].forEach(function(c, i){ L.cyl(0.007, 0.007, 0.5, c, -0.25 + i * 0.03, 0.72, 0.18, 0.4, 0); });
+    },
+    xray: function(L, G, S){
+      L.box(1.3, 0.08, 0.62, "#f4f8fa", 0.1, 0.78, 0.05); L.box(1.0, 0.7, 0.4, "#c3d4cd", 0.1, 0.38, 0.05);
+      L.box(0.5, 0.03, 0.4, "#5fb8e0", 0.25, 0.84, 0.05);                                                        // detector tray
+      L.box(0.14, 2.1, 0.14, "#e9eef0", -0.62, 1.05, -0.2); L.box(0.9, 0.1, 0.12, "#e9eef0", -0.2, 1.95, -0.2);
+      L.box(0.36, 0.26, 0.3, "#f6f8f9", 0.2, 1.8, -0.05); L.box(0.24, 0.12, 0.22, "#c9d6d1", 0.2, 1.62, -0.05);
+      G.box(0.18, 0.005, 0.16, "#fff6b0", 0.2, 1.555, -0.05);                                                    // light-field window
+      L.box(0.02, 0.6, 0.02, "#ffd166", 0.2, 1.25, -0.05);
+      G.box(0.08, 0.04, 0.01, "#ff5a5a", -0.62, 2.0, -0.12);                                                      // "X-ray on" lamp
+    },
+    ultrasound: function(L, G, S){
+      L.box(0.55, 0.1, 0.5, DARK, 0, 0.1, 0); wheels(L, 0.48, 0.42); L.box(0.2, 0.7, 0.2, GREY, 0, 0.5, -0.05);
+      L.add(new T.BoxGeometry(0.6, 0.06, 0.4), GREY, 0, 0.9, 0.05, -0.25, 0, 0);
+      for(var i = 0; i < 4; i++) L.box(0.06, 0.02, 0.04, "#4a6fa5", -0.15 + i * 0.1, 0.94, 0.1);
+      L.box(0.06, 0.4, 0.06, STEEL, 0, 1.12, -0.12); L.box(0.56, 0.38, 0.05, DARK, 0, 1.42, -0.1);
+      screenPanel(S, 0.5, 0.33, 0, 1.42, -0.074, true);
+      [-0.24, 0.24].forEach(function(x){ L.cyl(0.03, 0.02, 0.12, "#f4f4f4", x, 0.98, 0.18); });
+      L.cyl(0.035, 0.035, 0.16, "#5fb8e0", 0.32, 0.98, 0.05);                                                  // gel
+      L.add(new T.TorusGeometry(0.12, 0.008, 5, 14), DARK, -0.32, 0.8, 0.1, 0, Math.PI / 2, 0);
+    },
+    microscope: function(L, G, S){
+      L.box(1.1, 0.06, 0.62, "#f6efe3", 0, 0.9, 0); L.box(1.06, 0.86, 0.58, "#cfe3dc", 0, 0.43, 0);
+      L.box(0.22, 0.04, 0.2, DARK, 0, 0.95, 0); L.box(0.06, 0.3, 0.06, DARK, 0, 1.1, -0.06);
+      L.add(new T.BoxGeometry(0.06, 0.06, 0.24), DARK, 0, 1.28, 0.0, -0.5, 0, 0); L.box(0.16, 0.02, 0.14, "#9fb3bb", 0, 1.05, 0.04);
+      [-0.02, 0.02].forEach(function(x){ L.cyl(0.015, 0.015, 0.12, "#2b2b2b", x, 1.35, 0.09, -0.6, 0); });
+      L.cyl(0.03, 0.025, 0.08, "#9fb3bb", 0, 1.16, 0.06); G.cyl(0.02, 0.02, 0.01, "#fff6b0", 0, 0.98, 0.04);
+      L.box(0.2, 0.06, 0.1, "#ffffff", 0.32, 0.96, 0.08); L.box(0.24, 0.02, 0.08, "#a7d8f0", -0.32, 0.94, 0.1);
+      L.cyl(0.04, 0.04, 0.12, "#7ed3a1", 0.42, 0.99, -0.15);
+    },
+    centrifuge: function(L, G, S){
+      L.box(1.1, 0.06, 0.62, "#f6efe3", 0, 0.9, 0); L.box(1.06, 0.86, 0.58, "#cfe3dc", 0, 0.43, 0);
+      L.cyl(0.2, 0.22, 0.2, GREY, -0.15, 1.03, 0); L.ball(0.19, "#cfe3ec", -0.15, 1.12, 0, 1, 0.35, 1);
+      L.box(0.12, 0.05, 0.02, DARK, -0.15, 0.98, 0.21); G.box(0.05, 0.02, 0.005, "#39e07a", -0.15, 0.98, 0.222);
+      L.box(0.3, 0.06, 0.12, "#ffffff", 0.3, 0.96, 0.05);
+      ["#c0282e", "#c0282e", "#7d4fb0", "#ffd166", "#9fd3f0"].forEach(function(c, i){ L.cyl(0.012, 0.012, 0.12, c, 0.2 + i * 0.05, 1.02, 0.05); });
+    },
+    phoropter: function(L, G, S){
+      L.box(0.6, 0.45, 0.6, "#4a6fa5", 0, 0.25, 0.35); L.box(0.6, 0.6, 0.1, "#4a6fa5", 0, 0.7, 0.62);      // exam chair
+      L.cyl(0.04, 0.05, 1.3, STEEL, -0.45, 0.65, -0.1); L.box(0.6, 0.06, 0.06, STEEL, -0.2, 1.28, -0.1);
+      L.box(0.5, 0.2, 0.1, "#2b2b2b", 0.05, 1.18, 0.0);
+      [-0.1, 0.1].forEach(function(x){ L.cyl(0.07, 0.07, 0.03, "#9fb3bb", 0.05 + x, 1.18, 0.05, Math.PI / 2); G.cyl(0.035, 0.035, 0.005, "#cfe3ff", 0.05 + x, 1.18, 0.068, Math.PI / 2); });
+    },
+    aed: function(L, G, S){
+      L.box(1.2, 0.04, 0.7, "#5fb8e0", 0, 0.02, 0.05);                                                         // floor mat
+      L.box(0.7, 0.18, 0.42, "#e6c9a8", 0.05, 0.13, 0.05); L.ball(0.12, "#e6c9a8", -0.38, 0.15, 0.05); L.box(0.08, 0.08, 0.1, "#e6c9a8", -0.29, 0.14, 0.05);       // training dummy
+      L.box(0.3, 0.24, 0.12, "#2f9e5a", 0.45, 0.13, 0.32); G.box(0.12, 0.06, 0.005, "#c8f5d6", 0.45, 0.18, 0.383);
+      L.box(0.12, 0.005, 0.08, "#ffffff", -0.12, 0.225, -0.02); L.box(0.08, 0.005, 0.12, "#ffffff", 0.18, 0.225, 0.14);
+      L.box(0.4, 0.5, 0.18, "#2f9e5a", 0.3, 1.3, -0.33); G.box(0.22, 0.14, 0.005, "#ffffff", 0.3, 1.38, -0.238);    // wall cabinet
+    }
+  };
+  var TAG_Y = {monitor: 1.95, pulseox: 1.4, ecg: 1.6, xray: 2.4, ultrasound: 1.95, microscope: 1.75, centrifuge: 1.55, phoropter: 1.7, aed: 1.95};
+  // One usable machine in the walk: the model, a name tag, and a "Use" target that opens its screen.
+  function machineStation(m, id, x, z, ry, area, ring, stand, tagY){
+    var mc = machineById(id);
+    if(!mc) return;
+    bake(m, x, z, ry, MACHINE_MODELS[id]);
+    var t = tag(function(){ return [mc.icon + " " + mc.name, machineDone(id) ? "✓ explored · try again" : "try it!"]; },
+      function(){ return machineDone(id) ? "#1fa38a" : "#5fb8e0"; }, x, tagY || TAG_Y[id] || 1.8, z, 1.0, 0.3);
+    var nm = mc.name.replace(/ \(.*\)$/, "");
+    if(/^[A-Z][a-z]/.test(nm)) nm = nm.charAt(0).toLowerCase() + nm.slice(1);
+    t.home = area;
+    hitBox(0.9, 1.6, 0.9, x, 0.8, z, thing({id: "machine:" + id, kind: "machine", label: "the " + nm, verb: "Use", icon: mc.icon, area: area,
+      at: {x: x + (ring.x - x) * 0.45, z: z + (ring.z - z) * 0.45}, ringAt: ring, range: 2.7, stand: {x: stand.x, z: stand.z, yaw: yawTo(stand, {x: x, z: z})},
+      action: function(){ openMachine(id); }}));
+  }
+  // Machines that stand by the wall in a ward room (between the door and the first patient).
+  function roomMachine(r, m){
+    MACHINES.forEach(function(mc){
+      if(mc.room !== r.key || !MACHINE_MODELS[mc.id]) return;
+      var c = r.p(3.0, -3.35);
+      machineStation(m, mc.id, c.x, c.z, 0, r.key, r.p(3.0, -2.4), r.p(3.0, -0.8));
+      solid(c.x - 0.5, c.z - 0.42, c.x + 0.5, c.z + 0.42);
+      shadow(c.x, c.z, 0.55);
+    });
+  }
+  // Imaging: a full-size MRI scanner, a control desk behind a window, and a radiographer.
+  function buildImaging(r, m){
+    var P = r.p, s = r.side, c = P(6.4, 0);
+    bake(m, c.x, c.z, r.faceOut, function(L, G, S){
+      L.box(2.4, 2.3, 1.5, "#f6f8f9", 0, 1.15, 0);
+      L.add(new T.CylinderGeometry(1.0, 1.0, 1.52, 40, 1, true), "#e1e8eb", 0, 1.05, 0, Math.PI / 2, 0, 0);
+      L.add(new T.TorusGeometry(1.0, 0.07, 8, 40), "#cfdbe1", 0, 1.05, 0.76);
+      L.add(new T.CircleGeometry(0.62, 32), "#ffffff", 0, 1.05, 0.77);
+      L.add(new T.TorusGeometry(0.62, 0.05, 8, 40), "#5fb8e0", 0, 1.05, 0.78);
+      G.add(new T.CircleGeometry(0.58, 32), "#eaf7ff", 0, 1.05, 0.765);
+      L.box(0.7, 0.12, 2.6, "#4a6fa5", 0, 0.82, 1.5); L.box(0.5, 0.7, 1.6, "#d9e2e6", 0, 0.38, 1.9);
+      L.box(0.5, 0.08, 0.3, "#ffffff", 0, 0.92, 2.6);
+      L.box(0.8, 0.14, 0.04, "#1fa38a", 0, 1.9, 0.77);
+    });
+    solid(c.x - 1.3, c.z - 1.3, c.x + 1.3, c.z + 1.3);
+    var tb = P(4.4, 0); solid(tb.x - 0.95, tb.z - 0.38, tb.x + 0.95, tb.z + 0.38);
+    shadow(c.x, c.z, 1.4);
+    var warn = atlasCell(512, 200, card(["⚠️ Strong magnet", "Always on · metal check first"], {size: 52, border: "#e85f41"}));
+    var wp = P(5.2, 3.88); showCell(warn, 1.5, 0.59, wp.x, 1.8, wp.z, Math.PI);
+    var d = P(1.4, -3.1);
+    m.box(1.2, 0.8, 0.6, "#cfe3dc", d.x, 0.4, d.z); m.box(1.3, 0.05, 0.7, "#f6efe3", d.x, 0.82, d.z);
+    bake(m, d.x, d.z - 0.15, 0, function(L, G, S){ L.box(0.5, 0.32, 0.04, DARK, -0.28, 1.05, 0); S.panel(0.44, 0.26, GLOW_ON, -0.28, 1.05, 0.021, 0, 0.5, 0, 1, 1); L.box(0.5, 0.32, 0.04, DARK, 0.28, 1.05, 0); S.panel(0.44, 0.26, GLOW_ON, 0.28, 1.05, 0.021, 0, 0, 0, 0.5, 1); });
+    solid(d.x - 0.65, d.z - 0.35, d.x + 0.65, d.z + 0.35);
+    var mcx = P(5.35, 0), stand = P(2.4, 0.6);
+    var mc = machineById("mri");
+    var t = tag(function(){ return [mc.icon + " " + mc.name, machineDone("mri") ? "✓ explored · try again" : "try it!"]; }, function(){ return machineDone("mri") ? "#1fa38a" : "#5fb8e0"; }, mcx.x, 2.6, mcx.z, 1.15, 0.34);
+    t.home = r.key;
+    hitBox(2.6, 2.4, 2.6, c.x, 1.2, c.z, thing({id: "machine:mri", kind: "machine", label: "the MRI scanner", verb: "Use", icon: mc.icon, area: r.key,
+      at: P(3.6, 0), ringAt: P(3.0, 0), range: 3.4, stand: {x: stand.x, z: stand.z, yaw: yawTo(stand, c)},
+      action: function(){ openMachine("mri"); }}));
+    var look = STAFF_LOOKS[2], sp = P(2.2, -2.0);
+    var rad = addPerson({skin: look.skin, hair: look.hair, hairStyle: look.hairStyle, shirt: "#5fb8e0", shorts: "#5fb8e0"}, {staff: true, scale: 1.3, happy: true, badge: THEME.imaging}, sp.x, 0, sp.z, r.faceOut);
+    rad.area = r.key;
+    solid(sp.x - 0.3, sp.z - 0.3, sp.x + 0.3, sp.z + 0.3);
+    tag(["MRI radiographer Noor"], THEME.imaging, sp.x, 2.4, sp.z, 1.4, 0.3).home = r.key;
+    var st2 = P(3.4, -0.6);
+    hitBox(0.8, 2.4, 0.8, sp.x, 1.2, sp.z, thing({id: "staff:imaging", kind: "person", label: "MRI radiographer Noor", verb: "Talk to", icon: "💬", area: r.key,
+      at: sp, ringAt: P(2.8, -1.4), range: 3.0, stand: {x: st2.x, z: st2.z, yaw: yawTo(st2, sp)},
+      action: function(){ say("MRI radiographer Noor: Hi! I'm a radiographer who specialises in MRI. Before every scan I check each person for metal, because the magnet is always on. Then I set up the scan from the desk and talk to the patient through a speaker. Want to try the scanner?"); }}));
+  }
+  // Biomedical engineering workshop: an engineer, a test bench, shelves of equipment, and the Career Passport board.
+  function buildWorkshop(r, m){
+    var P = r.p, s = r.side;
+    var b = P(7.6, -2.4);
+    bake(m, b.x, b.z, r.faceOut, function(L, G, S){
+      L.box(2.0, 0.08, 0.8, "#c98e5f", 0, 0.92, 0); L.box(1.9, 0.86, 0.06, "#9fb3bb", 0, 0.45, -0.34);
+      [-0.9, 0.9].forEach(function(x){ L.box(0.06, 0.88, 0.7, "#9fb3bb", x, 0.44, 0); });
+      L.box(0.5, 0.36, 0.3, GREY, -0.5, 1.14, -0.05); screenPanel(S, 0.4, 0.26, -0.5, 1.15, 0.101);
+      L.box(0.34, 0.2, 0.26, "#ffd166", 0.15, 1.06, 0.0); G.box(0.06, 0.04, 0.005, "#39e07a", 0.1, 1.08, 0.131);
+      L.cyl(0.006, 0.006, 0.5, "#e85f41", 0.4, 0.97, 0.15, 0, Math.PI / 2); L.cyl(0.006, 0.006, 0.5, "#2b2b2b", 0.4, 0.97, 0.18, 0, Math.PI / 2);
+      L.box(0.18, 0.04, 0.06, "#e85f41", 0.75, 0.98, 0.2); L.box(0.03, 0.03, 0.18, "#4d5a60", 0.75, 0.98, 0.05);
+      L.box(1.9, 1.0, 0.04, "#e3ecef", 0, 1.7, -0.38);
+      ["#4d5a60", "#e85f41", "#ffd166", "#5fb8e0", "#7ed3a1"].forEach(function(c, i){ L.box(0.04, 0.24, 0.02, c, -0.7 + i * 0.12, 1.75, -0.35); });
+    });
+    var bb = P(7.6, -2.4); solid(bb.x - 0.5, bb.z - 1.05, bb.x + 0.5, bb.z + 1.05);
+    var sh = P(8.5, 2.2);
+    bake(m, sh.x, sh.z, r.faceOut, function(L, G, S){
+      L.box(1.8, 1.9, 0.5, "#c3d4cd", 0, 0.95, 0);
+      for(var row = 0; row < 3; row++){
+        L.box(1.7, 0.03, 0.46, "#ffffff", 0, 0.35 + row * 0.6, 0.01);
+        [-0.55, 0, 0.55].forEach(function(x, k){ var c = ["#e9eef0", "#ffd166", "#5fb8e0"][(row + k) % 3]; L.box(0.4, 0.28, 0.3, c, x, 0.52 + row * 0.6, 0.05); G.box(0.12, 0.08, 0.005, (row + k) % 2 ? "#39e07a" : "#9fd3f0", x, 0.55 + row * 0.6, 0.201); });
+      }
+    });
+    solid(sh.x - 0.3, sh.z - 0.95, sh.x + 0.3, sh.z + 0.95);
+    var tested = atlasCell(512, 200, card(["✅ Tested & safe", "Every machine, every year"], {size: 54, border: "#1fa38a"}));
+    var tw = P(5.2, 3.88); showCell(tested, 1.5, 0.59, tw.x, 1.8, tw.z, Math.PI);
+    var pboard = atlasCell(512, 300, card(function(){
+      var keys = Object.keys(CAREERS), got = keys.filter(function(k){ var st = careerStamps(k); return st.machine || st.visit; }).length;
+      return ["🛂 Career Passport", got + " of " + keys.length + " careers · " + machinesDoneCount() + " of " + MACHINES.length + " machines"];
+    }, {size: 60, border: "#e8a829"}));
+    dynamicCells.push(pboard);
+    var pb = P(8.88, 0);
+    showCell(pboard, 2.0, 1.17, pb.x, 1.6, pb.z, r.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+    var pstand = P(6.6, 0);
+    hitBox(0.3, 1.2, 2.0, pb.x, 1.6, pb.z, thing({id: "passport", kind: "passport", label: "my Career Passport", verb: "Open", icon: "🛂", area: r.key,
+      at: P(8.4, 0), ringAt: P(7.6, 0), range: 2.9, stand: {x: pstand.x, z: pstand.z, yaw: r.inward},
+      action: function(){ openPassport(); }}));
+    var look = STAFF_LOOKS[3], sp = P(5.9, -2.2);
+    var eng = addPerson({skin: look.skin, hair: look.hair, hairStyle: look.hairStyle, shirt: "#2e4f7a", shorts: "#2e4f7a"}, {staff: true, scale: 1.3, happy: true, badge: THEME.workshop}, sp.x, 0, sp.z, r.faceOut);
+    eng.area = r.key;
+    solid(sp.x - 0.3, sp.z - 0.3, sp.x + 0.3, sp.z + 0.3);
+    tag(["Engineer Priya"], THEME.workshop, sp.x, 2.4, sp.z, 1.1, 0.3).home = r.key;
+    var st2 = P(4.4, -1.0);
+    hitBox(0.8, 2.4, 0.8, sp.x, 1.2, sp.z, thing({id: "staff:workshop", kind: "person", label: "Engineer Priya", verb: "Talk to", icon: "💬", area: r.key,
+      at: sp, ringAt: P(5.0, -1.6), range: 3.2, stand: {x: st2.x, z: st2.z, yaw: yawTo(st2, sp)},
+      action: function(){
+        var left = MACHINES.length - machinesDoneCount();
+        say("Engineer Priya: Hi! I'm a biomedical engineer. Every machine in this hospital comes through my workshop to be tested, fixed and kept safe. " +
+          (left ? "There are " + left + " machines you haven't tried yet. Each one has a glowing name tag. Use them and fill your Career Passport!" : "You've tried every machine. Amazing! Check your Career Passport."));
+      }}));
+  }
+  // A proper hospital bed: wheels, rails, raised head end, a headwall with gas outlets, a bedside monitor and a drip stand.
+  function hospitalBed(m, r, l, blanket, withMonitor){
+    var P = r.p, s = r.side;
+    var c = P(7.2, l), head = P(8.25, l), foot = P(6.15, l);
+    m.box(2.0, 0.08, 0.9, STEEL, c.x, 0.32, c.z);
+    [6.25, 8.15].forEach(function(d){ [-0.38, 0.38].forEach(function(o){ var p = P(d, l + o); m.box(0.04, 0.26, 0.04, STEEL, p.x, 0.17, p.z); m.ball(0.045, "#4d5a60", p.x, 0.045, p.z); }); });
+    var mat = P(6.85, l); m.box(1.35, 0.14, 0.86, "#ffffff", mat.x, 0.43, mat.z);
+    var bl = P(6.75, l); m.box(1.25, 0.06, 0.9, blanket, bl.x, 0.52, bl.z);
+    var hb = P(7.95, l);
+    m.add(new T.BoxGeometry(0.8, 0.14, 0.86), "#ffffff", hb.x, 0.56, hb.z, 0, 0, s * 0.45);
+    var pil = P(8.05, l); m.add(new T.BoxGeometry(0.34, 0.1, 0.6), "#f4f8fa", pil.x, 0.72, pil.z, 0, 0, s * 0.45);
+    m.box(0.06, 0.8, 0.92, "#9fb3bb", head.x, 0.45, head.z); m.box(0.06, 0.45, 0.92, "#9fb3bb", foot.x, 0.3, foot.z);
+    [-0.46, 0.46].forEach(function(o){ var rp = P(7.6, l + o); m.box(0.8, 0.2, 0.025, "#dfe8ec", rp.x, 0.62, rp.z); });
+    // headwall: a long panel with oxygen and air outlets and a call light
+    var hw = P(8.86, l);
+    m.box(0.05, 0.32, 1.3, "#e6eef0", hw.x, 1.45, hw.z);
+    [[-0.35, "#ffffff"], [-0.18, "#2b2b2b"], [0.3, "#ffd166"]].forEach(function(o){ var p = P(8.83, l + o[0]); m.cyl(0.04, 0.04, 0.03, o[1], p.x, 1.45, p.z, 0, s * Math.PI / 2); });
+    var cl = P(8.83, l + 0.48); glow.box(0.02, 0.06, 0.06, "#7ed3a1", cl.x, 1.55, cl.z);
+    if(withMonitor){
+      var mp = P(8.6, l - 0.62);
+      m.box(0.12, 0.3, 0.38, GREY, mp.x, 1.95, mp.z);
+      screens.panel(0.32, 0.24, GLOW_ON, mp.x - s * 0.061, 1.95, mp.z, s > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0, 0.5, 1);
+      var arm = P(8.75, l - 0.62); m.box(0.25, 0.04, 0.04, STEEL, arm.x, 1.95, arm.z);
+    }
+    var iv = P(7.6, l + 0.75);
+    m.cyl(0.015, 0.015, 1.9, STEEL, iv.x, 0.95, iv.z); m.cyl(0.2, 0.2, 0.02, STEEL, iv.x, 0.06, iv.z, 0, 0, 20);
+    m.box(0.3, 0.02, 0.02, STEEL, iv.x, 1.88, iv.z); m.box(0.12, 0.2, 0.04, "#d7ecf7", iv.x, 1.72, iv.z);
+    m.cyl(0.004, 0.004, 0.7, "#d7ecf7", iv.x, 1.3, iv.z);
+    m.box(0.16, 0.2, 0.12, "#4a6fa5", iv.x, 1.15, iv.z); glow.box(0.005, 0.05, 0.08, "#39e07a", iv.x - s * 0.081, 1.18, iv.z);
+    solid(c.x - 1.1, c.z - 0.5, c.x + 1.1, c.z + 0.5);
+  }
+
   var roomSigns = {}, dynamicCells = [];
   function build(){
     scene = new T.Scene();
@@ -7929,11 +8222,15 @@ var World = (function(){
     hiddenMat = new T.MeshBasicMaterial({visible: false});
     colorMat = new T.MeshLambertMaterial({vertexColors: true});
     var tile = document.createElement("canvas");
-    tile.width = tile.height = 128;
+    tile.width = tile.height = 256;
     var tg = tile.getContext("2d");
-    tg.fillStyle = "#ffffff"; tg.fillRect(0, 0, 128, 128);
-    tg.fillStyle = "#e6ebe9"; tg.fillRect(0, 0, 128, 4); tg.fillRect(0, 0, 4, 128);
-    tg.fillStyle = "#f4f7f6"; tg.fillRect(64, 64, 60, 60); tg.fillRect(4, 4, 60, 60);
+    tg.fillStyle = "#ffffff"; tg.fillRect(0, 0, 256, 256);
+    for(var sp = 0, sd = 11; sp < 2200; sp++){                       // v1.7: speckled hospital sheet vinyl with faint seams
+      sd = (sd * 16807) % 2147483647; var spx = sd % 256; sd = (sd * 16807) % 2147483647; var spy = sd % 256;
+      tg.fillStyle = ["rgba(90,110,104,.16)", "rgba(255,255,255,.9)", "rgba(140,160,154,.12)"][sd % 3];
+      tg.fillRect(spx, spy, 1 + sd % 3, 1 + (sd >> 3) % 2);
+    }
+    tg.fillStyle = "rgba(160,180,174,.35)"; tg.fillRect(0, 0, 256, 2); tg.fillRect(0, 0, 2, 256);
     var tileTex = new T.CanvasTexture(tile);
     tileTex.wrapS = tileTex.wrapT = T.RepeatWrapping;
     tileTex.colorSpace = T.SRGBColorSpace;
@@ -7952,6 +8249,7 @@ var World = (function(){
     sg.fillStyle = grad; sg.fillRect(0, 0, 64, 64);
     shadowMat = new T.MeshBasicMaterial({map: new T.CanvasTexture(sh), transparent: true, depthWrite: false, vertexColors: true});
     ringMat = new T.MeshBasicMaterial({color: "#ffc24b", transparent: true, opacity: 0.9, side: T.DoubleSide});
+    setupScreens();
     add(new T.HemisphereLight("#ffffff", "#c8d8d2", 2.3));
     var sun = new T.DirectionalLight("#fff6e8", 1.0);
     sun.position.set(5, 10, 7);
@@ -7967,11 +8265,19 @@ var World = (function(){
     floors.floor(-8, 0, 8, 10, "#f3e6cf");
     floors.floor(-2, END_Z, 2, 0, "#e7f0f2");
     common.box(0.5, 0.012, -END_Z, "#9fdccf", 0, 0.006, END_Z / 2);
-    var ceil = new T.Mesh(new T.PlaneGeometry(24, 70), new T.MeshLambertMaterial({color: "#fbfaf6"}));
+    var cc = document.createElement("canvas");
+    cc.width = cc.height = 64;
+    var cg = cc.getContext("2d");
+    cg.fillStyle = "#fbfaf6"; cg.fillRect(0, 0, 64, 64); cg.fillStyle = "#dfe3df"; cg.fillRect(0, 0, 64, 2); cg.fillRect(0, 0, 2, 64);
+    var ceilTex = new T.CanvasTexture(cc), ceilLen = 12 - END_Z;
+    ceilTex.wrapS = ceilTex.wrapT = T.RepeatWrapping;
+    ceilTex.repeat.set(24 / 0.6, ceilLen / 0.6);
+    ceilTex.colorSpace = T.SRGBColorSpace;
+    var ceil = new T.Mesh(new T.PlaneGeometry(24, ceilLen), new T.MeshLambertMaterial({map: ceilTex}));
     ceil.rotation.x = Math.PI / 2;
-    ceil.position.set(0, 3, -24);
+    ceil.position.set(0, 3, (12 + END_Z) / 2);
     add(ceil);
-    for(var lz = END_Z + 3; lz <= 8; lz += 5) common.box(1.2, 0.04, 0.5, "#ffffff", 0, 2.98, lz);
+    for(var lz = END_Z + 3; lz <= 8; lz += 5) glow.box(1.2, 0.04, 0.5, "#ffffff", 0, 2.98, lz);
 
     buildReception(common);
     buildCorridor(common);
@@ -7983,6 +8289,8 @@ var World = (function(){
     var shm = shadows.build(shadowMat);
     if(shm){ shm.renderOrder = 1; add(shm); }
     atlasPages.forEach(function(p){ var m = p.mesher.build(p.mat); if(m) add(m); });
+    add(glow.build(glowMat));
+    add(screens.build(screenMat));
 
     ring = new T.Mesh(new T.RingGeometry(0.45, 0.62, 40), ringMat);
     ring.rotation.x = -Math.PI / 2;
@@ -8036,7 +8344,7 @@ var World = (function(){
       g.fillStyle = "#e7f0f2"; g.fillRect(236, 96, 40, 224);
       ROOMS.forEach(function(r){
         g.fillStyle = THEME[r.key];
-        g.fillRect(r.side > 0 ? 278 : 150, 96 + r.slot * 32, 84, 30);
+        g.fillRect(r.side > 0 ? 278 : 150, 96 + r.slot * 28, 84, 25);
       });
       g.fillStyle = "#1f3b36";
       fitText(g, "Reception", 256, 345, 130, 22, "800");
@@ -8100,6 +8408,9 @@ var World = (function(){
     m.box(2.4, 0.42, 0.6, "#5fb8e0", 4.8, 0.25, 9.3);
     solid(-6.0, 9.0, -3.6, 9.6); solid(3.6, 9.0, 6.0, 9.6);
     m.cyl(1.2, 1.2, 0.012, "#f6d5c0", 0, 0.008, 5.6, 0, 0, 40);            // rug
+    machineStation(m, "monitor", 7.0, 1.0, 0, "reception", {x: 7.0, z: 2.0}, {x: 7.0, z: 3.6});       // v1.7 triage corner
+    solid(6.55, 0.55, 7.95, 1.45);
+    shadow(7.0, 1.0, 0.5);
   }
   function plant(m, x, z){
     m.cyl(0.24, 0.18, 0.42, "#c98e5f", x, 0.21, z);
@@ -8109,14 +8420,14 @@ var World = (function(){
     shadow(x, z, 0.4);
   }
 
-  var MURALS = ["hills", "sea", "forest", "night", "hills", "sea", "forest"];
+  var MURALS = ["hills", "sea", "forest", "night", "hills", "sea", "forest", "night"];
   function buildCorridor(m){
     var C = "#eef5f2";
     wall(m, -2, END_Z, 2, END_Z, C);
     windows.panel(2.4, 1.4, "#ffffff", 0, 1.65, END_Z + 0.12, 0, 0, 0, 1, 1);
     m.box(2.6, 0.1, 0.12, "#ffffff", 0, 0.92, END_Z + 0.14);
     var muralCells = {};
-    for(var i = 0; i < 7; i++){
+    for(var i = 0; i < 8; i++){
       var zc = SLOT_Z(i);
       [-1, 1].forEach(function(side){
         var x = side * 2;
@@ -8130,7 +8441,7 @@ var World = (function(){
         m.box(0.06, 0.06, 2.4, "#c9d6d1", x - side * 0.11, 0.95, zc + 2.75);                  // rail
         m.box(0.06, 0.06, 2.4, "#c9d6d1", x - side * 0.11, 0.95, zc - 2.75);
         floors.floor(side > 0 ? 0.9 : -1.9, zc - 1.4, side > 0 ? 1.9 : -0.9, zc + 1.4, th, 0.01);    // welcome mat
-        if(i < 6){
+        if(i < 7){
           var name = MURALS[(i + (side > 0 ? 3 : 0)) % MURALS.length];
           muralCells[name] = muralCells[name] || atlasCell(768, 224, PAINT[name]);
           showCell(muralCells[name], 3.4, 0.99, x - side * 0.115, 1.7, zc - 4, side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -8156,10 +8467,12 @@ var World = (function(){
       m.box(0.06, 0.08, 1.45, "#ffffff", fp.x, 1.28, fp.z);
       m.box(0.06, 0.08, 1.45, "#ffffff", fp.x, 2.42, fp.z);
     });
-    [-1.6, 1.6].forEach(function(l){ var lp = P(4.5, l); m.box(0.6, 0.04, 1.2, "#ffffff", lp.x, 2.98, lp.z); });
+    [-1.6, 1.6].forEach(function(l){ var lp = P(4.5, l); glow.box(0.6, 0.04, 1.2, "#ffffff", lp.x, 2.98, lp.z); });
     // room sign (the same picture as the corridor sign, with progress)
     var cell = atlasCell(512, 160, card(function(){
       if(r.key === "lab") return ["🧪 Skills Lab", "Practice · come in"];
+      if(r.key === "imaging") return ["🧲 Imaging", "MRI scanner" + (machineDone("mri") ? " ✓" : " · try it")];
+      if(r.key === "workshop") return ["🔧 Engineering", "Machines & Career Passport"];
       if(r.key === "play") return ["🧸 Play corner", "Books, toys and fish"];
       var rc = roomCases(r.key), done = roomDoneCount(r.key);
       return [roomIcon(r.key) + " " + roomName(r.key), done + " of " + rc.length + " visits" + (state.earnedBadges[r.key] ? " · 🏅" : "")];
@@ -8175,15 +8488,18 @@ var World = (function(){
     var pp = P(5.2, 3.88);
     showCell(pc, 1.1, 1.1, pp.x, 1.6, pp.z, Math.PI);
     m.box(1.2, 1.2, 0.04, "#ffffff", pp.x, 1.6, pp.z + 0.035);              // frame behind the picture (no flicker)
-    if(r.key !== "lab" && r.key !== "play"){
+    if(SPECIALTIES[r.key]){
       hitBox(1.6, 0.6, 0.12, s * 1.15, 2.45, r.zc, thing({id: "board:" + r.key, kind: "board", key: r.key, label: roomName(r.key) + " list", verb: "Open the", icon: roomIcon(r.key), area: "corridor",
         at: {x: s * 1.3, z: r.zc}, ringAt: {x: s * 1.0, z: r.zc}, range: 1.9, stand: {x: s * 0.1, z: r.zc, yaw: r.inward},
         action: function(){ openRoom(r.key); }}));
     }
     if(r.key === "lab") buildLab(r, m);
     else if(r.key === "play") buildPlay(r, m);
+    else if(r.key === "imaging") buildImaging(r, m);
+    else if(r.key === "workshop") buildWorkshop(r, m);
     else buildWard(r, m);
     decorate(r, m);
+    roomMachine(r, m);
     var mesh = m.build(colorMat);
     add(mesh);
   }
@@ -8196,13 +8512,7 @@ var World = (function(){
     cases.forEach(function(c, i){
       var l = SPOTS[i], seat;
       if(bed){
-        var bc = P(7.2, l), hd = P(8.3, l), pil = P(7.95, l), bl = P(6.75, l);
-        m.box(s ? 2.2 : 2.2, 0.4, 1.0, "#c3d4cd", bc.x, 0.2, bc.z);
-        m.box(2.15, 0.16, 0.95, "#ffffff", bc.x, 0.48, bc.z);
-        m.box(1.25, 0.08, 0.98, blankets[i], bl.x, 0.6, bl.z);
-        m.box(0.36, 0.1, 0.62, "#ffffff", pil.x, 0.61, pil.z);
-        m.box(0.08, 0.95, 1.0, "#9fb3bb", hd.x, 0.48, hd.z);
-        solid(bc.x - 1.1, bc.z - 0.5, bc.x + 1.1, bc.z + 0.5);
+        hospitalBed(m, r, l, blankets[i], true);                         // v1.7: detailed bed, headwall, monitor, drip stand
         seat = {pose: "bed", at: P(7.45, l), y: 0.56};
         if(i < 2){ var cu = P(7.6, l + 1.3); m.box(1.2, 1.4, 0.04, "#e6d8f5", cu.x, 1.0, cu.z); }
       } else {
@@ -8238,7 +8548,7 @@ var World = (function(){
     // a team member who works here (from the visits in this room), with their real job description
     var role = roomRole(r.key);
     if(role){
-      var who = MENTORS[role], sp = P(2.3, -3.0);
+      var who = MENTORS[role], sp = P(3.0, 3.1);                            // v1.7: by the other wall; the machine stands at P(3, -3.35)
       var look = STAFF_LOOKS[ROOMS.indexOf(r) % STAFF_LOOKS.length];
       var staff = addPerson({skin: look.skin, hair: look.hair, hairStyle: look.hairStyle, shirt: SCRUBS[role] || "#9fdccf", shorts: SCRUBS[role] || "#9fdccf"},
         {staff: true, coat: role === "Lab scientist", scale: 1.3, happy: true, badge: THEME[r.key]}, sp.x, 0, sp.z, r.faceOut);
@@ -8246,9 +8556,9 @@ var World = (function(){
       solid(sp.x - 0.3, sp.z - 0.3, sp.x + 0.3, sp.z + 0.3);
       tag([who], THEME[r.key], sp.x, 2.4, sp.z, 1.2, 0.3).home = r.key;
       var tr = TEAM_ROLES[role], line = who + ": Hi! " + (tr.a || ("A " + role.toLowerCase())) + " " + tr.does + ". I work with the patients in this room.";
-      var stand = P(4.4, -0.8);
+      var stand = P(3.4, 0.9);
       hitBox(0.8, 2.4, 0.8, sp.x, 1.2, sp.z, thing({id: "staff:" + r.key, kind: "person", label: who, verb: "Talk to", icon: "💬", area: r.key,
-        at: sp, ringAt: P(2.9, -2.2), range: 3.4, stand: {x: stand.x, z: stand.z, yaw: yawTo(stand, sp)}, who: staff,
+        at: sp, ringAt: P(3.0, 2.2), range: 3.4, stand: {x: stand.x, z: stand.z, yaw: yawTo(stand, sp)}, who: staff,
         action: function(){ say(line); }}));
     }
   }
@@ -8347,7 +8657,7 @@ var World = (function(){
   function decorate(r, m){
     var P = r.p, k = r.key, s = r.side;
     var side = function(d, l){ return P(d, l); };
-    var wallOther = P(5.2, -3.88);                                           // the other side wall (faces +l)
+    var wallOther = P(5.2, -3.88);                                           // the other side wall (faces +l)                                           // the other side wall (faces +l)
     if(k === "ortho"){
       var lb = atlasCell(256, 200, PAINT.bone);
       showCell(lb, 1.0, 0.78, wallOther.x, 1.65, wallOther.z, 0);
@@ -8481,6 +8791,7 @@ var World = (function(){
     lastT = t;
     clock += dt;
     update(dt);
+    tickScreens(dt);
     if(needsRender || !reduced()){
       camera.position.set(player.x, EYE, player.z);
       camera.rotation.set(player.pitch, player.yaw, 0);
@@ -8622,10 +8933,13 @@ var World = (function(){
   function hereLine(a){
     if(a === "reception") return "Nurse Kofi is at the desk, Dr. Ada is by the map, the badge wall is on the right, and the corridor leads to every room.";
     if(a === "corridor") return "Every room has a doorway with its name on a sign.";
-    if(a === "lab") return "Two practice stations: peak flow and spacer.";
+    if(a === "lab") return "Two practice stations, peak flow and spacer, and a training defibrillator (AED) by the wall.";
+    if(a === "imaging") return "The MRI scanner, its control desk, and MRI radiographer Noor.";
+    if(a === "workshop") return "Engineer Priya fixes and tests every machine. Your Career Passport is on the back wall.";
     if(a === "play") return "Books, toys and a fish tank.";
     var names = roomCases(a).map(function(c){ return c.name; }), left = roomCases(a).filter(function(c){ return !isDone(c.id); }).length;
-    return listJoin(names) + " are here." + (left ? "" : " Everyone here has been cared for — visit again to practise.");
+    var mc = MACHINES.filter(function(x){ return x.room === a; })[0];
+    return listJoin(names) + " are here." + (mc ? " The " + (/^[A-Z][a-z]/.test(mc.name) ? mc.name.charAt(0).toLowerCase() + mc.name.slice(1) : mc.name).replace(/ \(.*\)$/, "") + " is by the wall." : "") + (left ? "" : " Everyone here has been cared for — visit again to practise.");
   }
   function updateArea(force){
     var a = areaAt(player.x, player.z);
@@ -8784,7 +9098,7 @@ var World = (function(){
     rect(-2, END_Z, 2, 0, "#e7f0f2", area === "corridor" ? "#1f3b36" : null);
     ROOMS.forEach(function(r){
       var x1 = r.side > 0 ? 2 : -11, x2 = r.side > 0 ? 11 : -2, fill = "#eef2f4";
-      if(r.key === "lab" || r.key === "play") fill = mix(THEME[r.key], "#ffffff", 0.45);
+      if(!SPECIALTIES[r.key]) fill = mix(THEME[r.key], "#ffffff", 0.45);
       else {
         var n = roomCases(r.key).length, d = roomDoneCount(r.key);
         fill = d >= n ? "#9fdcb8" : d > 0 ? "#ffe08a" : "#eef2f4";
@@ -8895,9 +9209,9 @@ var World = (function(){
     var places = document.createElement("div");
     places.className = "walkgrid";
     panelButton(places, "🛎️ Reception", function(){ Sound.tap(); placePlayer(AREAS.reception.spot); togglePanel(false); focusNext(); }, area === "reception");
-    ROOMS.slice().sort(function(a, b){ return a.key === "lab" ? -1 : b.key === "lab" ? 1 : a.key === "play" ? 1 : b.key === "play" ? -1 : Object.keys(SPECIALTIES).indexOf(a.key) - Object.keys(SPECIALTIES).indexOf(b.key); })
+    ROOMS.slice().sort(function(a, b){ return roomOrder(a.key) - roomOrder(b.key); })
       .forEach(function(r){
-        var extra = (r.key === "lab" || r.key === "play") ? "" : " — " + SPECIALTIES[r.key].sub + " · " + roomDoneCount(r.key) + " of " + roomCases(r.key).length + " visits";
+        var extra = !SPECIALTIES[r.key] ? "" : " — " + SPECIALTIES[r.key].sub + " · " + roomDoneCount(r.key) + " of " + roomCases(r.key).length + " visits";
         panelButton(places, roomIcon(r.key) + " " + roomName(r.key) + extra, function(){ Sound.tap(); placePlayer(AREAS[r.key].spot); togglePanel(false); focusNext(); }, area === r.key);
       });
     panelButton(places, "🗺️ Map of all rooms", function(){ Sound.tap(); goHub(); });
