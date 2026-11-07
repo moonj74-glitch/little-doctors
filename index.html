@@ -3971,6 +3971,17 @@ function startCase(caseData, resumeStep){
   narrate(caseData.name + " says: " + caseData.complaint + " " + stepPrompt(caseData.flow[flowIndex]));
 }
 
+// Machines never jump into a visit mid-flow: a fresh visit starts at step 0,
+// and only a legitimately saved activeVisit may resume at its saved step.
+function machineVisitTarget(key){
+  var cs = roomCases(key);
+  var av = state.activeVisit;
+  var c = (av && cs.some(function(cc){ return cc.id === av.caseId; })) ? caseById(av.caseId)
+        : (cs.filter(function(cc){ return !isDone(cc.id); })[0] || cs[0]);
+  var step = (av && c && av.caseId === c.id && typeof av.step === "number") ? av.step : 0;
+  return {caseData: c, step: step};
+}
+
 function stepPrompt(step){
   if(!step) return "";
   return step.instruction || step.question || step.prompt || "";
@@ -6266,7 +6277,7 @@ var World = (function(){
   var solids = [], things = [], hitMeshes = [], occluders = [], people = [], tags = [], fish = [], atlasPages = [];
   var target = null, ring = null, area = "", panelOpen = false, miniOn = null, miniDirty = true, bunting = null;
   var EYE = 1.3, RADIUS = 0.35, SPEED = 2.8, TURN = 1.9;
-  var quality = 1, perf = {t: 0, n: 0};
+  var quality = 1, perf = {t: 0, n: 0}, lowMatMode = false;
   var reduceMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   var coarseMQ = window.matchMedia ? window.matchMedia("(pointer: coarse)") : null;
   function reduced(){ return !!(reduceMQ && reduceMQ.matches); }
@@ -6288,20 +6299,21 @@ var World = (function(){
     optic: "#a7d8f0", resp: "#9fd3f0", neuro: "#f5b8cf", kidney: "#8fd0e8", immune: "#9fdccf", endo: "#d9c2f0", dental: "#bfe3e0"
   };
   var BEDS = {resp: 1, cardio: 1, gastro: 1, kidney: 1, immune: 1};
-  // One real machine in each ward room; tapping it starts that room's next visit at the machine step.
+  // One real machine in each ward room; tapping it opens the room's next visit
+  // through the normal patient-visit logic (it never jumps to a later step).
   var MACHINES = {
-    ortho:  {name: "X-ray machine", icon: "🩻", art: "bone", info: "The X-ray machine takes pictures of bones inside the body. Radiographers use lead shields to protect the rest of the body."},
-    derm:   {name: "examination lamp", icon: "💡", art: "sun", info: "The examination lamp shines bright light so the dermatologist can see the skin clearly."},
-    ent:    {name: "otoscope", icon: "👂", art: "ear", info: "An otoscope is a little lighted magnifier for looking inside ears."},
-    cardio: {name: "ECG heart monitor", icon: "🩵", art: "monitor", info: "The ECG monitor draws the heart's electrical waves on a screen, so the team can watch the heartbeat."},
-    gastro: {name: "endoscope tower", icon: "🔬", art: "monitor", info: "An endoscope is a thin camera on a tube; the tower holds its screen and light."},
-    resp:   {name: "ventilator", icon: "🫁", art: "lungs", info: "A ventilator breathes for a patient whose lungs need rest and help."},
-    optic:  {name: "slit lamp", icon: "👁️", art: "chart", info: "The slit lamp shines a thin sheet of light into the eye to check it inside."},
-    neuro:  {name: "EEG machine", icon: "🧠", art: "brain", info: "The EEG machine records the brain's electrical waves with small stickers on the scalp. It never hurts."},
-    kidney: {name: "dialysis machine", icon: "💧", art: "drop", info: "The dialysis machine cleans the blood when the kidneys need extra help."},
-    immune: {name: "microscope", icon: "🔬", art: "bubbles", info: "The microscope magnifies tiny things, like the germ defenders in your blood, hundreds of times."},
-    endo:   {name: "growth chart station", icon: "📏", art: "ruler", info: "The growth chart tracks height over time; hormones from the endocrine system drive growth spurts."},
-    dental: {name: "dental X-ray viewer", icon: "🦷", art: "tooth", info: "The dental X-ray viewer shows pictures of teeth and roots below the gums."}
+    ortho:  {name: "X-ray machine", icon: "🩻", art: "bone"},
+    derm:   {name: "examination lamp", icon: "💡", art: "sun"},
+    ent:    {name: "otoscope", icon: "👂", art: "ear"},
+    cardio: {name: "ECG heart monitor", icon: "🩵", art: "monitor"},
+    gastro: {name: "endoscope tower", icon: "🔬", art: "monitor"},
+    resp:   {name: "peak-flow meter", icon: "💨", art: "lungs"},
+    optic:  {name: "slit lamp", icon: "👁️", art: "chart"},
+    neuro:  {name: "EEG machine", icon: "🧠", art: "brain"},
+    kidney: {name: "urine-testing station", icon: "🧪", art: "drop"},
+    immune: {name: "microscope", icon: "🔬", art: "bubbles"},
+    endo:   {name: "growth chart station", icon: "📏", art: "ruler"},
+    dental: {name: "dental X-ray viewer", icon: "🦷", art: "tooth"}
   };
   var ROOMS = [], roomByKey = {}, roomAtSlot = {};
   var AREAS = {
@@ -6355,7 +6367,7 @@ var World = (function(){
   }
 
   // ----- geometry merging: many simple shapes → one mesh (one draw call) -----
-  var colorMat = null, floorMat = null, skyMat = null, shadowMat = null, hiddenMat = null, ringMat = null;
+  var colorMat = null, floorMat = null, skyMat = null, shadowMat = null, hiddenMat = null, ringMat = null, lambertMat = null, floorLambert = null;
   function Mesher(){ this.parts = []; this.uv = false; }
   Mesher.prototype.add = function(geo, color, x, y, z, rx, ry, rz, sx, sy, sz){
     var m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)),
@@ -6831,6 +6843,8 @@ var World = (function(){
     tileTex.colorSpace = T.SRGBColorSpace;
     tileTex.anisotropy = 4;
     floorMat = new T.MeshStandardMaterial({map: tileTex, vertexColors: true, roughness: 0.82, metalness: 0.0});
+    lambertMat = new T.MeshLambertMaterial({vertexColors: true});
+    floorLambert = new T.MeshLambertMaterial({map: tileTex, vertexColors: true});
     var skyCanvas = document.createElement("canvas");
     skyCanvas.width = 256; skyCanvas.height = 256;
     PAINT.sky(skyCanvas.getContext("2d"), 256, 256);
@@ -6848,7 +6862,7 @@ var World = (function(){
     var sun = new T.DirectionalLight("#fff6e8", 1.5);
     sun.position.set(5, 10, 7);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(512, 512);
     sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
     sun.shadow.camera.top = 46; sun.shadow.camera.bottom = -46;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 70;
@@ -6857,8 +6871,6 @@ var World = (function(){
     sunLight = sun;
     add(sun);
     var pl1 = new T.PointLight("#fff3d6", 14, 16, 2); pl1.position.set(0, 2.6, 6); add(pl1);
-    var pl2 = new T.PointLight("#fff3d6", 14, 18, 2); pl2.position.set(0, 2.6, -18); add(pl2);
-    var pl3 = new T.PointLight("#fff3d6", 10, 12, 2); pl3.position.set(0, 2.6, -38); add(pl3);
 
     floors = new Mesher(); floors.uv = true;
     windows = new Mesher(); windows.uv = true;
@@ -7336,7 +7348,7 @@ var World = (function(){
     if(k === "resp" || k === "lab" || k === "play") plant(m, side(1.0, 3.3).x, side(1.0, 3.3).z);
     var mk = MACHINES[k];
     if(mk){
-      var mp = side(4.5, -3.5);
+      var mp = side(4.5, 3.5);
       var face = s > 0 ? Math.PI / 2 : -Math.PI / 2;
       m.box(0.7, 0.85, 0.55, "#e8eef2", mp.x, 0.43, mp.z);
       m.box(0.78, 0.05, 0.63, "#4d6b64", mp.x, 0.88, mp.z);
@@ -7347,15 +7359,14 @@ var World = (function(){
       [[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.2], [0.24, 0.2]].forEach(function(o){ m.ball(0.05, "#4d6b64", mp.x + o[0], 0.05, mp.z + o[1]); });
       solid(mp.x - 0.42, mp.z - 0.34, mp.x + 0.42, mp.z + 0.34);
       tag([mk.name], THEME[k], mp.x, 2.05, mp.z, 1.1, 0.3).home = r.key;
+      var mstand = P(5.6, 3.5);
       hitBox(0.9, 1.9, 0.8, mp.x, 0.95, mp.z, thing({id: "machine:" + k, kind: "machine", label: mk.name, verb: "Use", icon: mk.icon, area: r.key,
-        at: P(5.7, -3.5), ringAt: P(5.1, -3.0), range: 3.0, stand: {x: P(6.3, -3.5).x, z: P(6.3, -3.5).z, yaw: r.inward},
+        at: mp, ringAt: mp, range: 2.0, stand: {x: mstand.x, z: mstand.z, yaw: yawTo(mstand, mp)},
         action: function(){
-          var cs = roomCases(k);
-          var c = cs.filter(function(cc){ return !isDone(cc.id); })[0] || cs[0];
-          if(!c){ say(mk.info); return; }
-          var idx = -1;
-          for(var i = 0; i < c.flow.length; i++){ if(c.flow[i].type === "procedure" || c.flow[i].type === "lab"){ idx = i; break; } }
-          startCase(c, idx > 0 ? idx : 0);
+          var t = machineVisitTarget(k);
+          if(!t.caseData) return;
+          if(hasNews(t.caseData)){ sayHi(t.caseData); return; }
+          startCase(t.caseData, t.step);
         }}));
     }
   }
@@ -7373,7 +7384,7 @@ var World = (function(){
       el.walkView.insertBefore(canvas, el.walkView.firstChild);
       renderer = new T.WebGLRenderer({canvas: canvas, antialias: true, powerPreference: "low-power"});
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = T.PCFSoftShadowMap;
+      renderer.shadowMap.type = T.PCFShadowMap;
       camera = new T.PerspectiveCamera(65, 1, 0.05, 80);
       camera.rotation.order = "YXZ";
       solids = []; things = []; hitMeshes = []; occluders = []; people = []; tags = []; fish = []; atlasPages = []; roomSigns = {}; dynamicCells = []; usedRoles = {};
@@ -7454,7 +7465,16 @@ var World = (function(){
     perf.t = perf.n = 0;
     if(avg > 0.045 && quality > 0.6){ quality = Math.max(0.6, quality * 0.8); resize(); }
     else if(avg < 0.022 && quality < 1){ quality = Math.min(1, quality * 1.15); resize(); }
-    if(sunLight) sunLight.castShadow = quality > 0.6;
+    if(sunLight) sunLight.castShadow = quality > 0.7;
+    var low = quality <= 0.6;
+    if(low !== lowMatMode && scene){
+      lowMatMode = low;
+      scene.traverse(function(o){
+        if(!o.isMesh) return;
+        if(o.material === colorMat) o.material = low ? lambertMat : colorMat;
+        else if(o.material === floorMat) o.material = low ? floorLambert : floorMat;
+      });
+    }
   }
   // Gentle life: breathing, heads turning to look at you, the fish. None of it with reduced motion.
   function roomSeen(key){
@@ -8315,7 +8335,7 @@ function renderStickerBook(){
 
 function renderSources(){
   el.sourcesIntro.innerHTML =
-    '<p style="margin:0 0 6px;">Little Doctors '+GAME_VERSION+'. A learning game for young people about 11–15. It is <b>not medical advice</b> and has <b>not been reviewed by a clinician</b>.</p>' +
+    '<p style="margin:0 0 6px;">Little Doctors '+GAME_VERSION+'. A learning game for children about 7–12. It is <b>not medical advice</b> and has <b>not been reviewed by a clinician</b>.</p>' +
     '<p style="margin:0 0 6px;">Each visit lists the pages its facts were checked against. The computer used to build this version could not open these sites directly, so the checks used search-engine summaries of those exact pages. Please spot-check a page before relying on a detail.</p>' +
     '<p style="margin:0 0 6px;">Patients, names and stories are made up. Teaching models are simplified pictures of how the body works, and the game never presents them as treatments. No medicine doses or real procedure instructions are given.</p>' +
     '<p style="margin:0 0 6px;">The 3D walk (all 12 rooms, the Skills Lab, a play corner and a badge wall) is another way to reach the same visits; it lowers its resolution by itself on slow devices; nothing in it is timed or saved, and its pictures and posters are decoration only. Skills Lab practice reuses the facts checked for Noah\'s visit, its training meter shows practice points (not real measurements), and practice never changes progress. The 3D view uses the three.js library (MIT licence).</p>';
