@@ -1,0 +1,4 @@
+head-desktop.png                         head box  112 x  133 px  width/height 0.84
+head-phone-landscape.png                 head box  164 x  195 px  width/height 0.84
+head-phone-portrait-360.png              head box  216 x  278 px  width/height 0.78
+head-phone-portrait.png                  head box  234 x  300 px  width/height 0.78
