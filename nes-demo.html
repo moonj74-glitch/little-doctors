@@ -34,6 +34,10 @@
   .swatch.sel{outline:4px solid #f8b800;}
   #hint{position:fixed;top:54px;left:50%;transform:translateX(-50%);color:#fff;font:11px "Courier New",monospace;
     text-shadow:2px 2px 0 #202020;z-index:4;text-align:center;max-width:96%;}
+  @media (orientation:portrait){
+    #hint{top:auto;bottom:142px;left:8px;transform:none;text-align:left;max-width:62%;font-size:10px;}  /* never overlaps the wrapped button rows or the joystick */
+    #topbar{max-width:calc(100% - 132px);}
+  }
 </style>
 </head>
 <body>
@@ -148,7 +152,7 @@ function buildShell(){
   floorRect(LOBBY.x1,LOBBY.z1,LOBBY.x2,LOBBY.z2);
   floorRect(ROOM_L.x1,ROOM_L.z1,ROOM_L.x2,ROOM_L.z2);
   floorRect(ROOM_R.x1,ROOM_R.z1,ROOM_R.x2,ROOM_R.z2);
-  m.add(new T.PlaneGeometry(16,18), PAL.ceil, 0, WALL_H, 1, Math.PI/2, 0, 0); // one ceiling over all
+  // open-top rooms (8-bit dollhouse): no ceiling plane, so a high camera never sees light slabs over the player
   // outer walls of lobby (front z=10, sides x=±8, back z=0 with two door gaps)
   wallSeg(m, LOBBY.x1, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);
   wallSeg(m, LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, PAL.wall);
@@ -175,7 +179,11 @@ function buildShell(){
   m.box(0.06, 0.9, 10, PAL.low, LOBBY.x1+0.03, 0.45, 5);
   m.box(0.06, 0.9, 10, PAL.low, LOBBY.x2-0.03, 0.45, 5);
   m.box(16, 0.12, 0.07, PAL.wallShade, 0, WALL_H-0.06, LOBBY.z2-0.035);
-  for(var lz=2; lz<=9; lz+=3.5) m.box(1.6, 0.05, 0.6, PAL.white, 0, WALL_H-0.03, lz);
+  // wall-mounted light strips instead of hanging ceiling panels (nothing floats over the player)
+  m.box(3.0, 0.16, 0.05, PAL.white, -2, 2.6, LOBBY.z2-0.06);
+  m.box(3.0, 0.16, 0.05, PAL.white, 2, 2.6, LOBBY.z2-0.06);
+  m.box(0.05, 0.16, 3.0, PAL.white, LOBBY.x1+0.06, 2.6, 5);
+  m.box(0.05, 0.16, 3.0, PAL.white, LOBBY.x2-0.06, 2.6, 5);
   // reception desk + sign
   m.box(3.2, 1.05, 1.1, PAL.desk, 4.6, 0.525, 8.2); addSolid(2.9, 7.6, 6.3, 8.8);
   m.box(3.4, 0.08, 1.3, PAL.white, 4.6, 1.1, 8.2);
@@ -298,16 +306,31 @@ function saveDemoSave(s){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(s))
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- input ----------
-function bindBtn(b, fn){ b.addEventListener("pointerup", function(e){ e.preventDefault(); fn(); }); }  // L1: pointerup so taps after gestures register
+var lastTouchUp = 0;
+function bindBtn(b, fn){
+  // L1: touch uses pointerup (taps right after a gesture still register);
+  // NEW-1: mouse and keyboard (Enter/Space on a focused button) use click — guarded so touch never double-fires.
+  b.addEventListener("pointerup", function(e){
+    if(e.pointerType==="touch"){ lastTouchUp = Date.now(); e.preventDefault(); fn(); }
+  });
+  b.addEventListener("click", function(){ if(Date.now()-lastTouchUp < 700) return; fn(); });
+}
 function overlayOpen(){ return el.overlay.style.display==="flex"; }
 function bindInput(){
   window.addEventListener("keydown", function(e){
+    if(el.start.style.display!=="none" && (e.code==="Enter"||e.code==="Space") && document.activeElement===document.body){ el.bStart.click(); e.preventDefault(); return; }
     if(overlayOpen()){                                   // H6: input isolated while a card is open
-      if(e.code==="Escape") hideCard();
+      if(e.code==="Escape"){ hideCard(); e.preventDefault(); return; }
+      if(e.code==="Tab") return;                         // NEW-1: Tab must move focus inside the card
+      var ae0=document.activeElement;
+      if((e.code==="Enter"||e.code==="Space") && ae0 && ae0!==document.body && ae0!==canvas) return; // let the focused control activate
       e.preventDefault();
       return;
     }
     keys[e.code]=true;
+    var ae=document.activeElement;
+    var onControl = ae && ae!==document.body && ae!==canvas && (ae.tagName==="BUTTON" || ae.getAttribute("role")==="button");
+    if((e.code==="Enter"||e.code==="Space") && onControl) return;   // NEW-1: focused control activates itself
     if(e.code==="KeyC") toggleCam();
     if(e.code==="KeyQ") camYaw += 0.12;                  // M4: advertised rotate keys
     if(e.code==="KeyE") camYaw -= 0.12;
@@ -315,8 +338,9 @@ function bindInput(){
     if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
     if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
     if(e.code==="KeyF"){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }
-    if((e.code==="Space"||e.code==="Enter") && nearTarget()) tryInteract();       // use
-    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0) e.preventDefault();
+    if((e.code==="Space"||e.code==="Enter") && nearTarget()) tryInteract();      // use
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0) e.preventDefault();
+    if(e.code==="Space") e.preventDefault();
   });
   window.addEventListener("keyup", function(e){ keys[e.code]=false; });
   // drag rotate (single pointer) + pinch zoom (two pointers) on the 3D canvas
@@ -383,16 +407,22 @@ function tryMove(dx, dz){
   if(!blocked(playerPos.x+dx, playerPos.z, r)) playerPos.x+=dx;
   if(!blocked(playerPos.x, playerPos.z+dz, r)) playerPos.z+=dz;
 }
+function pointFree(x, y, z){
+  if(y < 0.5) return false;
+  for(var j=0;j<walls.length;j++){ var w=walls[j];
+    if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h) return false; }
+  return true;
+}
 function camClamp(from, to){
-  var steps=10;
-  for(var i=1;i<=steps;i++){
-    var t=i/steps, x=from.x+(to.x-from.x)*t, y=from.y+(to.y-from.y)*t, z=from.z+(to.z-from.z)*t;
-    for(var j=0;j<walls.length;j++){ var w=walls[j];
-      if(x>w.x1-0.25 && x<w.x2+0.25 && z>w.z1-0.25 && z<w.z2+0.25 && y<w.h)
-        return {x:from.x+(to.x-from.x)*(i-1)/steps, y:Math.max(0.7, from.y+(to.y-from.y)*(i-1)/steps), z:from.z+(to.z-from.z)*(i-1)/steps};
-    }
+  // NESv7 H2: pick the FARTHEST free point along the head->camera ray, so the camera
+  // never travels through or beyond a wall (search from the far end backwards).
+  var steps=40;
+  for(var i=steps;i>=1;i--){
+    var t=i/steps;
+    var p={x:from.x+(to.x-from.x)*t, y:from.y+(to.y-from.y)*t, z:from.z+(to.z-from.z)*t};
+    if(pointFree(p.x,p.y,p.z)) return p;
   }
-  return to;
+  return {x:from.x, y:Math.min(2.9, from.y+1.4), z:from.z};   // fully boxed in: look straight down
 }
 
 // ---------- update loop ----------
@@ -430,20 +460,21 @@ function update(dt){
   if(!REDUCED && Math.floor(clockT*8) !== Math.floor((clockT-dt)*8)) drawMonitor(clockT);
   // camera: HIGH follow / CLOSE rotated, both low enough to read as rooms (M2)
   var head = new T.Vector3(playerPos.x, 1.45, playerPos.z);
-  var pitch = camMode==="high" ? 0.66 : 0.42;
-  var dist = (camMode==="high" ? 7.2 : 3.4) * zoom;
+  var pitch = camMode==="high" ? 0.62 : 0.42;   // HIGH: elevated open-top follow; CLOSE: low, below wall tops
+  var dist = (camMode==="high" ? 7.0 : 3.4) * zoom;
   var want = new T.Vector3(
     playerPos.x + Math.sin(camYaw)*Math.cos(pitch)*dist,
     1.45 + Math.sin(pitch)*dist,
     playerPos.z + Math.cos(camYaw)*Math.cos(pitch)*dist
   );
   var cp = camClamp(head, want);
-  // H2: never let the camera collapse into the player's head — keep a minimum distance
+  // H2: keep a minimum distance from the head, but only into a FREE point (never through a wall)
   var dxc=cp.x-head.x, dyc=cp.y-head.y, dzc=cp.z-head.z;
   var dd=Math.hypot(dxc,dyc,dzc);
-  if(dd<1.2){
+  if(dd<1.1){
     var ux = dd>0.001 ? dxc/dd : Math.sin(camYaw), uz = dd>0.001 ? dzc/dd : Math.cos(camYaw);
-    cp = {x: head.x+ux*1.2, y: Math.max(cp.y, head.y+0.9), z: head.z+uz*1.2};
+    var alt = {x: head.x+ux*1.1, y: Math.min(2.9, head.y+1.0), z: head.z+uz*1.1};
+    cp = pointFree(alt.x, alt.y, alt.z) ? alt : {x: head.x, y: 2.9, z: head.z};
   }
   camera.position.set(cp.x, cp.y, cp.z);
   camera.lookAt(head.x, head.y-0.15, head.z);
@@ -495,17 +526,19 @@ function showCard(html){
 function hideCard(){ el.overlay.style.display="none"; canvas.focus(); }
 
 var BODY_SVG =
-  '<svg viewBox="0 0 120 150" width="150" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
+  '<svg viewBox="0 0 120 150" width="260" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
   '<ellipse cx="60" cy="34" rx="20" ry="22" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
   '<rect x="34" y="56" width="52" height="70" rx="14" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
   '<rect x="8" y="60" width="24" height="14" rx="7" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
   '<rect x="88" y="60" width="24" height="14" rx="7" fill="#f8c8a0" stroke="#585858" stroke-width="3"/>' +
   '<rect x="40" y="126" width="16" height="20" fill="#585858"/><rect x="64" y="126" width="16" height="20" fill="#585858"/>' +
-  '<circle class="spotdot" data-s="0" data-ok="1" cx="14" cy="67" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Right arm sensor spot"/>' +
-  '<circle class="spotdot" data-s="1" data-ok="1" cx="106" cy="67" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left arm sensor spot"/>' +
-  '<circle class="spotdot" data-s="2" data-ok="1" cx="48" cy="140" r="9" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left leg sensor spot"/>' +
-  '<circle class="spotdot" data-s="3" data-ok="0" cx="60" cy="90" r="9" fill="#fff" stroke="#a02000" stroke-width="3" stroke-dasharray="4 3" style="cursor:pointer" tabindex="0" role="button" aria-label="Chest spot (not a sensor spot)"/>' +
+  '<circle class="spotdot" data-s="0" data-ok="1" cx="14" cy="67" r="12" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Right arm sensor spot (patient\'s right, viewer\'s left)"/>' +
+  '<circle class="spotdot" data-s="1" data-ok="1" cx="106" cy="67" r="12" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left arm sensor spot"/>' +
+  '<circle class="spotdot" data-s="2" data-ok="1" cx="72" cy="140" r="12" fill="#fff" stroke="#585858" stroke-width="3" style="cursor:pointer" tabindex="0" role="button" aria-label="Left leg sensor spot (patient\'s left, viewer\'s right)"/>' +
+  '<circle class="spotdot" data-s="3" data-ok="0" cx="60" cy="90" r="12" fill="#fff" stroke="#a02000" stroke-width="3" stroke-dasharray="4 3" style="cursor:pointer" tabindex="0" role="button" aria-label="Chest spot (not a sensor spot)"/>' +
   '</svg>';
+// NOTE: diagram is the patient facing the viewer — patient's right arm is on the viewer's left (cx=14),
+// patient's left leg is on the viewer's right (cx=72, the 64–80 leg). NEW-2 fixed.
 
 function openEcg(){
   showCard(
@@ -526,6 +559,7 @@ function openEcg(){
       left--; if(left===0){ el.card.querySelector("#a1note").textContent="All 3 sensors on!"; el.card.querySelector("#aNext").disabled=false; }
     }
     sp.addEventListener("pointerup", function(e){ e.preventDefault(); place(); });
+    sp.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); place(); } });  // NEW-1: keyboard operable
   });
   el.card.querySelector("#aBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
   el.card.querySelector("#aNext").addEventListener("pointerup", function(e){ e.preventDefault(); if(!e.currentTarget.disabled) step2(); });
@@ -604,7 +638,7 @@ function openXray(){   // M6: Orthopedics gets a real (if small) interaction
     '<h2>X-ray viewer</h2>' +
     '<p>This light box shows X-ray pictures — bones look white, soft parts dark.</p>' +
     '<p>In the full game you help the radiographer take Milo\'s arm X-ray: lead shield on first, then rest the arm gently and take the picture.</p>' +
-    '<p style="font-size:11px;color:#585858">Source: kidshealth.org/en/kids/bones.html (as in the game\'s orthopedics visits).</p>' +
+    '<p style="font-size:11px;color:#585858">Sources: kidshealth.org/en/parents/xrays.html (lead shield / taking the picture — as in the game\'s X-ray visit) and kidshealth.org/en/kids/bones.html.</p>' +
     '<button class="btn stepbtn" id="xBack">Back to the hospital &#9654;</button>'
   );
   el.card.querySelector("#xBack").addEventListener("pointerup", function(e){ e.preventDefault(); hideCard(); });
@@ -631,11 +665,13 @@ function drawMap(){
 var el = {};
 function $(id){ return document.getElementById(id); }
 function fitBuffer(){
-  // H1 fix (option 2): keep render height 270, widen the buffer to the screen's aspect ratio
+  // H1 (NESv7): buffer aspect ALWAYS equals the screen aspect (square pixels), min width 140 so
+  // portrait phones (e.g. 390x844 -> 140x270) keep correct proportions instead of stretching ~1.9x.
   var w = window.innerWidth || 480, h = window.innerHeight || 270;
-  LOW_W = clamp(Math.round(LOW_H * (w/h)), 240, 960);
+  LOW_W = clamp(Math.round(LOW_H * (w/h)), 140, 960);
   renderer.setSize(LOW_W, LOW_H, false);
   camera.aspect = LOW_W / LOW_H;
+  camera.fov = (LOW_W/LOW_H < 0.8) ? 78 : 60;   // wider view on narrow portrait screens
   camera.updateProjectionMatrix();
 }
 function boot(){
@@ -669,6 +705,7 @@ function boot(){
     var s=document.createElement("span"); s.className="swatch"+(c===shirt?" sel":""); s.style.background=c;
     s.setAttribute("role","button"); s.setAttribute("aria-label","scrubs colour"); s.tabIndex=0;
     s.addEventListener("pointerup", function(e){ e.preventDefault(); el.swatches.querySelectorAll(".swatch").forEach(function(x){x.classList.remove("sel");}); s.classList.add("sel"); shirt=c; });
+    s.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); s.dispatchEvent(new PointerEvent("pointerup",{pointerType:"mouse"})); } });
     el.swatches.appendChild(s);
   });
   bindBtn(el.bStart, function(){

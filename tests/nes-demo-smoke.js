@@ -31,6 +31,13 @@ ok(() => new vm.Script(scripts[1]));
 const src = scripts[1];
 ['camMode', 'toggleCam', '__NES_DEMO__', 'joy', 'drawMap', 'openEcg', 'openXray', 'fitBuffer', 'REDUCED', 'littleDoctors.nesDemo.v1', 'LOW_W'].forEach(tok =>
   ok(() => assert.ok(src.includes(tok), 'demo script contains ' + tok)));
+// NESv7 regression tokens
+ok(() => assert.ok(src.includes('pointFree'), 'camera occlusion uses free-point search (H2)'));
+ok(() => assert.ok(src.includes('140, 960'), 'portrait buffer min width 140 keeps square pixels (H1)'));
+ok(() => assert.ok(src.includes('cx="72"'), 'left-leg electrode on patient\'s left leg (NEW-2)'));
+ok(() => assert.ok(src.includes('addEventListener("click"'), 'keyboard/mouse activation via click (NEW-1)'));
+ok(() => assert.ok(src.includes('parents/xrays.html'), 'X-ray card cites the main game\'s X-ray source (LOW)'));
+ok(() => assert.ok(!html.includes('user-scalable=no'), 'page zoom allowed (L4)'));
 ok(() => assert.ok(html.includes('image-rendering:pixelated'), 'canvas CSS upscales with nearest-neighbour (8-bit look)'));
 
 console.log(checks + ' nes-demo smoke checks passed (structure + CSP + compile; no browser gameplay run).');
