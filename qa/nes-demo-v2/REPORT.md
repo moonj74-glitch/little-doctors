@@ -39,7 +39,7 @@ Draw calls and vertices were counted by wrapping WebGL `drawArrays` and `drawEle
 
 - `harness/qa-nes.js`: **66 rows: 42 PASS, 15 FAIL, 9 measurements** (full table: `RESULTS-TABLE.md`, raw: `results.json`).
 - `harness/tapcam2.js`: isolates the lost-tap problem. `harness/charview.js`: character orientation and head views. `harness/keys.js`: advertised keys and pinch.
-- 38 screenshots in `screenshots/`: real captures of the rendered WebGL canvas, not mockups.
+- 42 screenshots in `screenshots/` (`28-*`/`29-*`: phone CAM CLOSE/HIGH by `harness/phoneclose.js`, taps made after a pause because of L1): real captures of the rendered WebGL canvas, not mockups.
 
 ## 3. Gameplay results
 | # | Check | Result |
