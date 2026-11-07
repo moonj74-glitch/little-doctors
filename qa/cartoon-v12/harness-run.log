@@ -1,0 +1,106 @@
+PASS [H1] Desktop: square pixels (same horizontal and vertical scale) :: {"buf":"1024x640","css":"1280x800","sx":1.25,"sy":1.25}
+PASS [M1] No NaN bounding-sphere console error on load :: 0 NaN errors
+PASS [L3] Start view faces the departments (camera yaw 0) :: {"mode":"high","yaw":0,"zoom":1}
+PASS [H4] Character faces the direction of travel (angle between facing and movement) :: KeyW 0°, KeyD 0°, KeyS 0°, KeyA 0°
+PASS [cam] ◀ button: 18 presses rotate ≥ 360° :: 361°
+PASS [M4] Q and E keys rotate the camera :: -0.00 → 0.12 → -0.12
+PASS [M4] + and − keys zoom :: 1.00 → 0.92 → 1.09
+PASS [cam] Zoom buttons and mouse wheel work
+PASS [cam] Mouse drag rotates the camera
+PASS [cam] CAM button switches to CLOSE and keeps the position
+NOTE [perf] desktop CAM CLOSE lobby :: {"label":"desktop CAM CLOSE lobby","fps":17,"callsPerFrame":42,"vertsPerFrame":145742}
+PASS [cam] C key switches back to HIGH
+NOTE [perf] desktop CAM HIGH lobby :: {"label":"desktop CAM HIGH lobby","fps":20,"callsPerFrame":38.5,"vertsPerFrame":120856}
+PASS [staff] Dr. Ada moves (minimap dot) :: [{"x":14.5,"y":104,"n":12},{"x":36,"y":110,"n":9}]
+PASS [nav] Cardiology reachable (keyboard) :: {"x":-4.062153153578439,"z":-5.223730073147913,"yaw":3.0547779607693815}
+PASS [ecg] ECG prompt shown next to the machine :: ECG machine — Space/Enter or tap to use
+NOTE [perf] desktop CAM HIGH cardiology :: {"label":"desktop CAM HIGH cardiology","fps":25.3,"callsPerFrame":26,"vertsPerFrame":108258}
+PASS [NEW-3] After clicking HUD buttons with the mouse, Space next to the ECG still opens it (instead of re-pressing the focused HUD button) :: focus was on view; camera high → high; card opened: true
+PASS [ecg] ECG activity opens (Space, or a click on the view)
+PASS [M5] Diagram anatomy: the "left leg" spot is on the patient's left (viewer's right, like the left arm) :: left arm spot cx=106, left leg spot cx=72 (body centre 60; legs at x 40–56 and 64–80)
+PASS [L4] Card has dialog semantics and focus moves into it :: Right arm sensor spot (patient's right, viewer's left)
+PASS [H6] Arrow keys do not move the player behind the open card :: 0.000 m
+PASS [H6] Space / E / Enter do not restart or reopen the card
+PASS [L4] Tab moves keyboard focus inside the card :: focus before Tab: Right arm sensor spot (patient's right, viewer's left), after: Left arm sensor spot
+PASS [L4] Keyboard (Enter/Space) can place a sensor on a focused spot :: spot 0 placed by keyboard: true
+PASS [M5] Decoy chest spot is refused with feedback
+PASS [M5] Next disabled before all 3 sensors
+PASS [M5] Right arm, left arm, left leg placed → Next enabled
+PASS [L4] Keyboard Enter on the focused Next button advances
+PASS [ecg] Step 2: Next disabled while the trace records
+PASS [H5] ECG trace: tallest deflection points UP from the baseline (y=60) :: {"minY":19,"maxY":72,"cols":383}
+PASS [ecg] Wrong answer: feedback, Finish stays disabled
+PASS [ecg] Right answer enables Finish
+PASS [ecg] Returns to the same spot after finishing :: {"before":{"x":-4.062153153578439,"z":-5.223730073147913,"yaw":3.0547779607693815},"after":{"x":-4.062153153578439,"z":-5.223730073147913,"yaw":3.0547779607693815}}
+PASS [saves] Demo progress in its own key; main save byte-identical :: {"shirt":"#2fbf4a","ecg":true}
+PASS [L4] Escape closes the card and focus returns to the 3D view
+PASS [nav] Return from Cardiology
+PASS [nav] Orthopedics reachable :: {"x":5.517499974031149,"z":-5.193003988470476,"yaw":3.0547779607693815}
+PASS [M6] X-ray viewer card opens in Orthopedics
+PASS [nav] Return from Orthopedics
+NOTE [H2] Wall test position (screenshots 16/17 analysed separately) :: {"x":-0.03794244914426788,"z":0.406348038047474,"yaw":3.0547779607693815}
+NOTE [H2] Corner test position :: {"x":-1.75072144138892,"z":0.28146410840644986,"yaw":-1.6576110196153084}
+PASS [NEW-1] Keyboard: Enter on the start screen starts the demo
+FAIL [NEW-1] Keyboard: Tab reaches the scrubs swatches and Space picks one :: reached: true, green selected: false
+PASS [NEW-1] Keyboard: Tab to START SHIFT + Enter starts :: focus reached START: true, started: true, focus now: view
+PASS [NEW-1] Keyboard: Q/E rotate after a keyboard start
+PASS [NEW-1] Keyboard: walked into Cardiology to the ECG :: {"x":-4.8,"z":-5.253120000000001,"yaw":3.141592653589793}
+PASS [NEW-1] Keyboard: Space opens the ECG card :: focus in card: Right arm sensor spot (patient's right, viewer's left)
+PASS [NEW-1] Keyboard: Tab + Enter/Space place the 3 sensors :: spot0:true, spot1:true, spot2:true
+PASS [NEW-1] Keyboard: Tab to "Next" + Enter goes to step 2 :: focus reached Next: true, card now: Step 2
+PASS [NEW-1] Keyboard: step 2 → step 3 with Enter (exactly one step)
+PASS [NEW-1] Keyboard: wrong answer refused, right answer (Space) enables Finish
+PASS [NEW-1] Keyboard: ECG completed and closed with keys only
+PASS [H6] Keyboard run: player did not move while the card was open
+PASS [NEW-1] Keyboard: Space opens the X-ray card :: focus in card: xBack
+PASS [NEW-1] Keyboard: Enter on the X-ray card's "Back to the hospital" closes it
+PASS [NEW-1] Keyboard: Escape closes the X-ray card
+PASS [L4] Viewport allows browser zoom :: width=device-width, initial-scale=1, viewport-fit=cover
+NOTE [H2] sweep place L1-lobby-backwall :: {"x":0,"z":0.29}
+NOTE [H2] sweep place L2-cardio-doorway :: {"x":-4.74,"z":-0.19}
+NOTE [H2] sweep place L3-cardio-corner :: {"x":-7.69,"z":-5.08}
+NOTE [H2] sweep place L4-cardio-inner-wall :: {"x":-1.22,"z":-2.05}
+NOTE [H2] sweep place L5-lobby-front-corner :: {"x":-7.72,"z":2.58}
+NOTE [H2] sweep place L6-ortho-corner :: {"x":7.69,"z":-7.65}
+PASS [L4] Reduced motion: walking still works
+PASS [H1] phone-portrait: square pixels :: {"buf":"624x1350","css":"390x844","sx":0.625,"sy":0.625}
+PASS [touch] phone-portrait: joystick moves the character :: {"from":{"x":0,"z":5.2,"yaw":3.141592653589793},"to":{"x":0,"z":2.355636825396829,"yaw":3.141592653589793}}
+PASS [L1] phone-portrait: CAM tap right after a joystick move registers
+PASS [touch] phone-portrait: one-finger drag rotates
+PASS [L1] phone-portrait: CAM tap right after a drag registers
+PASS [M4] phone-portrait: two-finger pinch zooms (and does not rotate) :: zoom 1.00→1.70, yaw change 0.00
+PASS [M3] phone-portrait: HUD buttons ≥ 44×44 :: min 44 px tall
+PASS [M3] phone-portrait: minimap clear of the buttons :: {"map":{"x":256,"y":8,"w":126,"h":126,"shown":true},"topbar":{"x":8,"y":8,"w":240,"h":96,"shown":true}}
+PASS [M3] phone-portrait: hint text clear of the buttons and joystick :: {"hint":{"x":0,"y":0,"w":0,"h":0,"shown":false},"topbar":{"x":8,"y":8,"w":240,"h":96,"shown":true}}
+PASS [M3] phone-portrait: nothing off screen
+NOTE [perf] phone-portrait CAM HIGH :: {"label":"phone-portrait CAM HIGH","fps":18.3,"callsPerFrame":44,"vertsPerFrame":153120}
+NOTE [perf] phone-portrait CAM CLOSE :: {"label":"phone-portrait CAM CLOSE","fps":23,"callsPerFrame":22,"vertsPerFrame":108234}
+PASS [H1] phone-portrait-360: square pixels :: {"buf":"576x1248","css":"360x780","sx":0.625,"sy":0.625}
+PASS [touch] phone-portrait-360: joystick moves the character :: {"from":{"x":0,"z":5.2,"yaw":3.141592653589793},"to":{"x":0,"z":2.213495873015875,"yaw":3.141592653589793}}
+PASS [L1] phone-portrait-360: CAM tap right after a joystick move registers
+PASS [touch] phone-portrait-360: one-finger drag rotates
+PASS [L1] phone-portrait-360: CAM tap right after a drag registers
+PASS [M4] phone-portrait-360: two-finger pinch zooms (and does not rotate) :: zoom 1.00→1.70, yaw change 0.00
+PASS [M3] phone-portrait-360: HUD buttons ≥ 44×44 :: min 44 px tall
+PASS [M3] phone-portrait-360: minimap clear of the buttons :: {"map":{"x":226,"y":8,"w":126,"h":126,"shown":true},"topbar":{"x":8,"y":8,"w":210,"h":148,"shown":true}}
+PASS [M3] phone-portrait-360: hint text clear of the buttons and joystick :: {"hint":{"x":0,"y":0,"w":0,"h":0,"shown":false},"topbar":{"x":8,"y":8,"w":210,"h":148,"shown":true}}
+PASS [M3] phone-portrait-360: nothing off screen
+NOTE [perf] phone-portrait-360 CAM HIGH :: {"label":"phone-portrait-360 CAM HIGH","fps":19.7,"callsPerFrame":44,"vertsPerFrame":153120}
+NOTE [perf] phone-portrait-360 CAM CLOSE :: {"label":"phone-portrait-360 CAM CLOSE","fps":24.7,"callsPerFrame":22,"vertsPerFrame":108234}
+PASS [H1] phone-landscape: square pixels :: {"buf":"1350x624","css":"844x390","sx":0.625,"sy":0.625}
+PASS [touch] phone-landscape: joystick moves the character :: {"from":{"x":0,"z":5.2,"yaw":3.141592653589793},"to":{"x":0,"z":2.0847644444444464,"yaw":3.141592653589793}}
+PASS [L1] phone-landscape: CAM tap right after a joystick move registers
+PASS [touch] phone-landscape: one-finger drag rotates
+PASS [L1] phone-landscape: CAM tap right after a drag registers
+PASS [M4] phone-landscape: two-finger pinch zooms (and does not rotate) :: zoom 1.00→1.70, yaw change 0.00
+PASS [M3] phone-landscape: HUD buttons ≥ 44×44 :: min 44 px tall
+PASS [M3] phone-landscape: minimap clear of the buttons :: {"map":{"x":710,"y":8,"w":126,"h":126,"shown":true},"topbar":{"x":8,"y":8,"w":455,"h":44,"shown":true}}
+PASS [M3] phone-landscape: hint text clear of the buttons and joystick :: {"hint":{"x":0,"y":0,"w":0,"h":0,"shown":false},"topbar":{"x":8,"y":8,"w":455,"h":44,"shown":true}}
+PASS [M3] phone-landscape: nothing off screen
+NOTE [perf] phone-landscape CAM HIGH :: {"label":"phone-landscape CAM HIGH","fps":15,"callsPerFrame":55.5,"vertsPerFrame":173411}
+NOTE [perf] phone-landscape CAM CLOSE :: {"label":"phone-landscape CAM CLOSE","fps":18,"callsPerFrame":31.3,"vertsPerFrame":116556}
+PASS [M3] Phone portrait: the use-prompt next to the ECG does not cover the hint text :: {"overlap":false,"hint":[0,0,0,0],"prompt":[98,557,195,77],"shown":true}
+PASS [touch] Phone: tapping the view next to the ECG opens it
+PASS [M3] Phone: ECG sensor spots ≥ 44 px :: spot sizes 52, 52, 52, 52 px
+PASS [touch] Phone: tapping the 3 spots enables Next
+PASS [console] No CSP violations or page errors in any run
