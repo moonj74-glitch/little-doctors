@@ -6539,10 +6539,12 @@ var explore = loadExplore();
 function saveExplore(){ try{ localStorage.setItem(EXPLORE_KEY, JSON.stringify(explore)); return true; }catch(e){ return false; } }
 function machineDone(id){ return explore.machines[id] === true; }
 function machinesDoneCount(){ return MACHINES.filter(function(m){ return machineDone(m.id); }).length; }
+var ENGINEER_MACHINES = 5;
 // A career is stamped by exploring one of its machines, or (read only, from the main save) by meeting that role on a visit.
 function careerStamps(key){
   var c = CAREERS[key], rc = roleCounts(), out = {machine: false, visit: false};
   MACHINES.forEach(function(m){ if((m.career === key || m.also === key) && machineDone(m.id)) out.machine = true; });
+  if(key === "engineer") out.machine = machinesDoneCount() >= ENGINEER_MACHINES;     // engineers look after all of them
   if(c.team === "Nurse") out.visit = rc.counts.Nurse > 0;
   else if(c.team) out.visit = !!rc.team[c.team];
   return out;
@@ -7340,7 +7342,7 @@ function openPassport(){
     html += '<div class="passcard' + (got ? ' stamped' : '') + '"><div class="passtop"><span class="passicon" aria-hidden="true">' + c.icon + '</span><h3>' + esc(c.name) + '</h3>' +
       (got ? '<span class="passstamp">Stamped</span>' : '') + '</div>' + (c.alt ? '<p class="modehint">' + esc(c.alt) + '</p>' : '') +
       '<p>' + esc(c.does) + '</p><p class="passtrain"><b>Training:</b> ' + esc(c.train) + '</p>' +
-      '<p class="modehint">' + (s.visit ? '🩺 Met on a patient visit. ' : '') + (s.machine ? '🔧 You used their machine. ' : '') + (!got ? 'Not met yet.' : '') + '</p>' +
+      '<p class="modehint">' + (s.visit ? '🩺 Met on a patient visit. ' : '') + (s.machine ? (k === "engineer" ? '🔧 You tested ' + ENGINEER_MACHINES + ' or more machines. ' : '🔧 You used their machine. ') : '') + (!got ? (k === "engineer" ? 'Explore ' + ENGINEER_MACHINES + ' machines (' + machinesDoneCount() + ' so far) to earn this stamp.' : 'Not met yet.') : '') + '</p>' +
       (tools.length ? '<div class="row">' + tools.map(function(m){ return '<button class="btn ghost simbtn" type="button" data-machine="' + m.id + '">' + m.icon + ' ' + esc(m.name) + (machineDone(m.id) ? ' ✓' : '') + '</button>'; }).join("") + '</div>' : '') + '</div>';
   });
   html += '</div>';
@@ -7488,10 +7490,10 @@ var World = (function(){
     return g;
   };
   Mesher.prototype.box = function(w, h, d, color, x, y, z, ry){ return this.add(new T.BoxGeometry(w, h, d), color, x, y, z, 0, ry || 0, 0); };
-  Mesher.prototype.cyl = function(rt, rb, h, color, x, y, z, rx, rz, seg){ return this.add(new T.CylinderGeometry(rt, rb, h, seg || (Math.max(rt, rb) < 0.08 ? 8 : 14), 1, rt + rb < 0.4 && !seg), color, x, y, z, rx || 0, 0, rz || 0); };
+  Mesher.prototype.cyl = function(rt, rb, h, color, x, y, z, rx, rz, seg){ return this.add(new T.CylinderGeometry(rt, rb, h, seg || (this.lo ? (Math.max(rt, rb) < 0.08 ? 5 : 10) : (Math.max(rt, rb) < 0.08 ? 8 : 14)), 1, rt + rb < 0.4 && !seg), color, x, y, z, rx || 0, 0, rz || 0); };
   // Small parts (eyes, hands, fruit) need far fewer triangles than heads and beanbags.
   Mesher.prototype.ball = function(r, color, x, y, z, sx, sy, sz){
-    var seg = r < 0.06 ? [8, 5] : r < 0.2 ? [12, 8] : [16, 10];
+    var seg = this.lo ? (r < 0.2 ? [7, 4] : [12, 7]) : r < 0.06 ? [8, 5] : r < 0.2 ? [12, 8] : [16, 10];        // v1.7: .lo = equipment detail
     return this.add(new T.SphereGeometry(r, seg[0], seg[1]), color, x, y, z, 0, 0, 0, sx || 1, sy || sx || 1, sz || sx || 1);
   };
   Mesher.prototype.build = function(material){
@@ -7982,7 +7984,7 @@ var World = (function(){
   // Bakes a local model into world meshers: m (vertex colours), glow (lit panels) and screens (textured).
   function bake(m, x, z, ry, build){
     var L = new Mesher(), G = new Mesher(), S = new Mesher();
-    S.uv = true;
+    S.uv = true; L.lo = G.lo = true;
     build(L, G, S);
     var mat = new T.Matrix4().compose(new T.Vector3(x, 0, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry || 0, 0)), new T.Vector3(1, 1, 1));
     L.parts.forEach(function(g){ g.applyMatrix4(mat); m.parts.push(g); });
@@ -7990,7 +7992,7 @@ var World = (function(){
     S.parts.forEach(function(g){ g.applyMatrix4(mat); screens.parts.push(g); });
   }
   function screenPanel(S, w, h, x, y, z, half){ S.panel(w, h, GLOW_ON, x, y, z, 0, half ? 0.5 : 0, 0, half ? 1 : 0.5, 1); }
-  function wheels(L, w, d){ [-1, 1].forEach(function(a){ [-1, 1].forEach(function(b){ L.ball(0.035, "#4d5a60", a * w / 2, 0.035, b * d / 2); }); }); }
+  function wheels(L, w, d){ [-1, 1].forEach(function(a){ [-1, 1].forEach(function(b){ L.box(0.03, 0.07, 0.07, "#4d5a60", a * w / 2, 0.035, b * d / 2); }); }); }
   var GREY = "#e9eef0", STEEL = "#b9c6cc", DARK = "#3b4a52";
   var MACHINE_MODELS = {
     monitor: function(L, G, S){
@@ -8184,10 +8186,11 @@ var World = (function(){
   }
   // A proper hospital bed: wheels, rails, raised head end, a headwall with gas outlets, a bedside monitor and a drip stand.
   function hospitalBed(m, r, l, blanket, withMonitor){
-    var P = r.p, s = r.side;
+    var P = r.p, s = r.side, wasLo = m.lo;
+    m.lo = true;
     var c = P(7.2, l), head = P(8.25, l), foot = P(6.15, l);
     m.box(2.0, 0.08, 0.9, STEEL, c.x, 0.32, c.z);
-    [6.25, 8.15].forEach(function(d){ [-0.38, 0.38].forEach(function(o){ var p = P(d, l + o); m.box(0.04, 0.26, 0.04, STEEL, p.x, 0.17, p.z); m.ball(0.045, "#4d5a60", p.x, 0.045, p.z); }); });
+    [6.25, 8.15].forEach(function(d){ [-0.38, 0.38].forEach(function(o){ var p = P(d, l + o); m.box(0.04, 0.26, 0.04, STEEL, p.x, 0.17, p.z); m.box(0.07, 0.09, 0.04, "#4d5a60", p.x, 0.045, p.z); }); });
     var mat = P(6.85, l); m.box(1.35, 0.14, 0.86, "#ffffff", mat.x, 0.43, mat.z);
     var bl = P(6.75, l); m.box(1.25, 0.06, 0.9, blanket, bl.x, 0.52, bl.z);
     var hb = P(7.95, l);
@@ -8207,11 +8210,12 @@ var World = (function(){
       var arm = P(8.75, l - 0.62); m.box(0.25, 0.04, 0.04, STEEL, arm.x, 1.95, arm.z);
     }
     var iv = P(7.6, l + 0.75);
-    m.cyl(0.015, 0.015, 1.9, STEEL, iv.x, 0.95, iv.z); m.cyl(0.2, 0.2, 0.02, STEEL, iv.x, 0.06, iv.z, 0, 0, 20);
+    m.cyl(0.015, 0.015, 1.9, STEEL, iv.x, 0.95, iv.z); m.cyl(0.2, 0.2, 0.02, STEEL, iv.x, 0.06, iv.z, 0, 0, 8);
     m.box(0.3, 0.02, 0.02, STEEL, iv.x, 1.88, iv.z); m.box(0.12, 0.2, 0.04, "#d7ecf7", iv.x, 1.72, iv.z);
     m.cyl(0.004, 0.004, 0.7, "#d7ecf7", iv.x, 1.3, iv.z);
     m.box(0.16, 0.2, 0.12, "#4a6fa5", iv.x, 1.15, iv.z); glow.box(0.005, 0.05, 0.08, "#39e07a", iv.x - s * 0.081, 1.18, iv.z);
     solid(c.x - 1.1, c.z - 0.5, c.x + 1.1, c.z + 0.5);
+    m.lo = wasLo;
   }
 
   var roomSigns = {}, dynamicCells = [];
