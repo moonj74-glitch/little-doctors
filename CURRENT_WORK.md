@@ -3,9 +3,40 @@
 PROJECT: Little Doctors — NES tech demo (LD NESv1) alongside the unchanged v1.6 game
 REPOSITORY: moonj74-glitch/little-doctors (private)
 CURRENT VERSION: main v1.6 @ e53df87 (index.html untouched, MD5 34077cf60a8c1626d8a2fc87e0fc8444) + nes-demo.html
-ACTIVE BRANCH: vibe/nes-demo-c3452c
-LATEST PUSHED COMMIT: (set at push time; base main @ e53df874086af227e614b8183922b4013e311145)
-CURRENT PROGRAMMER: Mistral Vibe Code (model mistral-large-4-0)
+ACTIVE BRANCH: claude/nes-demo-playtest-v10 — PLAYTEST CANDIDATE (parent: vibe/nes-demo-c3452c @ ce09478d8c62cebc80575708753a9dbcbbb6a1fa; Vibe's branch untouched)
+LATEST PUSHED COMMIT: see `git log -1` on claude/nes-demo-playtest-v10 (this file is committed with the NESv10 repairs)
+CURRENT PROGRAMMER: Claude Code (claude-opus-5-5) for LD NESv10; earlier passes by Mistral Vibe Code (mistral-large-4-0)
+STATUS: development STOPPED for Jason's first iPhone playtest. Not merged, not published, not deployed.
+
+NESv10 REPAIRS (Claude Code, from QA evidence claude/qa-nes-demo-v2 @ a5ffa28 qa/nes-demo-v8/):
+- H2 camera: placeCamera() checks the WHOLE head->camera segment against every wall/obstacle box (segBlock, slab test,
+  0.12 m clearance), stops before the FIRST obstruction; if that is closer than 1.3 m it raises the camera (open-top
+  rooms), then tries straight above, and as a last resort uses the closest clear spot on the original line (min 0.35 m).
+  Door lintels are camera blockers (addCamBlock). Furniture solids now have real heights (desk 1.2, carts 1.9, beds 1.85,
+  plant 1.5) so the camera can look over them. Old camClamp removed; pointFree kept.
+- NEW-4: Orthopedics outer wall built at R.x2 (was built twice at R.x1, leaving the east side open to the sky).
+- NEW-1b: every card button (Next, Back, answers, Finish, Close, X-ray Back) uses bindBtn: click for mouse and keyboard,
+  pointerup for touch, 700 ms guard against double activation. Tab is trapped inside an open card (Shift+Tab too).
+- NEW-3: HUD buttons hand focus back to the game view after a mouse click or tap, so Space/Enter next to a machine
+  means "use" (keyboard activation of a HUD button keeps focus on it).
+- Portrait: buffer min width 140 -> 100 (square pixels on every phone), topbar max-width 100%-144px (clear of the
+  minimap), portrait use-prompt raised above the hint text.
+- _headers: demo script hash updated (all 3 hashes present). tests/nes-demo-smoke.js: '140, 960' token -> '100, 960'.
+
+NESv10 VERIFICATION (actually executed, headless Chromium + SwiftShader, served with _headers CSP):
+- nes-demo-smoke 24/24, backup-unit 77/77, progress-unit 1055/1055, browser-v151 17/17. index.html MD5 unchanged.
+- Browser harness qa-nes-v8.js: 106 rows, 89 PASS, 0 FAIL, 17 notes (keyboard-only journey: start, swatch, walk,
+  rotate, ECG all steps incl. wrong/right answer, Finish, Close; X-ray open/close; phones 390x844, 360x780, 844x390).
+- Camera sweep (6 places x 2 cameras x 2 zooms x 9 angles = 216 frames): 216/216 player visible, 0 blank wall,
+  0 camera-inside-player (same analyser on ce09478: 142/216, 58 hidden, 16 blank).
+- Rendered head width/height 0.84 on desktop, landscape, 390 and 360 portrait (was 0.78 in portrait).
+- Orthopedics: holding D now stops at x=7.68 (wall at 8); before: walked out to x=12.1.
+- HUD focus: after clicking CAM or ▶ with the mouse, Space/Enter open the ECG (before: toggled camera / rotated).
+- Evidence: claude/qa-nes-demo-v2, folder qa/nes-demo-v10/.
+- NOT tested: real iPhone, Safari/WebKit, real GPU, real touch hardware, screen readers.
+- Minor known: standing exactly under a door lintel with the camera turned along the wall gives a very close view of
+  the back of the head; in tight spots the camera may look straight down on the player (top of head visible).
+
 
 COMPLETED WORK:
 - New isolated artifact `nes-demo.html`: NES-inspired 8-bit demo (480x270 WebGL buffer upscaled via CSS `image-rendering:pixelated`, flat vertex-colour MeshBasicMaterial, ~14-colour palette, no shadows/lighting cost). three.js r158 inlined verbatim from index.html so its existing CSP hash is reused; one new demo hash added to `_headers` (all 3 hashes present; main game hash intact).

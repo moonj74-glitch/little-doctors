@@ -331,7 +331,11 @@ function bindInput(){
     if(el.start.style.display!=="none" && (e.code==="Enter"||e.code==="Space") && document.activeElement===document.body){ el.bStart.click(); e.preventDefault(); return; }
     if(overlayOpen()){                                   // H6: input isolated while a card is open
       if(e.code==="Escape"){ hideCard(); e.preventDefault(); return; }
-      if(e.code==="Tab") return;                         // NEW-1: Tab must move focus inside the card
+      if(e.code==="Tab"){                                // NESv10: Tab cycles inside the open card (focus trap)
+        var f=[].filter.call(el.card.querySelectorAll("button, [tabindex]"), function(n){ return !n.disabled && n.getAttribute("tabindex")!=="-1"; });
+        if(f.length){ var i=f.indexOf(document.activeElement), nx = e.shiftKey ? (i<=0 ? f.length-1 : i-1) : (i<0 || i===f.length-1 ? 0 : i+1); f[nx].focus(); }
+        e.preventDefault(); return;
+      }
       var ae0=document.activeElement;
       if((e.code==="Enter"||e.code==="Space") && ae0 && ae0!==document.body && ae0!==canvas) return; // let the focused control activate
       e.preventDefault();
@@ -455,7 +459,9 @@ function placeCamera(head, yaw, pitch, dist){
     var up = camPoint(head, yaw, p, dist);
     if(segBlock(head, up, CAM_CLR) === Infinity) return up;
   }
-  return {x: head.x + Math.sin(yaw)*0.05, y: head.y + dist*0.9, z: head.z + Math.cos(yaw)*0.05};   // straight above
+  var above = {x: head.x + Math.sin(yaw)*0.05, y: head.y + dist*0.9, z: head.z + Math.cos(yaw)*0.05};
+  if(segBlock(head, above, CAM_CLR) === Infinity) return above;                      // straight above (open-top rooms)
+  return camPoint(head, yaw, pitch, Math.max(0.35, near));   // e.g. under a door lintel: closest clear spot on the original line
 }
 
 // ---------- update loop ----------
