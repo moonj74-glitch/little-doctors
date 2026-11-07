@@ -559,6 +559,62 @@ footer .linkbtn{color:var(--ink-soft);font-size:.78rem;}
 }
 /* v1.2: hub ways to explore */
 .modecard{display:flex;flex-direction:column;gap:10px;}
+/* v1.7 equipment explorer */
+.equipgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px;}
+.equippick{display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:inherit;font:inherit;cursor:pointer;}
+.equippick .ei{font-size:1.7rem;}
+.equippick.done{border-color:#1fa38a;}
+.equipsim .equipstage{display:flex;flex-direction:column;gap:8px;align-items:center;}
+.equipcontrols{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center;}
+.equipbtn{min-height:44px;}
+.equipbtn[aria-pressed="true"]{outline:3px solid #1fa38a;outline-offset:1px;}
+.equipstatus{margin:10px 0 4px;font-weight:700;min-height:1.4em;}
+.equipgoals{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:4px;font-size:.92rem;}
+.equipgoals .gdone .gtext{font-weight:800;}
+.equipdone{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(31,163,138,.14);font-weight:800;}
+.equiplist{margin:6px 0 0;padding-left:20px;}
+.eqrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;}
+.eqpanel{position:relative;flex:1 1 150px;max-width:300px;}
+.eqpanel svg{width:100%;height:auto;display:block;}
+.xrfilm{max-width:130px;transition:filter .2s;}
+.xrpatient{max-width:170px;}
+.otoview{position:relative;width:min(280px,100%);aspect-ratio:4/5;border-radius:50%;overflow:hidden;touch-action:none;cursor:crosshair;background:#2a1d1a;}
+.otoear,.otodark{position:absolute;inset:0;}
+.otoear svg{width:100%;height:100%;}
+.stethbody{max-width:220px;}
+.stethscreen{max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:16px;background:#1d2b33;color:#cfeee4;min-height:120px;}
+.stethheart{font-size:2.6rem;}
+.stethheart.beat{animation:ldbeat .8s ease-in-out infinite;}
+@keyframes ldbeat{0%,100%{transform:scale(1);}15%{transform:scale(1.22);}30%{transform:scale(1.02);}45%{transform:scale(1.14);}}
+.stethwave{font-weight:800;text-align:center;font-size:.9rem;}
+.usbelly{max-width:240px;}
+.usgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:16px 18px;border-radius:44% 44% 40% 40%;background:#e9b48f;aspect-ratio:1/1.05;}
+.uscell{border:2px dashed rgba(31,59,54,.45);border-radius:12px;background:rgba(255,255,255,.18);font-size:1.4rem;min-height:44px;cursor:pointer;}
+.uscell[aria-pressed="true"]{background:rgba(255,255,255,.55);border-style:solid;}
+.usscreen{max-width:150px;}
+.ussides{display:flex;justify-content:space-between;margin:4px 6px 0;font-size:.8rem;font-weight:800;color:var(--ink-soft);}
+.eyechart{max-width:300px;background:#ffffff;color:#111;border-radius:12px;padding:12px 8px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-weight:800;letter-spacing:.18em;border:4px solid #4d6b64;}
+.eyerow{line-height:1.3;transition:filter .2s;}
+.eeghead{max-width:220px;}
+.eegspot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px dashed #ffffff;background:rgba(31,59,54,.25);cursor:pointer;}
+.eegspot.on{border-style:solid;border-color:#1f3b36;background:#7ed3a1;}
+.eegtrace{max-width:300px;}
+.uricup{max-width:110px;}
+.uristrip{max-width:280px;}
+.eqslider{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap;justify-content:center;}
+.eqslider input{width:min(220px,60vw);min-height:44px;}
+.microview{max-width:320px;overflow:hidden;border-radius:14px;}
+.microslide{transition:filter .15s;}
+.microring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.htboard{max-width:150px;}
+.htchart{max-width:260px;}
+.dentview{max-width:300px;}
+.dentview.xr{max-width:200px;}
+.dentspot{position:absolute;left:50%;top:26%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px dashed #ffc24b;background:transparent;cursor:pointer;}
+.skinview{max-width:340px;}
+.careercard h3{font-size:1.05rem;}
+@media (prefers-reduced-motion: reduce){ .stethheart.beat{animation:none;} .xrfilm,.eyerow,.microslide{transition:none;} }
+
 .moderow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
 .modehint{font-size:.84rem;font-weight:700;color:var(--ink-soft);margin:0;}
 @media (max-width: 440px){
@@ -778,6 +834,10 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
         <button class="btn ghost" id="btn-practice-peak" type="button">Peak flow meter</button>
         <button class="btn ghost" id="btn-practice-spacer" type="button">Inhaler + spacer</button>
       </div>
+      <div class="moderow">
+        <button class="btn ghost" id="btn-equip-guide" type="button">🔬 Equipment Guide</button>
+        <span class="modehint">Try the real machines from every room, and meet who uses them. <b id="equipHubCount"></b></span>
+      </div>
     </div>
 
     <h3 style="margin:0;">Hospital rooms <span style="font-weight:600;font-size:.85rem;color:var(--ink-soft);">· tap one to visit</span></h3>
@@ -820,6 +880,12 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
       <p style="margin:4px 0 0;color:var(--ink-soft);font-size:.9rem;">Training equipment, no patients. Practise as often as you like.</p>
     </div>
     <div id="practiceHost"></div>
+  </div>
+
+  <!-- EQUIPMENT (v1.7) -->
+  <div class="screen" id="screen-equip" hidden>
+    <div class="backnav"><button id="btn-leave-equip" type="button">← Back to hospital</button></div>
+    <div id="equipHost"></div>
   </div>
 
   <!-- 3D WALK -->
@@ -977,7 +1043,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 "use strict";
 if(!document.documentElement.getAttribute("lang")) document.documentElement.setAttribute("lang", "en");
 
-var GAME_VERSION = "v1.6";
+var GAME_VERSION = "v1.7";
 var BADGE_CASES = 3;
 var SPECIALTIES = {
   ortho:  {name:"Orthopedics", sub:"Bones, joints, muscles & recovery", icon:"🦴", badge:"Bones & Movement Specialist"},
@@ -3730,6 +3796,7 @@ el = {};
  "btn-sources","btn-leave-sources","sourcesIntro","sourcesList","versionTag",
  "screen-room","btn-leave-room","roomHeader","roomPatients","saveNote",
  "screen-practice","practiceTitle","practiceHost","btn-leave-practice",
+ "screen-equip","equipHost","btn-leave-equip","btn-equip-guide","equipHubCount",
  "btn-walk","walkUnavailable","btn-practice-peak","btn-practice-spacer",
  "screen-walk","walkView","walkPlace","walkSay","btn-walk-map","btn-walk-go","btn-walk-help","walkHelp","walkPanel","walkUse","walkStick",
  "walkFallback","walkFallbackText","btn-walk-retry","btn-walk-fallback-map","walkMini","btn-walk-mini","btn-walk-read","btn-walk-say",
@@ -3845,7 +3912,11 @@ function openRoom(key){
       done+' of '+Math.max(rc.length, BADGE_CASES)+' different patients cared for. Care for all '+BADGE_CASES+' to earn the '+sp.badge+' badge.')+
     (rc.length < BADGE_CASES ? ' More patients are arriving soon.' : '')+'</p>' +
     (state.legacyBadges[key] ? '<p>⭐ You also have this room\'s Early Helper badge.</p>' : '') +
-    '</div></div>';
+    '</div></div>' +
+    (EQUIP_BY_ROOM[key] ? '<div class="row"><button class="btn secondary" type="button" id="btn-room-equip">' + EQUIP_BY_ROOM[key].icon + ' Try the ' + esc(EQUIP_BY_ROOM[key].name.toLowerCase()) +
+      (equipIsTried(EQUIP_BY_ROOM[key].key) ? ' ✓' : '') + '</button></div>' : '');
+  var eqb = el.roomHeader.querySelector("#btn-room-equip");
+  if(eqb) eqb.addEventListener("click", function(){ Sound.tap(); openEquip(EQUIP_BY_ROOM[key].key, "room"); });
   el.roomPatients.innerHTML = "";
   rc.forEach(function(c){
     var b = document.createElement("button");
@@ -3926,7 +3997,7 @@ function showScreen(name){
   stopSpeech();
   viewGeneration++;
   el.backupOverlay.hidden = true;
-  ["hub","case","book","sources","celebrate","room","practice","walk"].forEach(function(n){
+  ["hub","case","book","sources","celebrate","room","practice","equip","walk"].forEach(function(n){
     el["screen" + n.charAt(0).toUpperCase() + n.slice(1)].hidden = n !== name;
   });
   if(name !== "walk") World.pause();
@@ -3937,6 +4008,7 @@ function showScreen(name){
 
 function goHub(){
   returnTo = "hub";
+  renderEquipHub();
   renderStars();
   renderHero();
   renderRooms();
@@ -6252,6 +6324,659 @@ function leaveToHospital(){
   else goHub();
 }
 
+// ---------- Equipment explorer (v1.7): a real machine in every room, a hands-on experiment, and the people who use it ----------
+// Exploring only: nothing here gives stars, step credit or visit progress, and it never opens a patient's visit.
+// Which machines a player has tried lives under its own storage key (not in the save, progress codes or backup files).
+var EQUIP_KEY = "littleDoctors.equipment.v1";
+var EQUIP = [
+  {key: "xray", room: "ortho", name: "X-ray machine", icon: "🩻", role: "Radiographer",
+   what: "An X-ray machine takes a picture of the inside of the body. It's quick and painless.",
+   goals: [{id: "still", text: "Take a sharp X-ray (the patient holds still)"}, {id: "shield", text: "Take an X-ray with the lead shield on"}],
+   science: ["Dense parts like bones block more of the X-ray beam, so they look white. Softer parts let more of it through, so they look darker.",
+     "Moving during the picture makes it blurry, so the radiographer asks you to hold still for a moment.",
+     "A shield protects the parts of the body that aren't being X-rayed. X-rays help doctors find broken bones."],
+   sources: [{url: "https://kidshealth.org/en/parents/get-xray.html", supports: "Dense parts such as bones block the X-ray beam and look white; softer tissues look darker; keep still so the picture isn't blurry."},
+     {url: "https://kidshealth.org/en/parents/xrays.html", supports: "X-rays are quick and painless; patients hold still; shields protect other body parts."},
+     {url: "https://medlineplus.gov/ency/patientinstructions/000574.htm", supports: "X-ray looks for fractures."}]},
+  {key: "otoscope", room: "ent", name: "Otoscope", icon: "🔦", role: "Doctor",
+   what: "An otoscope is a small lighted instrument for looking inside the ear at the eardrum.",
+   goals: [{id: "find", text: "Shine the light on the eardrum"}, {id: "compare", text: "Look at both practice ears: healthy and infected"}],
+   science: ["A healthy eardrum is thin and pearly grey. A red, bulging eardrum can be a sign of an ear infection.",
+     "Ear infections often follow a cold, when fluid builds up behind the eardrum. That can hurt and make sounds muffled.",
+     "Behind the eardrum are three tiny bones. The stirrup is the smallest bone in your whole body."],
+   sources: [{url: "https://www.nidcd.nih.gov/health/ear-infections-children", supports: "An otoscope is a lighted instrument for looking at the eardrum; a red, bulging eardrum indicates infection."},
+     {url: "https://kidshealth.org/en/kids/ear-infection.html", supports: "Ear infections often follow a cold; fluid behind the eardrum causes pain and trouble hearing."},
+     {url: "https://kidshealth.org/en/kids/word-stapes.html", supports: "The stirrup (stapes) is the smallest bone in the body."}]},
+  {key: "stethoscope", room: "cardio", name: "Stethoscope", icon: "🩺", role: "Doctor",
+   what: "A stethoscope lets doctors and nurses listen to the heartbeat and breathing.",
+   goals: [{id: "heart", text: "Find the heartbeat"}, {id: "exercise", text: "Hear the heart after exercise"}, {id: "lungs", text: "Listen to breathing"}],
+   science: ["The \"lub-dub\" sound is the heart's valves closing.",
+     "A kid's resting heart beats about 70–100 times a minute. During exercise it speeds up to get more oxygen to the muscles.",
+     "The heart has four chambers: two atria and two ventricles."],
+   sources: [{url: "https://kidshealth.org/en/kids/word-stethoscope.html", supports: "A stethoscope lets the doctor hear the heartbeat and breathing."},
+     {url: "https://kidshealth.org/en/kids/heart.html", supports: "Lub-dub is valves closing; a kid's resting rate is about 70–100 beats a minute."},
+     {url: "https://www.nhlbi.nih.gov/health/heart/heart-beats", supports: "During exercise the heart rate speeds up to get more oxygen to muscles."},
+     {url: "https://www.nhlbi.nih.gov/health/heart/anatomy", supports: "The heart has four chambers: two atria and two ventricles."}]},
+  {key: "oximeter", room: "resp", name: "Pulse oximeter", icon: "☝️", role: "Nurse",
+   what: "A pulse oximeter clips on a fingertip. It shines light through the finger to measure the oxygen in the blood and the pulse. It doesn't hurt.",
+   goals: [{id: "clip", text: "Clip it on and read the screen"}, {id: "light", text: "See where its light goes"}],
+   science: ["Normal oxygen is about 95–100%.",
+     "Doctors also use it when a child has pneumonia, together with listening with a stethoscope and a chest X-ray."],
+   sources: [{url: "https://medlineplus.gov/lab-tests/pulse-oximetry/", supports: "A pulse oximeter clip shines light through the fingertip, measures oxygen and pulse, doesn't hurt; normal is about 95–100%."},
+     {url: "https://medlineplus.gov/ency/article/007690.htm", supports: "Crackles heard with a stethoscope; chest X-ray; oxygen measured with a pulse oximeter."}]},
+  {key: "ultrasound", room: "gastro", name: "Ultrasound scanner", icon: "📡", role: "Doctor",
+   what: "An ultrasound scanner uses sound waves to make pictures of the inside of the body. It's safe, painless and uses no radiation.",
+   goals: [{id: "gel", text: "Put gel on the probe"}, {id: "find", text: "Find the appendix"}],
+   science: ["The probe sends sound waves into the body. They bounce back as echoes, and a computer turns the echoes into a picture.",
+     "Gel helps the sound waves travel between the probe and the skin.",
+     "The appendix is a small pouch on the large intestine, in the lower right of the belly. For children, doctors usually try ultrasound before a CT scan."],
+   sources: [{url: "https://kidshealth.org/en/parents/ultrasounds.html", supports: "Ultrasound is safe and painless with no radiation; gel helps the sound waves; the probe sends sound waves that bounce back and a computer turns the echoes into images."},
+     {url: "https://kidshealth.org/en/kids/word-appendix.html", supports: "The appendix is a small pouch attached to the large intestine, lower right of the belly."},
+     {url: "https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/diagnosis", supports: "For children, ultrasound is tried before CT."}]},
+  {key: "eyechart", room: "optic", name: "Eye chart and lenses", icon: "👓", role: "Optometrist",
+   what: "An eye chart has rows of letters that get smaller. Optometrists use it, and a set of lenses, to find the right glasses.",
+   goals: [{id: "find", text: "Find the lens that makes the bottom row sharp"}, {id: "strong", text: "Try a lens that's too strong"}],
+   science: ["When someone is nearsighted, near things look clear but far things look blurry, because light focuses in front of the retina.",
+     "Glasses bend the light so it focuses on the retina. A lens that's too weak or too strong leaves the letters blurry.",
+     "Nearsightedness is common in school-age kids and often starts between ages 6 and 14."],
+   sources: [{url: "https://kidshealth.org/en/parents/nearsightedness.html", supports: "Nearsighted: near things clear, far things blurry; light focuses in front of the retina; glasses correct it; common in school-age kids."},
+     {url: "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/nearsightedness-myopia", supports: "Often starts between ages 6 and 14."},
+     {url: "https://kidshealth.org/en/parents/vision.html", supports: "Eye charts for vision screening."},
+     {url: "https://kidshealth.org/en/parents/hcp-optometry.html", supports: "What optometrists do."}]},
+  {key: "eeg", room: "neuro", name: "EEG machine", icon: "🧠", role: "EEG technician",
+   what: "An EEG records the brain's electrical signals through small sensors on the head. There are no shocks and no pain.",
+   goals: [{id: "place", text: "Place all six sensors"}, {id: "still", text: "Record a clear tracing"}],
+   science: ["An EEG technician attaches the sensors (electrodes) with a sticky paste, and the machine records brain wave patterns.",
+     "Keeping still matters: moving adds big wiggles that hide the brain waves.",
+     "A neurologist reads the results. An EEG can't measure how clever someone is."],
+   sources: [{url: "https://kidshealth.org/en/parents/eeg.html", supports: "An EEG technician attaches electrodes with paste; it records brain wave patterns; no shocks or pain; keep still; a neurologist reads the results."},
+     {url: "https://medlineplus.gov/ency/article/003931.htm", supports: "An EEG cannot be used to measure intelligence."}]},
+  {key: "urine", room: "kidney", name: "Urine test strip", icon: "🧫", role: "Lab scientist",
+   what: "A urine test strip (dipstick) has small pads that change colour to show clues in a pee sample.",
+   goals: [{id: "water", text: "See how water changes pee colour"}, {id: "dip", text: "Read a test strip"}],
+   science: ["Pale yellow pee means you're drinking enough. Dark pee means your body needs more water.",
+     "A dipstick pad changes colour for signs like white blood cells, a clue that helps doctors check for an infection.",
+     "Your two kidneys filter waste and extra water out of your blood to make urine."],
+   sources: [{url: "https://kidshealth.org/en/kids/pee.html", supports: "Pale yellow when drinking enough; dark pee means your body needs more water."},
+     {url: "https://medlineplus.gov/ency/article/003584.htm", supports: "A dipstick changes colour for signs like white blood cells."},
+     {url: "https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work", supports: "Kidneys filter waste and extra water to make urine."}]},
+  {key: "microscope", room: "immune", name: "Microscope", icon: "🔬", role: "Lab scientist",
+   what: "A microscope makes tiny things look big. Lab scientists test samples like blood to find clues.",
+   goals: [{id: "focus", text: "Focus the picture"}, {id: "cells", text: "Meet all three kinds of blood cell"}],
+   science: ["Red blood cells carry oxygen using hemoglobin. White blood cells fight germs. Platelets seal leaks. Plasma is the liquid part.",
+     "Blood cells are made in the bone marrow. A blood count (CBC) counts the different kinds of cells."],
+   sources: [{url: "https://kidshealth.org/en/kids/blood.html", supports: "Red cells carry oxygen using hemoglobin; white cells fight germs; platelets seal leaks; plasma is the liquid part."},
+     {url: "https://kidshealth.org/en/parents/blood.html", supports: "Blood cells are made in bone marrow."},
+     {url: "https://kidshealth.org/en/kids/word-cbc.html", supports: "A CBC counts the different blood cells."}]},
+  {key: "height", room: "endo", name: "Height board and growth chart", icon: "📏", role: "Nurse",
+   what: "Height is measured carefully and plotted on a growth chart, so the care team can see growth over time.",
+   goals: [{id: "measure", text: "Measure the height"}, {id: "plot", text: "Plot it on the growth chart"}],
+   science: ["Growing steadily along your own line on the chart is what matters. Any line can be a healthy one.",
+     "Growth hormone comes from the pituitary, a pea-sized gland called the master gland. It's mostly released during sleep."],
+   sources: [{url: "https://kidshealth.org/en/parents/growth-charts.html", supports: "Height measured and plotted over time; percentiles; any line can be healthy; steady growth along a child's own line."},
+     {url: "https://kidshealth.org/en/kids/endocrine.html", supports: "The pituitary is pea-sized, called the master gland, and makes growth hormone."},
+     {url: "https://kidshealth.org/en/teens/sleep-growth.html", supports: "Growth hormone is mostly released during sleep."}]},
+  {key: "dentalxray", room: "dental", name: "Dental X-ray", icon: "🦷", role: "Dentist",
+   what: "Dentists use small X-rays to see between teeth, where eyes can't reach.",
+   goals: [{id: "eyes", text: "Check the teeth by looking"}, {id: "xray", text: "Find the hidden spot on the X-ray"}],
+   science: ["X-rays help dentists see cavities between teeth.",
+     "Plaque germs use sugar to make acid that causes cavities. A white spot is the first sign of early decay, and fluoride can help repair it then.",
+     "If a cavity forms, the dentist numbs the tooth, removes the decay and fills it."],
+   sources: [{url: "https://kidshealth.org/en/kids/go-dentist.html", supports: "X-rays help dentists see cavities between teeth."},
+     {url: "https://kidshealth.org/en/kids/cavity.html", supports: "Plaque germs use sugar to make acid that causes cavities; the dentist numbs the tooth, removes decay and fills it."},
+     {url: "https://www.nidcr.nih.gov/health-info/tooth-decay/more-info/tooth-decay-process", supports: "A white spot is the first sign of early decay; fluoride and minerals can repair the enamel at that stage."}]},
+  {key: "skin", room: "derm", name: "Skin layers model", icon: "🔍", role: "Doctor", model: true,
+   what: "A teaching model of skin, cut open so you can see its layers. It's a model, not a real machine.",
+   goals: [{id: "layers", text: "Look at all three layers"}, {id: "dermis", text: "Find four things inside the dermis"}],
+   science: ["Skin is your body's biggest organ.",
+     "New skin cells form at the bottom of the epidermis and move up to the top."],
+   sources: [{url: "https://kidshealth.org/en/kids/skin.html", supports: "Skin is the biggest organ; three layers; the dermis holds nerve endings, blood vessels, sweat glands and hair follicles; new cells form at the bottom of the epidermis and move up."}]}
+];
+var EQUIP_BY_KEY = {}, EQUIP_BY_ROOM = {};
+EQUIP.forEach(function(m){ EQUIP_BY_KEY[m.key] = m; EQUIP_BY_ROOM[m.room] = m; });
+// What nurses and doctors do here comes from the visits themselves (no separate job description).
+var EQUIP_STEP_WORDS = {examine: "examines the patient", decision: "decides what to do next", lab: "reads a test result", compare: "compares pictures",
+  sort: "sorts the care plan", journey: "explains how the body works", slider: "explains with a teaching model", procedure: "does a hands-on step",
+  coverage: "does a hands-on step", stimulus: "does a test", model: "explains with a teaching model"};
+
+var equipTried = (function(){
+  try{
+    var a = JSON.parse(localStorage.getItem(EQUIP_KEY) || "[]");
+    return Array.isArray(a) ? a.filter(function(k){ return typeof k === "string" && !!EQUIP_BY_KEY[k]; }) : [];
+  }catch(e){ return []; }
+})();
+function equipIsTried(key){ return equipTried.indexOf(key) >= 0; }
+function equipMarkTried(key){
+  if(equipIsTried(key)) return;
+  equipTried.push(key);
+  try{ localStorage.setItem(EQUIP_KEY, JSON.stringify(equipTried)); }catch(e){}   // a convenience only; play goes on if it can't be stored
+}
+function equipCountLine(){ return equipTried.length + " of " + EQUIP.length + " machines tried"; }
+function renderEquipHub(){ if(el.equipHubCount) el.equipHubCount.textContent = equipCountLine(); }
+
+var equipGen = 0, equipCurrent = null;
+function equipLeaveLabel(){ return returnTo === "walk" ? "← Back to the 3D hospital" : "← Back to hospital"; }
+function openEquipGuide(){
+  stopSpeech();
+  showScreen("equip");
+  equipGen++; equipCurrent = null;
+  el.btnLeaveEquip.textContent = equipLeaveLabel();
+  var host = el.equipHost;
+  host.innerHTML = "";
+  var head = document.createElement("div");
+  head.className = "card";
+  var intro = "Every room has a real piece of equipment to try, and the person who uses it. Nothing here changes your stars or visits.";
+  head.innerHTML = '<div class="headrow"><h2 style="margin:0;">🔬 Equipment Guide</h2>' + sayBtn("Equipment Guide. " + intro) + '</div>' +
+    '<p style="margin:4px 0 0;color:var(--ink-soft);">' + intro + '</p><p style="margin:6px 0 0;font-weight:800;">' + equipCountLine() + '</p>';
+  host.appendChild(head);
+  var grid = document.createElement("div");
+  grid.className = "equipgrid";
+  EQUIP.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "equippick" + (equipIsTried(m.key) ? " done" : "");
+    var sp = SPECIALTIES[m.room];
+    b.innerHTML = '<span class="ei" aria-hidden="true">' + m.icon + '</span><span><b>' + esc(m.name) + '</b><br><small>' + esc(sp.icon + " " + sp.name) +
+      (equipIsTried(m.key) ? ' · ✓ tried' : '') + '</small></span>';
+    b.addEventListener("click", function(){ Sound.tap(); openEquip(m.key, "guide"); });
+    grid.appendChild(b);
+  });
+  host.appendChild(grid);
+  narrate("Equipment Guide. " + intro + " " + equipCountLine() + ".");
+  focusHeading(head.querySelector("h2"));
+}
+
+function openEquip(key, from){
+  var m = EQUIP_BY_KEY[key];
+  if(!m) return;
+  stopSpeech();
+  showScreen("equip");
+  var gen = ++equipGen;
+  equipCurrent = {key: key, from: from || ""};
+  el.btnLeaveEquip.textContent = equipLeaveLabel();
+  var host = el.equipHost, sp = SPECIALTIES[m.room];
+  host.innerHTML = "";
+  var head = document.createElement("div");
+  head.className = "card";
+  head.innerHTML = '<div class="headrow"><h2 style="margin:0;">' + m.icon + ' ' + esc(m.name) + '</h2>' + sayBtn(m.name + ". " + m.what) + '</div>' +
+    '<p style="margin:2px 0 0;color:var(--ink-soft);font-size:.86rem;">' + esc(sp.icon + " " + sp.name) + (m.model ? ' · teaching model' : '') + ' · try it: no stars, no patients</p>' +
+    '<p style="margin:6px 0 0;">' + esc(m.what) + '</p>';
+  host.appendChild(head);
+  // the experiment
+  var simCard = document.createElement("div");
+  simCard.className = "card equipsim";
+  simCard.innerHTML = '<h3 style="margin:0 0 6px;">Try it</h3><div class="equipstage"></div><div class="equipcontrols"></div>' +
+    '<p class="equipstatus" data-live aria-live="polite"></p><ul class="equipgoals"></ul><p class="equipdone" data-live aria-live="polite" hidden></p>';
+  host.appendChild(simCard);
+  var goalsEl = simCard.querySelector(".equipgoals"), done = {}, discovered = equipIsTried(key);
+  m.goals.forEach(function(g){
+    var li = document.createElement("li");
+    li.setAttribute("data-goal", g.id);
+    li.innerHTML = '<span class="gmark" aria-hidden="true">⬜</span> <span class="gtext">' + esc(g.text) + '</span><span class="sr-only"> (not done yet)</span>';
+    goalsEl.appendChild(li);
+  });
+  var status = simCard.querySelector(".equipstatus");
+  var ui = {
+    stage: simCard.querySelector(".equipstage"),
+    controls: simCard.querySelector(".equipcontrols"),
+    alive: function(){ return gen === equipGen && simCard.isConnected; },
+    say: function(text, quiet){ if(!ui.alive()) return; status.textContent = text; if(!quiet) narrate(text); },
+    goal: function(id){
+      if(!ui.alive() || done[id]) return;
+      done[id] = true;
+      var li = goalsEl.querySelector('[data-goal="' + id + '"]');
+      if(li){ li.className = "gdone"; li.querySelector(".gmark").textContent = "✅"; li.querySelector(".sr-only").textContent = " (done)"; }
+      if(m.goals.every(function(g){ return done[g.id]; })){
+        var first = !discovered;
+        discovered = true;
+        equipMarkTried(key);
+        var line = first ? "✅ All done! The " + m.name.toLowerCase() + " is now in your Equipment Guide (" + equipCountLine() + ")." : "✅ All done again — nice work!";
+        var p = simCard.querySelector(".equipdone");
+        p.hidden = false;
+        p.textContent = line;
+        if(first) Sound.good();
+        // spoken after the experiment's own line (the box is its own live region when read-aloud is off)
+        setTimeout(function(){ if(ui.alive()) narrate(line); }, 50);
+      }
+    },
+    button: function(label, fn, cls){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + (cls || "ghost") + " equipbtn";
+      b.textContent = label;
+      b.addEventListener("click", function(e){ if(!ui.alive()) return; Sound.tap(); fn(e, b); });
+      ui.controls.appendChild(b);
+      return b;
+    },
+    toggle: function(name, states, start, fn){
+      var i = start || 0;
+      var b = ui.button("", function(){ i = (i + 1) % states.length; paint(); fn(i); });
+      function paint(){ b.textContent = name + ": " + states[i]; b.setAttribute("aria-pressed", i ? "true" : "false"); }
+      paint();
+      return b;
+    }
+  };
+  EQUIP_SIMS[key](ui, m);
+  // what it teaches (a little deeper)
+  var sci = document.createElement("div");
+  sci.className = "card";
+  sci.innerHTML = '<div class="headrow"><h3 style="margin:0;">How it works</h3>' + sayBtn(m.science.join(" ")) + '</div><ul class="equiplist">' +
+    m.science.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  host.appendChild(sci);
+  host.appendChild(equipCareerCard(m));
+  var foot = document.createElement("div");
+  foot.className = "row";
+  foot.innerHTML = '<button class="btn ghost" type="button" data-act="guide">🔬 Equipment Guide</button>' +
+    '<button class="btn ghost" type="button" data-act="room">' + esc(sp.icon + " " + sp.name + " patients") + '</button>';
+  foot.querySelector('[data-act="guide"]').addEventListener("click", function(){ Sound.tap(); openEquipGuide(); });
+  foot.querySelector('[data-act="room"]').addEventListener("click", function(){ Sound.tap(); openRoom(m.room); });
+  host.appendChild(foot);
+  syncLiveRegions();
+  narrate(m.name + ". " + m.what + " " + status.textContent);
+  focusHeading(head.querySelector("h2"));
+}
+
+// Who uses it: the hospital helper's real job line, and every place in the visits where that job appears.
+function equipCareerCard(m){
+  var role = m.role, mentor = MENTORS[role] || role, tr = TEAM_ROLES[role];
+  var steps = [];
+  CASES.forEach(function(c){
+    if(TEAM_ROLES[role] ? false : c.specialty !== m.room) return;
+    c.flow.forEach(function(st){
+      if(st.role !== role) return;
+      steps.push(esc(c.name) + ' (' + esc(SPECIALTIES[c.specialty].name) + '): ' + esc(st.title ? st.title.replace(/ \(practice simulation\)| \(teaching model\)/, "") : EQUIP_STEP_WORDS[st.type] || "helps"));
+    });
+  });
+  var does = tr ? (tr.a || ("A " + role.toLowerCase())) + " " + tr.does + "."
+    : role === "Nurse" ? "In this hospital, nurses meet each patient first, check readings and help families with care at home."
+    : "In this hospital, doctors examine patients, look at test results and decide on the care plan with the team.";
+  var card = document.createElement("div");
+  card.className = "card careercard";
+  var line = "Meet " + mentor + ". " + does;
+  card.innerHTML = '<div class="headrow"><h3 style="margin:0;">' + (tr ? tr.icon : role === "Nurse" ? "🩺" : "👩‍⚕️") + ' Who uses it: ' + esc(role) + '</h3>' + sayBtn(line) + '</div>' +
+    '<p style="margin:4px 0;"><b>' + esc(mentor) + '</b> — ' + esc(does) + '</p>' +
+    (steps.length ? '<p style="margin:6px 0 2px;font-size:.86rem;color:var(--ink-soft);">Where you work with ' + (role === "Nurse" || role === "Doctor" ? "the " + role.toLowerCase() + " team in this room" : "a " + role.toLowerCase()) + ':</p><ul class="equiplist">' + steps.map(function(s){ return '<li>' + s + '</li>'; }).join("") + '</ul>' : '');
+  return card;
+}
+
+function clampN(v, a, b){ return Math.max(a, Math.min(b, v)); }
+var EQUIP_SIMS = {};
+
+EQUIP_SIMS.xray = function(ui){
+  var shield = 0, still = 0, taken = false;
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel xrpatient" aria-hidden="true"></div><div class="eqpanel xrfilm" aria-hidden="true"></div></div>';
+  var pat = ui.stage.querySelector(".xrpatient"), film = ui.stage.querySelector(".xrfilm");
+  function paint(){
+    // a forearm on the X-ray plate, the shield as a dark apron, little motion marks while wiggling
+    pat.innerHTML = '<svg viewBox="0 0 120 160"><rect width="120" height="160" rx="10" fill="#eef3f6"/><rect x="18" y="14" width="84" height="132" rx="6" fill="#cfdde3"/>' +
+      '<path d="M48 150 L48 40 Q48 22 60 22 Q72 22 72 40 L72 150 Z" fill="#e9b48f"/>' +
+      (shield ? '<rect x="8" y="104" width="104" height="52" rx="8" fill="#3c4a55"/><text x="60" y="134" font-size="9" fill="#ffffff" text-anchor="middle">lead shield</text>' : '') +
+      (still ? '' : '<path d="M30 40 l-8 4 M30 60 l-8 -4 M92 40 l8 4 M92 60 l8 -4" stroke="#e85f41" stroke-width="3" stroke-linecap="round"/>') +
+      '<text x="60" y="12" font-size="8" fill="#4d6b64" text-anchor="middle">X-ray plate</text></svg>';
+    film.innerHTML = taken ? DRAW.armXray({broken: false}) :
+      '<svg viewBox="0 0 80 160"><rect width="80" height="160" rx="8" fill="#1d2b33"/><text x="40" y="84" font-size="8" fill="#9fb3bb" text-anchor="middle">no picture yet</text></svg>';
+    film.style.filter = taken && !still ? "blur(3px)" : "";
+  }
+  ui.toggle("Lead shield", ["off", "on"], 0, function(v){ shield = v; paint(); ui.say(v ? "The lead shield now covers the rest of the body." : "The lead shield is off."); });
+  ui.toggle("Patient", ["wiggling", "holding still"], 0, function(v){ still = v; paint(); ui.say(v ? "The patient is holding still." : "The patient is wiggling."); });
+  ui.button("📸 Take the X-ray", function(){
+    taken = true; paint();
+    var line = still ? "Sharp picture! The bones look white because they block more of the X-ray beam. The softer parts look darker."
+      : "The picture is blurry because the patient moved. Ask them to hold still, then take it again.";
+    if(!shield) line += " Tip: put the lead shield on first to protect the rest of the body.";
+    ui.say(line);
+    if(still) ui.goal("still");
+    if(shield) ui.goal("shield");
+  }, "secondary");
+  paint();
+  ui.say("A practice arm is on the X-ray plate. Get it ready, then take the picture.", true);
+};
+
+EQUIP_SIMS.otoscope = function(ui){
+  var x = 22, y = 24, infected = 0, seen = {};
+  ui.stage.innerHTML = '<div class="otoview" aria-hidden="true"><div class="otoear"></div><div class="otodark"></div></div>';
+  var view = ui.stage.querySelector(".otoview"), ear = view.querySelector(".otoear"), dark = view.querySelector(".otodark");
+  function paint(){
+    ear.innerHTML = DRAW.eardrum({infected: !!infected});
+    dark.style.background = "radial-gradient(circle at " + x + "% " + y + "%, rgba(0,0,0,0) 0, rgba(0,0,0,0) 20%, rgba(14,10,8,.97) 30%)";
+  }
+  function where(){
+    var h = x < 42 ? "right" : x > 58 ? "left" : "", v = y < 42 ? "down" : y > 58 ? "up" : "";
+    return [v, h].filter(Boolean).join(" and ");
+  }
+  function check(quiet){
+    if(Math.hypot(x - 50, y - 50) <= 12){
+      seen[infected ? "inf" : "ok"] = true;
+      ui.say(infected ? "There's the eardrum. In this practice ear it looks red and bulging, which can be a sign of an ear infection."
+        : "There's the eardrum! A healthy eardrum is thin and pearly grey.", quiet);
+      ui.goal("find");
+      if(seen.inf && seen.ok) ui.goal("compare");
+    } else ui.say("The light is on the wall of the ear canal. Move it " + where() + " to find the eardrum.", quiet);
+  }
+  function move(dx, dy){ x = clampN(x + dx, 6, 94); y = clampN(y + dy, 6, 94); paint(); check(); }
+  [["◀ Left", -8, 0], ["▲ Up", 0, -8], ["▼ Down", 0, 8], ["▶ Right", 8, 0]].forEach(function(b){ ui.button(b[0], function(){ move(b[1], b[2]); }); });
+  ui.toggle("Practice ear", ["healthy", "infected"], 0, function(v){ infected = v; paint(); check(); });
+  var drag = false;
+  function at(e){ var r = view.getBoundingClientRect(); x = clampN((e.clientX - r.left) / r.width * 100, 6, 94); y = clampN((e.clientY - r.top) / r.height * 100, 6, 94); paint(); }
+  view.addEventListener("pointerdown", function(e){ drag = true; try{ view.setPointerCapture(e.pointerId); }catch(er){} at(e); });
+  view.addEventListener("pointermove", function(e){ if(drag) at(e); });
+  view.addEventListener("pointerup", function(){ if(drag){ drag = false; check(); } });
+  view.addEventListener("pointercancel", function(){ drag = false; });
+  paint();
+  check(true);
+};
+
+EQUIP_SIMS.stethoscope = function(ui){
+  var spot = "", exercise = 0, timer = 0;
+  var SPOTS = {heart: {name: "Left side of the chest", x: 112, y: 70}, lungs: {name: "Right side of the chest", x: 66, y: 64}, tummy: {name: "Tummy", x: 90, y: 128}};
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel stethbody" aria-hidden="true"></div><div class="eqpanel stethscreen" aria-hidden="true"><div class="stethheart">❤️</div><div class="stethwave"></div></div></div>';
+  var body = ui.stage.querySelector(".stethbody"), heart = ui.stage.querySelector(".stethheart"), wave = ui.stage.querySelector(".stethwave");
+  function paint(){
+    var s = '<svg viewBox="0 0 180 170"><rect width="180" height="170" rx="12" fill="#eef6f3"/>' +
+      '<path d="M40 166 L46 52 Q50 30 90 28 Q130 30 134 52 L140 166 Z" fill="#e9b48f"/><circle cx="90" cy="18" r="16" fill="#e9b48f"/>' +
+      '<text x="90" y="160" font-size="8" fill="#4d6b64" text-anchor="middle">facing you: their left is on your right</text>';
+    Object.keys(SPOTS).forEach(function(k){ var p = SPOTS[k]; s += '<circle cx="' + p.x + '" cy="' + p.y + '" r="9" fill="' + (spot === k ? "#1fa38a" : "#ffffff") + '" stroke="#1f3b36" stroke-width="2" stroke-dasharray="' + (spot === k ? "0" : "3 2") + '"/>'; });
+    body.innerHTML = s + '</svg>';
+    var bpm = exercise ? 130 : 80;
+    heart.className = "stethheart" + (spot === "heart" ? " beat" : "");
+    heart.style.animationDuration = (60 / bpm) + "s";
+    wave.textContent = spot === "heart" ? (exercise ? "lub-dub lub-dub lub-dub — faster!" : "lub-dub … lub-dub … lub-dub") : spot === "lungs" ? "whooo … haaa … (breathing in and out)" : spot ? "quiet here" : "put the stethoscope on a spot";
+  }
+  function beatLoop(){
+    clearTimeout(timer);
+    if(!ui.alive() || spot !== "heart") return;
+    var bpm = exercise ? 130 : 80;
+    Sound.heartbeat(2, bpm);
+    timer = setTimeout(beatLoop, 2 * 60000 / bpm);
+  }
+  function listen(k){
+    spot = k; paint();
+    if(k === "heart"){
+      ui.say(exercise ? "Lub-dub, lub-dub — much faster after exercise! The heart speeds up to get more oxygen to the muscles."
+        : "Lub-dub, lub-dub! That sound is the heart's valves closing. A kid's resting heart beats about 70–100 times a minute.");
+      ui.goal("heart");
+      if(exercise) ui.goal("exercise");
+      beatLoop();
+    } else if(k === "lungs"){ clearTimeout(timer); ui.say("You can hear breathing: air moving in and out of the lungs."); ui.goal("lungs"); }
+    else { clearTimeout(timer); ui.say("No heartbeat here. Try the left side of the chest."); }
+  }
+  Object.keys(SPOTS).forEach(function(k){ ui.button("Listen: " + SPOTS[k].name.toLowerCase(), function(){ listen(k); }); });
+  ui.toggle("Patient", ["resting", "just did jumping jacks"], 0, function(v){ exercise = v; paint(); if(spot) listen(spot); else ui.say(v ? "The patient just did jumping jacks. Listen to the heart now." : "The patient is resting."); });
+  paint();
+  ui.say("Put the stethoscope on a spot to listen. (Sound on? You'll hear the heartbeat too.)", true);
+};
+
+EQUIP_SIMS.oximeter = function(ui){
+  var on = 0, light = 0;
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel oxfinger" aria-hidden="true"></div><div class="eqpanel oxscreen" aria-hidden="true"></div></div>';
+  var finger = ui.stage.querySelector(".oxfinger"), screen = ui.stage.querySelector(".oxscreen");
+  function paint(){
+    var s = '<svg viewBox="0 0 180 120"><rect width="180" height="120" rx="12" fill="#eef3f6"/><path d="M10 50 L120 50 Q150 50 150 70 Q150 90 120 90 L10 90 Z" fill="#e9b48f"/>';
+    if(on){
+      s += '<rect x="96" y="36" width="58" height="14" rx="5" fill="#4a6fa5"/><rect x="96" y="90" width="58" height="14" rx="5" fill="#4a6fa5"/>';
+      if(light) s += '<rect x="118" y="48" width="12" height="44" fill="#ff4d4d" opacity=".55"/><circle cx="124" cy="46" r="4" fill="#ff4d4d"/><text x="90" y="116" font-size="8" fill="#b23b2a" text-anchor="middle">red light shines through the fingertip</text>';
+    }
+    finger.innerHTML = s + '</svg>';
+    screen.innerHTML = on ? DRAW.oximeter({spo2: 98, pulse: 84}) : '<svg viewBox="0 0 200 90"><rect width="200" height="90" rx="12" fill="#eef3f6"/><rect x="20" y="16" width="160" height="58" rx="10" fill="#1d2b33"/><text x="100" y="50" font-size="10" fill="#9fb3bb" text-anchor="middle">clip it on to start</text></svg>';
+  }
+  ui.toggle("Clip", ["off", "on the fingertip"], 0, function(v){
+    on = v; if(!v) light = 0; paint();
+    if(v){ ui.say("The screen shows oxygen 98% and pulse 84. Normal oxygen is about 95–100%, so this practice reading is in the normal range."); ui.goal("clip"); }
+    else ui.say("The clip is off.");
+  });
+  ui.button("💡 Show the light", function(){
+    if(!on){ ui.say("Clip it on the fingertip first."); return; }
+    light = 1; paint();
+    ui.say("The clip shines light through the fingertip to measure the oxygen in the blood and the pulse. It doesn't hurt.");
+    ui.goal("light");
+  });
+  paint();
+  ui.say("A practice finger is ready. Clip the oximeter on.", true);
+};
+
+EQUIP_SIMS.ultrasound = function(ui){
+  var gel = 0, cell = -1;
+  // 3 x 3 areas of the belly, named from the patient's side (their right is on your left)
+  var NAMES = ["upper right", "upper middle", "upper left", "middle right", "middle, by the belly button", "middle left", "lower right", "lower middle", "lower left"];
+  var APPENDIX = 6;
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel usbelly"><div class="usgrid"></div><p class="ussides" aria-hidden="true"><span>← their right</span><span>their left →</span></p></div><div class="eqpanel usscreen" aria-hidden="true"></div></div>';
+  var grid = ui.stage.querySelector(".usgrid"), screen = ui.stage.querySelector(".usscreen");
+  NAMES.forEach(function(n, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "uscell";
+    b.setAttribute("aria-label", "Put the probe on the " + n + " of the belly");
+    b.addEventListener("click", function(){ if(!ui.alive()) return; Sound.tap(); cell = i; paint(); report(); });
+    grid.appendChild(b);
+  });
+  function paint(){
+    [].forEach.call(grid.children, function(b, i){ b.textContent = i === cell ? "📡" : ""; b.setAttribute("aria-pressed", i === cell ? "true" : "false"); });
+    if(cell < 0) screen.innerHTML = '<svg viewBox="0 0 80 110"><rect width="80" height="110" rx="8" fill="#101417"/><text x="40" y="58" font-size="7" fill="#9fb3bb" text-anchor="middle">place the probe</text></svg>';
+    else if(!gel){
+      var n = '<svg viewBox="0 0 80 110"><rect width="80" height="110" rx="8" fill="#101417"/>';
+      for(var i = 0; i < 70; i++) n += '<rect x="' + ((i * 37) % 76) + '" y="' + ((i * 53) % 100) + '" width="4" height="2" fill="#56626a"/>';
+      screen.innerHTML = n + '<text x="40" y="104" font-size="6" fill="#cfdde3" text-anchor="middle">no clear picture</text></svg>';
+    }
+    else if(cell === APPENDIX) screen.innerHTML = DRAW.ultrasound({swollen: false});
+    else screen.innerHTML = '<svg viewBox="0 0 80 110"><rect width="80" height="110" rx="8" fill="#101417"/><path d="M40 6 L76 92 Q40 104 4 92 Z" fill="#2c3438"/>' +
+      '<path d="M18 60 Q40 40 62 62" stroke="#56626a" stroke-width="5" fill="none"/><path d="M14 80 Q40 66 66 82" stroke="#4a565c" stroke-width="4" fill="none"/>' +
+      '<text x="40" y="104" font-size="6" fill="#cfdde3" text-anchor="middle">echoes from the belly</text></svg>';
+  }
+  function report(){
+    if(cell < 0) return;
+    if(!gel){ ui.say("The picture is fuzzy. Put gel on the probe first: gel helps the sound waves travel."); return; }
+    if(cell === APPENDIX){ ui.say("You found the appendix area, in the lower right of the belly. The appendix is a small pouch on the large intestine. This one looks like a thin, healthy tube."); ui.goal("find"); }
+    else ui.say("Echoes from the " + NAMES[cell] + " of the belly. The appendix is in the lower right: remember, the patient's right is on your left.");
+  }
+  ui.button("🧴 Put gel on the probe", function(){ gel = 1; paint(); ui.say("Gel is on. Now the sound waves can travel into the body and bounce back as echoes."); ui.goal("gel"); if(cell >= 0) setTimeout(report, 0); });
+  paint();
+  ui.say("Tap a part of the belly to put the probe there. The patient is facing you, so their right side is on your left.", true);
+};
+
+EQUIP_SIMS.eyechart = function(ui){
+  var ROWS = ["E", "F P", "T O Z", "L P E D", "P E C F D"], NEED = 3, lens = 0;
+  ui.stage.innerHTML = '<div class="eqpanel eyechart" aria-hidden="true">' + ROWS.map(function(r, i){ return '<div class="eyerow" style="font-size:' + (2.6 - i * 0.48) + 'rem;">' + r + '</div>'; }).join("") + '</div>';
+  var rows = ui.stage.querySelectorAll(".eyerow");
+  function blurOf(i){ return Math.abs(lens - NEED) * (0.5 + i * 0.55); }
+  function paint(){ [].forEach.call(rows, function(r, i){ r.style.filter = "blur(" + blurOf(i).toFixed(2) + "px)"; }); }
+  function report(){
+    var sharp = 0;
+    for(var i = 0; i < ROWS.length; i++) if(blurOf(i) < 0.8) sharp = i + 1;
+    var name = lens ? "lens " + lens : "no lens";
+    if(lens === NEED){ ui.say("With lens " + lens + ", every row is sharp, even the bottom one: P E C F D. That's the right lens for this practice eye!"); ui.goal("find"); }
+    else if(lens > NEED){ ui.say("Lens " + lens + " is too strong, so the small rows go blurry again. " + (sharp > 1 ? "Rows 1 to " + sharp + " are sharp." : sharp ? "Only row 1 is sharp." : "Nothing is sharp.")); ui.goal("strong"); }
+    else ui.say("With " + name + ", " + (sharp > 1 ? "rows 1 to " + sharp + " are sharp" : sharp ? "only row 1 is sharp" : "only the big letters are easy") + " and the smaller rows are blurry. This practice eye is nearsighted: far things look blurry.");
+  }
+  var btns = [];
+  [0, 1, 2, 3, 4, 5].forEach(function(n){
+    btns.push(ui.button(n ? "Lens " + n : "No lens", function(){ lens = n; btns.forEach(function(b, j){ b.setAttribute("aria-pressed", j === n ? "true" : "false"); }); paint(); report(); }));
+  });
+  btns[0].setAttribute("aria-pressed", "true");
+  paint();
+  ui.say("This practice eye is nearsighted. Try lenses, the way an optometrist does, until the bottom row is sharp. Higher numbers are stronger.", true);
+};
+
+EQUIP_SIMS.eeg = function(ui){
+  var SENS = [[50, 18], [28, 30], [72, 30], [22, 52], [78, 52], [50, 40]], placed = SENS.map(function(){ return false; }), moving = 0, rec;
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel eeghead"></div><div class="eqpanel eegtrace" aria-hidden="true"></div></div>';
+  var head = ui.stage.querySelector(".eeghead"), trace = ui.stage.querySelector(".eegtrace");
+  head.innerHTML = '<div aria-hidden="true">' + DRAW.eegHead() + '</div>';
+  SENS.forEach(function(p, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "eegspot";
+    b.style.left = p[0] + "%"; b.style.top = p[1] + "%";
+    b.setAttribute("aria-label", "Sensor spot " + (i + 1));
+    b.addEventListener("click", function(){
+      if(!ui.alive() || placed[i]) return;
+      Sound.tap(); placed[i] = true; b.classList.add("on"); b.setAttribute("aria-pressed", "true");
+      var n = placed.filter(Boolean).length;
+      if(n === SENS.length){ ui.say("All six sensors are on, held with a little sticky paste. No shocks, no pain. Now record."); ui.goal("place"); rec.disabled = false; }
+      else ui.say(n + " of " + SENS.length + " sensors on.");
+    });
+    b.setAttribute("aria-pressed", "false");
+    head.appendChild(b);
+  });
+  function wiggly(){
+    var d = "M6 25";
+    for(var x = 6; x < 154; x += 4) d += " L" + x + " " + (25 + Math.sin(x * 0.9) * 4 + ((x % 24) < 12 ? 16 : -16));
+    return '<svg viewBox="0 0 160 50"><rect width="160" height="50" rx="8" fill="#f7fbfa"/><path d="' + d + '" stroke="#e85f41" stroke-width="1.6" fill="none"/></svg>';
+  }
+  function blank(){ trace.innerHTML = '<svg viewBox="0 0 160 50"><rect width="160" height="50" rx="8" fill="#f7fbfa"/><line x1="6" y1="25" x2="154" y2="25" stroke="#c9d6d2"/><text x="80" y="44" font-size="7" fill="#4d6b64" text-anchor="middle">recording paper</text></svg>'; }
+  ui.toggle("Patient", ["keeping still", "moving"], 0, function(v){ moving = v; ui.say(v ? "The patient is moving around." : "The patient is keeping still."); });
+  rec = ui.button("⏺ Record", function(){
+    if(moving){ trace.innerHTML = wiggly(); ui.say("Big wiggles! Moving makes extra lines that hide the brain waves. Ask the patient to keep still, then record again."); }
+    else { trace.innerHTML = DRAW.eegWave({}); ui.say("A clear tracing of brain wave patterns. A neurologist will read it. (An EEG can't measure how clever someone is!)"); ui.goal("still"); }
+  }, "secondary");
+  rec.disabled = true;
+  blank();
+  ui.say("Tap each dashed spot on the head to place a sensor.", true);
+};
+
+EQUIP_SIMS.urine = function(ui){
+  var water = 0, dipped = false;
+  var PADS = [{label: "pad 1", color: "#f4eecb"}, {label: "pad 2", color: "#9b7fc4", wbc: true}, {label: "pad 3", color: "#f4eecb"}, {label: "pad 4", color: "#f4eecb"}];
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel uricup" aria-hidden="true"></div><div class="eqpanel uristrip" aria-hidden="true"></div></div>' +
+    '<label class="eqslider">💧 Water drunk today: <input type="range" min="0" max="3" step="1" value="0" aria-valuetext="a little"></label>';
+  var cup = ui.stage.querySelector(".uricup"), strip = ui.stage.querySelector(".uristrip"), slider = ui.stage.querySelector("input");
+  var WORDS = ["a little", "some", "quite a lot", "plenty"];
+  function paint(){
+    cup.innerHTML = DRAW.urineCup({shade: water, label: PEE_NAMES[water]});
+    strip.innerHTML = DRAW.dipstick({pads: dipped ? PADS : PADS.map(function(p){ return {label: p.label, color: "#f4eecb"}; })});
+  }
+  slider.addEventListener("input", function(){
+    if(!ui.alive()) return;
+    water = +slider.value; slider.setAttribute("aria-valuetext", WORDS[water]); paint();
+    ui.say("With " + WORDS[water] + " water, the pee is " + PEE_NAMES[water] + "." + (water === 3 ? " Pale yellow means the body has enough water." : water === 0 ? " Dark pee means the body needs more water." : ""));
+    if(water === 3) ui.goal("water");
+  });
+  ui.button("🧫 Dip a strip in practice sample B", function(){
+    dipped = true; paint();
+    ui.say("The strip is wet. Which pad changed colour? Compare the pads with each other.");
+    padBtns.forEach(function(b){ b.hidden = false; });
+  }, "secondary");
+  var padBtns = PADS.map(function(p, i){
+    var b = ui.button("Pad " + (i + 1), function(){
+      if(p.wbc){ ui.say("Yes: pad 2 turned purple. That pad looks for white blood cells, a clue that helps doctors check for an infection."); ui.goal("dip"); }
+      else ui.say("Pad " + (i + 1) + " stayed pale, like most of the others. Look for the one that's a different colour.");
+    });
+    b.hidden = true;
+    return b;
+  });
+  paint();
+  ui.say("Slide the water to see how pee colour changes. Then dip a test strip.", true);
+};
+
+EQUIP_SIMS.microscope = function(ui){
+  var focus = 2, seen = {};
+  var CELLS = {red: {name: "Red blood cell", at: [84, 64, 12], job: "Red blood cells carry oxygen around the body, using hemoglobin."},
+    white: {name: "White blood cell", at: [110, 52, 15], job: "White blood cells fight germs."},
+    platelet: {name: "Platelet", at: [140, 40, 6], job: "Platelets are tiny pieces that seal leaks when you get a cut."}};
+  ui.stage.innerHTML = '<div class="eqpanel microview" aria-hidden="true"><div class="microslide">' + DRAW.bloodSmear() + '</div><svg class="microring" viewBox="0 0 200 140"></svg></div>' +
+    '<label class="eqslider">🔘 Focus knob: <input type="range" min="0" max="10" step="1" value="2" aria-valuetext="blurry"></label>';
+  var slide = ui.stage.querySelector(".microslide"), ring = ui.stage.querySelector(".microring"), slider = ui.stage.querySelector("input");
+  function blur(){ return Math.abs(focus - 6) * 0.9; }
+  function paint(){ slide.style.filter = "blur(" + blur().toFixed(1) + "px)"; }
+  slider.addEventListener("input", function(){
+    if(!ui.alive()) return;
+    focus = +slider.value; paint();
+    var sharp = blur() < 0.5;
+    slider.setAttribute("aria-valuetext", sharp ? "sharp" : blur() < 2 ? "nearly sharp" : "blurry");
+    ui.say(sharp ? "Sharp! Now you can see the blood cells clearly." : blur() < 2 ? "Nearly there — keep turning." : "Still blurry. Keep turning the focus knob.");
+    if(sharp) ui.goal("focus");
+  });
+  Object.keys(CELLS).forEach(function(k){
+    ui.button("Show me: " + CELLS[k].name.toLowerCase(), function(){
+      var c = CELLS[k];
+      ring.innerHTML = '<circle cx="' + c.at[0] + '" cy="' + c.at[1] + '" r="' + c.at[2] + '" fill="none" stroke="#ffc24b" stroke-width="3"/>';
+      ui.say((blur() >= 0.5 ? "(Focus first for a sharp look.) " : "") + "That's a " + c.name.toLowerCase() + ". " + c.job);
+      seen[k] = true;
+      if(seen.red && seen.white && seen.platelet) ui.goal("cells");
+    });
+  });
+  paint();
+  ui.say("A drop of blood is on the microscope slide. Turn the focus knob until the picture is sharp.", true);
+};
+
+EQUIP_SIMS.height = function(ui){
+  var TALL = 142, head = 175, plotted = false;
+  ui.stage.innerHTML = '<div class="eqrow"><div class="eqpanel htboard" aria-hidden="true"></div><div class="eqpanel htchart" aria-hidden="true"></div></div>';
+  var board = ui.stage.querySelector(".htboard"), chart = ui.stage.querySelector(".htchart");
+  function y(cm){ return 190 - (cm - 60) * 1.4; }
+  function paint(){
+    var s = '<svg viewBox="0 0 120 200"><rect width="120" height="200" rx="10" fill="#eef6f3"/><rect x="88" y="10" width="10" height="182" fill="#ffffff" stroke="#9fb3bb"/>';
+    for(var cm = 70; cm <= 180; cm += 10) s += '<line x1="88" y1="' + y(cm) + '" x2="94" y2="' + y(cm) + '" stroke="#4d6b64"/><text x="112" y="' + (y(cm) + 3) + '" font-size="6" fill="#4d6b64" text-anchor="middle">' + cm + '</text>';
+    var top = y(TALL);
+    s += '<circle cx="50" cy="' + (top + 11) + '" r="11" fill="#c98e5f"/><path d="M50 ' + (top + 1) + ' Q38 ' + (top + 2) + ' 40 ' + (top + 10) + ' L60 ' + (top + 10) + ' Q62 ' + (top + 2) + ' 50 ' + (top + 1) + ' Z" fill="#2a1a12"/>' +
+      '<rect x="36" y="' + (top + 22) + '" width="28" height="' + (y(80) - top - 22) + '" rx="8" fill="#4a6fa5"/><rect x="38" y="' + y(80) + '" width="10" height="' + (190 - y(80)) + '" fill="#33464f"/><rect x="52" y="' + y(80) + '" width="10" height="' + (190 - y(80)) + '" fill="#33464f"/>';
+    s += '<rect x="30" y="' + (y(head) - 4) + '" width="66" height="5" rx="2" fill="#e85f41"/>';
+    board.innerHTML = s + '</svg>';
+    var pts = [[8, 123], [9, 129], [10, 135]].concat(plotted ? [[11, TALL]] : []);
+    var c = '<svg viewBox="0 0 160 120"><rect width="160" height="120" rx="10" fill="#f7fbfa"/><line x1="20" y1="100" x2="150" y2="100" stroke="#9db8b0"/><line x1="20" y1="12" x2="20" y2="100" stroke="#9db8b0"/>' +
+      '<text x="85" y="114" font-size="7" fill="#4d6b64" text-anchor="middle">age 8 → 11 (practice chart)</text><path d="M24 92 Q85 62 148 30" stroke="#cfe3dc" stroke-width="10" fill="none"/>';
+    pts.forEach(function(p, i){ c += '<circle cx="' + (30 + (p[0] - 8) * 38) + '" cy="' + (100 - (p[1] - 115) * 2.2) + '" r="' + (i === 3 ? 5 : 4) + '" fill="' + (i === 3 ? "#e85f41" : "#1fa38a") + '"/>'; });
+    chart.innerHTML = c + '</svg>';
+  }
+  var down = ui.button("▼ Lower the headpiece", function(){
+    if(head <= TALL){ ui.say("It's resting on the head: " + TALL + " cm. It can't go any lower."); return; }
+    head = Math.max(TALL, head - 11); paint();
+    if(head === TALL){ ui.say("The headpiece rests gently on top of the head. The height is " + TALL + " centimetres."); ui.goal("measure"); }
+    else ui.say("Lower… " + head + " cm. Not touching yet.");
+  });
+  ui.button("▲ Raise it", function(){ head = Math.min(185, head + 11); paint(); ui.say("Raised to " + head + " cm."); });
+  ui.button("📈 Plot it on the chart", function(){
+    if(head !== TALL){ ui.say("Measure first: lower the headpiece until it rests on the head."); return; }
+    plotted = true; paint();
+    ui.say("The new dot follows the same steady line as the earlier visits. Growing steadily along your own line is what matters. Any line can be a healthy one.");
+    ui.goal("plot");
+  }, "secondary");
+  paint();
+  ui.say("A practice patient stands on the height board. Lower the headpiece until it rests on their head.", true);
+  return down;
+};
+
+EQUIP_SIMS.dentalxray = function(ui){
+  var view = 0;
+  ui.stage.innerHTML = '<div class="eqpanel dentview"><div class="dentpic" aria-hidden="true"></div><button type="button" class="dentspot" aria-label="The dark spot between the two teeth" hidden></button></div>';
+  var pic = ui.stage.querySelector(".dentpic"), spot = ui.stage.querySelector(".dentspot");
+  function paint(){ pic.innerHTML = view ? DRAW.toothXray({cavity: true}) : DRAW.teeth(); spot.hidden = !view; pic.parentNode.classList.toggle("xr", !!view); }
+  spot.addEventListener("click", function(){
+    if(!ui.alive()) return; Sound.tap();
+    ui.say("Found it! That dark spot is a cavity between the teeth. You couldn't see it by looking, but the X-ray shows it. The dentist would numb the tooth, remove the decay and fill it.");
+    ui.goal("xray");
+  });
+  ui.button("🔦 Look closely with your eyes", function(){ view = 0; paint(); ui.say("From the front, these teeth look fine. But a cavity can hide between teeth, where you can't see."); ui.goal("eyes"); });
+  ui.button("🩻 Take a bitewing X-ray", function(){ view = 1; paint(); ui.say("Here's the X-ray. Look between the two teeth: can you spot something dark? Tap it."); }, "secondary");
+  paint();
+  ui.say("Check this practice patient's teeth: first by looking, then with an X-ray.", true);
+};
+
+EQUIP_SIMS.skin = function(ui){
+  var LAYERS = {epi: {name: "Epidermis", y: 20, h: 24, color: "#f1c6a8", text: "The epidermis is the top layer. New skin cells form at its bottom and move up to the top."},
+    dermis: {name: "Dermis", y: 44, h: 60, color: "#e8a58c", text: "The dermis is the middle layer. It holds nerve endings, blood vessels, sweat glands and hair follicles."},
+    fat: {name: "Fat layer", y: 104, h: 34, color: "#fbe3a1", text: "The fat layer is underneath."}};
+  var PARTS = {nerve: {name: "Nerve endings", draw: '<path d="M40 100 Q52 80 46 60 M46 60 l-6 -6 M46 60 l6 -6" stroke="#7b5fc7" stroke-width="2.5" fill="none"/>'},
+    vessel: {name: "Blood vessels", draw: '<path d="M70 96 Q90 70 110 96" stroke="#d9534f" stroke-width="4" fill="none"/>'},
+    sweat: {name: "Sweat glands", draw: '<path d="M140 98 Q150 96 146 88 Q140 80 150 74 L150 22" stroke="#4a9fd0" stroke-width="2.5" fill="none"/><circle cx="146" cy="94" r="5" fill="#4a9fd0"/>'},
+    hair: {name: "Hair follicles", draw: '<path d="M180 100 L176 10" stroke="#3b2a20" stroke-width="2.5"/><ellipse cx="180" cy="98" rx="5" ry="8" fill="#b97a5c"/>'}};
+  var layer = "", part = "", seenL = {}, seenP = {};
+  ui.stage.innerHTML = '<div class="eqpanel skinview" aria-hidden="true"></div>';
+  var view = ui.stage.querySelector(".skinview");
+  function paint(){
+    var s = '<svg viewBox="0 0 220 150"><rect width="220" height="150" rx="10" fill="#eef6f3"/>';
+    Object.keys(LAYERS).forEach(function(k){ var L = LAYERS[k]; s += '<rect x="10" y="' + L.y + '" width="200" height="' + L.h + '" fill="' + L.color + '"' + (layer === k ? ' stroke="#ffc24b" stroke-width="4"' : '') + '/>'; });
+    Object.keys(PARTS).forEach(function(k){ s += '<g opacity="' + (part === k ? 1 : layer === "dermis" ? 0.85 : 0.35) + '">' + PARTS[k].draw + '</g>'; });
+    if(part){ s += '<text x="110" y="146" font-size="8" fill="#1f3b36" text-anchor="middle">' + PARTS[part].name + '</text>'; }
+    view.innerHTML = s + '<text x="110" y="14" font-size="8" fill="#4d6b64" text-anchor="middle">skin, cut open (teaching model)</text></svg>';
+  }
+  Object.keys(LAYERS).forEach(function(k){
+    ui.button(LAYERS[k].name, function(){ layer = k; part = ""; paint(); seenL[k] = true; ui.say(LAYERS[k].text); if(Object.keys(seenL).length === 3) ui.goal("layers"); });
+  });
+  Object.keys(PARTS).forEach(function(k){
+    ui.button("Find: " + PARTS[k].name.toLowerCase(), function(){ layer = "dermis"; part = k; paint(); seenP[k] = true; ui.say(PARTS[k].name + " are in the dermis, the middle layer."); if(Object.keys(seenP).length === 4) ui.goal("dermis"); });
+  });
+  paint();
+  ui.say("Skin is your body's biggest organ. Tap a layer to look at it.", true);
+};
+
 // ---------- 3D walk (three.js): reception, a corridor with all 12 rooms, the Skills Lab and a play corner ----------
 // Another way to reach the same visits. The 2D map stays the default and does everything; nothing here
 // is saved, timed or scored. Units are metres; x runs east, z runs south, and yaw 0 looks north (-z).
@@ -8108,6 +8833,8 @@ el.btnWalk.addEventListener("click", function(){
   narrate(el.walkUnavailable.textContent);
 });
 el.btnPracticePeak.addEventListener("click", function(){ Sound.tap(); startPractice("peakFlow"); });
+el.btnEquipGuide.addEventListener("click", function(){ Sound.tap(); openEquipGuide(); });
+el.btnLeaveEquip.addEventListener("click", function(){ Sound.tap(); leaveToHospital(); });
 el.btnPracticeSpacer.addEventListener("click", function(){ Sound.tap(); startPractice("spacer"); });
 // The 3D walk is offered only where the browser can draw it; the map always works.
 function updateWalkCard(probed){
@@ -8253,6 +8980,14 @@ function renderSources(){
       '<div class="srclabel">Checked facts</div><ul>'+(src || '<li>Not yet recorded.</li>')+'</ul>' +
       (c.simplified && c.simplified.length ? '<div class="srclabel">Simplified teaching models</div><ul>'+c.simplified.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul>' : '') +
       (c.fiction ? '<div class="srclabel">Made-up details</div><ul><li>'+esc(c.fiction)+'</li></ul>' : '');
+    el.sourcesList.appendChild(div);
+  });
+  EQUIP.forEach(function(m){
+    var div = document.createElement("div");
+    div.className = "srccase";
+    div.innerHTML = '<h4>' + esc(m.icon + ' ' + m.name) + ' · Equipment Guide · ' + esc(SPECIALTIES[m.room].name) + '</h4>' +
+      '<div class="srclabel">Checked facts</div><ul>' + m.sources.map(function(x){ return '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https:\/\//, "")) + '</a> — ' + esc(x.supports) + '</li>'; }).join("") + '</ul>' +
+      '<div class="srclabel">Practice readings and patients</div><ul><li>The readings, pictures and practice patients in the equipment experiments are made-up examples for learning.</li></ul>';
     el.sourcesList.appendChild(div);
   });
 }

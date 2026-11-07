@@ -1,5 +1,5 @@
 'use strict';
-// Browser checks for v1.6 (file name kept from v1.5.1) in headless Chromium (Playwright), served with the exact _headers
+// Browser checks for v1.7 (file name kept from v1.5.1) in headless Chromium (Playwright), served with the exact _headers
 // Content-Security-Policy. Not Safari, not a phone: real-device testing is separate.
 //   node tests/browser-v151.js      (needs Playwright with its Chromium; exit 2 if it is missing)
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), assert = require('node:assert/strict');
@@ -40,7 +40,7 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#screen-hub:not([hidden])');
     // (the map is visible in the markup, so "the game ran" is the version tag the script fills in)
     check('The game starts under the _headers CSP and shows the hospital map', await shown(page, 'screen-hub') && (await page.textContent('#versionTag')).trim() !== '');
-    check('The version tag says v1.6', (await page.textContent('#versionTag')).trim() === 'v1.6');
+    check('The version tag says v1.7', (await page.textContent('#versionTag')).trim() === 'v1.7');
     check('The returning player\'s name is shown', /Avery/.test(await page.textContent('#heroTitle')));
     // 2. The 3D hospital still opens (three.js is the second inline script; its hash must match).
     await page.click('#btn-walk');
@@ -76,7 +76,7 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#save-restore-preview:not([hidden])');
     await page.click('#btn-restore-save');
     await page.waitForSelector('#screen-hub:not([hidden])');
-    check('A v1.1.2 save file restores in v1.6', JSON.parse(await stored(page)).playerName === 'QA Legacy Restore' && /QA Legacy Restore/.test(await page.textContent('#heroTitle')));
+    check('A v1.1.2 save file restores in v1.7', JSON.parse(await stored(page)).playerName === 'QA Legacy Restore' && /QA Legacy Restore/.test(await page.textContent('#heroTitle')));
     // 5. Another tab changed the save: this tab does not overwrite it and says why.
     const other = JSON.stringify({ schema: 5, playerName: 'Other tab', introDone: true, stars: 9 });
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, other]);
@@ -103,6 +103,6 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     const blocked = csp.concat(await page.evaluate(() => window.__csp || []));
     check('No Content-Security-Policy violations', blocked.length === 0, blocked.join(' | '));
     check('No page errors', errors.length === 0, errors.join(' | '));
-    console.log(checks + ' v1.6 browser checks passed (Chromium, served with the _headers CSP). Real devices and Safari are separate.');
+    console.log(checks + ' v1.7 browser checks passed (Chromium, served with the _headers CSP). Real devices and Safari are separate.');
   } finally { await browser.close(); srv.close(); }
 })().catch((e) => { console.error('FAIL  ' + e.message); process.exit(1); });
