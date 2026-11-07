@@ -6768,7 +6768,7 @@ SIMS.ecg = function(ctx){
         '<text x="6" y="14" font-size="10" font-weight="700" fill="#8a3b3b">' + (fast ? "≈130" : "≈75") + ' beats a minute</text></svg>', "ECG trace: a repeating pattern of a small bump, a tall spike and a rounded bump, about " + (fast ? 130 : 75) + " beats a minute.");
     }
     function drawHeart(v){
-      var ph = v < 8 ? null : v < 30 ? "P" : v < 38 ? null : v < 52 ? "QRS" : v < 60 ? null : v < 85 ? "T" : null;
+      var f = v / 100, ph = f >= 0.06 && f < 0.22 ? "P" : f >= 0.28 && f < 0.46 ? "QRS" : f >= 0.54 && f < 0.78 ? "T" : null;   // matches beatPath: P 0.08–0.2, QRS 0.3–0.44, T 0.56–0.74
       if(ph) phases[ph] = true;
       var atria = ph === "P" ? "#ff5a5a" : "#f7b4b4", vent = ph === "QRS" ? "#ff3b3b" : ph === "T" ? "#ffd1d1" : "#f29a9a";
       var bx = 8 + v * 2.2;

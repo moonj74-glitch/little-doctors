@@ -52,6 +52,7 @@ operating real hospital machines yourself, and meeting the people who use them.
 - `tests/machines-v17.js` — NEW, 85 browser checks.
 - `tests/browser-v151.js` — version check now accepts `v1.7-claude` (one line).
 - `tools/update-csp-hashes.js` — NEW.
+- `docs/screenshots-v17/` — 12 screenshots of this build.
 - `CURRENT_WORK.md` — this file.
 
 ## Tests actually executed (headless Chromium 1280×800 and 360×740 via Playwright, SwiftShader software WebGL)
@@ -64,12 +65,25 @@ operating real hospital machines yourself, and meeting the people who use them.
   browser with all 4 steps credited**; 3D: 16 rooms, 36 patients present, each patient (not a machine) targeted from its
   spot, each machine targeted from its spot, use/return; phone layout (no sideways scroll, buttons ≥ 40 px); no CSP
   violations; no page errors.
-- Screenshots taken by script (see the final report).
+- Screenshots taken by script: `docs/screenshots-v17/` (12 images, desktop and phone).
 - NOT tested: Safari/WebKit, real phones or tablets, real GPUs, real screen readers, a child playtest, clinician review.
   The patient-visit check uses scripted DOM clicks, not a human.
 
 ## Performance
-(being re-measured after the triangle reduction in checkpoint 3; see the next commit)
+Same scripted walk on both builds, same machine, headless Chromium with **SwiftShader software WebGL** (no GPU), two runs each.
+The resolution tuner hit its 60% floor in every segment on both builds, so pixel counts match. Real GPUs will be much faster in
+absolute terms; only the *relative* difference means anything here. Script: walk 4 s from Reception, 4 s along the corridor, 3 s in Cardiology.
+
+| Segment | v1.6 fps (desktop / phone) | v1.7-claude fps (desktop / phone) | v1.6 → v1.7 triangles (desktop) | draw calls (desktop) |
+|---|---|---|---|---|
+| Reception → corridor | 14.0–14.1 / 17.5 | 10.5–11.1 / 12.4–13.3 | 37–38k → 48k | 49–52 → 57–58 |
+| Corridor walk | 18.4–18.5 / 24.4–25.8 | 14.5–15.0 / 19.3–19.8 | 35k → 43k | 45 → 49–50 |
+| Inside Cardiology | 25.4–26.1 / 25.1–25.4 | 22.2–22.8 / 20.8–21.8 | 14k → 15k | 21 → 18 |
+
+Desktop = 1280×800 @1x; phone = 390×844 @2x. **v1.7-claude is about 15–25% slower than v1.6 in this software-rendered test**
+(more equipment, two more rooms visible down the corridor, 13 more interactive things). A low-poly pass on the new equipment
+recovered part of the gap. Not measured on a real phone or GPU. The existing auto-resolution tuner and reduced-motion
+behaviour are unchanged, and animated screens pause with reduced motion.
 
 ## Known problems / limitations
 - Sources were checked through web-search summaries (the build machine could not open the sites) — same caveat as v1.6.
