@@ -57,7 +57,7 @@ The repaired source (`nes-demo.html` lines 73–706) and Vibe's `CURRENT_WORK.md
   - All buttons, swatches and sensor spots now react only to `pointerup`. The keyboard sends `click`, so Enter/Space do nothing.
   - While a card is open, the window keydown handler calls `preventDefault()` on **every** key except Escape, so **Tab can't move focus**.
   - Verified: Enter/Space on START SHIFT doesn't start the game. Tab inside the card doesn't move. Enter/Space on a focused sensor spot or on Next does nothing.
-  - On `83beacc` Enter worked on START and on the card buttons (they used `onclick`).
+  - Same test on both commits (`harness/keyboard-regression.js`): on `83beacc`, Enter on START starts the game and Enter on Next advances (`enterStarts: true, enterOnNextAdvances: true`). On `108f3bc`, both are `false`.
   - Mouse and touch players are unaffected.
 - **NEW-2 (MEDIUM, teaching content):** the diagram uses the mirror convention for the arms (patient's right arm on the viewer's left, `cx=14`; left arm `cx=106`),
   but puts the **"Left leg" spot on the viewer's left leg** (`cx=48`, leg 40–56), which is the patient's *right* leg. The patient's left leg is the 64–80 one.
