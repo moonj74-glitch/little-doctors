@@ -122,9 +122,9 @@ Mesher.prototype.add = function(geo, color, x, y, z, rx, ry, rz, sx, sy, sz){
   return g;
 };
 Mesher.prototype.box = function(w,h,d,color,x,y,z,ry){ return this.add(new T.BoxGeometry(w,h,d), color, x,y,z, 0, ry||0, 0); };
-Mesher.prototype.cyl = function(r,h,color,x,y,z,seg){ return this.add(new T.CylinderGeometry(r,r,h,seg||16), color, x,y,z); };
-Mesher.prototype.ball = function(r,color,x,y,z,sx,sy,sz,seg){ return this.add(new T.SphereGeometry(r, seg||20, Math.max(8, Math.round((seg||20)*0.7))), color, x,y,z, 0,0,0, sx,sy,sz); };
-Mesher.prototype.cap = function(r,len,color,x,y,z,rx,ry,rz){ return this.add(new T.CapsuleGeometry(r, len, 6, 14), color, x,y,z, rx,ry,rz); };
+Mesher.prototype.cyl = function(r,h,color,x,y,z,seg){ return this.add(new T.CylinderGeometry(r,r,h,seg||14), color, x,y,z); };
+Mesher.prototype.ball = function(r,color,x,y,z,sx,sy,sz,seg){ seg = Math.min(seg||14, 18); return this.add(new T.SphereGeometry(r, seg, Math.max(6, Math.round(seg*0.65))), color, x,y,z, 0,0,0, sx,sy,sz); };
+Mesher.prototype.cap = function(r,len,color,x,y,z,rx,ry,rz){ return this.add(new T.CapsuleGeometry(r, len, 4, 12), color, x,y,z, rx,ry,rz); };
 function roundRectShape(w, d, r){
   var s = new T.Shape(), x = -w/2, y = -d/2; r = Math.max(0.001, Math.min(r, w/2, d/2));
   s.moveTo(x+r, y); s.lineTo(x+w-r, y); s.quadraticCurveTo(x+w, y, x+w, y+r); s.lineTo(x+w, y+d-r);
@@ -134,7 +134,7 @@ function roundRectShape(w, d, r){
 // Rounded box: w (x) × h (y) × d (z), corner radius r (plan view) and bevel b (edges), centred on x,y,z.
 Mesher.prototype.rbox = function(w,h,d,r,color,x,y,z,ry,b){
   b = Math.min(b===undefined ? Math.min(0.04, h/4) : b, h/2.2, w/4, d/4);
-  var g = new T.ExtrudeGeometry(roundRectShape(w-2*b, d-2*b, Math.max(0.001, r-b)), {depth: Math.max(0.001, h-2*b), bevelEnabled: b>0.002, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 5});
+  var g = new T.ExtrudeGeometry(roundRectShape(w-2*b, d-2*b, Math.max(0.001, r-b)), {depth: Math.max(0.001, h-2*b), bevelEnabled: b>0.002, bevelThickness: b, bevelSize: b, bevelSegments: 1, curveSegments: 3});
   g.rotateX(-Math.PI/2); g.translate(0, -(h-2*b)/2, 0);
   return this.add(g, color, x, y, z, 0, ry||0, 0);
 };
@@ -265,6 +265,7 @@ function buildShell(){
     [-0.95, 0.95].forEach(function(o){ m.rbox(0.26, 2.5, 0.42, 0.1, col, d.x+o, 1.25, 0, 0, 0.05); });
     m.rbox(2.16, 0.42, 0.42, 0.12, col, d.x, 2.62, 0, 0, 0.06);
     addCamBlock(d.x-1.08, -0.21, d.x+1.08, 0.21, 2.4, 3.0);
+    [-0.95, 0.95].forEach(function(o){ addCamBlock(d.x+o-0.13, -0.21, d.x+o+0.13, 0.21, 0, 2.5); });   // the posts block the camera too
     m.rbox(0.3, 0.012, 6.0, 0.15, col, d.x, 0.006, 3.1, 0, 0.004);     // floor guide line into the lobby
   });
   // department walls (back, outer side, inner side) with their own colours
@@ -428,7 +429,7 @@ function buildPerson(o){
     m.ball(headR, o.skin, 0, headY, 0, 1, 0.97, 0.95, 26);
     [-1,1].forEach(function(sd){ m.ball(headR*0.22, o.skin, sd*headR*0.98, headY-0.02, 0, 0.6, 1, 1, 10); });
     var hr = headR*1.06;
-    var cap = new T.SphereGeometry(hr, 26, 16, 0, Math.PI*2, 0, Math.PI*0.52);
+    var cap = new T.SphereGeometry(hr, 20, 10, 0, Math.PI*2, 0, Math.PI*0.52);
     m.add(cap, o.hair, 0, headY+0.015, -0.015, -0.32, 0, 0, 1, 1, 1);                       // hair over the top and back
     if(o.style === "curly"){ for(var i=0;i<9;i++){ var a=i/9*Math.PI*2; m.ball(headR*0.32, o.hair, Math.cos(a)*headR*0.78, headY+headR*0.5+Math.sin(i*1.7)*0.03, Math.sin(a)*headR*0.6-0.04, 1, 1, 1, 10); } }
     [-0.55,-0.18,0.2,0.55].forEach(function(f, i){ m.ball(headR*0.36, o.hair, f*headR, headY+headR*0.62, headR*0.62, 1.15, 0.62, 0.7, 12); });   // fringe
@@ -476,6 +477,7 @@ var activityDone = false;
 var fpsOn = false, mapOn = false, frames=0, fpsT=0, fpsVal=0;
 
 var SAVE_KEY = "littleDoctors.cartoonDemo.v1";   // separate from the NES demo and from the main game
+var NO_TUNE = /[?&]fixedres\b/.test(location.search);   // ?fixedres keeps full resolution (screenshots)
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadDemoSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"); }catch(e){ return {}; } }
@@ -628,11 +630,21 @@ function placeCamera(head, yaw, pitch, dist){
   if(t === Infinity) return want;
   var near = t*dist - 0.1;
   if(near >= CAM_MIN) return camPoint(head, yaw, pitch, near);
+  // NESv12: before rising steeply, try a closer, moderately raised spot (keeps the player big on screen)
+  var tries = [dist*0.75, dist*0.55, 2.2, 1.6];
+  for(var pp = pitch; pp <= pitch + 0.61; pp += 0.2){
+    for(var k = 0; k < tries.length; k++){
+      if(tries[k] > dist) continue;
+      var c2 = camPoint(head, yaw, pp, tries[k]);
+      if(segBlock(head, c2, CAM_CLR) === Infinity) return c2;
+    }
+  }
+  var rd = Math.min(dist, 6.0);                 // NESv12: a raised camera comes no further than 6 m, so the player stays big enough
   for(var p = pitch + 0.1; p < 1.52; p += 0.1){
-    var up = camPoint(head, yaw, p, dist);
+    var up = camPoint(head, yaw, p, rd);
     if(segBlock(head, up, CAM_CLR) === Infinity) return up;
   }
-  var above = {x: head.x + Math.sin(yaw)*0.05, y: head.y + dist*0.9, z: head.z + Math.cos(yaw)*0.05};
+  var above = {x: head.x + Math.sin(yaw)*0.05, y: head.y + rd*0.9, z: head.z + Math.cos(yaw)*0.05};
   if(segBlock(head, above, CAM_CLR) === Infinity) return above;                      // straight above (open-top rooms)
   return camPoint(head, yaw, pitch, Math.max(0.35, near));   // e.g. under a door lintel: closest clear spot on the original line
 }
@@ -646,6 +658,7 @@ function update(dt){
     var iz = (keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y;
     var len=Math.hypot(ix,iz);
     if(len>0.01){
+      if(!hintGone) hideHint();
       if(len>1){ ix/=len; iz/=len; }
       var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);   // camera forward on the ground
       var rx=-fz, rz=fx;
@@ -686,7 +699,9 @@ function update(dt){
   var cp = placeCamera(anchor, camYaw, pitch, dist);
   camera.position.set(cp.x, cp.y, cp.z);
   var free = Math.hypot(cp.x-ideal.x, cp.y-ideal.y, cp.z-ideal.z) < 1e-3;
-  if(camMode==="close" && free){ var fx2=-Math.sin(camYaw), fz2=-Math.cos(camYaw); camera.lookAt(head.x + fx2*1.6 + rx*0.25, 1.15, head.z + fz2*1.6 + rz*0.25); }
+  var fx2=-Math.sin(camYaw), fz2=-Math.cos(camYaw), ahead = {x: head.x + fx2*1.6 + rx*0.25, y: 1.15, z: head.z + fz2*1.6 + rz*0.25};
+  // look ahead over the shoulder only when the space ahead is open; facing a wall up close, look at the player instead
+  if(camMode==="close" && free && segBlock(head, ahead, 0.05) === Infinity) camera.lookAt(ahead.x, ahead.y, ahead.z);
   else camera.lookAt(head.x, head.y-0.25, head.z);
   // interaction prompt
   var tgt = nearTarget();
@@ -875,10 +890,18 @@ function drawMap(){
 // ---------- boot ----------
 var el = {};
 function $(id){ return document.getElementById(id); }
+var resScale = 1, perfT = 0, perfN = 0;
+function tuneRes(dt){                 // NESv12: slow device? draw fewer pixels (down to 60%); sharpen again when quick
+  if(!dt) return; perfT += dt; perfN++;
+  if(perfT < 2) return;
+  var avg = perfT/perfN; perfT = perfN = 0;
+  if(avg > 0.03 && resScale > 0.6){ resScale = Math.max(0.6, resScale*0.8); fitBuffer(); }
+  else if(avg < 0.018 && resScale < 1){ resScale = Math.min(1, resScale*1.15); fitBuffer(); }
+}
 function fitBuffer(){
-  // NESv12: full-resolution, anti-aliased rendering (pixel ratio capped at 2 for phones)
+  // NESv12: full-resolution, anti-aliased rendering (pixel ratio capped at 2 for phones, scaled by tuneRes)
   var w = window.innerWidth || 800, h = window.innerHeight || 600;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * resScale);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.fov = (w/h < 0.8) ? 70 : 55;
@@ -891,7 +914,8 @@ function makePlayer(shirt){
   player.group.add(playerShadow);
   scene.add(player.group);
 }
-var playerShadow;
+var playerShadow, hintGone = false;
+function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
   ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint"].forEach(function(id){ el[id]=$(id); });
   canvas = el.view;
@@ -940,6 +964,7 @@ function boot(){
     var s=loadDemoSave(); s.shirt=shirt; saveDemoSave(s);
     makePlayer(shirt);
     el.start.style.display="none";
+    setTimeout(function(){ if(!hintGone) hideHint(); }, 8000);
     canvas.focus();
   });
   bindInput();
@@ -951,6 +976,7 @@ function loop(t){
   lastT = t;
   update(dt);
   renderer.render(scene, camera);
+  if(!NO_TUNE) tuneRes(dt);
   frames++; fpsT+=dt;
   if(fpsT>=0.5){ fpsVal=Math.round(frames/fpsT); frames=0; fpsT=0; if(fpsOn) el.fps.textContent=fpsVal+" fps"; }
 }

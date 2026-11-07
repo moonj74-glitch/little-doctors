@@ -1,12 +1,46 @@
 # CURRENT_WORK.md — Little Doctors
 
-PROJECT: Little Doctors — NES tech demo (LD NESv1) alongside the unchanged v1.6 game
+PROJECT: Little Doctors — 3D demos alongside the unchanged v1.6 game
 REPOSITORY: moonj74-glitch/little-doctors (private)
-CURRENT VERSION: main v1.6 @ e53df87 (index.html untouched, MD5 34077cf60a8c1626d8a2fc87e0fc8444) + nes-demo.html
-ACTIVE BRANCH: claude/nes-demo-playtest-v10 — PLAYTEST CANDIDATE (parent: vibe/nes-demo-c3452c @ ce09478d8c62cebc80575708753a9dbcbbb6a1fa; Vibe's branch untouched)
-LATEST PUSHED COMMIT: see `git log -1` on claude/nes-demo-playtest-v10 (this file is committed with the NESv10 repairs)
-CURRENT PROGRAMMER: Claude Code (claude-opus-5-5) for LD NESv10; earlier passes by Mistral Vibe Code (mistral-large-4-0)
-STATUS: development STOPPED for Jason's first iPhone playtest. Not merged, not published, not deployed.
+CURRENT VERSION: main v1.6 @ e53df87 (index.html untouched, MD5 34077cf60a8c1626d8a2fc87e0fc8444)
+ACTIVE BRANCH: claude/cartoon-lobby-v12 — CARTOON 3D LOBBY PREVIEW (parent: claude/nes-demo-playtest-v10 @ 8bfbd1407a19a4c5f3bdf0f35a1d48f498edfa37)
+NEW FILE: cartoon-demo.html (the NES playtest nes-demo.html is unchanged and still works)
+CURRENT PROGRAMMER: Claude Code (claude-opus-5-5)
+STATUS: one-lobby visual milestone delivered; development STOPPED for Jason's review. Not merged, published or deployed.
+
+NESv12 CARTOON LOBBY (Claude Code):
+- cartoon-demo.html, built from the tested NES demo: same layout, movement, collision, line-of-sight camera, ECG and X-ray
+  cards, keyboard/touch controls, test hooks (window.__NES_DEMO__). Own save key littleDoctors.cartoonDemo.v1.
+- Rendering: full resolution, anti-aliased (pixel ratio capped at 2), toon shading (MeshToonMaterial, 4-band gradient),
+  hemisphere + sun light, no real-time shadows (soft blob shadows, wall-foot shading), light fog. Adaptive resolution
+  (down to 60% on slow devices; `?fixedres` disables it).
+- Characters built in code from smooth shapes (no external assets): child player with big round head, eyes with
+  highlights, brows, nose, smile, cheeks, ears, hair, scrubs (chosen colour), trousers, shoes, orange backpack; Nurse Kofi
+  (adult, curly hair, badge) behind the counter, waves now and then; Dr. Ada (adult, white coat, bun) patrols. Dark
+  outlines (inverted hull). Walking: legs and arms swing, bob; idle breathing.
+- Lobby: pastel walls with teal wainscot, white trim and skirting; tiled cream floor; rounded blue reception counter with
+  computer and bell, RECEPTION sign; Cardiology (coral, heart sign) and Orthopedics (orange, bone sign) portals with floor
+  guide lines; waiting chairs, rug + table with books, plants, windows with sky; department rooms recoloured with
+  rounded ECG cart (live screen), X-ray viewer (bone picture), rounded beds.
+- Cameras: HIGH behind-left of the player; CLOSE over the right shoulder looking ahead (looks at the player when facing a
+  wall). Camera placement = NESv10 line-of-sight code + door posts as blockers + closer/moderately raised fallback before
+  rising (raised camera capped at 6 m). Help line fades after the first move or 8 s.
+- Files: cartoon-demo.html (new), tests/cartoon-demo-smoke.js (new), _headers (+1 script hash), CURRENT_WORK.md.
+
+NESv12 VERIFICATION (headless Chromium + SwiftShader software WebGL, served with _headers CSP):
+- cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, backup-unit 77/77, progress-unit 1055/1055, browser-v151 17/17.
+- Browser harness on cartoon-demo.html: 106 rows, 88 PASS, 1 FAIL, 17 notes. The FAIL is a harness constant (it looks for
+  the NES green rgb(0,216,0)); keyboard swatch selection verified separately (4th swatch selected, saved #2fbf4a).
+  Passing: movement/facing, both cameras, rotation, zoom, pinch, touch joystick, taps after gestures, keyboard-only ECG
+  and X-ray, Escape, input isolation, both departments + return, Orthopedics wall, square pixels, phone layouts, no CSP
+  violations or errors, main save unchanged.
+- Camera sweep 216 frames: analyser 180 OK; by eye ~200 acceptable; ~16 poor (7%): in doorways/tight corners with the
+  camera turned into the wall, a steep top-down view where the player is small or behind a door post.
+- Performance (software rendering, NOT a phone): 15–25 fps with adaptive resolution, 22–56 draw calls, 108k–175k
+  vertices per frame (NES demo: 60 fps, ~5k vertices). Real iPhone NOT tested.
+- Evidence: claude/qa-nes-demo-v2, folder qa/cartoon-v12/.
+
+PREVIOUS (NESv10) RECORD FOLLOWS — applies to nes-demo.html:
 
 NESv10 REPAIRS (Claude Code, from QA evidence claude/qa-nes-demo-v2 @ a5ffa28 qa/nes-demo-v8/):
 - H2 camera: placeCamera() checks the WHOLE head->camera segment against every wall/obstacle box (segBlock, slab test,
