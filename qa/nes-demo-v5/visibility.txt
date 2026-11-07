@@ -1,0 +1,7 @@
+screenshots/02-desktop-walking-away-from-camera.png player-shirt   0.0%  near-white  37.2%
+screenshots/16-wall-test-camera-far-side-close.png player-shirt   0.0%  near-white  99.6%
+screenshots/16-wall-test-camera-far-side-high.png  player-shirt   0.0%  near-white  55.1%
+screenshots/17-wall-test-camera-behind-close.png   player-shirt   1.7%  near-white  76.9%
+screenshots/17-wall-test-camera-behind-high.png    player-shirt   0.3%  near-white  44.2%
+screenshots/18-corner-test-cardiology-close.png    player-shirt   0.0%  near-white  87.0%
+screenshots/18-corner-test-cardiology-high.png     player-shirt   0.0%  near-white  87.0%
