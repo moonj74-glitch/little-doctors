@@ -40,7 +40,7 @@ const check = (name, ok, extra) => { assert.ok(ok, name + (extra ? ' :: ' + extr
     await page.waitForSelector('#screen-hub:not([hidden])');
     // (the map is visible in the markup, so "the game ran" is the version tag the script fills in)
     check('The game starts under the _headers CSP and shows the hospital map', await shown(page, 'screen-hub') && (await page.textContent('#versionTag')).trim() !== '');
-    check('The version tag says v1.6', (await page.textContent('#versionTag')).trim() === 'v1.6');
+    check('The version tag says v1.6 or this build (v1.7-claude)', /^v1\.(6|7-claude)$/.test((await page.textContent('#versionTag')).trim()));
     check('The returning player\'s name is shown', /Avery/.test(await page.textContent('#heroTitle')));
     // 2. The 3D hospital still opens (three.js is the second inline script; its hash must match).
     await page.click('#btn-walk');

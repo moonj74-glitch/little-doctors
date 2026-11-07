@@ -608,6 +608,90 @@ details.more summary{min-height:44px;display:flex;align-items:center;cursor:poin
 .codeerr{margin:0;font-weight:800;color:var(--ink);background:color-mix(in srgb, var(--yellow) 22%, var(--panel));border-radius:10px;padding:6px 10px;}
 .codeok{margin:0;font-weight:700;}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+/* v1.7 (Claude build): machines, simulations and the Career Passport */
+.machinecardtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.machinecard{display:flex;flex-direction:column;gap:10px;}
+.machinegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+@media (min-width:520px){ .machinegrid{grid-template-columns:repeat(3,minmax(0,1fr));} }
+.machinebtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:14px;padding:10px;cursor:pointer;font-family:'Nunito',sans-serif;min-height:44px;}
+.machinebtn:hover{border-color:var(--teal);}
+.machinebtn.done{border-color:var(--teal);background:color-mix(in srgb, var(--teal) 10%, var(--panel));}
+.machinebtn:focus-visible,.simbtn:focus-visible,.ecgspot:focus-visible,.simslider input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+.mbicon{font-size:1.4rem;}
+.mbname{font-weight:800;font-size:.9rem;}
+.mbstate{font-size:.74rem;font-weight:700;color:var(--ink-soft);}
+.machinetitle{display:flex;gap:12px;align-items:center;}
+.machinetitle h2{margin:0;}
+.machineicon{font-size:2rem;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb, var(--sky) 25%, var(--panel));display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.machineintro{margin:8px 0 0;}
+.machinesim{display:flex;flex-direction:column;gap:10px;}
+.simmission{margin:0;font-size:1rem;}
+.simstage{display:flex;flex-direction:column;gap:8px;}
+.simart{position:relative;width:100%;border-radius:12px;overflow:hidden;}
+.simart svg,.simart canvas{display:block;width:100%;height:auto;}
+.simctl{display:flex;flex-direction:column;gap:8px;}
+.simrow{display:flex;flex-wrap:wrap;gap:8px;}
+.simbtn{padding:9px 12px;font-size:.92rem;min-height:44px;}
+.btn.ghost.simbtn{color:var(--ink);}
+.simbtn[aria-pressed="true"]{border-color:var(--teal);background:color-mix(in srgb, var(--teal) 18%, var(--panel));}
+.simslider label{font-weight:800;font-size:.9rem;}
+.simends{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:var(--ink-soft);}
+.simends input{flex:1;min-height:44px;accent-color:var(--teal);}
+.simmsg{margin:0;font-weight:700;background:color-mix(in srgb, var(--yellow) 18%, var(--panel));border-radius:12px;padding:8px 12px;min-height:2.4em;}
+.simnote{margin:0;font-size:.88rem;}
+.simfound{margin:0;font-weight:800;font-size:.86rem;color:var(--ink-soft);}
+.simstamp{border:3px dashed var(--teal);border-radius:14px;padding:10px 12px;background:color-mix(in srgb, var(--teal) 10%, var(--panel));}
+.stampline{margin:0 0 8px;font-size:1.02rem;}
+.learncard h3{margin:0 0 6px;}
+.learncard ul{margin:0;padding-left:20px;}
+.learncard li{margin-bottom:5px;}
+.learncard p{margin:4px 0;}
+.deeper{margin-top:8px;}
+.deeper summary{cursor:pointer;font-weight:800;color:var(--teal-deep);min-height:32px;}
+.simnoteline{padding:0 4px;}
+.ecgfigure{max-width:300px;align-self:center;}
+.ecgspots{position:absolute;inset:0;}
+.ecgspot{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px dashed var(--coral);background:rgba(255,255,255,.55);cursor:pointer;}
+.ecgspot.placed{border-style:solid;border-color:var(--teal);background:#fff;box-shadow:inset 0 0 0 8px #e8eef0;}
+.ecgafter{display:flex;flex-direction:column;gap:8px;}
+.uswrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center;}
+.usbelly{cursor:crosshair;touch-action:none;}
+.uspad{justify-content:center;}
+.uspad .simbtn{min-width:52px;}
+.mrirow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:6px 8px;}
+.mrirow span{font-weight:800;}
+.mrirow.sorted{border-color:var(--teal);}
+.simbar{height:16px;border-radius:999px;background:var(--line);overflow:hidden;}
+.simbar span{display:block;height:100%;width:0;background:var(--teal);transition:width .25s linear;}
+.scopeview{max-width:320px;align-self:center;border-radius:50%;}
+.scopeview svg{cursor:pointer;}
+.phorpair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:center;}
+.aedvoice{margin:6px 0 0;font-weight:800;color:#1f6b3c;background:#d9f5e3;border-radius:10px;padding:6px 10px;}
+.aedvoice:empty{display:none;}
+.passportsum{margin:0;}
+.passportgrid{display:grid;grid-template-columns:1fr;gap:10px;}
+@media (min-width:520px){ .passportgrid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+.passcard{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--panel);display:flex;flex-direction:column;gap:4px;}
+.passcard p{margin:0;font-size:.88rem;}
+.passcard.stamped{border-color:var(--teal);}
+.passtop{display:flex;align-items:center;gap:8px;}
+.passtop h3{margin:0;font-size:1rem;flex:1;}
+.passicon{font-size:1.5rem;}
+.passstamp{font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-deep);border:2px solid var(--teal);border-radius:8px;padding:2px 6px;transform:rotate(-6deg);}
+.tracescroll{animation:tracescroll 4s linear infinite;}
+@keyframes tracescroll{from{transform:translateX(0);}to{transform:translateX(-240px);}}
+.tracedraw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:tracedraw 2.4s ease-out forwards;}
+@keyframes tracedraw{to{stroke-dashoffset:0;}}
+.rotorspin{transform-box:fill-box;transform-origin:center;animation:rotorspin .35s linear infinite;}
+@keyframes rotorspin{to{transform:rotate(360deg);}}
+.rotorwobble{transform-box:fill-box;transform-origin:center;animation:rotorwobble .12s ease-in-out 6;}
+@keyframes rotorwobble{0%,100%{transform:translate(0,0);}50%{transform:translate(4px,-3px) rotate(4deg);}}
+.aedflash{animation:aedflash .6s steps(2) infinite;}
+@keyframes aedflash{50%{opacity:.35;}}
+.simbtn.beat{background:var(--coral-deep);}
+@media (prefers-reduced-motion: reduce){ .tracescroll,.tracedraw,.rotorspin,.rotorwobble,.aedflash{animation:none;stroke-dashoffset:0;} }
+@media (max-width:420px){ .uswrap,.phorpair{grid-template-columns:1fr;} .usbelly{max-width:220px;justify-self:center;} }
 /* v1.2: first-person walk */
 body.walking{overflow:hidden;}
 .walkscreen{position:fixed;inset:0;z-index:40;background:#dcece6;display:block;}
@@ -780,6 +864,13 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
       </div>
     </div>
 
+    <div class="card machinecard" id="machineCard">
+      <div class="machinecardtop"><h3 style="margin:0;">🔧 Hospital machines &amp; careers</h3><span class="modehint" id="machineProgress"></span></div>
+      <p class="modehint">Work the real machines yourself, find out how they work, and meet the people who use them. Practice only: no patients, no stars.</p>
+      <div class="machinegrid" id="machineList"></div>
+      <button class="btn ghost block" id="btn-passport" type="button">🛂 My Career Passport</button>
+    </div>
+
     <h3 style="margin:0;">Hospital rooms <span style="font-weight:600;font-size:.85rem;color:var(--ink-soft);">· tap one to visit</span></h3>
     <div class="rooms" id="rooms"></div>
 
@@ -820,6 +911,24 @@ body.walking .savenote:not([hidden]){position:fixed;top:64px;left:12px;right:12p
       <p style="margin:4px 0 0;color:var(--ink-soft);font-size:.9rem;">Training equipment, no patients. Practise as often as you like.</p>
     </div>
     <div id="practiceHost"></div>
+  </div>
+
+  <!-- MACHINE (v1.7 Claude build) -->
+  <div class="screen" id="screen-machine" hidden>
+    <div class="backnav"><button id="btn-leave-machine" type="button">← Back to hospital</button></div>
+    <div class="card" id="machineHead"></div>
+    <div class="card machinesim" id="machineSim"></div>
+    <div class="screen" id="machineLearn"></div>
+  </div>
+
+  <!-- CAREER PASSPORT -->
+  <div class="screen" id="screen-passport" hidden>
+    <div class="backnav"><button id="btn-leave-passport" type="button">← Back to hospital</button></div>
+    <div class="card">
+      <h2 style="margin:0 0 4px;">🛂 My Career Passport</h2>
+      <p style="margin:0;color:var(--ink-soft);font-size:.9rem;">A hospital needs far more than doctors and nurses. Get a stamp for each career by using their machine or meeting them on a patient visit.</p>
+    </div>
+    <div id="passportHost"></div>
   </div>
 
   <!-- 3D WALK -->
@@ -977,7 +1086,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 "use strict";
 if(!document.documentElement.getAttribute("lang")) document.documentElement.setAttribute("lang", "en");
 
-var GAME_VERSION = "v1.6";
+var GAME_VERSION = "v1.7-claude";
 var BADGE_CASES = 3;
 var SPECIALTIES = {
   ortho:  {name:"Orthopedics", sub:"Bones, joints, muscles & recovery", icon:"🦴", badge:"Bones & Movement Specialist"},
@@ -3733,7 +3842,9 @@ el = {};
  "btn-walk","walkUnavailable","btn-practice-peak","btn-practice-spacer",
  "screen-walk","walkView","walkPlace","walkSay","btn-walk-map","btn-walk-go","btn-walk-help","walkHelp","walkPanel","walkUse","walkStick",
  "walkFallback","walkFallbackText","btn-walk-retry","btn-walk-fallback-map","walkMini","btn-walk-mini","btn-walk-read","btn-walk-say",
- "btn-code-make","codeOut","codeOutNote","codeIn","btn-code-check","codeResult","codeHere"
+ "btn-code-make","codeOut","codeOutNote","codeIn","btn-code-check","codeResult","codeHere",
+ "screen-machine","btn-leave-machine","machineHead","machineSim","machineLearn","screen-passport","btn-leave-passport","passportHost",
+ "machineCard","machineList","machineProgress","btn-passport"
 ].forEach(function(id){ el[id.replace(/-([a-z])/g,function(_,c){return c.toUpperCase();})] = document.getElementById(id); });
 
 function stopSpeech(){
@@ -3917,7 +4028,8 @@ var screenShownOnce = false;
 function focusScreenHeading(name){
   var h = name === "hub" ? el.heroTitle : name === "room" ? el.roomHeader.querySelector("h2")
     : name === "book" ? el.screenBook.querySelector("h2") : name === "sources" ? el.screenSources.querySelector("h2")
-    : name === "celebrate" ? el.celebrateBody.querySelector("h2") : null;
+    : name === "celebrate" ? el.celebrateBody.querySelector("h2")
+    : name === "machine" ? el.machineHead.querySelector("h2") : name === "passport" ? el.screenPassport.querySelector("h2") : null;
   if(!h) return;
   h.setAttribute("tabindex", "-1");
   try{ h.focus({preventScroll: true}); }catch(e){ h.focus(); }
@@ -3926,7 +4038,7 @@ function showScreen(name){
   stopSpeech();
   viewGeneration++;
   el.backupOverlay.hidden = true;
-  ["hub","case","book","sources","celebrate","room","practice","walk"].forEach(function(n){
+  ["hub","case","book","sources","celebrate","room","practice","walk","machine","passport"].forEach(function(n){
     el["screen" + n.charAt(0).toUpperCase() + n.slice(1)].hidden = n !== name;
   });
   if(name !== "walk") World.pause();
@@ -3941,6 +4053,7 @@ function goHub(){
   renderHero();
   renderRooms();
   renderFollowup();
+  renderMachineCard();
   showScreen("hub");
 }
 
@@ -6252,6 +6365,1020 @@ function leaveToHospital(){
   else goHub();
 }
 
+// ---------- v1.7 (Claude build): hands-on hospital machines and the Career Passport ----------
+// Each machine is a small simulation you operate yourself, with the science behind it and the person who uses it.
+// Machines never touch patient visits: they earn no stars or steps, and they are kept in their own small save
+// (EXPLORE_KEY), so the main save, backups and progress codes stay exactly as they were in v1.6.
+var EXPLORE_KEY = "littleDoctors.explore.v1";
+var CAREERS = {
+  nurse: {icon:"🩺", name:"Nurse", team:"Nurse",
+    does:"Looks after patients day and night: checks vital signs, gives care and medicines, explains what's happening to families, and spots when something changes.",
+    train:"Usually a university nursing degree, then registration or a licence to work as a nurse."},
+  respPhys: {icon:"🫁", name:"Respiratory physiologist", alt:"called a respiratory therapist in the US",
+    does:"Tests how well people's lungs work and helps people who have trouble breathing, including with oxygen and breathing equipment.",
+    train:"Usually a degree or college programme in respiratory care or healthcare science."},
+  cardiacPhys: {icon:"💓", name:"Cardiac physiologist", alt:"called a cardiovascular technologist or ECG technician in the US",
+    does:"Records and checks heart tests such as ECGs, heart monitors worn for a day or more, and exercise tests.",
+    train:"Usually a healthcare science degree or a college programme in cardiovascular technology."},
+  radiographer: {icon:"🩻", name:"Radiographer", alt:"called a radiologic or MRI technologist in the US", team:"Radiographer",
+    does:"Takes X-rays, MRI and other scans: positions the patient, sets up the machine, keeps everyone safe and makes sure the pictures are clear.",
+    train:"Usually a university degree in diagnostic radiography or a college programme in radiologic technology, then registration or a licence."},
+  radiologist: {icon:"🖥️", name:"Radiologist",
+    does:"A doctor who specialises in reading X-rays and scans, writes a report on what they show, and sometimes uses scans to guide treatments.",
+    train:"Medical school, then several more years of specialist training."},
+  sonographer: {icon:"📡", name:"Sonographer",
+    does:"Uses ultrasound to make live pictures of organs, blood flow and babies before birth, choosing the best views and measuring what they see.",
+    train:"Usually a college or university programme in sonography; in some countries a postgraduate course after a related degree."},
+  biomedSci: {icon:"🔬", name:"Biomedical scientist", alt:"called a medical laboratory scientist in the US", team:"Lab scientist",
+    does:"Tests blood, urine and swabs in the hospital laboratory with microscopes, centrifuges and analysers, so doctors can find out what's wrong.",
+    train:"Usually a science degree in biomedical or clinical laboratory science, then registration or certification."},
+  optometrist: {icon:"👓", name:"Optometrist", team:"Optometrist",
+    does:"Tests eyesight, checks the health of the eyes, and prescribes glasses or contact lenses.",
+    train:"A university optometry degree, or in the US a four-year Doctor of Optometry programme after college."},
+  paramedic: {icon:"🚑", name:"Paramedic",
+    does:"Responds to emergency calls, often in an ambulance, and gives urgent care before and on the way to hospital, including using a defibrillator.",
+    train:"Usually a university paramedic degree, or in the US emergency medical technician (EMT) training followed by a paramedic programme."},
+  engineer: {icon:"🔧", name:"Biomedical engineer", alt:"also called a clinical engineer or equipment technician",
+    does:"Keeps the hospital's machines safe and accurate: tests them, fixes them, and helps choose and set up new ones.",
+    train:"An engineering degree, or a technician programme plus training on the job."}
+};
+
+// Facts are checked against the pages listed with each machine (see "For grown-ups: sources & notes").
+var MACHINES = [
+  {id:"monitor", icon:"📟", name:"Vital signs monitor", room:"reception", career:"nurse",
+    intro:"Nurses use this screen to keep an eye on five numbers that show how a body is doing.",
+    mission:"Try each situation and spot which numbers change, and which stay the same.",
+    how:["Heart rate: how many times the heart beats in a minute.",
+      "Oxygen (SpO₂): how full of oxygen the blood is, measured by light shining through a finger.",
+      "Breathing rate: how many breaths in a minute.",
+      "Blood pressure: how hard blood pushes on the artery walls, measured by a cuff that squeezes the arm. The top number is while the heart squeezes, the bottom one while it rests.",
+      "Temperature: a body is usually close to 37 °C (98.6 °F), a little higher or lower at different times."],
+    deeper:["Running makes your muscles need more oxygen, so your heart beats faster and you breathe faster to deliver it.",
+      "Normal heart rates change with age. Younger children have faster hearts; for people 10 and older, a resting rate is usually 60 to 100 beats a minute.",
+      "Monitors sound an alarm when a number goes outside limits the team sets. Nurses learn to look at the patient, not just the screen: a loose sensor can set off an alarm too."],
+    note:"These numbers belong to a made-up 12-year-old. Real normal ranges depend on age and the person, and only the care team can say what a reading means.",
+    sources:[{url:"https://medlineplus.gov/ency/article/003399.htm", supports:"Resting pulse ranges by age; 10 and older and adults 60 to 100 beats a minute."}, {url:"https://medlineplus.gov/ency/article/001982.htm", supports:"Normal temperature about 98.6 °F (37 °C), with a normal range; fever usually over 100.4 °F (38 °C)."}, {url:"https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse", supports:"Heart rate rises with the intensity of activity."}]},
+  {id:"pulseox", icon:"☝️", name:"Pulse oximeter", room:"resp", career:"respPhys",
+    intro:"A little clip on your finger that measures how much oxygen your blood is carrying, without a needle.",
+    mission:"Change the oxygen level and watch the two lights. Then find out what can fool the clip.",
+    how:["The clip shines red light and invisible infrared light through your finger to a sensor on the other side.",
+      "Blood rich in oxygen is bright red. It soaks up a different amount of each light from darker, oxygen-poor blood.",
+      "The clip compares the two lights with every heartbeat and works out a percentage."],
+    deeper:["It's called pulse oximetry because it uses the pulsing part of the signal: the extra blood that arrives with each heartbeat.",
+      "Readings can be less accurate with poor circulation, skin temperature, skin pigmentation, skin thickness, tobacco use and nail polish. Moving about can disturb them too.",
+      "In healthy people the reading is usually 95% to 100%."],
+    note:"A teaching model: real clips use more careful maths. Only a care team can say what a real reading means.",
+    sources:[{url:"https://medlineplus.gov/lab-tests/pulse-oximetry/", supports:"Normal reading 95% to 100%; uses light through the finger."}, {url:"https://www.fda.gov/consumers/consumer-updates/pulse-oximeter-basics", supports:"Accuracy affected by poor circulation, skin pigmentation, skin thickness, skin temperature, tobacco use and nail polish."}]},
+  {id:"ecg", icon:"📈", name:"ECG machine", room:"cardio", career:"cardiacPhys",
+    intro:"An electrocardiogram (ECG) draws the heart's electrical signals as a wavy line.",
+    mission:"Put the stickers in the right places, record the trace, then move through one heartbeat.",
+    how:["Every heartbeat starts with a tiny electrical signal from the heart's own natural pacemaker.",
+      "Sticky pads called electrodes pick up that signal through the skin. Nothing goes into you, and it doesn't hurt.",
+      "The machine draws the signal as a line with three main parts: the P wave, the tall QRS spike and the T wave."],
+    deeper:["P wave: the electrical signal spreads across the two top chambers (atria). It's the signal that makes them squeeze blood down into the bottom chambers.",
+      "QRS: the signal races through the big bottom chambers (ventricles), telling them to squeeze hard. It's the tallest spike.",
+      "T wave: the ventricles recharge electrically, ready for the next beat.",
+      "A full hospital ECG uses 10 electrodes to look at the heart from 12 directions, called a 12-lead ECG."],
+    note:"Electrode positions here are simplified. Hospitals follow detailed placement guides.",
+    sources:[{url:"https://www.nhs.uk/tests-and-treatments/electrocardiogram/", supports:"Sticky electrodes on arms, legs and chest; quick and painless."}, {url:"https://medlineplus.gov/ency/article/003868.htm", supports:"No electricity is sent through the body."}, {url:"https://www.ncbi.nlm.nih.gov/books/NBK551635/", supports:"P wave: atrial depolarisation."}, {url:"https://www.ncbi.nlm.nih.gov/books/NBK537194/", supports:"T wave: ventricular repolarisation."}]},
+  {id:"xray", icon:"🩻", name:"X-ray machine", room:"ortho", career:"radiographer", also:"radiologist",
+    intro:"X-rays pass through the body and make a shadow picture of what's inside.",
+    mission:"Choose a body part, line up the beam, keep yourself safe, take the X-ray, then find out why each part looks the way it does.",
+    how:["X-rays are invisible rays with a lot of energy. Most of them pass straight through soft parts of the body.",
+      "Dense parts like bone soak up (absorb) more X-rays, so fewer reach the detector behind. Bone looks white.",
+      "Air lets nearly all the X-rays through, so lungs look dark. Muscle and fat are in between, so they look grey."],
+    deeper:["Everyone gets a small dose of natural radiation every day from rocks, soil, space and even food. A chest X-ray adds about the same as 10 days of that.",
+      "The radiographer X-rays only the part that's needed, lines up the beam with a light, and stands behind a screen while taking it, because they take many X-rays every day.",
+      "A radiologist is a doctor who reads the pictures and writes a report for the patient's team."],
+    note:"The pictures are simplified drawings, not real X-rays.",
+    sources:[{url:"https://www.radiologyinfo.org/en/info/safety-xray", supports:"Chest X-ray about 0.1 mSv, about 10 days of natural background radiation."}, {url:"https://www.radiologyinfo.org/en/info/chestrad", supports:"Bones absorb much of the radiation and look white; lungs look dark."}]},
+  {id:"ultrasound", icon:"📡", name:"Ultrasound scanner", room:"gastro", career:"sonographer",
+    intro:"Ultrasound makes live pictures from echoes, the way bats and dolphins find their way.",
+    mission:"Add gel, then move the probe over the tummy and find the liver, gallbladder, kidney and bladder.",
+    how:["The probe sends out sound far too high-pitched for people to hear, then listens for echoes.",
+      "When the sound hits the edge of an organ, some of it bounces back. The computer turns the echoes into a moving picture.",
+      "Gel squeezes out the air between the probe and the skin, because sound hardly gets through air."],
+    deeper:["Fluid, like in the bladder or gallbladder, lets sound straight through without echoes, so it looks black.",
+      "Gas in the bowel bounces sound back so strongly that it hides what's behind it.",
+      "Ultrasound doesn't use X-rays, which is one reason it's used to check on babies before they're born.",
+      "Medical ultrasound vibrates far faster than any sound people can hear."],
+    note:"The pictures are simplified drawings of ultrasound images.",
+    sources:[{url:"https://www.radiologyinfo.org/en/info/pelvus", supports:"Gel removes air pockets that block sound; images come from echoes off organs."}]},
+  {id:"mri", icon:"🧲", name:"MRI scanner", room:"imaging", career:"radiographer", also:"radiologist",
+    intro:"MRI makes detailed pictures of the inside of the body using a giant magnet and radio waves.",
+    mission:"Do the metal safety check, get ready, keep still for the scan, then look through the slices of the brain.",
+    how:["MRI uses a very strong magnet and radio waves, not X-rays.",
+      "Your body is full of water. The hydrogen in water behaves like tiny magnets: the scanner lines them up, nudges them with radio waves, and listens to the signals they give back as they settle.",
+      "The computer turns those signals into pictures that come out as slices, like slices of bread."],
+    deeper:["The magnet is always switched on, so everyone is checked for metal before going in. Loose metal objects can be pulled towards it.",
+      "The scanner bangs and buzzes loudly while it works, so patients wear earplugs or headphones.",
+      "Hospital MRI magnets are commonly 1.5 or 3 tesla. Earth's magnetic field is only about 25 to 70 millionths of a tesla, so the scanner is tens of thousands of times stronger.",
+      "Keeping still matters: moving blurs the pictures."],
+    note:"Safety screening here is simplified. Real MRI teams use a detailed checklist for every patient.",
+    sources:[{url:"https://medlineplus.gov/ency/article/003335.htm", supports:"Powerful magnets and radio waves; no ionizing radiation (X-rays)."}, {url:"https://www.ncbi.nlm.nih.gov/books/NBK362087/", supports:"Most hospital scanners 1.5 T; more powerful 3.0 T."}, {url:"https://pubs.usgs.gov/fs/fs-0236-95/fs-236-95.pdf", supports:"Earth's field about 25,000 to 70,000 nT (25 to 70 microtesla)."}]},
+  {id:"microscope", icon:"🔬", name:"Microscope", room:"immune", career:"biomedSci",
+    intro:"Scientists look at a drop of blood under the microscope to see the cells that keep you alive and fight germs.",
+    mission:"Choose the strongest lens, focus until it's sharp, then find a red blood cell, a white blood cell and a platelet.",
+    how:["A thin smear of blood is spread on a glass slide and stained with dyes so the cells show up.",
+      "Lenses bend light to make the cells look hundreds of times bigger. The focus knob moves the slide until the picture is sharp.",
+      "Three kinds of things to spot: red blood cells, white blood cells and platelets."],
+    deeper:["Red blood cells carry oxygen. They're by far the most common cells in blood, and grown-up red cells have no nucleus.",
+      "White blood cells fight germs. The dye colours their nucleus purple. There are several kinds, each with its own job.",
+      "Platelets are tiny pieces of cells that clump together to help stop bleeding.",
+      "Machines count most blood cells automatically now, but scientists still check slides by eye when a result looks unusual."],
+    note:"The view is a simplified drawing of a stained blood smear.",
+    sources:[{url:"https://training.seer.cancer.gov/hematopoietic1/intro-to-blood.html", supports:"Red cells are the most numerous formed elements; roles of red cells, white cells and platelets."}, {url:"https://www.ncbi.nlm.nih.gov/books/NBK2263/", supports:"The mature red blood cell has no nucleus."}]},
+  {id:"centrifuge", icon:"🌀", name:"Centrifuge", room:"endo", career:"biomedSci",
+    intro:"A centrifuge spins blood so fast that it separates into layers.",
+    mission:"Load the blood tube, balance it, spin it, then find out what each layer is.",
+    how:["Spinning very fast pushes heavier things to the bottom of each tube.",
+      "Red blood cells are the heaviest part of blood, so they pack together at the bottom. The liquid part, plasma, stays on top.",
+      "Tubes must be balanced: every tube needs one of the same weight directly opposite, or the machine wobbles and stops itself."],
+    deeper:["Plasma is mostly water carrying salts, sugar, proteins and hormones. In endocrinology, hormone levels are measured in this liquid part.",
+      "The thin pale layer in between is called the buffy coat: white blood cells and platelets.",
+      "The share of blood made of red cells is called the haematocrit (hematocrit). In healthy people it's often between about a third and a half, depending on age and sex."],
+    note:"Layer sizes are shown as rough averages.",
+    sources:[{url:"https://medlineplus.gov/ency/article/003646.htm", supports:"Hematocrit: the share of blood made of red cells, with normal ranges by sex."}, {url:"https://training.seer.cancer.gov/hematopoietic1/intro-to-blood.html", supports:"Blood is plasma plus formed elements (red cells, white cells, platelets)."}]},
+  {id:"phoropter", icon:"👓", name:"Phoropter (eye-test lenses)", room:"optic", career:"optometrist",
+    intro:"The big mask-like machine full of lenses that optometrists use to find the right glasses.",
+    mission:"This made-up patient can't see far away clearly. Compare lens 1 and lens 2 (better or worse?) until the letters are sharpest.",
+    how:["To see clearly, the eye must bend light so it focuses exactly on the retina, the light-sensing layer at the back.",
+      "In short sight (myopia), light focuses just in front of the retina, so things far away look blurry.",
+      "A minus lens spreads the light out a little, so it focuses on the retina instead. The optometrist tries lens after lens and asks: better or worse?"],
+    deeper:["Lens strength is measured in dioptres. Minus lenses are for short sight; plus lenses are for long sight.",
+      "Short sight often starts in school-age children.",
+      "Optometrists check the health of the eye too, not only how well you see."],
+    note:"The lens values belong to a made-up patient.",
+    sources:[{url:"https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/nearsightedness-myopia", supports:"In nearsightedness light focuses in front of the retina; often starts in childhood."}, {url:"https://medlineplus.gov/ency/article/003844.htm", supports:"Refraction test: the eye doctor asks whether lenses make it better or worse."}]},
+  {id:"aed", icon:"⚡", name:"Training defibrillator (AED)", room:"lab", career:"paramedic",
+    intro:"An automated external defibrillator (AED) can help restart a heart that has stopped beating properly. It talks you through every step.",
+    mission:"Practise on the training dummy: follow the AED's voice, place the pads, stand clear, then push to the beat.",
+    how:["An AED checks the heart's rhythm through two sticky pads. Only if a shock is needed does it tell you to press the shock button.",
+      "It speaks every step out loud, so anyone can use one, though training helps.",
+      "It will not shock someone whose heart doesn't need it."],
+    deeper:["In real life: if someone collapses and isn't breathing normally, call the emergency number, start CPR and send someone to fetch an AED.",
+      "CPR means pushing hard and fast in the centre of the chest, about 100 to 120 times a minute.",
+      "Everyone stands clear during the shock so that it goes only to the person who needs it."],
+    note:"This is a pretend trainer on a practice dummy. It is not a replacement for a real first-aid or CPR course.",
+    sources:[{url:"https://www.heart.org/en/news/2026/09/08/what-is-an-aed-how-to-use-one-during-a-cardiac-arrest", supports:"Anyone can use an AED; voice instructions; shocks only when needed."}, {url:"https://guidelines.redcross.org/guidelines-database/defibrillation/", supports:"Pad positions: below the right collarbone, and left side below the armpit."}]}
+];
+function machineById(id){ for(var i = 0; i < MACHINES.length; i++) if(MACHINES[i].id === id) return MACHINES[i]; return null; }
+
+function loadExplore(){
+  var out = {v: 1, machines: {}};
+  try{
+    var p = JSON.parse(localStorage.getItem(EXPLORE_KEY) || "null");
+    if(p && typeof p === "object" && p.machines && typeof p.machines === "object"){
+      MACHINES.forEach(function(m){ if(p.machines[m.id] === true) out.machines[m.id] = true; });
+    }
+  }catch(e){}
+  return out;
+}
+var explore = loadExplore();
+function saveExplore(){ try{ localStorage.setItem(EXPLORE_KEY, JSON.stringify(explore)); return true; }catch(e){ return false; } }
+function machineDone(id){ return explore.machines[id] === true; }
+function machinesDoneCount(){ return MACHINES.filter(function(m){ return machineDone(m.id); }).length; }
+// A career is stamped by exploring one of its machines, or (read only, from the main save) by meeting that role on a visit.
+function careerStamps(key){
+  var c = CAREERS[key], rc = roleCounts(), out = {machine: false, visit: false};
+  MACHINES.forEach(function(m){ if((m.career === key || m.also === key) && machineDone(m.id)) out.machine = true; });
+  if(c.team === "Nurse") out.visit = rc.counts.Nurse > 0;
+  else if(c.team) out.visit = !!rc.team[c.team];
+  return out;
+}
+
+// ----- small DOM helpers for the machine screens -----
+function mk(tag, cls, html){ var e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+function simButton(parent, text, fn, cls){
+  var b = mk("button", "btn " + (cls || "ghost") + " simbtn");
+  b.type = "button";
+  b.textContent = text;
+  b.addEventListener("click", function(){ fn(b); });
+  parent.appendChild(b);
+  return b;
+}
+var simIds = 0;
+function simSlider(parent, label, ends, value, onInput){
+  var id = "simrange" + (++simIds);
+  var w = mk("div", "simslider");
+  w.innerHTML = '<label for="' + id + '">' + esc(label) + '</label><div class="simends"><span>' + esc(ends[0]) + '</span><input type="range" id="' + id + '" min="0" max="100" step="1" value="' + value + '"><span>' + esc(ends[1]) + '</span></div>';
+  var input = w.querySelector("input");
+  input.addEventListener("input", function(){ onInput(+input.value); });
+  parent.appendChild(w);
+  return input;
+}
+function svgImg(svg, label){ return svg.replace("<svg ", '<svg role="img" aria-label="' + esc(label) + '" '); }
+function reducedMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
+// Animation and timers that stop by themselves when the player leaves the machine (showScreen bumps viewGeneration).
+function simEvery(ms, fn){
+  var gen = viewGeneration, id = setInterval(function(){ if(gen !== viewGeneration){ clearInterval(id); return; } fn(); }, ms);
+  return function(){ clearInterval(id); };
+}
+function simLater(ms, fn){ var gen = viewGeneration; setTimeout(function(){ if(gen === viewGeneration) fn(); }, ms); }
+
+// One ECG-style beat (P, QRS, T) as path points, used by the monitor and the ECG machine.
+function beatPath(x0, base, w, amp){
+  var p = function(fx, fy){ return (x0 + fx * w).toFixed(1) + " " + (base - fy * amp).toFixed(1); };
+  return "L" + [p(0.08, 0), p(0.12, 0.12), p(0.16, 0.14), p(0.2, 0), p(0.3, 0), p(0.33, -0.12), p(0.37, 1), p(0.41, -0.3), p(0.44, 0), p(0.56, 0),
+    p(0.62, 0.22), p(0.68, 0.26), p(0.74, 0), p(1, 0)].join(" L");
+}
+function tracePath(x0, base, width, beatW, amp){
+  var d = "M" + x0 + " " + base;
+  for(var x = x0; x < x0 + width; x += beatW) d += " " + beatPath(x, base, beatW, amp);
+  return d;
+}
+
+// ===== the simulations =====
+var SIMS = {};
+
+// --- Vital signs monitor: four situations for one made-up 12-year-old ---
+SIMS.monitor = function(ctx){
+  var S = [
+    {key:"rest", label:"🪑 Resting", hr:82, spo2:98, rr:18, sys:105, dia:65, temp:36.8, line:"Resting: these are this patient's everyday numbers. Compare the others with these."},
+    {key:"run", label:"🏃 Just ran up the stairs", hr:132, spo2:98, rr:32, sys:122, dia:66, temp:37.1, line:"After running: heart rate and breathing shot up to deliver more oxygen to the muscles. Blood pressure's top number rose. Oxygen stayed the same — the body kept up!"},
+    {key:"fever", label:"🤒 Has a fever", hr:82, spo2:98, rr:18, sys:105, dia:65, temp:38.9, line:"With a fever: the temperature is 38.9 °C. A fever usually means over 38 °C (100.4 °F). Each number tells the nurse something different, so they check them all."},
+    {key:"sleep", label:"😴 Fast asleep", hr:66, spo2:97, rr:14, sys:98, dia:58, temp:36.5, line:"Asleep: heart rate, breathing and blood pressure all slow down while the body rests."}];
+  var cur = 0, tried = {};
+  var art = mk("div", "simart monitorart");
+  var row = mk("div", "simrow");
+  ctx.art.appendChild(art); ctx.ctl.appendChild(row);
+  function arrow(v, base){ return v > base ? " ▲" : v < base ? " ▼" : ""; }
+  function draw(){
+    var s = S[cur], r = S[0], beatW = 60 * 60 / s.hr;
+    var svg = '<svg viewBox="0 0 340 210"><defs><linearGradient id="mbz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a52"/><stop offset="1" stop-color="#1f292e"/></linearGradient>' +
+      '<clipPath id="mclip"><rect x="20" y="22" width="200" height="150"/></clipPath></defs>' +
+      '<rect x="4" y="4" width="332" height="202" rx="14" fill="url(#mbz)"/><rect x="14" y="16" width="312" height="162" rx="6" fill="#071014"/>' +
+      '<g clip-path="url(#mclip)"><g class="' + (ctx.calm ? "" : "tracescroll") + '">' +
+      '<path d="' + tracePath(20, 62, 460, beatW, 30) + '" fill="none" stroke="#39e07a" stroke-width="2"/>' +
+      '<path d="' + plethPath(20, 118, 460, beatW) + '" fill="none" stroke="#3cc8f0" stroke-width="2"/>' +
+      '<path d="' + breathPath(20, 158, 460, 60 * 60 * 2.2 / s.rr) + '" fill="none" stroke="#ffd166" stroke-width="2"/></g></g>' +
+      num(232, 30, "HR", s.hr, "/min", "#39e07a", arrow(s.hr, r.hr)) + num(232, 74, "SpO₂", s.spo2, "%", "#3cc8f0", arrow(s.spo2, r.spo2)) +
+      num(232, 118, "RR", s.rr, "/min", "#ffd166", arrow(s.rr, r.rr)) +
+      '<text x="24" y="196" fill="#ff8f8f" font-size="12" font-weight="700">BP ' + s.sys + '/' + s.dia + arrow(s.sys, r.sys) + '</text>' +
+      '<text x="140" y="196" fill="#f3f6f5" font-size="12" font-weight="700">Temp ' + s.temp.toFixed(1) + ' °C' + arrow(s.temp, r.temp) + '</text>' +
+      '<circle cx="312" cy="194" r="5" fill="#39e07a"/></svg>';
+    art.innerHTML = svgImg(svg, "Monitor, " + s.label.replace(/^\S+ /, "") + ": heart rate " + s.hr + " a minute, oxygen " + s.spo2 + " percent, breathing " + s.rr + " a minute, blood pressure " + s.sys + " over " + s.dia + ", temperature " + s.temp.toFixed(1) + " degrees.");
+  }
+  function num(x, y, name, v, unit, col, ar){
+    return '<text x="' + x + '" y="' + (y + 10) + '" fill="' + col + '" font-size="11" font-weight="700">' + name + '</text><text x="' + x + '" y="' + (y + 36) + '" fill="' + col + '" font-size="28" font-weight="800">' + v + '</text>' +
+      '<text x="' + (x + 50) + '" y="' + (y + 36) + '" fill="' + col + '" font-size="11">' + unit + ar + '</text>';
+  }
+  S.forEach(function(s, i){
+    var b = simButton(row, s.label, function(){
+      cur = i; tried[i] = true; Sound.tap(); draw();
+      [].forEach.call(row.children, function(x, j){ x.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+      ctx.say(s.line);
+      if(Object.keys(tried).length === S.length) ctx.done("You tried all four. Running and sleep changed heart rate and breathing, the fever showed up in the temperature, and oxygen hardly moved. That's why nurses look at all the numbers together.");
+    });
+    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+  });
+  tried[0] = true;
+  draw();
+  ctx.say("Resting: these are this patient's everyday numbers. Try the other situations.");
+};
+function plethPath(x0, base, width, beatW){
+  var d = "M" + x0 + " " + base;
+  for(var x = x0; x < x0 + width; x += beatW){
+    d += " C" + (x + beatW * 0.15) + " " + base + " " + (x + beatW * 0.2) + " " + (base - 22) + " " + (x + beatW * 0.3) + " " + (base - 22);
+    d += " C" + (x + beatW * 0.42) + " " + (base - 22) + " " + (x + beatW * 0.45) + " " + (base - 8) + " " + (x + beatW * 0.55) + " " + (base - 10);
+    d += " C" + (x + beatW * 0.7) + " " + (base - 12) + " " + (x + beatW * 0.8) + " " + base + " " + (x + beatW) + " " + base;
+  }
+  return d;
+}
+function breathPath(x0, base, width, cycleW){
+  var d = "M" + x0 + " " + base;
+  for(var x = x0; x < x0 + width; x += cycleW) d += " Q" + (x + cycleW / 4) + " " + (base - 14) + " " + (x + cycleW / 2) + " " + base + " T" + (x + cycleW) + " " + base;
+  return d;
+}
+
+// --- Pulse oximeter: red and infrared light through a finger ---
+SIMS.pulseox = function(ctx){
+  var o2 = 90, trouble = null, seenLow = false, seenHigh = false, troubles = {};
+  var art = mk("div", "simart"); ctx.art.appendChild(art);
+  var slider = simSlider(ctx.ctl, "Oxygen in the blood", ["less", "more"], 50, function(v){ o2 = 82 + v * 0.17; if(v < 25) seenLow = true; if(v > 75) seenHigh = true; draw(); check(); });
+  var row = mk("div", "simrow"); ctx.ctl.appendChild(row);
+  var T = {cold:{label:"🥶 Cold fingers", line:"Cold fingers: blood vessels squeeze narrow to save heat, so the pulse is too weak to measure. Warm hands first!"},
+    polish:{label:"💅 Dark nail polish", line:"Nail polish: dark polish blocks some of the light, so the reading may be wrong. Nurses may use a different finger or the ear lobe."},
+    wiggle:{label:"👋 Wiggling hand", line:"Moving: the clip can't tell the pulse from the wiggling, so the number jumps about. Keep still for a good reading."}};
+  Object.keys(T).forEach(function(k){
+    var b = simButton(row, T[k].label, function(){
+      trouble = trouble === k ? null : k; troubles[k] = true;
+      [].forEach.call(row.children, function(x){ x.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", trouble ? "true" : "false");
+      ctx.say(trouble ? T[k].line : "Back to normal: warm, still and no polish.");
+      draw(); check();
+    });
+    b.setAttribute("aria-pressed", "false");
+  });
+  var stopWiggle = simEvery(700, function(){ if(trouble === "wiggle") draw(); });
+  function mixc(a, b, t){ var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), r = function(s){ return Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t); }; return "rgb(" + r(16) + "," + r(8) + "," + r(0) + ")"; }
+  function draw(){
+    var t = (o2 - 82) / 17, blood = mixc("#5e1020", "#e3262f", t);
+    var red = 25 + t * 55, ir = 70 - t * 20, weak = trouble === "cold", block = trouble === "polish" ? 0.6 : 1;
+    var reading = weak ? "--" : trouble === "wiggle" ? String(Math.round(80 + Math.random() * 20)) : String(Math.round(o2)) + (trouble === "polish" ? "?" : "");
+    var svg = '<svg viewBox="0 0 340 190"><defs><linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b48c"/><stop offset="1" stop-color="#c98e5f"/></linearGradient>' +
+      '<radialGradient id="glowR"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="340" height="190" rx="12" fill="#eef6f3"/>' +
+      '<path d="M10 78 L150 74 Q178 74 182 96 Q178 118 150 118 L10 114 Z" fill="url(#skin)"/>' +
+      (trouble === "polish" ? '<path d="M150 76 Q172 78 176 94 L150 94 Z" fill="#5a1f6e"/>' : '<path d="M150 76 Q172 78 176 94 L150 94 Z" fill="#f6d8c4"/>') +
+      '<path d="M20 100 Q90 ' + (weak ? 99 : 104) + ' 170 100" stroke="' + blood + '" stroke-width="' + (weak ? 3 : 8) + '" fill="none" stroke-linecap="round"/>' +
+      '<rect x="112" y="36" width="80" height="36" rx="10" fill="#4a6fa5"/><rect x="112" y="120" width="80" height="34" rx="10" fill="#4a6fa5"/>' +
+      '<circle cx="138" cy="70" r="4" fill="#ff3b3b"/><circle cx="160" cy="70" r="4" fill="#8a4a8a"/>' +
+      '<circle cx="138" cy="70" r="14" fill="url(#glowR)"/>' +
+      '<line x1="138" y1="74" x2="138" y2="120" stroke="#ff3b3b" stroke-width="3" stroke-dasharray="4 3" opacity="' + (0.35 + 0.6 * red / 80 * block).toFixed(2) + '"/>' +
+      '<line x1="160" y1="74" x2="160" y2="120" stroke="#b07ab0" stroke-width="3" stroke-dasharray="2 4" opacity="' + (0.35 + 0.6 * ir / 80 * block).toFixed(2) + '"/>' +
+      '<rect x="128" y="120" width="44" height="6" rx="2" fill="#1f3b36"/>' +
+      '<text x="118" y="30" font-size="10" font-weight="700" fill="#1f3b36">red + infrared</text><text x="132" y="168" font-size="10" font-weight="700" fill="#1f3b36">sensor</text>' +
+      '<text x="214" y="34" font-size="11" font-weight="800" fill="#1f3b36">Light reaching the sensor</text>' +
+      '<rect x="214" y="44" width="110" height="14" rx="4" fill="#dfe8e5"/><rect x="214" y="44" width="' + (weak ? 6 : red * 1.3 * block).toFixed(0) + '" height="14" rx="4" fill="#e3262f"/><text x="216" y="70" font-size="10" fill="#1f3b36">red</text>' +
+      '<rect x="214" y="76" width="110" height="14" rx="4" fill="#dfe8e5"/><rect x="214" y="76" width="' + (weak ? 6 : ir * 1.3 * block).toFixed(0) + '" height="14" rx="4" fill="#8a4a8a"/><text x="216" y="102" font-size="10" fill="#1f3b36">infrared (invisible)</text>' +
+      '<rect x="214" y="112" width="110" height="62" rx="10" fill="#071014"/><text x="226" y="152" font-size="30" font-weight="800" fill="#3cc8f0">' + reading + '</text><text x="290" y="152" font-size="12" fill="#3cc8f0">%</text>' +
+      '<text x="226" y="168" font-size="9" fill="#9fd3f0">' + (weak ? "weak signal" : trouble === "wiggle" ? "movement!" : "SpO₂") + '</text></svg>';
+    art.innerHTML = svgImg(svg, "Finger in a pulse oximeter clip. Blood looks " + (t > 0.6 ? "bright red" : t < 0.35 ? "dark red" : "red") + ". Red light reaching the sensor: " + (weak ? "very little" : red > 55 ? "a lot" : "less") + ". Reading: " + (weak ? "no reading" : reading + " percent") + ".");
+  }
+  function check(){
+    if(seenLow && seenHigh && Object.keys(troubles).length >= 2) ctx.done("You saw it: more oxygen makes the blood brighter red, so more red light gets through, and the clip turns that into a higher percentage. And you found things that fool it.");
+  }
+  draw();
+  ctx.say("Slide the oxygen level from less to more and watch the colour of the blood and the red light bar.");
+  return stopWiggle;
+};
+
+// --- ECG: stickers, a trace, and one heartbeat in slow motion ---
+SIMS.ecg = function(ctx){
+  var spots = [
+    {id:"RA", label:"Right arm", x:23, y:40, hint:"the patient's right arm — on your left as you face them"},
+    {id:"LA", label:"Left arm", x:77, y:40, hint:"the patient's left arm — on your right as you face them"},
+    {id:"RL", label:"Right leg", x:40, y:91, hint:"the patient's right leg, on your left"},
+    {id:"LL", label:"Left leg", x:60, y:91, hint:"the patient's left leg, on your right"},
+    {id:"V", label:"Chest (6 stickers)", x:56, y:36, hint:"across the chest, around the heart"}];
+  var placed = {}, holding = null, recorded = false, phases = {}, fast = false;
+  var art = mk("div", "simart ecgfigure");
+  art.innerHTML = svgImg('<svg viewBox="0 0 200 220"><defs><linearGradient id="tor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3c9a0"/><stop offset="1" stop-color="#e3ad80"/></linearGradient></defs>' +
+    '<rect width="200" height="220" rx="12" fill="#eef6f3"/><circle cx="100" cy="30" r="20" fill="#f3c9a0"/>' +
+    '<path d="M64 56 Q100 46 136 56 L142 128 Q100 138 58 128 Z" fill="url(#tor)"/>' +
+    '<path d="M64 58 L34 96 L44 102 L70 72 Z M136 58 L166 96 L156 102 L130 72 Z" fill="#f3c9a0"/>' +
+    '<path d="M70 128 L72 206 L92 206 L96 132 Z M130 128 L128 206 L108 206 L104 132 Z" fill="#4a6fa5"/>' +
+    '<path d="M92 76 q-8 -8 -14 0 q-4 10 14 22 q18 -12 14 -22 q-6 -8 -14 0" fill="#ff9f9f" opacity=".7"/></svg>', "A patient lying down, seen from the front, with spots for the ECG stickers.");
+  var layer = mk("div", "ecgspots"); art.appendChild(layer);
+  ctx.art.appendChild(art);
+  var tray = mk("div", "simrow"); ctx.ctl.appendChild(tray);
+  var after = mk("div", "ecgafter"); after.hidden = true; ctx.ctl.appendChild(after);
+  spots.forEach(function(s){
+    var t = simButton(tray, "Sticker: " + s.label, function(){
+      if(placed[s.id]) return;
+      holding = s; [].forEach.call(tray.children, function(x){ x.setAttribute("aria-pressed", "false"); }); t.setAttribute("aria-pressed", "true");
+      ctx.say("Now tap where the " + s.label.toLowerCase() + " sticker goes on the patient.");
+    });
+    t.setAttribute("aria-pressed", "false"); t.dataset.id = s.id;
+    var spot = mk("button", "ecgspot"); spot.type = "button"; spot.style.left = s.x + "%"; spot.style.top = (s.y * 220 / 220) + "%";
+    spot.setAttribute("aria-label", "Place a sticker on the " + s.label.toLowerCase().replace(" (6 stickers)", ""));
+    spot.addEventListener("click", function(){
+      if(!holding){ ctx.say("Pick a sticker first, then tap where it goes."); return; }
+      if(holding.id !== s.id){ Sound.boing(); ctx.say("Not quite. The " + holding.label.toLowerCase() + " sticker goes on " + holding.hint + "."); return; }
+      placed[s.id] = true; spot.classList.add("placed"); spot.setAttribute("aria-label", s.label + ": sticker placed"); spot.disabled = true;
+      var tb = tray.querySelector('[data-id="' + s.id + '"]'); tb.disabled = true; tb.textContent = "✓ " + s.label;
+      holding = null; Sound.tap();
+      if(Object.keys(placed).length === spots.length){ ctx.say("All stickers on. Press Record."); rec.hidden = false; rec.focus(); }
+      else ctx.say("Good. " + (spots.length - Object.keys(placed).length) + " more to go.");
+    });
+    layer.appendChild(spot);
+  });
+  var rec = simButton(ctx.ctl, "⏺ Record the ECG", function(){ recorded = true; rec.hidden = true; tray.hidden = true; showTrace(); }, "");
+  rec.hidden = true;
+  function showTrace(){
+    after.hidden = false;
+    after.innerHTML = '<div class="simart ecgpaper"></div><div class="simart heartart"></div>';
+    var paper = after.querySelector(".ecgpaper"), heart = after.querySelector(".heartart");
+    var speed = mk("div", "simrow"); after.appendChild(speed);
+    var sb = simButton(speed, "🏃 After exercise", function(){ fast = !fast; sb.setAttribute("aria-pressed", fast ? "true" : "false"); drawPaper(); ctx.say(fast ? "After exercise the beats come closer together: about 130 a minute instead of 75. Each beat still has P, QRS and T." : "Back to resting: about 75 beats a minute."); });
+    sb.setAttribute("aria-pressed", "false");
+    var scrub = simSlider(after, "Move through one heartbeat", ["start", "end"], 0, function(v){ drawHeart(v); });
+    function drawPaper(){
+      var grid = "";
+      for(var x = 0; x <= 320; x += 10) grid += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="120" stroke="' + (x % 50 ? "#f6c9c9" : "#ee9f9f") + '" stroke-width="' + (x % 50 ? 0.5 : 1) + '"/>';
+      for(var y = 0; y <= 120; y += 10) grid += '<line x1="0" y1="' + y + '" x2="320" y2="' + y + '" stroke="' + (y % 50 ? "#f6c9c9" : "#ee9f9f") + '" stroke-width="' + (y % 50 ? 0.5 : 1) + '"/>';
+      var beatW = fast ? 46 : 80;
+      paper.innerHTML = svgImg('<svg viewBox="0 0 320 120"><rect width="320" height="120" fill="#fff5f5"/>' + grid +
+        '<path d="' + tracePath(0, 78, 320, beatW, 56) + '" fill="none" stroke="#1f2a33" stroke-width="1.8" class="' + (ctx.calm ? "" : "tracedraw") + '"/>' +
+        '<text x="6" y="14" font-size="10" font-weight="700" fill="#8a3b3b">' + (fast ? "≈130" : "≈75") + ' beats a minute</text></svg>', "ECG trace: a repeating pattern of a small bump, a tall spike and a rounded bump, about " + (fast ? 130 : 75) + " beats a minute.");
+    }
+    function drawHeart(v){
+      var ph = v < 8 ? null : v < 30 ? "P" : v < 38 ? null : v < 52 ? "QRS" : v < 60 ? null : v < 85 ? "T" : null;
+      if(ph) phases[ph] = true;
+      var atria = ph === "P" ? "#ff5a5a" : "#f7b4b4", vent = ph === "QRS" ? "#ff3b3b" : ph === "T" ? "#ffd1d1" : "#f29a9a";
+      var bx = 8 + v * 2.2;
+      var lines = {P: "P wave: the electrical signal spreads across the top chambers (atria), telling them to squeeze blood down.", QRS: "QRS: the signal races through the big bottom chambers (ventricles), telling them to squeeze hard. The tallest spike!",
+        T: "T wave: the ventricles recharge electrically, ready for the next beat."};
+      heart.innerHTML = svgImg('<svg viewBox="0 0 320 130"><rect width="320" height="130" rx="10" fill="#f7fbfa"/>' +
+        '<path d="M8 70 ' + beatPath(8, 70, 220, 50).slice(1) + '" transform="translate(0,0)" fill="none" stroke="#1f2a33" stroke-width="2"/>' +
+        '<line x1="' + bx + '" y1="12" x2="' + bx + '" y2="118" stroke="#1fa38a" stroke-width="3"/>' +
+        '<text x="34" y="122" font-size="11" font-weight="800" fill="#4d6b64">P</text><text x="88" y="122" font-size="11" font-weight="800" fill="#4d6b64">QRS</text><text x="146" y="122" font-size="11" font-weight="800" fill="#4d6b64">T</text>' +
+        '<g transform="translate(250,64)"><ellipse cx="-18" cy="-22" rx="17" ry="14" fill="' + atria + '"/><ellipse cx="18" cy="-22" rx="17" ry="14" fill="' + atria + '"/>' +
+        '<path d="M-36 -10 Q-38 30 0 52 Q38 30 36 -10 Z" fill="' + vent + '" transform="scale(' + (ph === "QRS" ? 0.9 : 1) + ')"/>' +
+        '<text x="0" y="-40" font-size="10" text-anchor="middle" font-weight="800" fill="#1f3b36">atria</text><text x="0" y="22" font-size="10" text-anchor="middle" font-weight="800" fill="#fff">ventricles</text></g></svg>',
+        ph ? lines[ph] : "Between waves: the heart is resting for a moment.");
+      if(ph) ctx.say(lines[ph]);
+      if(phases.P && phases.QRS && phases.T) ctx.done("You followed one whole heartbeat: P, then QRS, then T. Cardiac physiologists read these shapes to check the heart's rhythm.");
+    }
+    drawPaper(); drawHeart(0);
+    ctx.say("Here's the trace. Now slide through one heartbeat to see which part of the heart each wave belongs to.");
+    scrub.focus();
+  }
+  ctx.say("Pick a sticker, then tap where it goes. Careful: the patient's right is on your left as you face them.");
+};
+
+// --- X-ray: line up, step behind the screen, expose, explore the picture ---
+SIMS.xray = function(ctx){
+  var part = null, aim = 20, behind = false, taken = false, explored = {};
+  var PARTS = {hand: {label:"✋ Hand", target: 62}, chest: {label:"🫁 Chest", target: 50}, knee: {label:"🦵 Knee", target: 36}};
+  var art = mk("div", "simart"); ctx.art.appendChild(art);
+  var pick = mk("div", "simrow"); ctx.ctl.appendChild(pick);
+  var setup = mk("div", ""); setup.hidden = true; ctx.ctl.appendChild(setup);
+  var look = mk("div", "simrow"); look.hidden = true; ctx.ctl.appendChild(look);
+  Object.keys(PARTS).forEach(function(k){
+    var b = simButton(pick, PARTS[k].label, function(){
+      part = k; taken = false; behind = false; aim = 20; slider.value = 20;
+      [].forEach.call(pick.children, function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true");
+      setup.hidden = false; look.hidden = true; screenBtn.setAttribute("aria-pressed", "false"); screenBtn.textContent = "🧍 Step behind the screen";
+      drawRoom(); ctx.say("Slide the light until its cross is right over the " + k + ".");
+    });
+    b.setAttribute("aria-pressed", "false");
+  });
+  var slider = simSlider(setup, "Move the X-ray tube", ["head end", "feet end"], 20, function(v){ aim = v; drawRoom(); if(Math.abs(aim - PARTS[part].target) <= 6) ctx.say("Lined up! The light shows exactly where the X-rays will go."); });
+  var srow = mk("div", "simrow"); setup.appendChild(srow);
+  var screenBtn = simButton(srow, "🧍 Step behind the screen", function(){ behind = !behind; screenBtn.setAttribute("aria-pressed", behind ? "true" : "false"); screenBtn.textContent = behind ? "🧍 Behind the screen ✓" : "🧍 Step behind the screen"; drawRoom(); ctx.say(behind ? "Safe behind the screen. Radiographers take many X-rays a day, so they always step out of the beam." : "You stepped back out."); });
+  simButton(srow, "📸 Take the X-ray", function(){
+    if(Math.abs(aim - PARTS[part].target) > 6){ Sound.boing(); ctx.say("Not lined up yet: the light cross isn't over the " + part + ". Move the tube first, so the X-ray only goes where it's needed."); return; }
+    if(!behind){ Sound.boing(); ctx.say("Radiographer's rule: step behind the screen before you press the button."); return; }
+    taken = true; Sound.whoosh(); drawImage(); look.hidden = false; setup.hidden = true;
+    ctx.say("Here's your X-ray! Now tap Bone, Soft parts and Air to find out why each looks the way it does.");
+  }, "");
+  var EXPL = {bone:{label:"🦴 Bone", line:"Bone: dense and full of calcium, so it soaks up lots of X-rays. Few get through to the detector, so bone looks white."},
+    soft:{label:"💪 Soft parts", line:"Muscle, fat and skin: they soak up some X-rays and let some through, so they look grey."},
+    air:{label:"💨 Air", line:"Air: X-rays shoot straight through, so the detector gets lots of them and it looks black. That's why healthy lungs look dark."}};
+  Object.keys(EXPL).forEach(function(k){
+    simButton(look, EXPL[k].label, function(){
+      explored[k] = true; drawImage(k); ctx.say(EXPL[k].line);
+      if(Object.keys(explored).length === 3) ctx.done("White, grey, black: the more an X-ray is soaked up, the whiter that part looks. Try another body part, or read how it works below.");
+    });
+  });
+  simButton(look, "↺ Another body part", function(){ look.hidden = true; ctx.say("Choose another body part."); pick.querySelector("button").focus(); });
+  function drawRoom(){
+    var lx = 50 + aim * 2.4, t = part ? 50 + PARTS[part].target * 2.4 : 0, ok = part && Math.abs(aim - PARTS[part].target) <= 6;
+    var person = '<ellipse cx="58" cy="128" rx="18" ry="15" fill="#f3c9a0"/><rect x="74" y="116" width="120" height="26" rx="12" fill="#9bd6c9"/><rect x="190" y="118" width="96" height="20" rx="9" fill="#4a6fa5"/>' +
+      '<rect x="120" y="138" width="60" height="9" rx="4" fill="#f3c9a0" transform="rotate(8 120 140)"/>';
+    var svg = '<svg viewBox="0 0 340 200"><defs><linearGradient id="tube" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9eef0"/><stop offset="1" stop-color="#b9c6cc"/></linearGradient></defs>' +
+      '<rect width="340" height="200" rx="12" fill="#eef3f6"/><rect x="0" y="0" width="340" height="18" fill="#dbe4e8"/>' +
+      '<rect x="' + (lx - 4) + '" y="10" width="8" height="34" fill="#9fb3bb"/><rect x="' + (lx - 30) + '" y="40" width="60" height="30" rx="8" fill="url(#tube)" stroke="#8aa0a8"/>' +
+      '<text x="' + lx + '" y="60" font-size="9" text-anchor="middle" font-weight="800" fill="#4d6b64">X-RAY</text>' +
+      '<polygon points="' + (lx - 14) + ',70 ' + (lx + 14) + ',70 ' + (lx + 30) + ',150 ' + (lx - 30) + ',150" fill="#fff6b0" opacity=".55"/>' +
+      '<line x1="' + (lx - 26) + '" y1="130" x2="' + (lx + 26) + '" y2="130" stroke="#e8a829" stroke-width="2"/><line x1="' + lx + '" y1="112" x2="' + lx + '" y2="150" stroke="#e8a829" stroke-width="2"/>' +
+      '<rect x="30" y="150" width="270" height="12" rx="4" fill="#c3d4cd"/><rect x="60" y="162" width="10" height="30" fill="#9fb3bb"/><rect x="262" y="162" width="10" height="30" fill="#9fb3bb"/>' +
+      person + (part ? '<circle cx="' + t + '" cy="130" r="13" fill="none" stroke="' + (ok ? "#1fa38a" : "#e85f41") + '" stroke-width="2" stroke-dasharray="3 3"/>' : '') +
+      '<rect x="300" y="60" width="34" height="132" rx="4" fill="#cfe3dc" stroke="#9fb3bb"/><rect x="304" y="66" width="26" height="26" rx="3" fill="#a7d8f0"/>' +
+      (behind ? '<circle cx="317" cy="80" r="8" fill="#8d5a3b"/><rect x="309" y="88" width="16" height="22" rx="6" fill="#5fb8e0"/>' : '<circle cx="250" cy="70" r="8" fill="#8d5a3b"/><rect x="242" y="78" width="16" height="30" rx="6" fill="#5fb8e0"/>') + '</svg>';
+    art.innerHTML = svgImg(svg, "X-ray room. " + (part ? "The light is " + (ok ? "lined up over the " + part : "not yet over the " + part) + ". " : "") + (behind ? "You are behind the screen." : "You are next to the table."));
+  }
+  function drawImage(hi){
+    var W = '#eef4f6', G = '#6f7f86';
+    var glow = function(k){ return hi === k ? ' stroke="#ffd166" stroke-width="3"' : ''; };
+    var body = "";
+    if(part === "hand"){
+      body = '<path d="M110 196 L104 120 Q100 96 120 92 L190 92 Q208 96 206 120 L214 196 Z M120 96 L104 30 Q104 20 114 22 L130 92 Z M140 92 L134 14 Q136 4 146 6 L154 92 Z M160 92 L162 10 Q166 2 174 6 L174 92 Z M178 94 L194 24 Q200 16 206 24 L196 96 Z M106 130 L70 92 Q62 86 70 78 L112 112 Z" fill="' + G + '"' + glow("soft") + '/>';
+      body += '<g fill="' + W + '"' + glow("bone") + '>' + [[118, 30, 40], [140, 14, 44], [162, 10, 46], [190, 26, 42]].map(function(f){ return '<rect x="' + (f[0] - 4) + '" y="' + f[1] + '" width="9" height="' + f[2] + '" rx="4"/><rect x="' + (f[0] - 4) + '" y="' + (f[1] + f[2] + 4) + '" width="9" height="36" rx="4"/>'; }).join("") +
+        '<rect x="80" y="86" width="9" height="34" rx="4" transform="rotate(-42 84 100)"/><rect x="128" y="132" width="60" height="22" rx="10"/><rect x="128" y="158" width="20" height="40" rx="6"/><rect x="164" y="158" width="22" height="40" rx="6"/></g>';
+      body += '<text x="236" y="40" font-size="10" fill="#cfe3dc">air</text>';
+    } else if(part === "chest"){
+      body = '<path d="M60 196 Q50 60 120 34 L200 34 Q270 60 260 196 Z" fill="' + G + '"' + glow("soft") + '/>';
+      body += '<path d="M92 64 Q70 120 84 180 L146 180 Q150 110 140 62 Z M228 64 Q250 120 236 180 L174 180 Q170 110 180 62 Z" fill="#1d2b33"' + glow("air") + '/>';
+      body += '<path d="M150 110 Q132 150 152 178 L196 172 Q204 130 176 108 Z" fill="#8a9aa1"/>';
+      var ribs = ""; for(var i = 0; i < 6; i++){ var y = 66 + i * 20; ribs += '<path d="M160 ' + y + ' Q100 ' + (y - 6) + ' 82 ' + (y + 24) + '" stroke="' + W + '" stroke-width="5" fill="none"/><path d="M160 ' + y + ' Q220 ' + (y - 6) + ' 238 ' + (y + 24) + '" stroke="' + W + '" stroke-width="5" fill="none"/>'; }
+      body += '<g' + glow("bone") + '>' + ribs + '<rect x="154" y="30" width="12" height="166" rx="5" fill="' + W + '"/><path d="M100 48 L156 56 M220 48 L164 56" stroke="' + W + '" stroke-width="7" stroke-linecap="round"/></g>';
+    } else {
+      body = '<path d="M110 10 L210 10 L214 196 L106 196 Z" fill="' + G + '"' + glow("soft") + '/>';
+      body += '<g fill="' + W + '"' + glow("bone") + '><path d="M138 10 L182 10 L186 84 Q200 96 190 108 L130 108 Q120 96 134 84 Z"/><ellipse cx="160" cy="80" rx="16" ry="12" opacity=".8"/>' +
+        '<path d="M128 118 L192 118 Q196 128 186 136 L180 196 L142 196 L136 136 Q124 128 128 118 Z"/><rect x="192" y="128" width="9" height="68" rx="4"/></g>';
+      body += '<text x="236" y="40" font-size="10" fill="#cfe3dc">air</text>';
+    }
+    var svg = '<svg viewBox="0 0 320 206"><rect width="320" height="206" rx="10" fill="#0f1a1f"' + glow("air") + '/>' + body + '<text x="10" y="198" font-size="10" fill="#9fb3bb">R</text></svg>';
+    art.innerHTML = svgImg(svg, "X-ray picture of the " + part + ": bones are white, soft parts are grey, air is black." + (hi ? " Highlighted: " + EXPL[hi].label.replace(/^\S+ /, "") + "." : ""));
+  }
+  art.innerHTML = svgImg('<svg viewBox="0 0 340 200"><rect width="340" height="200" rx="12" fill="#eef3f6"/><text x="170" y="104" text-anchor="middle" font-size="14" font-weight="800" fill="#4d6b64">Choose a body part to X-ray</text></svg>', "Choose a body part to X-ray.");
+  ctx.say("Choose a body part to X-ray.");
+};
+
+// --- Ultrasound: gel, then sweep the probe and find four organs ---
+SIMS.ultrasound = function(ctx){
+  var gel = false, px = 0.5, py = 0.5, found = {}, frame = 0;
+  var ORG = [
+    {id:"liver", name:"liver", x:0.3, y:0.3, r:0.17, line:"The liver: big and grey with a fine speckly texture. It makes bile and stores energy."},
+    {id:"gall", name:"gallbladder", x:0.4, y:0.45, r:0.08, line:"The gallbladder: a black pouch, because it's full of fluid (bile). Fluid sends back no echoes."},
+    {id:"kidney", name:"kidney", x:0.2, y:0.62, r:0.1, line:"A kidney: bean-shaped with a bright middle. It cleans the blood and makes wee."},
+    {id:"bladder", name:"bladder", x:0.5, y:0.86, r:0.11, line:"The bladder: a big black shape low in the tummy, because it's full of wee (fluid)."},
+    {id:"gas", name:"bowel gas", x:0.65, y:0.55, r:0.16, gas:true, line:"Bowel gas: bright lines with a dark shadow underneath. Gas bounces the sound back, so nothing behind it shows."}];
+  var wrap = mk("div", "uswrap"); ctx.art.appendChild(wrap);
+  var belly = mk("div", "simart usbelly"); wrap.appendChild(belly);
+  var screen = mk("div", "simart usscreen"); wrap.appendChild(screen);
+  var cv = document.createElement("canvas"); cv.width = 320; cv.height = 220; cv.setAttribute("role", "img"); screen.appendChild(cv);
+  var g = cv.getContext("2d");
+  var row = mk("div", "simrow"); ctx.ctl.appendChild(row);
+  var gelBtn = simButton(row, "🧴 Put on gel", function(){ gel = true; gelBtn.disabled = true; gelBtn.textContent = "🧴 Gel on ✓"; Sound.gurgle(); drawBelly(); draw(); ctx.say("Gel on. Now move the probe around the tummy: drag it, or use the arrow buttons."); }, "");
+  var pad = mk("div", "simrow uspad"); ctx.ctl.appendChild(pad);
+  [["⬅️", -1, 0, "left"], ["⬆️", 0, -1, "up"], ["⬇️", 0, 1, "down"], ["➡️", 1, 0, "right"]].forEach(function(d){
+    var b = simButton(pad, d[0], function(){ move(px + d[1] * 0.06, py + d[2] * 0.06); });
+    b.setAttribute("aria-label", "Move the probe " + d[3]);
+  });
+  var list = mk("p", "simfound"); ctx.ctl.appendChild(list);
+  function move(x, y){ px = Math.max(0.05, Math.min(0.95, x)); py = Math.max(0.08, Math.min(0.95, y)); drawBelly(); draw(); report(); }
+  function under(){ var best = null, bd = 9; ORG.forEach(function(o){ var d = Math.hypot(px - o.x, py - o.y); if(d < o.r && d < bd){ best = o; bd = d; } }); return best; }
+  function report(){
+    if(!gel){ ctx.say("No picture: there's air between the probe and the skin. Put on some gel first."); return; }
+    var o = under();
+    if(o){ if(!o.gas && !found[o.id]){ found[o.id] = true; Sound.tap(); } ctx.say(o.line); }
+    else ctx.say("Keep sweeping the probe slowly…");
+    list.textContent = "Found: " + (ORG.filter(function(x){ return !x.gas && found[x.id]; }).map(function(x){ return x.name; }).join(", ") || "nothing yet") + " (" + Object.keys(found).length + " of 4)";
+    if(Object.keys(found).length === 4) ctx.done("You found all four! Sonographers learn exactly where to point the probe and how to angle it to get each view.");
+  }
+  function drawBelly(){
+    var bx = 30 + px * 140, by = 20 + py * 150;
+    belly.innerHTML = svgImg('<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="12" fill="#eef6f3"/><path d="M30 10 Q100 0 170 10 L178 190 Q100 200 22 190 Z" fill="#f3c9a0"/>' +
+      '<ellipse cx="100" cy="112" rx="6" ry="4" fill="#d9a77c"/>' + (gel ? '<ellipse cx="' + bx + '" cy="' + by + '" rx="26" ry="18" fill="#bfe7ff" opacity=".6"/>' : '') +
+      '<g transform="translate(' + bx + ',' + by + ')"><rect x="-14" y="-6" width="28" height="12" rx="5" fill="#4a6fa5"/><rect x="-6" y="-34" width="12" height="30" rx="5" fill="#6b8fc7"/><path d="M0 -34 Q-10 -60 -30 -70" stroke="#4d6b64" stroke-width="3" fill="none"/></g>' +
+      '<text x="14" y="196" font-size="9" fill="#4d6b64">patient\'s right</text></svg>', "The patient's tummy with the probe " + (py < 0.4 ? "high up" : py > 0.7 ? "low down" : "in the middle") + (px < 0.4 ? " on the patient's right" : px > 0.6 ? " on the patient's left" : "") + "."),
+    belly.firstChild.style.touchAction = "none";
+  }
+  // drag the probe on the tummy
+  belly.addEventListener("pointerdown", function(e){
+    var r = belly.getBoundingClientRect(), drag = function(ev){ move((ev.clientX - r.left) / r.width * 1.43 - 0.21, (ev.clientY - r.top) / r.height * 1.33 - 0.13); };
+    try{ belly.setPointerCapture(e.pointerId); }catch(err){}
+    drag(e);
+    var up = function(){ belly.removeEventListener("pointermove", drag); belly.removeEventListener("pointerup", up); belly.removeEventListener("pointercancel", up); };
+    belly.addEventListener("pointermove", drag); belly.addEventListener("pointerup", up); belly.addEventListener("pointercancel", up);
+  });
+  var seed = 1; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(){
+    frame++; seed = 1 + (ctx.calm ? 0 : frame % 7) * 977;
+    g.fillStyle = "#000"; g.fillRect(0, 0, 320, 220);
+    g.save(); g.beginPath(); g.moveTo(130, 8); g.lineTo(190, 8); g.arc(160, -40, 258, Math.PI * 0.3, Math.PI * 0.7); g.closePath(); g.clip();
+    if(!gel){ g.fillStyle = "#050505"; g.fillRect(0, 0, 320, 220); g.restore(); g.fillStyle = "#4d6b64"; g.font = "bold 13px sans-serif"; g.textAlign = "center"; g.fillText("No picture — add gel", 160, 120); cv.setAttribute("aria-label", "Ultrasound screen: no picture yet. Add gel."); return; }
+    for(var i = 0; i < 1400; i++){ var x = rnd() * 320, y = rnd() * 220, v = 40 + rnd() * 70 * (1 - y / 300); g.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; g.fillRect(x, y, 2.4, 1.6); }
+    var o = under();
+    if(o && o.id === "liver"){ for(var j = 0; j < 1600; j++){ var lx = 50 + rnd() * 220, ly = 30 + rnd() * 150; var lv = 110 + rnd() * 60; g.fillStyle = "rgb(" + lv + "," + lv + "," + lv + ")"; g.fillRect(lx, ly, 2, 1.4); } g.strokeStyle = "#d8d8d8"; g.lineWidth = 2; g.beginPath(); g.ellipse(160, 110, 110, 80, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }
+    if(o && o.id === "gall"){ g.fillStyle = "#020202"; g.beginPath(); g.ellipse(160, 110, 55, 28, 0.3, 0, 7); g.fill(); g.strokeStyle = "#e0e0e0"; g.lineWidth = 2; g.stroke(); }
+    if(o && o.id === "kidney"){ g.fillStyle = "#5a5a5a"; g.beginPath(); g.ellipse(160, 115, 70, 36, 0, 0, 7); g.fill(); g.fillStyle = "#d8d8d8"; g.beginPath(); g.ellipse(165, 115, 34, 12, 0, 0, 7); g.fill(); g.strokeStyle = "#cfcfcf"; g.lineWidth = 2; g.beginPath(); g.ellipse(160, 115, 70, 36, 0, 0, 7); g.stroke(); }
+    if(o && o.id === "bladder"){ g.fillStyle = "#020202"; g.beginPath(); g.ellipse(160, 120, 80, 48, 0, 0, 7); g.fill(); g.strokeStyle = "#e8e8e8"; g.lineWidth = 3; g.stroke(); }
+    if(o && o.gas){ g.fillStyle = "#f0f0f0"; g.fillRect(90, 70, 140, 5); g.fillRect(100, 86, 120, 3); g.fillStyle = "#030303"; g.fillRect(96, 92, 128, 140); }
+    g.restore();
+    g.fillStyle = "#9fd3f0"; g.font = "bold 11px sans-serif"; g.textAlign = "left"; g.fillText(o && !o.gas ? o.name.toUpperCase() : "", 12, 18);
+    cv.setAttribute("aria-label", "Ultrasound screen: " + (o ? (o.gas ? "bright gas lines with a dark shadow" : "the " + o.name) : "speckly grey tissue, no organ in view") + ".");
+  }
+  drawBelly(); draw();
+  var stop = ctx.calm ? null : simEvery(140, function(){ if(gel) draw(); });
+  list.textContent = "Found: nothing yet (0 of 4)";
+  ctx.say("First, put some gel on the probe.");
+  return stop;
+};
+
+// --- MRI: metal check, ear protection, keep still, then scroll through the slices ---
+SIMS.mri = function(ctx){
+  var ITEMS = [
+    {id:"keys", label:"🔑 Door keys", metal:true}, {id:"clip", label:"📎 Hair clip", metal:true}, {id:"watch", label:"⌚ Watch", metal:true},
+    {id:"phone", label:"📱 Phone", metal:true}, {id:"coins", label:"🪙 Coins", metal:true},
+    {id:"shirt", label:"👕 Cotton T-shirt", metal:false}, {id:"socks", label:"🧦 Socks", metal:false}, {id:"tie", label:"🎀 Fabric hair tie", metal:false}];
+  var sorted = {}, phase = 0, plugs = false, seenTop = false, seenBottom = false, scanTimer = null, prog = 0;
+  var art = mk("div", "simart"); ctx.art.appendChild(art);
+  var area = mk("div", ""); ctx.ctl.appendChild(area);
+  function room(){
+    var rings = ""; for(var i = 0; i < 4; i++) rings += '<circle cx="170" cy="96" r="' + (78 - i * 8) + '" fill="none" stroke="' + ["#dfe8ec", "#cfdbe1", "#bfccd3", "#a9b8bf"][i] + '" stroke-width="8"/>';
+    art.innerHTML = svgImg('<svg viewBox="0 0 340 200"><defs><radialGradient id="bore"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3ec"/></radialGradient></defs>' +
+      '<rect width="340" height="200" rx="12" fill="#eef3f6"/><rect x="80" y="10" width="180" height="172" rx="40" fill="#f6f8f9" stroke="#c9d6d1"/>' + rings +
+      '<circle cx="170" cy="96" r="44" fill="url(#bore)"/><rect x="40" y="128" width="260" height="14" rx="6" fill="#4a6fa5"/><rect x="60" y="142" width="20" height="40" fill="#9fb3bb"/>' +
+      (phase >= 2 ? '<g transform="translate(' + (phase === 2 ? 70 : 140) + ',0)"><circle cx="10" cy="118" r="11" fill="#f3c9a0"/>' + (plugs ? '<circle cx="10" cy="118" r="13" fill="none" stroke="#e85f41" stroke-width="4"/>' : '') + '<rect x="20" y="110" width="80" height="18" rx="8" fill="#9bd6c9"/></g>' : '') +
+      '<text x="170" y="196" font-size="10" text-anchor="middle" font-weight="800" fill="#4d6b64">⚠ Strong magnet — always on</text></svg>',
+      "MRI scanner: a big ring-shaped machine with a table that slides into the middle." + (phase >= 2 ? (phase === 2 ? " The patient is on the table." : " The patient is inside the scanner.") : ""));
+  }
+  function screening(){
+    area.innerHTML = "";
+    var p = mk("p", "simnote", "Before anyone goes in, the radiographer checks for metal. For each thing, choose: take it off, or fine to keep?"); area.appendChild(p);
+    ITEMS.forEach(function(it){
+      var r = mk("div", "mrirow"); r.appendChild(mk("span", "", esc(it.label)));
+      var off = simButton(r, "Take it off", function(){ answer(it, true, r); });
+      var keep = simButton(r, "Fine to keep", function(){ answer(it, false, r); });
+      off.setAttribute("aria-label", it.label.replace(/^\S+ /, "") + ": take it off"); keep.setAttribute("aria-label", it.label.replace(/^\S+ /, "") + ": fine to keep");
+      area.appendChild(r);
+    });
+  }
+  function answer(it, takeOff, r){
+    if(takeOff !== it.metal){ Sound.boing(); ctx.say(it.metal ? it.label.replace(/^\S+ /, "") + " has metal in it. The magnet could pull it — or it could heat up or spoil the pictures. Take it off." : it.label.replace(/^\S+ /, "") + " has no metal, so it's fine to keep."); return; }
+    sorted[it.id] = true; Sound.tap();
+    r.classList.add("sorted"); [].forEach.call(r.querySelectorAll("button"), function(b){ b.disabled = true; });
+    r.firstChild.textContent = it.label + (it.metal ? " — off ✓" : " — keep ✓");
+    ctx.say(it.metal ? "Off it comes: it has metal in it." : "Fine to keep: no metal.");
+    if(Object.keys(sorted).length === ITEMS.length){ phase = 2; room(); ready(); }
+  }
+  function ready(){
+    area.innerHTML = "";
+    var row = mk("div", "simrow"); area.appendChild(row);
+    var pb = simButton(row, "🎧 Put in earplugs", function(){ plugs = true; pb.disabled = true; pb.textContent = "🎧 Earplugs in ✓"; room(); ctx.say("Earplugs in. MRI scanners bang and buzz loudly while they work."); });
+    simButton(row, "▶ Slide in and start the scan", function(){
+      if(!plugs){ Sound.boing(); ctx.say("It's very loud in there. Earplugs or headphones first!"); return; }
+      phase = 3; room(); scan();
+    }, "");
+    ctx.say("Metal check done! Now get the patient ready.");
+  }
+  function scan(){
+    area.innerHTML = "";
+    var bar = mk("div", "simbar"); bar.innerHTML = '<span></span>'; area.appendChild(bar);
+    var row = mk("div", "simrow"); area.appendChild(row);
+    var hint = mk("p", "simnote", "Scanning… the patient must keep still."); area.appendChild(hint);
+    simButton(row, "🙃 Scratch my nose", function(){ prog = 0; Sound.boing(); ctx.say("Oh! Moving blurs the picture, so the radiographer has to redo that part. Keep very still."); });
+    prog = 0;
+    var tick = function(){
+      prog += ctx.calm ? 100 : 6;
+      bar.firstChild.style.width = Math.min(100, prog) + "%";
+      if(state.settings.sound && !ctx.calm && prog % 12 === 0) Sound.beep(180);
+      if(prog >= 100){ if(scanTimer) scanTimer(); slices(); }
+    };
+    if(ctx.calm) tick(); else scanTimer = simEvery(260, tick);
+    ctx.say("Scanning. Clunk, clunk, buzz! The patient keeps very still.");
+  }
+  function slices(){
+    area.innerHTML = "";
+    var view = mk("div", "simart"); area.appendChild(view);
+    var draw = function(v){
+      if(v < 15) seenTop = true;
+      if(v > 85) seenBottom = true;
+      var s = v / 100, rx = 70 + Math.sin(s * Math.PI) * 30 - s * 18, ry = 52 + Math.sin(s * Math.PI) * 26 - s * 6, eyes = s > 0.72, vent = s > 0.3 && s < 0.7;
+      var folds = "";
+      for(var i = 0; i < 18; i++){ var a = i / 18 * Math.PI * 2; folds += '<path d="M' + (170 + Math.cos(a) * rx * 0.92).toFixed(1) + " " + (100 + Math.sin(a) * ry * 0.92).toFixed(1) + " Q" + (170 + Math.cos(a + 0.1) * rx * 0.7).toFixed(1) + " " + (100 + Math.sin(a + 0.1) * ry * 0.7).toFixed(1) + " " + (170 + Math.cos(a + 0.2) * rx * 0.88).toFixed(1) + " " + (100 + Math.sin(a + 0.2) * ry * 0.88).toFixed(1) + '" stroke="#5c5c5c" stroke-width="2" fill="none"/>'; }
+      view.innerHTML = svgImg('<svg viewBox="0 0 340 200"><rect width="340" height="200" rx="10" fill="#050505"/>' +
+        '<ellipse cx="170" cy="100" rx="' + (rx + 10) + '" ry="' + (ry + 10) + '" fill="#e6e6e6"/><ellipse cx="170" cy="100" rx="' + (rx + 4) + '" ry="' + (ry + 4) + '" fill="#2a2a2a"/>' +
+        '<ellipse cx="170" cy="100" rx="' + rx + '" ry="' + ry + '" fill="#9a9a9a"/>' + folds + '<line x1="170" y1="' + (100 - ry) + '" x2="170" y2="' + (100 + ry) + '" stroke="#3a3a3a" stroke-width="2"/>' +
+        (vent ? '<path d="M160 86 Q150 100 162 112 L168 100 Z M180 86 Q190 100 178 112 L172 100 Z" fill="#141414"/>' : '') +
+        (eyes ? '<circle cx="' + (170 - rx * 0.55) + '" cy="' + (100 - ry * 0.75) + '" r="11" fill="#1a1a1a" stroke="#ddd"/><circle cx="' + (170 + rx * 0.55) + '" cy="' + (100 - ry * 0.75) + '" r="11" fill="#1a1a1a" stroke="#ddd"/>' : '') +
+        '<rect x="276" y="20" width="10" height="160" rx="4" fill="#333"/><rect x="272" y="' + (18 + s * 150) + '" width="18" height="10" rx="3" fill="#3cc8f0"/>' +
+        '<text x="12" y="20" font-size="10" fill="#9fd3f0">slice ' + (1 + Math.round(s * 23)) + ' of 24</text></svg>',
+        "MRI slice " + (1 + Math.round(s * 23)) + " of 24 through the head. " + (eyes ? "The eyes show at the front." : vent ? "Dark fluid spaces show in the middle of the brain." : s < 0.3 ? "Near the top of the head: a small slice of brain." : "The brain with its folds."));
+      if(eyes) ctx.say("Low down: now you can see the eyes at the front. MRI shows soft parts like the brain and eyes really clearly.");
+      else if(vent) ctx.say("The dark butterfly shapes are spaces filled with fluid in the middle of the brain.");
+      else if(s < 0.3) ctx.say("Near the top of the head the slice of brain is small, with lots of folds.");
+      if(seenTop && seenBottom) ctx.done("You scrolled through the slices from the top of the head to the eyes. Radiologists look through hundreds of slices like these.");
+    };
+    simSlider(area, "Look through the slices", ["top of head", "lower down"], 0, draw).focus();
+    draw(0);
+    ctx.say("Scan done! Slide through the slices, from the top of the head downwards.");
+  }
+  phase = 1; room(); screening();
+  ctx.say("Metal check first: the magnet is always on.");
+  return function(){ if(scanTimer) scanTimer(); };
+};
+
+// --- Microscope: lens, focus, then spot three kinds of blood cell ---
+SIMS.microscope = function(ctx){
+  var mag = 10, focus = 20, found = {}, FOCUS = 63;
+  var art = mk("div", "simart scopeview"); ctx.art.appendChild(art);
+  var lens = mk("div", "simrow"); ctx.ctl.appendChild(lens);
+  [4, 10, 40].forEach(function(m){
+    var b = simButton(lens, m + "× lens", function(){ mag = m; [].forEach.call(lens.children, function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); draw(); ctx.say(m === 40 ? "40×: the strongest lens. Now focus until it's sharp." : m + "×: the cells are still tiny. Try a stronger lens."); });
+    b.setAttribute("aria-pressed", m === mag ? "true" : "false");
+  });
+  simSlider(ctx.ctl, "Focus knob", ["", ""], focus, function(v){ focus = v; draw(); if(sharp()) ctx.say(mag === 40 ? "Sharp! Now find each kind of cell. Tap one in the picture, or use the Find buttons." : "Sharp — but switch to the 40× lens to see the cells properly."); });
+  var row = mk("div", "simrow"); ctx.ctl.appendChild(row);
+  var K = {rbc:{label:"Find a red blood cell", line:"Red blood cell: a pink disc with a pale middle and no nucleus. It carries oxygen. There are far more of these than anything else!"},
+    wbc:{label:"Find a white blood cell", line:"White blood cell: bigger, with a purple-stained nucleus. It fights germs."},
+    plt:{label:"Find a platelet", line:"Platelet: a tiny purple speck. Platelets clump together to help stop bleeding."}};
+  function sharp(){ return Math.abs(focus - FOCUS) <= 5; }
+  function pick(k){
+    if(mag !== 40 || !sharp()){ Sound.boing(); ctx.say(mag !== 40 ? "Switch to the 40× lens first." : "It's too blurry to be sure. Turn the focus knob until it's sharp."); return; }
+    found[k] = true; Sound.tap(); draw(k); ctx.say(K[k].line);
+    if(Object.keys(found).length === 3) ctx.done("All three found: red cells carry oxygen, white cells fight germs, platelets help stop bleeding. Biomedical scientists check slides like this every day.");
+  }
+  Object.keys(K).forEach(function(k){ simButton(row, K[k].label, function(){ pick(k); }); });
+  var seed = 7; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function draw(hi){
+    seed = 7;
+    var blur = Math.abs(focus - FOCUS) / 6, sc = mag / 40, cells = "";
+    var n = mag === 40 ? 34 : mag === 10 ? 120 : 400;
+    for(var i = 0; i < n; i++){
+      var x = 20 + rnd() * 260, y = 20 + rnd() * 260, r = 13 * sc + 0.6;
+      cells += '<g class="cell" data-k="rbc"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#e88f9a"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (r * 0.45).toFixed(1) + '" fill="#f6c3c9"/></g>';
+    }
+    var W = [[96, 150], [214, 84]], P = [[60, 60], [150, 228], [238, 200], [128, 96], [200, 150]];
+    W.forEach(function(w){ var x = 150 + (w[0] - 150) * sc, y = 150 + (w[1] - 150) * sc, r = 20 * sc + 1;
+      cells += '<g class="cell" data-k="wbc"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#e9dcf2"/><path d="M' + (x - r * 0.5) + ' ' + y + ' q' + (r * 0.25) + ' ' + (-r * 0.6) + ' ' + (r * 0.5) + ' 0 q' + (r * 0.25) + ' ' + (r * 0.6) + ' ' + (r * 0.5) + ' 0 q' + (-r * 0.2) + ' ' + (r * 0.5) + ' ' + (-r * 0.5) + ' ' + (r * 0.3) + ' z" fill="#6b3fa0"/>' + (hi === "wbc" ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 5) + '" fill="none" stroke="#ffd166" stroke-width="3"/>' : '') + '</g>'; });
+    P.forEach(function(p, j){ var x = 150 + (p[0] - 150) * sc, y = 150 + (p[1] - 150) * sc, r = 3.2 * sc + 0.5;
+      cells += '<g class="cell" data-k="plt"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#7d4fb0"/>' + (hi === "plt" && j === 0 ? '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 7) + '" fill="none" stroke="#ffd166" stroke-width="3"/>' : '') + '</g>'; });
+    if(hi === "rbc") cells += '<circle cx="150" cy="150" r="22" fill="none" stroke="#ffd166" stroke-width="3"/>';
+    art.innerHTML = svgImg('<svg viewBox="0 0 300 300"><defs><filter id="fblur"><feGaussianBlur stdDeviation="' + blur.toFixed(2) + '"/></filter><clipPath id="eyep"><circle cx="150" cy="150" r="140"/></clipPath></defs>' +
+      '<rect width="300" height="300" fill="#111"/><g clip-path="url(#eyep)"><rect width="300" height="300" fill="#fbf2f0"/><g filter="url(#fblur)">' + cells + '</g></g>' +
+      '<circle cx="150" cy="150" r="140" fill="none" stroke="#222" stroke-width="6"/></svg>',
+      "Microscope view at " + mag + " times, " + (sharp() ? "in focus" : "blurry") + ". " + (mag === 40 && sharp() ? "Many pink red cells, two bigger cells with purple centres, and a few tiny purple specks." : "Small pink dots."));
+  }
+  art.addEventListener("click", function(e){ var c = e.target.closest ? e.target.closest(".cell") : null; if(c) pick(c.getAttribute("data-k")); });
+  draw();
+  ctx.say("Choose the 40× lens, then turn the focus knob.");
+};
+
+// --- Centrifuge: balance, spin, read the layers ---
+SIMS.centrifuge = function(ctx){
+  var slots = [null, null, null, null, null, null], holding = "blood", spun = false, layers = {}, spinning = false;
+  var art = mk("div", "simart"); ctx.art.appendChild(art);
+  var row = mk("div", "simrow"); ctx.ctl.appendChild(row);
+  var tubeA = simButton(row, "🩸 Blood tube", function(){ holding = slots.indexOf("blood") === -1 ? "blood" : null; mark(); ctx.say(holding ? "Tap a slot to put the blood tube in." : "The blood tube is already in."); });
+  var tubeB = simButton(row, "💧 Balance tube (water)", function(){ holding = slots.indexOf("water") === -1 ? "water" : null; mark(); ctx.say(holding ? "Tap a slot for the balance tube." : "The balance tube is already in. Tap it in its slot to take it out."); });
+  var slotRow = mk("div", "simrow slotrow"); ctx.ctl.appendChild(slotRow);
+  var spin = simButton(ctx.ctl, "🌀 Close the lid and spin", function(){ doSpin(); }, "");
+  var after = mk("div", "simrow"); after.hidden = true; ctx.ctl.appendChild(after);
+  function mark(){ tubeA.setAttribute("aria-pressed", holding === "blood" ? "true" : "false"); tubeB.setAttribute("aria-pressed", holding === "water" ? "true" : "false"); }
+  slots.forEach(function(_, i){
+    var b = simButton(slotRow, "Slot " + (i + 1), function(){
+      if(spinning) return;
+      if(slots[i]){ var was = slots[i]; slots[i] = null; holding = was; mark(); draw(); ctx.say("Took the " + (was === "blood" ? "blood" : "balance") + " tube out of slot " + (i + 1) + "."); return; }
+      if(!holding){ ctx.say("Pick up a tube first."); return; }
+      slots[i] = holding; holding = null; mark(); Sound.tap(); draw();
+      ctx.say("Tube in slot " + (i + 1) + "." + (slots.indexOf("water") === -1 ? " Now add the balance tube." : ""));
+    });
+    b.dataset.slot = i;
+  });
+  function balanced(){ var a = slots.indexOf("blood"), w = slots.indexOf("water"); return a !== -1 && w !== -1 && Math.abs(a - w) === 3; }
+  function doSpin(){
+    if(spinning) return;
+    if(slots.indexOf("blood") === -1){ ctx.say("Put the blood tube in first."); return; }
+    if(!balanced()){
+      Sound.boing(); spinning = true; draw("wobble");
+      ctx.say(slots.indexOf("water") === -1 ? "Wobble! One tube alone makes the spinning lopsided, so the centrifuge stopped itself. Add a balance tube directly opposite." : "Wobble! The balance tube isn't directly opposite the blood tube, so the centrifuge stopped itself. Opposite means three slots away.");
+      simLater(ctx.calm ? 10 : 900, function(){ spinning = false; draw(); });
+      return;
+    }
+    spinning = true; Sound.whoosh(); draw("spin"); ctx.say("Spinning… thousands of turns a minute.");
+    simLater(ctx.calm ? 10 : 2200, function(){ spinning = false; spun = true; draw(); showLayers(); });
+  }
+  function showLayers(){
+    after.hidden = false; after.innerHTML = "";
+    var L = {plasma:{label:"🟡 Top layer", line:"Plasma: the yellowish liquid on top, usually about half or a bit more of the blood. It's mostly water, carrying salts, sugar, proteins and hormones. Hormone tests use this part."},
+      buffy:{label:"⚪ Thin middle layer", line:"The buffy coat: a thin pale layer of white blood cells and platelets."},
+      red:{label:"🔴 Bottom layer", line:"Red blood cells: the heaviest part, so they pack at the bottom. Often a third to a half of the blood."}};
+    Object.keys(L).forEach(function(k){ simButton(after, L[k].label, function(){ layers[k] = true; draw(k); ctx.say(L[k].line); if(Object.keys(layers).length === 3) ctx.done("Spun and sorted! Plasma on top, a thin buffy coat, red cells at the bottom. In the endocrinology lab, hormone levels are measured in the plasma."); }); });
+    ctx.say("Done! The blood has separated into layers. Tap each layer to find out what it is.");
+  }
+  function draw(mode){
+    var rot = "", tubes = "";
+    slots.forEach(function(s, i){
+      var a = i / 6 * Math.PI * 2 - Math.PI / 2, x = 110 + Math.cos(a) * 58, y = 104 + Math.sin(a) * 58;
+      tubes += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="14" fill="' + (s === "blood" ? "#c0282e" : s === "water" ? "#9fd3f0" : "#d9e2e6") + '" stroke="#8aa0a8" stroke-width="2"/><text x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '" font-size="10" text-anchor="middle" font-weight="800" fill="' + (s ? "#fff" : "#4d6b64") + '">' + (i + 1) + '</text>';
+    });
+    var tube = "";
+    if(spun){
+      var hl = function(k){ return mode === k ? ' stroke="#ffd166" stroke-width="3"' : ''; };
+      tube = '<g transform="translate(250,20)"><rect x="0" y="0" width="44" height="160" rx="20" fill="#ffffff" stroke="#9fb3bb" stroke-width="2"/>' +
+        '<rect x="3" y="20" width="38" height="70" fill="#f2d76b"' + hl("plasma") + '/><rect x="3" y="90" width="38" height="6" fill="#f4f1ea"' + hl("buffy") + '/><path d="M3 96 L41 96 L41 140 Q22 160 3 140 Z" fill="#a51f27"' + hl("red") + '/>' +
+        '<rect x="-2" y="-6" width="48" height="16" rx="4" fill="#7d4fb0"/></g>';
+    } else if(slots.indexOf("blood") !== -1){
+      tube = '<g transform="translate(250,20)"><rect x="0" y="0" width="44" height="160" rx="20" fill="#ffffff" stroke="#9fb3bb" stroke-width="2"/><path d="M3 20 L41 20 L41 140 Q22 160 3 140 Z" fill="#b8252c"/><rect x="-2" y="-6" width="48" height="16" rx="4" fill="#7d4fb0"/></g>';
+    }
+    art.innerHTML = svgImg('<svg viewBox="0 0 320 200"><rect width="320" height="200" rx="12" fill="#eef6f3"/><circle cx="110" cy="104" r="92" fill="#cfdbe1"/><circle cx="110" cy="104" r="84" fill="#e9eef0"/>' +
+      '<g class="' + (mode === "spin" && !ctx.calm ? "rotorspin" : mode === "wobble" && !ctx.calm ? "rotorwobble" : "") + '"><circle cx="110" cy="104" r="76" fill="#b9c6cc"/>' + tubes + '<circle cx="110" cy="104" r="10" fill="#8aa0a8"/></g>' + tube + '</svg>',
+      "Centrifuge seen from above with six slots. " + (slots.indexOf("blood") !== -1 ? "Blood tube in slot " + (slots.indexOf("blood") + 1) + ". " : "") + (slots.indexOf("water") !== -1 ? "Balance tube in slot " + (slots.indexOf("water") + 1) + ". " : "") +
+      (spun ? "The spun tube shows a yellow layer on top, a thin pale layer, and dark red at the bottom." : mode === "wobble" ? "It wobbled and stopped." : ""));
+  }
+  mark(); draw();
+  ctx.say("Pick up the blood tube, then tap a slot to load it.");
+};
+
+// --- Phoropter: "which is clearer, one or two?" ---
+SIMS.phoropter = function(ctx){
+  var TARGET = -2.5, cur = 0, showing = 1, done = false;
+  var art = mk("div", "simart phorart"); ctx.art.appendChild(art);
+  var info = mk("p", "simnote"); ctx.ctl.appendChild(info);
+  var row = mk("div", "simrow"); ctx.ctl.appendChild(row);
+  var look1 = simButton(row, "👁️ Look through lens 1", function(){ showing = 1; draw(); });
+  var look2 = simButton(row, "👁️ Look through lens 2", function(){ showing = 2; draw(); });
+  var row2 = mk("div", "simrow"); ctx.ctl.appendChild(row2);
+  simButton(row2, "1 is clearer", function(){ choose(1); }, "");
+  simButton(row2, "2 is clearer", function(){ choose(2); }, "");
+  function lens(n){ return n === 1 ? cur : cur - 0.5; }
+  function fmt(p){ return (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toFixed(2); }
+  function choose(n){
+    if(done) return;
+    var a = Math.abs(lens(1) - TARGET), b = Math.abs(lens(2) - TARGET);
+    var better = a <= b ? 1 : 2;
+    if(n !== better){ Sound.boing(); ctx.say("Hmm, look through both again and compare the smallest letters."); return; }
+    Sound.tap();
+    if(better === 2){ cur = lens(2); ctx.say("Lens 2 it is! The optometrist turns the dial a little more minus and asks again."); }
+    else if(cur === TARGET){ done = true; draw(); ctx.done("Found it: −2.50 is clearest for this made-up patient. A little less minus is blurry, a little more doesn't help. That's the lens for the glasses."); return; }
+    else ctx.say("Lens 1? Look again carefully.");
+    showing = 1; draw();
+  }
+  function draw(){
+    var p = showing === 1 ? lens(1) : lens(2), err = p - TARGET, blur = Math.abs(err) * 1.7;
+    var focusX = 262 - err * 22;
+    var rays = [64, 80, 96].map(function(y){ return '<path d="M20 ' + y + ' L150 ' + y + ' L' + focusX.toFixed(1) + ' 80" stroke="#ffd166" stroke-width="2" fill="none"/>'; }).join("");
+    var chart = '<svg viewBox="0 0 160 170"><defs><filter id="pblur"><feGaussianBlur stdDeviation="' + blur.toFixed(2) + '"/></filter></defs><rect width="160" height="170" rx="10" fill="#ffffff" stroke="#c9d6d1"/>' +
+      '<g filter="url(#pblur)" fill="#1f2a33" font-weight="800" text-anchor="middle" font-family="sans-serif"><text x="80" y="44" font-size="34">E</text><text x="80" y="80" font-size="22">F P</text><text x="80" y="106" font-size="16">T O Z</text><text x="80" y="126" font-size="12">L P E D</text><text x="80" y="142" font-size="9">P E C F D</text><text x="80" y="156" font-size="7">E D F C Z P</text></g></svg>';
+    var eye = '<svg viewBox="0 0 300 160"><rect width="300" height="160" rx="10" fill="#f7fbfa"/><ellipse cx="210" cy="80" rx="62" ry="56" fill="#ffffff" stroke="#9fb3bb" stroke-width="3"/>' +
+      '<path d="M268 40 Q282 80 268 120" stroke="#e85f41" stroke-width="5" fill="none"/><text x="276" y="148" font-size="9" fill="#e85f41" font-weight="800">retina</text>' +
+      '<ellipse cx="150" cy="80" rx="8" ry="22" fill="#a7d8f0"/>' + (p !== 0 ? '<path d="M118 52 Q126 80 118 108 L132 108 Q124 80 132 52 Z" fill="#cfe3ff" stroke="#5fb8e0"/>' : '') + rays +
+      '<circle cx="' + focusX.toFixed(1) + '" cy="80" r="4" fill="#e85f41"/><text x="10" y="20" font-size="11" font-weight="800" fill="#1f3b36">Lens ' + showing + ': ' + fmt(p) + '</text></svg>';
+    art.innerHTML = '<div class="phorpair">' + svgImg(chart, "Letter chart through lens " + showing + ": " + (blur < 0.5 ? "sharp" : blur < 1.7 ? "a little blurry" : "very blurry") + ".") +
+      svgImg(eye, "Diagram of the eye: the light focuses " + (Math.abs(err) < 0.1 ? "right on the retina" : err > 0 ? "in front of the retina" : "behind the retina") + ".") + '</div>';
+    look1.setAttribute("aria-pressed", showing === 1 ? "true" : "false"); look2.setAttribute("aria-pressed", showing === 2 ? "true" : "false");
+    info.textContent = "Lens 1 is " + fmt(lens(1)) + ", lens 2 is " + fmt(lens(2)) + ". Now looking through lens " + showing + ".";
+  }
+  draw();
+  ctx.say("Look through lens 1, then lens 2. Which makes the letters clearer?");
+};
+
+// --- Training AED: follow the voice, pads, stand clear, push to the beat ---
+SIMS.aed = function(ctx){
+  var step = 0, pads = {}, holding = null, taps = [], beatStop = null, beats = 0;
+  var art = mk("div", "simart aedart"); ctx.art.appendChild(art);
+  var voice = mk("p", "aedvoice"); voice.setAttribute("aria-live", "off"); ctx.art.appendChild(voice);
+  var area = mk("div", ""); ctx.ctl.appendChild(area);
+  function say(t){ voice.textContent = "🔊 " + t; ctx.say("AED: " + t); }
+  function draw(flash){
+    var padA = pads.A ? '<rect x="58" y="58" width="34" height="24" rx="5" fill="#ffffff" stroke="#1f3b36" stroke-width="2"/>' : '';
+    var padB = pads.B ? '<rect x="120" y="104" width="24" height="34" rx="5" fill="#ffffff" stroke="#1f3b36" stroke-width="2"/>' : '';
+    var wires = (pads.A ? '<path d="M75 82 Q120 170 236 150" stroke="#e85f41" stroke-width="2" fill="none"/>' : '') + (pads.B ? '<path d="M132 138 Q170 170 236 156" stroke="#5fb8e0" stroke-width="2" fill="none"/>' : '');
+    art.firstChild && art.removeChild(art.firstChild);
+    var holder = mk("div", ""); holder.innerHTML = svgImg('<svg viewBox="0 0 340 190"><rect width="340" height="190" rx="12" fill="#eef6f3"/>' +
+      '<circle cx="100" cy="26" r="20" fill="#e6c9a8"/><path d="M50 50 Q100 38 150 50 L156 170 L44 170 Z" fill="#e6c9a8"/><line x1="100" y1="54" x2="100" y2="150" stroke="#d2b08c" stroke-width="2"/>' +
+      '<text x="100" y="186" font-size="9" text-anchor="middle" fill="#4d6b64">training dummy</text>' + padA + padB + wires +
+      '<g transform="translate(220,70)"><rect width="104" height="100" rx="14" fill="#2f9e5a"/><rect x="10" y="10" width="84" height="40" rx="6" fill="' + (step >= 2 ? "#c8f5d6" : "#1f6b3c") + '"/>' +
+      '<text x="52" y="34" font-size="10" text-anchor="middle" font-weight="800" fill="#1f3b36">' + (step >= 2 ? "AED ON" : "") + '</text>' +
+      '<circle cx="28" cy="74" r="12" fill="#ffffff"/><text x="28" y="78" font-size="10" text-anchor="middle" font-weight="900" fill="#2f9e5a">ON</text>' +
+      '<circle cx="74" cy="74" r="14" fill="' + (flash ? "#ffb347" : "#c9772e") + '"' + (flash && !ctx.calm ? ' class="aedflash"' : '') + '/><text x="74" y="78" font-size="12" text-anchor="middle">⚡</text></g></svg>',
+      "Training dummy and a green AED. " + (pads.A ? "Pad on the upper right chest. " : "") + (pads.B ? "Pad on the lower left side. " : "") + (flash ? "The shock button is flashing." : ""));
+    art.insertBefore(holder, art.firstChild);
+  }
+  function next(){
+    area.innerHTML = "";
+    if(step === 0){
+      var row = mk("div", "simrow"); area.appendChild(row);
+      ctx.say("Practice scenario: the training dummy has collapsed and isn't breathing normally. What first?");
+      simButton(row, "✋ Check it's safe and shout for help", function(){ Sound.tap(); step = 1; next(); }, "");
+      simButton(row, "⚡ Grab the AED and start", function(){ Sound.boing(); ctx.say("First make sure it's safe for you, and shout for help so others can come."); });
+    } else if(step === 1){
+      var r1 = mk("div", "simrow"); area.appendChild(r1);
+      ctx.say("Someone's coming. Now get help on the way.");
+      simButton(r1, "📞 Call the emergency number and send someone for the AED", function(){ Sound.tap(); step = 2; draw(); say("Hello. Turn me on by pressing the green button."); next(); }, "");
+    } else if(step === 2){
+      var r2 = mk("div", "simrow"); area.appendChild(r2);
+      simButton(r2, "🟢 Press ON", function(){ Sound.beep(880); step = 3; draw(); say("Attach pads to the patient's bare chest, as shown in the pictures on the pads."); next(); }, "");
+    } else if(step === 3){
+      var tray = mk("div", "simrow"); area.appendChild(tray);
+      var spots = mk("div", "simrow"); area.appendChild(spots);
+      var PADS = {A: "Pad 1 (picture: upper chest)", B: "Pad 2 (picture: side of the ribs)"};
+      Object.keys(PADS).forEach(function(k){ var b = simButton(tray, PADS[k], function(){ if(pads[k]) return; holding = k; [].forEach.call(tray.children, function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); ctx.say("Where does " + PADS[k].split(" (")[0].toLowerCase() + " go?"); }); b.setAttribute("aria-pressed", "false"); b.dataset.pad = k; });
+      [["A", "Upper right chest, below the collarbone"], ["B", "Left side, below the armpit"], ["X", "Middle of the tummy"], ["Y", "On the neck"]].forEach(function(s){
+        simButton(spots, s[1], function(){
+          if(!holding){ ctx.say("Pick up a pad first."); return; }
+          if(s[0] !== holding){ Sound.boing(); ctx.say(holding === "A" ? "Look at the picture on pad 1: it goes on the upper right chest, below the collarbone (the patient's right — your left)." : "Look at the picture on pad 2: it goes on the left side, below the armpit, over the ribs."); return; }
+          pads[holding] = true; tray.querySelector('[data-pad="' + holding + '"]').disabled = true; holding = null; Sound.tap(); draw();
+          if(pads.A && pads.B){ step = 4; say("Analysing heart rhythm. Do not touch the patient."); next(); } else ctx.say("One pad on. Now the other.");
+        });
+      });
+    } else if(step === 4){
+      var r4 = mk("div", "simrow"); area.appendChild(r4);
+      simButton(r4, "🙌 Stand clear: hands off, tell everyone to stand back", function(){ Sound.tap(); step = 5; draw(true); say("Shock advised. Stand clear. Press the flashing orange button now."); next(); }, "");
+      simButton(r4, "🤲 Keep a hand on the chest", function(){ Sound.boing(); say("Do not touch the patient. Analysing."); });
+    } else if(step === 5){
+      var r5 = mk("div", "simrow"); area.appendChild(r5);
+      simButton(r5, "⚡ Press the flashing shock button", function(){ Sound.boing(); step = 6; draw(false); say("Shock delivered. It is safe to touch the patient. Start CPR now."); next(); }, "coral");
+    } else if(step === 6){
+      var info = mk("p", "simnote", "CPR: push hard and fast in the centre of the chest, about 100 to 120 times a minute — roughly two pushes a second. Tap Push to the beat 8 times, or play the beat to hear the speed."); area.appendChild(info);
+      var r6 = mk("div", "simrow"); area.appendChild(r6);
+      var result = mk("p", "simfound"); area.appendChild(result);
+      var push = simButton(r6, "👐 Push", function(){
+        taps.push(Date.now()); Sound.tap();
+        if(taps.length >= 8){
+          var gaps = []; for(var i = 1; i < taps.length; i++) gaps.push(taps[i] - taps[i - 1]);
+          var avg = gaps.reduce(function(a, b){ return a + b; }, 0) / gaps.length, bpm = Math.round(60000 / avg);
+          result.textContent = "Your speed: about " + bpm + " pushes a minute.";
+          taps = [];
+          finish(bpm >= 100 && bpm <= 120 ? "Spot on: " + bpm + " a minute is right in the 100 to 120 range." : bpm < 100 ? "That was about " + bpm + " a minute: a bit slow. Real CPR is faster, about two pushes a second." : "That was about " + bpm + " a minute: a bit fast. Aim for 100 to 120.");
+        } else result.textContent = taps.length + " of 8 pushes";
+      }, "coral");
+      var play = simButton(r6, "🎵 Play the beat (110 a minute)", function(){
+        if(beatStop){ beatStop(); beatStop = null; play.textContent = "🎵 Play the beat (110 a minute)"; return; }
+        beats = 0; play.textContent = "⏹ Stop the beat";
+        beatStop = simEvery(545, function(){ beats++; push.classList.toggle("beat"); if(state.settings.sound) Sound.beep(660); if(beats === 8) finish("That's the speed: about 110 a minute. Many people learn it with a song that has a fast, steady beat."); });
+      });
+      push.focus();
+    }
+  }
+  var finished = false;
+  function finish(text){ if(finished){ ctx.say(text); return; } finished = true; ctx.done(text + " You've practised every step: safety, help, pads, stand clear, shock, CPR."); }
+  draw(); next();
+  return function(){ if(beatStop) beatStop(); };
+};
+
+// ===== the machine screen =====
+var machineOpen = null, machineStop = null;
+function openMachine(id){
+  var m = machineById(id);
+  if(!m) return;
+  if(machineStop){ try{ machineStop(); }catch(e){} machineStop = null; }
+  machineOpen = m;
+  showScreen("machine");
+  var career = CAREERS[m.career], room = m.room === "reception" ? "Reception" : m.room === "lab" ? "Skills Lab" : m.room === "imaging" ? "Imaging" : SPECIALTIES[m.room].name;
+  el.machineHead.innerHTML = '<div class="machinetitle"><span class="machineicon" aria-hidden="true">' + m.icon + '</span><div><h2>' + esc(m.name) + '</h2>' +
+    '<p class="modehint">' + esc(room) + ' · used by a ' + esc(career.name.toLowerCase()) + (machineDone(m.id) ? ' · ✓ explored' : '') + '</p></div></div><p class="machineintro">' + esc(m.intro) + '</p>';
+  el.machineSim.innerHTML = '<h3 class="simmission"><span aria-hidden="true">🎯</span> ' + esc(m.mission) + '</h3><div class="simstage"></div><div class="simctl"></div><div class="msgrow"><p class="simmsg" data-live aria-live="polite"></p></div><div class="simstamp" hidden></div>';
+  var stage = el.machineSim.querySelector(".simstage"), ctl = el.machineSim.querySelector(".simctl"), msg = el.machineSim.querySelector(".simmsg"), stamp = el.machineSim.querySelector(".simstamp");
+  var gen = viewGeneration, completed = false;
+  var ctx = {art: stage, ctl: ctl, calm: reducedMotion(),
+    say: function(t){ if(gen !== viewGeneration) return; msg.textContent = t; narrate(t); },
+    done: function(t){
+      if(gen !== viewGeneration) return;
+      if(t) ctx.say(t);
+      if(completed) return;
+      completed = true;
+      var first = !machineDone(m.id);
+      explore.machines[m.id] = true;
+      var saved = saveExplore();
+      Sound.good();
+      stamp.hidden = false;
+      var nextM = MACHINES.filter(function(x){ return !machineDone(x.id); })[0];
+      stamp.innerHTML = '<p class="stampline"><span aria-hidden="true">🛂</span> ' + (first ? 'Career Passport stamp: ' : 'Explored again: ') + '<b>' + esc(career.name) + '</b></p>' +
+        (saved ? '' : '<p class="modehint">This browser could not save the stamp, but you can keep exploring.</p>') +
+        '<div class="row"><button class="btn secondary" type="button" data-go="passport">🛂 My Career Passport</button>' +
+        (nextM ? '<button class="btn ghost" type="button" data-go="' + nextM.id + '">Next machine: ' + esc(nextM.name) + ' →</button>' : '') + '</div>';
+      [].forEach.call(stamp.querySelectorAll("[data-go]"), function(b){ b.addEventListener("click", function(){ Sound.tap(); var g = b.getAttribute("data-go"); if(g === "passport") openPassport(); else openMachine(g); }); });
+      el.machineLearn.querySelector("details").open = true;
+    }};
+  // learning cards: how it works (open), who uses it, go deeper, sources
+  var also = m.also ? CAREERS[m.also] : null;
+  el.machineLearn.innerHTML = '<div class="card learncard"><h3>How it works</h3><ul>' + m.how.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
+    '<details class="deeper"><summary>Go deeper: more science</summary><ul>' + m.deeper.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></details></div>' +
+    '<div class="card learncard careercard"><h3><span aria-hidden="true">' + career.icon + '</span> Who uses it: ' + esc(career.name) + '</h3>' + (career.alt ? '<p class="modehint">' + esc(career.alt) + '</p>' : '') +
+    '<p>' + esc(career.does) + '</p><p><b>How people train:</b> ' + esc(career.train) + ' Routes differ from country to country.</p>' +
+    (also ? '<p><b>Also involved:</b> ' + also.icon + ' ' + esc(also.name) + ': ' + esc(also.does) + '</p>' : '') + '</div>' +
+    '<p class="modehint simnoteline">' + esc(m.note) + ' This is for learning, not medical advice.</p>';
+  machineStop = SIMS[m.id](ctx) || null;
+  syncLiveRegions();
+  focusScreenHeading("machine");
+  narrate(m.name + ". " + m.intro + " " + m.mission);
+}
+function leaveMachine(){
+  if(machineStop){ try{ machineStop(); }catch(e){} machineStop = null; }
+  machineOpen = null;
+  leaveToHospital();
+}
+
+// ===== the Career Passport =====
+function openPassport(){
+  showScreen("passport");
+  var host = el.passportHost, rc = roleCounts();
+  var keys = Object.keys(CAREERS), stamped = keys.filter(function(k){ var s = careerStamps(k); return s.machine || s.visit; }).length;
+  var html = '<p class="modehint passportsum">' + stamped + ' of ' + keys.length + ' careers stamped · ' + machinesDoneCount() + ' of ' + MACHINES.length + ' machines explored</p><div class="passportgrid">';
+  keys.forEach(function(k){
+    var c = CAREERS[k], s = careerStamps(k), got = s.machine || s.visit;
+    var tools = MACHINES.filter(function(m){ return m.career === k || m.also === k; });
+    html += '<div class="passcard' + (got ? ' stamped' : '') + '"><div class="passtop"><span class="passicon" aria-hidden="true">' + c.icon + '</span><h3>' + esc(c.name) + '</h3>' +
+      (got ? '<span class="passstamp">Stamped</span>' : '') + '</div>' + (c.alt ? '<p class="modehint">' + esc(c.alt) + '</p>' : '') +
+      '<p>' + esc(c.does) + '</p><p class="passtrain"><b>Training:</b> ' + esc(c.train) + '</p>' +
+      '<p class="modehint">' + (s.visit ? '🩺 Met on a patient visit. ' : '') + (s.machine ? '🔧 You used their machine. ' : '') + (!got ? 'Not met yet.' : '') + '</p>' +
+      (tools.length ? '<div class="row">' + tools.map(function(m){ return '<button class="btn ghost simbtn" type="button" data-machine="' + m.id + '">' + m.icon + ' ' + esc(m.name) + (machineDone(m.id) ? ' ✓' : '') + '</button>'; }).join("") + '</div>' : '') + '</div>';
+  });
+  html += '</div>';
+  var others = Object.keys(TEAM_ROLES).filter(function(r){ return !keys.some(function(k){ return CAREERS[k].team === r; }); });
+  html += '<h3 class="sectiontitle">More of the hospital team (met on patient visits)</h3><div class="passportgrid">';
+  others.forEach(function(r){
+    var met = !!rc.team[r], tr = TEAM_ROLES[r];
+    html += '<div class="passcard' + (met ? ' stamped' : '') + '"><div class="passtop"><span class="passicon" aria-hidden="true">' + tr.icon + '</span><h3>' + esc(r) + '</h3>' + (met ? '<span class="passstamp">Stamped</span>' : '') + '</div>' +
+      '<p>' + esc((tr.a || ("A " + r.toLowerCase())) + " " + tr.does + ".") + '</p><p class="modehint">' + (met ? '🩺 Met on a patient visit.' : 'Meet them on a patient visit.') + '</p></div>';
+  });
+  html += '</div>';
+  host.innerHTML = html;
+  focusScreenHeading("passport");
+  [].forEach.call(host.querySelectorAll("[data-machine]"), function(b){ b.addEventListener("click", function(){ Sound.tap(); openMachine(b.getAttribute("data-machine")); }); });
+}
+
+// ===== the hub card: every machine as a button, so nothing needs the 3D walk =====
+function renderMachineCard(){
+  var host = el.machineList;
+  if(!host) return;
+  el.machineProgress.textContent = machinesDoneCount() + " of " + MACHINES.length + " explored";
+  host.innerHTML = "";
+  MACHINES.forEach(function(m){
+    var b = mk("button", "machinebtn" + (machineDone(m.id) ? " done" : ""));
+    b.type = "button";
+    b.innerHTML = '<span class="mbicon" aria-hidden="true">' + m.icon + '</span><span class="mbname">' + esc(m.name) + '</span><span class="mbstate">' + (machineDone(m.id) ? "✓ explored" : esc(CAREERS[m.career].name)) + '</span>';
+    b.addEventListener("click", function(){ Sound.tap(); returnTo = "hub"; openMachine(m.id); });
+    host.appendChild(b);
+  });
+}
+if(TEST_HOOKS) TEST_HOOKS.machines = {
+  list: function(){ return MACHINES.map(function(m){ return {id: m.id, room: m.room, career: m.career, sources: m.sources.length, done: machineDone(m.id)}; }); },
+  explore: function(){ return JSON.parse(JSON.stringify(explore)); }
+};
+
+el.btnLeaveMachine.addEventListener("click", function(){ Sound.tap(); leaveMachine(); });
+el.btnLeavePassport.addEventListener("click", function(){ Sound.tap(); leaveToHospital(); });
+el.btnPassport.addEventListener("click", function(){ Sound.tap(); returnTo = "hub"; openPassport(); });
+
 // ---------- 3D walk (three.js): reception, a corridor with all 12 rooms, the Skills Lab and a play corner ----------
 // Another way to reach the same visits. The 2D map stays the default and does everything; nothing here
 // is saved, timed or scored. Units are metres; x runs east, z runs south, and yaw 0 looks north (-z).
@@ -8253,6 +9380,19 @@ function renderSources(){
       '<div class="srclabel">Checked facts</div><ul>'+(src || '<li>Not yet recorded.</li>')+'</ul>' +
       (c.simplified && c.simplified.length ? '<div class="srclabel">Simplified teaching models</div><ul>'+c.simplified.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul>' : '') +
       (c.fiction ? '<div class="srclabel">Made-up details</div><ul><li>'+esc(c.fiction)+'</li></ul>' : '');
+    el.sourcesList.appendChild(div);
+  });
+  // v1.7 machines: their checked facts, simplified parts and the career descriptions
+  var mh = document.createElement("div");
+  mh.className = "srccase";
+  mh.innerHTML = '<h4>Hospital machines &amp; Career Passport (added in this build)</h4><div style="font-size:.86rem;">Ten hands-on machine simulations. They are practice only: they never change patient visits, stars or steps, and their stamps are kept in a separate small save in this browser (not in the backup file or progress code). Their facts were checked against the pages below through search-engine summaries, not by opening the pages; the career descriptions follow NHS Health Careers and US Bureau of Labor Statistics role pages in the same way. Training routes are simplified and differ by country.</div>';
+  el.sourcesList.appendChild(mh);
+  MACHINES.forEach(function(m){
+    var div = document.createElement("div");
+    div.className = "srccase";
+    div.innerHTML = '<h4>' + m.icon + ' ' + esc(m.name) + '</h4><div class="srclabel">Checked facts</div><ul>' +
+      m.sources.map(function(x){ return '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.url.replace(/^https:\/\//, "")) + '</a> — ' + esc(x.supports) + '</li>'; }).join("") + '</ul>' +
+      '<div class="srclabel">Simplified teaching models</div><ul><li>' + esc(m.note) + '</li></ul>';
     el.sourcesList.appendChild(div);
   });
 }
