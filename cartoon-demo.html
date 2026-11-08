@@ -79,6 +79,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script>
 <script>
 /* Little Doctors — cartoon 3D lobby preview (LD NESv12, Claude Code), built on the tested NES demo (claude/nes-demo-playtest-v10 @ 8bfbd14).
+   v13 polish (VG AUTONOMYv1, Claude Code): smoothed spring-arm camera that never ends up behind a wall, continuous rotation,
+   tap-vs-drag on the 3D view, joystick dead zone, smooth turning and stride-synced walking, corner/door-post assist,
+   Dr. Ada's patrol clear of the counter (she stops for the player), name tags hidden by walls, quieter prompt.
    Same movement, collision, cameras, cards and controls; new cartoon art, characters, lighting and full-resolution rendering.
    (Previous header:) Little Doctors — NES demo (Vibe build, LD NESv1 + NESv4 repairs). Isolated tech demo; index.html untouched.
    Low-res 3D buffer (height 270, width matched to screen aspect) upscaled with nearest-neighbour = 8-bit look.
@@ -172,6 +175,8 @@ function toonMat(extra){ return new T.MeshToonMaterial(Object.assign({vertexColo
 var solids = [];  // {x1,z1,x2,z2} AABBs for collision
 var walls = [];   // same AABBs + height, for camera occlusion
 function addSolid(x1,z1,x2,z2,h){ var s={x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h||WALL_H,y0:0}; solids.push(s); walls.push(s); }
+// v13: walls are drawn WALL_T thick, so they collide that thick too (the player used to sink ~10 cm into them)
+function addWallSolid(x1,z1,x2,z2,h){ var e = WALL_T/2; addSolid(Math.min(x1,x2)-(x1===x2?e:0), Math.min(z1,z2)-(z1===z2?e:0), Math.max(x1,x2)+(x1===x2?e:0), Math.max(z1,z2)+(z1===z2?e:0), h); }
 function addCamBlock(x1,z1,x2,z2,y0,h){ walls.push({x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h,y0:y0}); }  // camera-only (e.g. door lintels)
 // Wall with a coloured wainscot band, a white skirting and a rounded white top trim on both faces.
 function wallSeg(m, x1,z1,x2,z2, color, h, band){
@@ -181,7 +186,7 @@ function wallSeg(m, x1,z1,x2,z2, color, h, band){
   m.box(w+0.07, 0.07, d+0.07, PAL.trim, cx, 0.97, cz);
   m.box(w+0.06, 0.12, d+0.06, PAL.trim, cx, 0.06, cz);
   m.rbox(w+0.1, 0.12, d+0.1, 0.05, PAL.trim, cx, H-0.02, cz, 0, 0.04);
-  addSolid(x1,z1,x2,z2,H);
+  addWallSolid(x1,z1,x2,z2,H);
 }
 
 // ---------- textures drawn once on canvases (signs, floor tiles, window sky, X-ray picture) ----------
@@ -266,6 +271,7 @@ function buildShell(){
     m.rbox(2.16, 0.42, 0.42, 0.12, col, d.x, 2.62, 0, 0, 0.06);
     addCamBlock(d.x-1.08, -0.21, d.x+1.08, 0.21, 2.4, 3.0);
     [-0.95, 0.95].forEach(function(o){ addCamBlock(d.x+o-0.13, -0.21, d.x+o+0.13, 0.21, 0, 2.5); });   // the posts block the camera too
+    [-0.95, 0.95].forEach(function(o){ solids.push({x1:d.x+o-0.13, z1:-0.21, x2:d.x+o+0.13, z2:0.21, h:2.5, y0:0}); });  // v13: and the player
     m.rbox(0.3, 0.012, 6.0, 0.15, col, d.x, 0.006, 3.1, 0, 0.004);     // floor guide line into the lobby
   });
   // department walls (back, outer side, inner side) with their own colours
@@ -458,7 +464,7 @@ function nameTag(text){
   g.fillStyle="#2b3440"; g.font="800 40px system-ui, sans-serif"; g.textAlign="center"; g.textBaseline="middle";
   g.fillText(text, 256, 50);
   var t=new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  var sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false}));
+  var sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthWrite:false}));   // v13: depth-tested
   sp.scale.set(1.6, 0.3, 1); sp.renderOrder = 5;
   return sp;
 }
@@ -469,6 +475,12 @@ var player, playerPos = new T.Vector3(0, 0, 5.2), playerYaw = Math.PI;
 var receptionist, roamer, roamerT = 0, roamerPrev = {x:-6, z:2};
 var keys = {}, joy = {x:0, y:0, id:null};
 var camMode = "high", camYaw = 0, zoom = 1;   // camYaw 0 = camera behind player (+z), looking toward the rooms (-z)
+// v13: what the camera actually shows eases toward the targets above (no popping), and snaps whenever easing would
+// put a wall between the player and the camera.
+var camYawView = 0, camPos = null, camLook = null, camSnap = true;
+var rotHold = 0, roamerOff = 0, speedNow = 0, stride = 0, targetYaw = Math.PI, roamerYaw = 0, roamerStride = 0, roamerD = 0;
+function angDiff(a, b){ var d = (b - a) % (Math.PI*2); if(d > Math.PI) d -= Math.PI*2; if(d < -Math.PI) d += Math.PI*2; return d; }
+function ease(rate, dt){ return 1 - Math.exp(-rate*dt); }
 var interactables = [
   {id:"ecg", x:-4.5, z:-6.2, range:1.7, label:"ECG machine", replayLabel:"ECG machine — replay"},
   {id:"xray", x:4.5, z:-6.2, range:1.7, label:"X-ray viewer", replayLabel:"X-ray viewer — look"}
@@ -521,8 +533,8 @@ function bindInput(){
     var onControl = ae && ae!==document.body && ae!==canvas && (ae.tagName==="BUTTON" || ae.getAttribute("role")==="button");
     if((e.code==="Enter"||e.code==="Space") && onControl) return;   // NEW-1: focused control activates itself
     if(e.code==="KeyC") toggleCam();
-    if(e.code==="KeyQ") camYaw += 0.12;                  // M4: advertised rotate keys
-    if(e.code==="KeyE") camYaw -= 0.12;
+    if(e.code==="KeyQ" && !e.repeat) camYaw += 0.12;    // M4: a tap turns one step; v13: holding glides (update)
+    if(e.code==="KeyE" && !e.repeat) camYaw -= 0.12;
     if(e.code==="Equal"||e.code==="NumpadAdd") zoom=clamp(zoom*0.92,0.55,1.7);   // M4: +/- zoom keys
     if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
     if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
@@ -532,29 +544,40 @@ function bindInput(){
     if(e.code==="Space") e.preventDefault();
   });
   window.addEventListener("keyup", function(e){ keys[e.code]=false; });
+  // v13: a key released while the page is in the background never reaches us, so forget held keys on blur
+  function releaseAll(){ keys = {}; joy.x = joy.y = 0; joy.id = null; if(el.stick){ el.stick.style.left = "50%"; el.stick.style.top = "50%"; } }
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) releaseAll(); });
   // drag rotate (single pointer) + pinch zoom (two pointers) on the 3D canvas
   var pts = {};
+  var tap = null;   // v13: a tap = one finger/mouse, little movement, short press
   canvas.addEventListener("pointerdown", function(e){
     pts[e.pointerId] = {x:e.clientX, y:e.clientY};
-    canvas.setPointerCapture(e.pointerId);
-    if(Object.keys(pts).length===1 && nearTarget() && !overlayOpen()) tryInteract();  // tap to use
+    try{ canvas.setPointerCapture(e.pointerId); }catch(er){}
+    tap = Object.keys(pts).length===1 ? {id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now()} : null;
   });
   canvas.addEventListener("pointermove", function(e){
     if(!pts[e.pointerId]) return;
     var ids = Object.keys(pts);
     if(ids.length===2){                                  // M4: pinch zoom instead of rotating
+      tap = null;
       var a=pts[ids[0]], b=pts[ids[1]];
       var d0=Math.hypot(a.x-b.x, a.y-b.y);
       pts[e.pointerId]={x:e.clientX,y:e.clientY};
       var d1=Math.hypot(pts[ids[0]].x-pts[ids[1]].x, pts[ids[0]].y-pts[ids[1]].y);
       if(d0>0) zoom=clamp(zoom*d1/d0, 0.55, 1.7);
     } else {
+      if(tap && Math.hypot(e.clientX-tap.x, e.clientY-tap.y) >= 12) tap = null;
       camYaw -= (e.clientX - pts[e.pointerId].x)*0.012;
       pts[e.pointerId]={x:e.clientX,y:e.clientY};
     }
   });
-  function pEnd(e){ delete pts[e.pointerId]; }
-  canvas.addEventListener("pointerup", pEnd);
+  function pEnd(e){ delete pts[e.pointerId]; if(e.type==="pointercancel") tap = null; }
+  canvas.addEventListener("pointerup", function(e){
+    var t = tap; tap = null;
+    if(t && t.id===e.pointerId && Math.hypot(e.clientX-t.x, e.clientY-t.y) < 12 && performance.now()-t.t < 450 && nearTarget() && !overlayOpen()) tryInteract();
+    pEnd(e);
+  });
   canvas.addEventListener("pointercancel", pEnd);
   canvas.addEventListener("wheel", function(e){ e.preventDefault(); zoom=clamp(zoom*(e.deltaY>0?1.1:0.9), 0.55, 1.7); }, {passive:false});
   // joystick
@@ -563,10 +586,11 @@ function bindInput(){
     var r=joyEl.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
     var dx=e.clientX-cx, dy=e.clientY-cy, max=r.width/2;
     var d=Math.hypot(dx,dy)||1, k=Math.min(1, d/max);
-    joy.x=(dx/d)*k; joy.y=(dy/d)*k;
+    var kk = k < 0.14 ? 0 : (k - 0.14) / 0.86;          // v13: dead zone, then the full range
+    joy.x=(dx/d)*kk; joy.y=(dy/d)*kk;
     stick.style.left=(50+(dx/d)*k*38)+"%"; stick.style.top=(50+(dy/d)*k*38)+"%";
   }
-  joyEl.addEventListener("pointerdown", function(e){ joy.id=e.pointerId; joyEl.setPointerCapture(e.pointerId); joyMove(e); });
+  joyEl.addEventListener("pointerdown", function(e){ joy.id=e.pointerId; try{ joyEl.setPointerCapture(e.pointerId); }catch(er){} joyMove(e); });
   joyEl.addEventListener("pointermove", function(e){ if(e.pointerId===joy.id) joyMove(e); });
   function joyEnd(e){ if(e.pointerId===joy.id){ joy.id=null; joy.x=joy.y=0; stick.style.left="50%"; stick.style.top="50%"; } }
   joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
@@ -581,6 +605,7 @@ function bindInput(){
 }
 function toggleCam(){
   camMode = camMode==="high" ? "close" : "high";
+  camSnap = true;
   el.bCam.textContent = "CAM: " + (camMode==="high"?"HIGH":"CLOSE");
   el.bCam.classList.toggle("on", camMode==="close");
 }
@@ -589,12 +614,36 @@ function toggleCam(){
 function blocked(x, z, r){
   for(var i=0;i<solids.length;i++){ var s=solids[i];
     if(x>s.x1-r && x<s.x2+r && z>s.z1-r && z<s.z2+r) return true; }
+  if(roamer){ var ax = roamer.group.position.x, az = roamer.group.position.z, dn = Math.hypot(x-ax, z-az);   // v13: people are solid
+    if(dn < r + 0.3 && dn < Math.hypot(playerPos.x-ax, playerPos.z-az) - 1e-6) return true; }
   return false;
 }
 function tryMove(dx, dz){
-  var r=0.28;
-  if(!blocked(playerPos.x+dx, playerPos.z, r)) playerPos.x+=dx;
-  if(!blocked(playerPos.x, playerPos.z+dz, r)) playerPos.z+=dz;
+  var r=0.28, x0=playerPos.x, z0=playerPos.z, movedX=false, movedZ=false;
+  if(!blocked(playerPos.x+dx, playerPos.z, r)){ playerPos.x+=dx; movedX = true; }
+  if(!blocked(playerPos.x, playerPos.z+dz, r)){ playerPos.z+=dz; movedZ = true; }
+  // v13 corner assist: walking (mostly) straight into the edge of a door post or a corner, slide round it when a
+  // small sidestep would let you through — the doorways stop catching your shoulder.
+  var sp = Math.hypot(dx, dz);
+  if(!movedZ && Math.abs(dz) > Math.abs(dx)*1.5) nudge(0, dz, sp, r);
+  else if(!movedX && Math.abs(dx) > Math.abs(dz)*1.5) nudge(dx, 0, sp, r);
+  return Math.hypot(playerPos.x-x0, playerPos.z-z0);
+}
+function blockedStatic(x, z, r){
+  for(var i=0;i<solids.length;i++){ var s=solids[i]; if(x>s.x1-r && x<s.x2+r && z>s.z1-r && z<s.z2+r) return true; }
+  return x < LOBBY.x1 + r || x > LOBBY.x2 - r || z > LOBBY.z2 - r;
+}
+function nudge(dx, dz, sp, r){
+  for(var n=0.08; n<=0.42; n+=0.06){
+    for(var sd=-1; sd<=1; sd+=2){
+      var ox = dz ? sd*n : 0, oz = dx ? sd*n : 0;
+      if(!blocked(playerPos.x+ox, playerPos.z+oz, r) && !blocked(playerPos.x+ox+dx, playerPos.z+oz+dz, r)){
+        var step = Math.min(sp, n);
+        playerPos.x += dz ? sd*step : 0; playerPos.z += dx ? sd*step : 0;
+        return;
+      }
+    }
+  }
 }
 function pointFree(x, y, z){
   if(y < 0.5) return false;
@@ -625,9 +674,21 @@ function camPoint(head, yaw, pitch, dist){
 // Stop before the FIRST obstruction on the head->camera segment. If that would put the camera too close to the
 // player, raise it (the rooms are open-top, so a steeper view always has a clear line of sight).
 var CAM_CLR = 0.12, CAM_MIN = 1.3;
-function placeCamera(head, yaw, pitch, dist){
+function placeCamera(head, yaw, pitch, dist, prev){
   var want = camPoint(head, yaw, pitch, dist), t = segBlock(head, want, CAM_CLR);
   if(t === Infinity) return want;
+  // v13: score every clear spot (raising the camera costs more than moving it closer; staying near where the camera
+  // already is costs least), so the choice doesn't flip between very different spots from one frame to the next.
+  var best = null, bestC = Infinity, stepD = Math.max(0.3, dist*0.1);
+  for(var cp2 = pitch; cp2 <= 1.42; cp2 += 0.07){
+    for(var cd = dist; cd >= CAM_MIN; cd -= stepD){
+      var cc = camPoint(head, yaw, cp2, cd);
+      var cost = (cp2 - pitch)*3.0 + (dist - cd)*0.25 + (prev ? Math.hypot(cc.x-prev.x, cc.y-prev.y, cc.z-prev.z)*0.35 : 0);
+      if(cost >= bestC) continue;
+      if(segBlock(head, cc, CAM_CLR) === Infinity){ best = cc; bestC = cost; }
+    }
+  }
+  if(best) return best;
   var near = t*dist - 0.1;
   if(near >= CAM_MIN) return camPoint(head, yaw, pitch, near);
   // NESv12: before rising steeply, try a closer, moderately raised spot (keeps the player big on screen)
@@ -654,31 +715,51 @@ var clockT = 0, lastT = 0;
 function update(dt){
   clockT += dt;
   if(!overlayOpen()){
+    var rot = (keys.KeyQ?1:0) - (keys.KeyE?1:0);          // v13: after a short hold, Q/E keep turning smoothly
+    if(rot){ rotHold += dt; if(rotHold > 0.18) camYaw += rot*2.0*dt; } else rotHold = 0;
     var ix = (keys.KeyD?1:0)-(keys.KeyA?1:0)+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+joy.x;
     var iz = (keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y;
     var len=Math.hypot(ix,iz);
+    speedNow += (Math.min(1, len) - speedNow) * ease(REDUCED ? 60 : 12, dt);   // v13: ease in and out of walking
     if(len>0.01){
       if(!hintGone) hideHint();
       if(len>1){ ix/=len; iz/=len; }
       var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);   // camera forward on the ground
       var rx=-fz, rz=fx;
-      var mx = fx*-iz + rx*ix, mz = fz*-iz + rz*ix;
-      var sp=3.2*dt;
-      tryMove(mx*sp, mz*sp);
-      playerYaw = Math.atan2(mx, mz);                   // H4: face (+z) toward travel
-      if(!REDUCED) walkAnim(clockT);
-    } else if(!REDUCED) idleAnim();
+      var mx = fx*-iz + rx*ix, mz = fz*-iz + rz*ix, ml = Math.hypot(mx, mz) || 1;
+      var sp=3.2*dt*Math.max(speedNow, 0.25);
+      var moved = tryMove(mx/ml*sp, mz/ml*sp);         // speedNow already carries the joystick's tilt
+      targetYaw = Math.atan2(mx, mz);                   // H4: face (+z) toward travel
+      stride += moved * 3.1;                            // v13: legs keep step with the ground (no sliding feet)
+    }
+    playerYaw += angDiff(playerYaw, targetYaw) * (REDUCED ? 1 : ease(14, dt));   // v13: turn smoothly
+    if(!REDUCED){ if(speedNow > 0.05) walkAnimPerson(player, stride, Math.min(1, speedNow*1.2)); else idleAnim(); }
   }
   player.group.position.x = playerPos.x; player.group.position.z = playerPos.z;
   if(REDUCED) player.group.position.y = 0;
   player.group.rotation.y = playerYaw;
-  // roamer patrol in the lobby
-  roamerT += dt*0.5;
-  var rp = patrol(roamerT);
+  // roamer patrol in the lobby (v13: walks round the counter, not through it; steps round the player and waves)
+  var prevD = roamerD; roamerD += dt*1.3;
+  var base = patrolAt(roamerD), ahead = patrolAt(roamerD + 0.25);
+  var pdx = ahead.x - base.x, pdz = ahead.z - base.z, pl = Math.hypot(pdx, pdz) || 1; pdx /= pl; pdz /= pl;
+  var nxp = -pdz, nzp = pdx, opx = playerPos.x - base.x, opz = playerPos.z - base.z;
+  var lat = opx*nxp + opz*nzp, lon = opx*pdx + opz*pdz, want = 0;
+  if(Math.abs(lon) < 1.5 && Math.abs(lat) < 0.85){
+    want = (lat > 0 ? -1 : 1) * (0.85 - Math.abs(lat));
+    if(blockedStatic(base.x + nxp*want, base.z + nzp*want, 0.3)){ want = (lat > 0 ? 1 : -1) * (0.85 + Math.abs(lat)); if(blockedStatic(base.x + nxp*want, base.z + nzp*want, 0.3)) want = 0; }
+  }
+  roamerOff += (want - roamerOff) * (REDUCED ? 1 : ease(5, dt));
+  var rp = {x: base.x + nxp*roamerOff, z: base.z + nzp*roamerOff};
+  var ryaw = Math.atan2(pdx, pdz);
+  roamerStride += (roamerD - prevD) * 3.1;
   roamer.group.position.set(rp.x, 0, rp.z);
-  roamer.group.rotation.y = Math.atan2(rp.x-roamerPrev.x, rp.z-roamerPrev.z);
-  roamerPrev = rp;
-  if(!REDUCED) walkAnimPerson(roamer, clockT);
+  roamerYaw += angDiff(roamerYaw, ryaw) * (REDUCED ? 1 : ease(7, dt));
+  roamer.group.rotation.y = roamerYaw;
+  var greet = Math.hypot(playerPos.x - rp.x, playerPos.z - rp.z) < 1.8;
+  if(!REDUCED){
+    walkAnimPerson(roamer, roamerStride, 1);
+    roamer.armR.rotation.z += ((greet ? 0.9 + Math.max(0, Math.sin(clockT*6))*0.7 : 0) - roamer.armR.rotation.z) * ease(8, dt);   // a wave as she passes
+  }
   // receptionist idle
   receptionist.head.rotation.y = REDUCED ? 0 : Math.sin(clockT*0.8)*0.35;
   var wave = REDUCED ? 0 : Math.max(0, Math.sin(clockT*0.6) - 0.6) * 2.5;          // a friendly wave every ~10 s
@@ -687,40 +768,73 @@ function update(dt){
   // monitor animation at ~8 Hz (paused with reduced motion)
   if(!REDUCED && Math.floor(clockT*8) !== Math.floor((clockT-dt)*8)) drawMonitor(clockT);
   // camera: HIGH follow / CLOSE rotated, both low enough to read as rooms (M2)
+  camYawView += angDiff(camYawView, camYaw) * (camSnap || REDUCED ? 1 : ease(12, dt));   // v13: rotation glides
   var head = new T.Vector3(playerPos.x, 1.45, playerPos.z);
   var pitch = camMode==="high" ? 0.6 : 0.3;      // HIGH: elevated follow; CLOSE: over the shoulder
   var dist = (camMode==="high" ? 7.0 : 3.0) * zoom;
   // NESv12: shift the camera sideways (HIGH: to the player's left; CLOSE: over the right shoulder), only when that
   // sideways step is itself clear; then the tested line-of-sight placement (NESv10) from that anchor.
-  var rx = Math.cos(camYaw), rz = -Math.sin(camYaw), side = camMode==="high" ? -0.9 : 0.55;
+  var rx = Math.cos(camYawView), rz = -Math.sin(camYawView), side = camMode==="high" ? -0.9 : 0.55;
   var anchor = {x: head.x + rx*side, y: head.y, z: head.z + rz*side};
   if(segBlock(head, anchor, CAM_CLR) !== Infinity) anchor = head;
-  var ideal = camPoint(anchor, camYaw, pitch, dist);
-  var cp = placeCamera(anchor, camYaw, pitch, dist);
-  camera.position.set(cp.x, cp.y, cp.z);
+  var ideal = camPoint(anchor, camYawView, pitch, dist);
+  var cp = placeCamera(anchor, camYawView, pitch, dist, camSnap ? null : camPos);
   var free = Math.hypot(cp.x-ideal.x, cp.y-ideal.y, cp.z-ideal.z) < 1e-3;
-  var fx2=-Math.sin(camYaw), fz2=-Math.cos(camYaw), ahead = {x: head.x + fx2*1.6 + rx*0.25, y: 1.15, z: head.z + fz2*1.6 + rz*0.25};
+  var fx2=-Math.sin(camYawView), fz2=-Math.cos(camYawView), ahead2 = {x: head.x + fx2*1.6 + rx*0.25, y: 1.15, z: head.z + fz2*1.6 + rz*0.25};
   // look ahead over the shoulder only when the space ahead is open; facing a wall up close, look at the player instead
-  if(camMode==="close" && free && segBlock(head, ahead, 0.05) === Infinity) camera.lookAt(ahead.x, ahead.y, ahead.z);
-  else camera.lookAt(head.x, head.y-0.25, head.z);
+  var lk = (camMode==="close" && free && segBlock(head, ahead2, 0.05) === Infinity) ? ahead2 : {x: head.x, y: head.y-0.25, z: head.z};
+  // v13 spring arm: ease toward the placed camera, but snap whenever the eased spot would not see the player
+  // (so the view never passes behind a wall), and on the first frame / after a camera change.
+  if(!camPos || camSnap || REDUCED){ camPos = new T.Vector3(cp.x, cp.y, cp.z); camLook = new T.Vector3(lk.x, lk.y, lk.z); }
+  else {
+    var k = ease(9, dt), nx = camPos.x + (cp.x-camPos.x)*k, ny = camPos.y + (cp.y-camPos.y)*k, nz = camPos.z + (cp.z-camPos.z)*k;
+    var tb = segBlock(head, {x:nx, y:ny, z:nz}, 0.05);
+    if(tb === Infinity && pointFree(nx, ny, nz)) camPos.set(nx, ny, nz);
+    else {
+      // pull in along the current line of sight (no teleport) when that still leaves room; otherwise jump to the safe spot
+      var f = tb === Infinity ? 0 : tb*0.85, px = head.x + (nx-head.x)*f, py = head.y + (ny-head.y)*f, pz = head.z + (nz-head.z)*f;
+      if(f > 0 && Math.hypot(px-head.x, py-head.y, pz-head.z) >= 1.1 && pointFree(px, py, pz)) camPos.set(px, py, pz); else camPos.set(cp.x, cp.y, cp.z);
+    }
+    var kl = ease(7, dt);
+    camLook.set(camLook.x + (lk.x-camLook.x)*kl, camLook.y + (lk.y-camLook.y)*kl, camLook.z + (lk.z-camLook.z)*kl);
+  }
+  camSnap = false;
+  camera.position.copy(camPos);
+  camera.lookAt(camLook.x, camLook.y, camLook.z);
   // interaction prompt
   var tgt = nearTarget();
-  el.prompt.style.display = tgt ? "block" : "none";
-  if(tgt) el.prompt.textContent = (tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use");
+  var ptxt = tgt ? (tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
+  if(ptxt !== lastPrompt){                              // v13: only touch the live region when the text changes
+    lastPrompt = ptxt; el.prompt.style.display = tgt ? "block" : "none"; el.prompt.textContent = ptxt;
+  }
   if(mapOn) drawMap();
+}
+var lastPrompt = null;
+// v13: Dr. Ada's loop runs in front of the reception counter (z 7.1) instead of through it; walked at a steady speed.
+var PATROL = [[-6,2],[-6,7.1],[6.5,7.1],[6.5,2]], PATROL_LEN = 0;
+(function(){ for(var i=0;i<4;i++){ var a=PATROL[i], b=PATROL[(i+1)%4]; PATROL_LEN += Math.hypot(b[0]-a[0], b[1]-a[1]); } })();
+function patrolAt(d){
+  d = ((d % PATROL_LEN) + PATROL_LEN) % PATROL_LEN;
+  for(var i=0;i<4;i++){
+    var a=PATROL[i], b=PATROL[(i+1)%4], L=Math.hypot(b[0]-a[0], b[1]-a[1]);
+    if(d <= L){ var f=d/L; return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f}; }
+    d -= L;
+  }
+  return {x:PATROL[0][0], z:PATROL[0][1]};
 }
 function patrol(t){
   var pts=[[-6,2],[-6,8.5],[6,8.5],[6,2]], per=8, seg=Math.floor((t%per)/(per/4))%4, f=((t%per)/(per/4))%1;
   var a=pts[seg], b=pts[(seg+1)%4];
   return {x:a[0]+(b[0]-a[0])*f, z:a[1]+(b[1]-a[1])*f};
 }
-function walkAnim(t){ walkAnimPerson(player, t); }
-function walkAnimPerson(p, t){
-  var s=Math.sin(t*9);
-  p.legL.rotation.x=s*0.6; p.legR.rotation.x=-s*0.6;
-  p.armL.rotation.x=-s*0.55; p.armR.rotation.x=s*0.55;
-  p.group.position.y=Math.abs(Math.cos(t*9))*0.04;
-  p.head.rotation.z=Math.sin(t*4.5)*0.04;
+// v13: the walk cycle follows the distance walked (phase) and fades in/out with speed (amp)
+function walkAnimPerson(p, phase, amp){
+  var s=Math.sin(phase), a = amp===undefined ? 1 : amp;
+  p.legL.rotation.x=s*0.6*a; p.legR.rotation.x=-s*0.6*a;
+  p.armL.rotation.x=-s*0.55*a; p.armR.rotation.x=s*0.55*a;
+  p.group.position.y=Math.abs(Math.cos(phase))*0.04*a;
+  p.head.rotation.z=Math.sin(phase*0.5)*0.04*a;
+  p.body.scale.y = 1;
 }
 function idleAnim(){
   ["legL","legR","armL","armR"].forEach(function(k){ player[k].rotation.x*=0.8; });
@@ -984,8 +1098,11 @@ function loop(t){
 window.__NES_DEMO__ = {
   pos:function(){ return {x:playerPos.x, z:playerPos.z, yaw:playerYaw}; },
   cam:function(){ return {mode:camMode, yaw:camYaw, zoom:zoom}; },
-  setCam:function(mode, yaw, z){ camMode=mode; if(typeof yaw==="number") camYaw=yaw; if(typeof z==="number") zoom=z; },
-  start:function(){ if(el.start.style.display!=="none") el.bStart.dispatchEvent(new PointerEvent("pointerup")); },
+  setCam:function(mode, yaw, z){ camMode=mode; if(typeof yaw==="number") camYaw=yaw; if(typeof z==="number") zoom=z; camSnap=true; },
+  teleport:function(x, z){ playerPos.x = x; playerPos.z = z; camSnap = true; },   // v13
+  camState:function(){ return camPos ? {x:camPos.x, y:camPos.y, z:camPos.z, yawView:camYawView} : null; },   // v13
+  roamer:function(){ return {x:roamer.group.position.x, z:roamer.group.position.z, off:roamerOff}; },  // v13
+  start:function(){ if(el.start.style.display!=="none") el.bStart.click(); },
   interact:function(){ tryInteract(); },
   near:function(){ var t=nearTarget(); return t?t.id:null; },
   activityDone:function(){ return activityDone; },

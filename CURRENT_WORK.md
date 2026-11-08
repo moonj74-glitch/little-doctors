@@ -1,5 +1,50 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: v13 POLISH of cartoon-demo.html (Claude Code, claude-opus-5-5, VG AUTONOMYv1 then stopped by Jason's wrap-up prompt)
+ACTIVE BRANCH: claude/cartoon-polish-v13-s2 (from the approved claude/cartoon-lobby-v12 @ ca03b8037ce420feb7589b425492cceadb619426).
+NOTE: a DIFFERENT Claude Code session pushed its own v13 polish to claude/cartoon-polish-v13 (c90de1f, 2026-11-08 21:13) from the same
+starting commit. The two are parallel versions of the same task; Jason should pick one (or have one reviewed against the other).
+This branch was not merged with that one and did not read its code.
+STATUS: bounded wrap-up done; NOT merged, NOT published, NOT deployed. index.html (main game v1.6) untouched (MD5 34077cf6…).
+
+v13 CHANGES (cartoon-demo.html only; the lobby design is unchanged):
+- Camera: chooses among clear spots consistently (cost: raising > moving closer; staying near the current spot is cheapest),
+  then eases toward it; never eases into a spot a wall would hide (pulls in along the line of sight or cuts).
+  Rotation glides (camYawView eases to camYaw); look-at point eases. Mode change / setCam snap.
+- Controls: Q/E tap = one step, hold = smooth turn; machine use on a real tap only (a drag that starts next to a machine
+  no longer opens its card); joystick dead zone; held keys released on window blur / tab hidden; pointer capture guarded.
+- Movement/animation: eased start/stop, smooth turning, legs keep step with distance walked (no sliding feet).
+- Collision: walls collide at their drawn thickness, door posts are solid, corner/door-post assist slides you through
+  doorways; Dr. Ada is solid (but never traps you).
+- Dr. Ada: patrol runs in front of the reception counter (it went through it), steps round a player on her path and waves.
+- Name tags are hidden by walls (were drawn through them). The "use" prompt (live region) is written only when it changes.
+- Test hooks: start() works again (it sent a pointerup the button ignores); new teleport(), camState(), roamer().
+- _headers: demo script hash updated. New test: tests/cartoon-v13-checks.js (19 checks, fixed 60 fps clock, real CSP).
+
+CHECKS ACTUALLY RUN (headless Chromium + SwiftShader; NOT a phone, NOT Safari, NOT a real GPU):
+- tests/cartoon-v13-checks.js 19/19 on the final file (camera: ≤5 one-frame jumps >1 m on the doorway walk, 99th
+  percentile 0.57 m; drag vs tap; door post; walls/posts solid; Ada never in the counter over 30 s and steps round the
+  player; blur releases keys; prompt not rewritten; phone joystick dead zone + walking + no sideways scroll; no CSP
+  violations; no page errors).
+- tests/cartoon-demo-smoke.js 19/19, tests/nes-demo-smoke.js 24/24 on the final file.
+- Earlier in the session (same branch, before the last fixes): backup-unit 77, progress-unit 1055, browser-v151 17/17.
+- Before/after measurement with a fixed 60 fps clock (scratch tooling, not in the repo): camera jumps >1 m on the same walk
+  22 (approved ca03b80) → 2; 99th percentile 3.7 m → 0.55 m.
+- NOT re-run on the final file: the full QA harness (claude/qa-nes-demo-v2 qa/cartoon-v12/harness/qa-cartoon.js). Its one
+  run on an intermediate v13 build failed 6 checks (Q/E tap, Ada moving, reaching Cardiology, then ECG checks); the causes
+  were fixed afterwards (tap-step Q/E, Ada keeps walking, movement follows camYaw) but the harness itself was not rerun.
+  Note: its camera sweep waits 60 ms after each rotation; with the eased camera it needs ~700 ms to settle.
+- Frame rate: not meaningfully measurable here (software rendering ~7 fps for both builds); draw calls 39 → 43-45.
+
+NEXT STEPS:
+1. Rerun the QA harness on this branch (with the 700 ms sweep wait) and confirm the 6 earlier failures are gone.
+2. Jason: real iPhone playtest of this branch's cartoon-demo.html (camera feel in doorways, tap vs drag, joystick).
+3. If approved, Jason decides whether to merge into claude/cartoon-lobby-v12 (or main). Don't merge without him.
+
+PREVIOUS (NESv12 and earlier) RECORD FOLLOWS:
+
+# CURRENT_WORK.md — Little Doctors
+
 PROJECT: Little Doctors — 3D demos alongside the unchanged v1.6 game
 REPOSITORY: moonj74-glitch/little-doctors (private)
 CURRENT VERSION: main v1.6 @ e53df87 (index.html untouched, MD5 34077cf60a8c1626d8a2fc87e0fc8444)
