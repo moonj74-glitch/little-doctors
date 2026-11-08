@@ -3,10 +3,37 @@
 PROJECT: Little Doctors — 3D demos alongside the unchanged v1.6 game
 REPOSITORY: moonj74-glitch/little-doctors (private)
 CURRENT VERSION: main v1.6 @ e53df87 (index.html untouched, MD5 34077cf60a8c1626d8a2fc87e0fc8444)
-ACTIVE BRANCH: claude/cartoon-lobby-v12 — CARTOON 3D LOBBY PREVIEW (parent: claude/nes-demo-playtest-v10 @ 8bfbd1407a19a4c5f3bdf0f35a1d48f498edfa37)
+ACTIVE BRANCH: claude/cartoon-polish-v13 — CARTOON LOBBY POLISH (VG AUTONOMYv1; parent claude/cartoon-lobby-v12 @ ca03b8037ce420feb7589b425492cceadb619426)
+PREVIOUS BRANCH: claude/cartoon-lobby-v12 — CARTOON 3D LOBBY PREVIEW (parent: claude/nes-demo-playtest-v10 @ 8bfbd1407a19a4c5f3bdf0f35a1d48f498edfa37)
 NEW FILE: cartoon-demo.html (the NES playtest nes-demo.html is unchanged and still works)
 CURRENT PROGRAMMER: Claude Code (claude-opus-5-5)
-STATUS: one-lobby visual milestone delivered; development STOPPED for Jason's review. Not merged, published or deployed.
+STATUS: v13 polish checkpoint; autonomous session STOPPED on Jason's wrap-up instruction. Not merged, published or deployed.
+
+v13 POLISH (VG AUTONOMYv1, Claude Code) — cartoon-demo.html + _headers (new CSP hash) only:
+- Smoothing: camera yaw/zoom/pitch/distance/side ease toward their targets; camera position and aim are damped (snap only
+  when the damped camera would be inside a wall); player accelerates/brakes (about 0.18 m) and turns smoothly; walk
+  animation scales with speed. Reduced motion keeps instant behaviour.
+- Dr. Ada: patrol rectangle kept clear of the counter at a walking pace (1.4 m/s, was ~4.3); stops to face and wave at the
+  player for up to 2.5 s, then carries on and steps around a player standing on her route (0.8 m); greets again only
+  after the player moves more than 2.6 m away. She is solid (player cannot walk through her; moving away always allowed).
+- Door assist: walking into the wall or plant just beside a doorway slides the player into the doorway.
+- Nametags no longer show through walls; blob shadows and rug no longer z-fight; pulsing coloured ring under the ECG
+  cart and X-ray viewer when in reach; MSAA off on high-density (phone) screens.
+- Test hook added (read-only): window.__NES_DEMO__.staff() returns Dr. Ada's position.
+Checks run (headless Chromium + SwiftShader, not a real device): cartoon-demo-smoke 19/19, nes-demo-smoke 24/24,
+backup-unit 77/77, progress-unit 1055/1055, browser-v151 17/17, index.html MD5 unchanged; browser harness 89 PASS / 0 FAIL /
+17 notes; Ada tests (stand on her route, chase her) passed; Orthopedics route with a 1.7 m overshoot now enters.
+Perf (software rendering): phones 22.7–28 fps (v12: 15–24.7), desktop 14.7–22 fps (v12: 17–25.3; A/B at fixed
+resolution v13 ~5% slower, within noise).
+OPEN / RESUME HERE:
+- Camera sweep: 38 of 216 frames flagged (v13 first run 33; v12 36). Most are the zoomed-out HIGH view with a small but
+  visible player just under the analyser threshold. About 10 frames truly lose the player; a visual check showed the
+  camera sometimes NOT centred on the player in those sweep shots (player at the screen edge). Suspect the new camera
+  damping (camPos/lookPos ease) not settling after the sweep's instant camera changes, or the fallback position
+  changing between frames. Not investigated further.
+- Planned but NOT started: blink/look-at animation, pause rendering when the tab is hidden, WebGL context-loss recovery,
+  geometry trimming for phones.
+- Real iPhone, Safari/WebKit and real GPU not tested.
 
 NESv12 CARTOON LOBBY (Claude Code):
 - cartoon-demo.html, built from the tested NES demo: same layout, movement, collision, line-of-sight camera, ECG and X-ray
