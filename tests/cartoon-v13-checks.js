@@ -78,10 +78,10 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const loop = await pump(p, 60 * 30);
     const inside = loop.filter((s) => s.a.x > 2.9 - 0.3 && s.a.x < 6.3 + 0.3 && s.a.z > 7.6 - 0.3 && s.a.z < 8.8 + 0.3).length;
     check('Dr. Ada walks round the reception counter, never through it (30 s of her patrol)', inside === 0, inside + ' of ' + loop.length + ' frames inside');
-    // stand on her path (the long side in front of the counter) and let her come past
-    await p.evaluate(() => __NES_DEMO__.teleport(0, 7.1)); const pass = await pump(p, 60 * 22);
+    // stand on her path (the long side of her patrol) and let her come past
+    await p.evaluate(() => __NES_DEMO__.teleport(0, 5.2)); const pass = await pump(p, 60 * 22);   // v15: her patrol's long side is now z 5.2 (the front of the lobby is the patients' path)
     const closest = Math.min(...pass.map((s) => Math.hypot(s.a.x - s.p.x, s.a.z - s.p.z)));
-    const moved = Math.hypot(pass[0].a.x - pass[pass.length - 1].a.x, pass[0].a.z - pass[pass.length - 1].a.z);
+    let moved = 0; for (let i = 1; i < pass.length; i++) moved += Math.hypot(pass[i].a.x - pass[i - 1].a.x, pass[i].a.z - pass[i - 1].a.z);   // v15: distance walked (a full loop ends near where it started)
     check('Dr. Ada steps round a player standing on her path, and keeps walking', closest > 0.5 && moved > 3, 'closest ' + closest.toFixed(2) + ' m, moved ' + moved.toFixed(1) + ' m');
     // 6. Keys never stick after the window loses focus
     await p.evaluate(() => __NES_DEMO__.teleport(0, 5)); await pump(p, 4);

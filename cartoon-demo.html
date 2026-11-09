@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Doctors — Cartoon 3D lobby (preview)</title>
+<title>Little Doctors — Cartoon 3D hospital (preview)</title>
 <style>
   html,body{margin:0;height:100%;background:#cdeeff;overflow:hidden;touch-action:none;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;}
@@ -34,6 +34,12 @@
   .swatch{display:inline-block;width:44px;height:44px;border-radius:50%;margin:4px;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);}
   .swatch.sel{outline:4px solid #ffc94a;outline-offset:2px;}
   .swatch:focus-visible{outline:4px solid #26445a;}
+  #subs{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);background:rgba(38,68,90,.88);color:#fff;
+    font:800 15px system-ui,sans-serif;padding:8px 16px;border-radius:14px;max-width:min(92%,560px);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;}
+  #soundPanel{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:max(8px, env(safe-area-inset-left));background:#fff;border-radius:16px;padding:10px 12px;
+    box-shadow:0 6px 16px rgba(40,90,120,.25);font:700 14px system-ui,sans-serif;color:#26445a;display:none;flex-direction:column;gap:8px;z-index:7;width:250px;max-width:80vw;}
+  #soundPanel .row{display:flex;align-items:center;gap:8px;} #soundPanel input[type=range]{flex:1;min-height:44px;}
+  #helped{background:#fff;color:#2f8f5b;border-radius:16px;font:800 15px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;}
   #hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);color:#26445a;font:600 12px system-ui,sans-serif;
     background:rgba(255,255,255,.75);padding:4px 10px;border-radius:10px;z-index:4;text-align:center;max-width:94%;}
   @media (orientation:portrait){
@@ -53,6 +59,16 @@
   <button class="btn" id="bZoomIn">+</button>
   <button class="btn" id="bMap">MAP</button>
   <button class="btn" id="bFps">FPS</button>
+  <button class="btn" id="bSound" aria-expanded="false" aria-controls="soundPanel" aria-label="Sound settings">&#9835;</button>
+  <span id="helped" role="status" aria-label="Patients helped">&#127941; 0</span>
+</div>
+<div class="hud" id="subs" aria-live="polite"></div>
+<div class="hud" id="soundPanel" role="group" aria-label="Sound settings">
+  <div class="row"><button class="btn" id="bMusic" aria-pressed="true">&#127925; Music: on</button></div>
+  <div class="row"><label for="mVol">Music volume</label><input type="range" id="mVol" min="0" max="100" value="45"></div>
+  <div class="row"><button class="btn" id="bSfx" aria-pressed="true">&#128276; Sounds: on</button></div>
+  <div class="row"><label for="sVol">Sounds volume</label><input type="range" id="sVol" min="0" max="100" value="70"></div>
+  <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">Sound is optional: announcements always show as subtitles.</div>
 </div>
 <canvas class="hud" id="map" width="120" height="120" style="display:none" aria-label="Minimap"></canvas>
 <div class="hud" id="fps">-- fps</div>
@@ -62,8 +78,9 @@
 <div id="overlay"><div id="card"></div></div>
 <div id="start"><div class="panel">
   <h2 style="margin:0 0 8px">LITTLE DOCTORS</h2>
-  <p style="margin:0 0 6px">Cartoon 3D lobby preview &middot; pick your scrubs:</p>
+  <p style="margin:0 0 6px">Cartoon 3D hospital preview &middot; patients are arriving! Pick your scrubs:</p>
   <p id="swatches"></p>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> Play music and sounds</label>
   <button class="btn" id="bStart" style="width:100%;margin-top:8px">START SHIFT &#9654;</button>
   <p style="font-size:11px;color:#585858">Visual preview. The full game (index.html) is unchanged. Saves are separate.</p>
 </div></div>
@@ -263,7 +280,11 @@ function buildShell(){
   floorMesh(ROOM_L.x1, ROOM_L.z1, ROOM_L.x2, ROOM_L.z2, PAL.floorCardio);
   floorMesh(ROOM_R.x1, ROOM_R.z1, ROOM_R.x2, ROOM_R.z2, PAL.floorOrtho);
   // lobby walls: front z=10, sides x=±8, back z=0 with two doorways
-  wallSeg(m, LOBBY.x1, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);
+  // v15: the front wall has an entrance (sliding glass doors, built by LIFE) between x 0.4 and 2.0
+  wallSeg(m, LOBBY.x1, LOBBY.z2, 0.4, LOBBY.z2, PAL.wall); wallSeg(m, 2.0, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);
+  m.box(1.6, 0.62, WALL_T, PAL.wall, 1.2, 2.69, LOBBY.z2); m.rbox(1.7, 0.12, WALL_T+0.1, 0.05, PAL.trim, 1.2, 2.98, LOBBY.z2, 0, 0.04);
+  addCamBlock(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38, 3.0);
+  addSolid(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38);          // glass doors: the player stays inside
   wallSeg(m, LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, PAL.wall);
   wallSeg(m, LOBBY.x2, LOBBY.z1, LOBBY.x2, LOBBY.z2, PAL.wall);
   wallSeg(m, LOBBY.x1, 0, -5.4, 0, PAL.wall); wallSeg(m, -3.6, 0, 3.6, 0, PAL.wall); wallSeg(m, 5.4, 0, LOBBY.x2, 0, PAL.wall);
@@ -606,6 +627,23 @@ function bindInput(){
   bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); }, true);
   bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }, true);
   bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }, true);
+  bindBtn(el.bSound, function(){ var open = el.soundPanel.style.display !== "flex"; el.soundPanel.style.display = open ? "flex" : "none"; el.bSound.setAttribute("aria-expanded", open); if(open) AUDIO.start(); syncSound(); });
+  bindBtn(el.bMusic, function(){ AUDIO.settings.music = !AUDIO.settings.music; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
+  bindBtn(el.bSfx, function(){ AUDIO.settings.sfx = !AUDIO.settings.sfx; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
+  el.mVol.addEventListener("input", function(){ AUDIO.settings.mv = el.mVol.value/100; AUDIO.apply(); AUDIO.save(); });
+  el.sVol.addEventListener("input", function(){ AUDIO.settings.sv = el.sVol.value/100; AUDIO.apply(); AUDIO.save(); });
+}
+function syncSound(){
+  var a = AUDIO.settings;
+  el.bMusic.textContent = "\uD83C\uDFB5 Music: " + (a.music ? "on" : "off"); el.bMusic.setAttribute("aria-pressed", a.music);
+  el.bSfx.textContent = "\uD83D\uDD14 Sounds: " + (a.sfx ? "on" : "off"); el.bSfx.setAttribute("aria-pressed", a.sfx);
+  el.mVol.value = Math.round(a.mv*100); el.sVol.value = Math.round(a.sv*100);
+}
+var lastHelped = -1, beepT = 0;
+function hudTick(dt){
+  var h = LIFE.helped();
+  if(h !== lastHelped){ lastHelped = h; el.helped.textContent = "\uD83C\uDFC5 " + h; el.helped.setAttribute("aria-label", h + " patients helped"); }
+  if(playerPos.x < -0.9 && playerPos.z < 0 && (beepT -= dt) < 0){ beepT = 0.85; AUDIO.sfx("beep"); }   // the heart monitor in Cardiology
 }
 function toggleCam(){
   camMode = camMode==="high" ? "close" : "high";   // v14: the change glides (viewP), protected by the line-of-sight rule
@@ -617,6 +655,7 @@ function toggleCam(){
 function blocked(x, z, r){
   for(var i=0;i<solids.length;i++){ var s=solids[i];
     if(x>s.x1-r && x<s.x2+r && z>s.z1-r && z<s.z2+r) return true; }
+  if(LIFE.blocks(x, z, r)) return true;
   if(roamer){ var ax = roamer.group.position.x, az = roamer.group.position.z, dn = Math.hypot(x-ax, z-az);   // v13: people are solid
     if(dn < r + 0.3 && dn < Math.hypot(playerPos.x-ax, playerPos.z-az) - 1e-6) return true; }
   return false;
@@ -749,7 +788,9 @@ function update(dt){
       var sp=3.2*dt*Math.max(speedNow, 0.25);
       var moved = tryMove(mx/ml*sp, mz/ml*sp);         // speedNow already carries the joystick's tilt
       targetYaw = Math.atan2(mx, mz);                   // H4: face (+z) toward travel
+      var sBefore = Math.floor(stride / Math.PI);
       stride += moved * 3.1;                            // v13: legs keep step with the ground (no sliding feet)
+      if(Math.floor(stride / Math.PI) !== sBefore) AUDIO.sfx("step");
     }
     playerYaw += angDiff(playerYaw, targetYaw) * (REDUCED ? 1 : ease(14, dt));   // v13: turn smoothly
     if(!REDUCED){ if(speedNow > 0.05) walkAnimPerson(player, stride, Math.min(1, speedNow*1.2)); else idleAnim(); }
@@ -757,6 +798,7 @@ function update(dt){
   player.group.position.x = playerPos.x; player.group.position.z = playerPos.z;
   if(REDUCED) player.group.position.y = 0;
   player.group.rotation.y = playerYaw;
+  if(!LIFE.stepAda(dt)){   // v15: Dr. Ada patrols unless she is seeing a patient
   // roamer patrol in the lobby (v13: walks round the counter, not through it; steps round the player and waves)
   var prevD = roamerD; roamerD += dt*1.3;
   var base = patrolAt(roamerD), ahead = patrolAt(roamerD + 0.25);
@@ -779,6 +821,9 @@ function update(dt){
     walkAnimPerson(roamer, roamerStride, 1);
     roamer.armR.rotation.z += ((greet ? 0.9 + Math.max(0, Math.sin(clockT*6))*0.7 : 0) - roamer.armR.rotation.z) * ease(8, dt);   // a wave as she passes
   }
+  }
+  LIFE.update(dt);
+  hudTick(dt);
   // receptionist idle
   receptionist.head.rotation.y = REDUCED ? 0 : Math.sin(clockT*0.8)*0.35;
   var wave = REDUCED ? 0 : Math.max(0, Math.sin(clockT*0.6) - 0.6) * 2.5;          // a friendly wave every ~10 s
@@ -843,7 +888,7 @@ function update(dt){
 }
 var lastPrompt = null;
 // v13: Dr. Ada's loop runs in front of the reception counter (z 7.1) instead of through it; walked at a steady speed.
-var PATROL = [[-6,2],[-6,7.1],[6.5,7.1],[6.5,2]], PATROL_LEN = 0;
+var PATROL = [[-6,2],[-6,5.2],[2.2,5.2],[2.2,2]], PATROL_LEN = 0;   // v15: clear of the reception queue and the entrance
 (function(){ for(var i=0;i<4;i++){ var a=PATROL[i], b=PATROL[(i+1)%4]; PATROL_LEN += Math.hypot(b[0]-a[0], b[1]-a[1]); } })();
 function patrolAt(d){
   d = ((d % PATROL_LEN) + PATROL_LEN) % PATROL_LEN;
@@ -886,7 +931,10 @@ function nearTarget(){
 function tryInteract(){
   var t = nearTarget();
   if(!t || overlayOpen()) return;
-  if(t.id==="ecg") openEcg();
+  if(t.task){ openTask(t.task); return; }
+  lifeTask = null; LIFE.beginTask(null);
+  if(t.id==="board") openBoard();
+  else if(t.id==="ecg") openEcg();
   else openXray();
 }
 function showCard(html){
@@ -898,7 +946,7 @@ function showCard(html){
   var f = el.card.querySelector("button, .spotdot");
   if(f) f.focus();
 }
-function hideCard(){ el.overlay.style.display="none"; canvas.focus(); }
+function hideCard(){ el.overlay.style.display="none"; canvas.focus(); if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } }
 
 var BODY_SVG =
   '<svg viewBox="0 0 120 150" width="260" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
@@ -917,7 +965,7 @@ var BODY_SVG =
 
 function openEcg(){
   showCard(
-    '<h2>ECG machine</h2>' +
+    '<h2>'+ecgTitle()+'</h2>' +
     '<p><b>Step 1 — stick on the sensors.</b> Tap the 3 real sensor spots (right arm, left arm, left leg):</p>' +
     '<p style="text-align:center">' + BODY_SVG + '</p>' +
     '<p id="a1note" style="color:#585858">The stickers feel the heart\'s tiny electrical signals — no shocks!</p>' +
@@ -941,7 +989,7 @@ function openEcg(){
 }
 function step2(){
   showCard(
-    '<h2>ECG machine</h2>' +
+    '<h2>'+ecgTitle()+'</h2>' +
     '<p><b>Step 2 — record the trace.</b> Watch one heartbeat (P, QRS, T):</p>' +
     '<canvas id="ecgcv" width="384" height="110" style="width:100%"></canvas>' +
     '<p id="a2note" style="color:#585858"></p>' +
@@ -949,7 +997,7 @@ function step2(){
     '<button class="btn stepbtn" id="aBack2">Back to the hospital (Esc)</button>'
   );
   bindBtn(el.card.querySelector("#aBack2"), hideCard);
-  var cv=el.card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=performance.now();
+  var cv=el.card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=null;
   var labels=[["P",0.10],["QRS",0.21],["T",0.44]];
   function drawBeat(head){
     g.fillStyle="#000"; g.fillRect(0,0,384,110);
@@ -965,6 +1013,7 @@ function step2(){
     g.fillText("♥ 75 bpm", 300, 100);
   }
   function frame(now){
+    if(t0===null) t0=now;
     var t=(now-t0)/1000;
     drawBeat(REDUCED ? 1.4 : (t*1.1)%1.4);
     if(t<3.2 && !REDUCED) requestAnimationFrame(frame);
@@ -975,7 +1024,7 @@ function step2(){
 }
 function step3(){
   showCard(
-    '<h2>ECG machine</h2>' +
+    '<h2>'+ecgTitle()+'</h2>' +
     '<p><b>Step 3 — the tall spike (QRS) is:</b></p>' +
     '<button class="btn stepbtn" data-ok="1">The electrical signal that makes the big bottom chambers (ventricles) squeeze</button>' +
     '<button class="btn stepbtn" data-ok="0">The heart taking a rest</button>' +
@@ -996,8 +1045,9 @@ function step3(){
   bindBtn(el.card.querySelector("#aDone"), function(){
     activityDone=true;
     var s=loadDemoSave(); s.ecg=true; saveDemoSave(s);
+    var lt = lifeActivityDone("ecg");
     showCard(
-      '<h2>ECG done! ♥</h2>' +
+      '<h2>ECG done! ♥</h2>' + (lt ? '<p><b>' + lt.name + ' says thank you!</b> Dr. Ada will take it from here.</p>' : '') +
       '<p>You placed the sensors, recorded a heartbeat, and read the QRS spike.</p>' +
       '<p style="color:#585858">You are exactly where you left off in the hospital.</p>' +
       '<button class="btn stepbtn" id="aClose">Back to the hospital &#9654;</button>'
@@ -1005,15 +1055,77 @@ function step3(){
     bindBtn(el.card.querySelector("#aClose"), hideCard);
   });
 }
-function openXray(){   // M6: Orthopedics gets a real (if small) interaction
-  showCard(
-    '<h2>X-ray viewer</h2>' +
-    '<p>This light box shows X-ray pictures — bones look white, soft parts dark.</p>' +
-    '<p>In the full game you help the radiographer take Milo\'s arm X-ray: lead shield on first, then rest the arm gently and take the picture.</p>' +
-    '<p style="font-size:11px;color:#585858">Sources: kidshealth.org/en/parents/xrays.html (lead shield / taking the picture — as in the game\'s X-ray visit) and kidshealth.org/en/kids/bones.html.</p>' +
-    '<button class="btn stepbtn" id="xBack">Back to the hospital &#9654;</button>'
-  );
+function xrSvg(opts){       // a forearm X-ray drawing: two bones; optional break; blurred if the patient moved
+  var b = opts.broken, blur = opts.blur ? ' style="filter:blur(3px)"' : '';
+  return '<svg viewBox="0 0 120 150" width="' + (opts.w || 150) + '" role="img" aria-label="' + (opts.label || "X-ray picture of a forearm") + '"' + blur + '>' +
+    '<rect width="120" height="150" rx="10" fill="#1c2b3a"/><path d="M28 140 Q30 75 40 12 L80 12 Q90 75 92 140 Z" fill="#3c5266"/>' +
+    '<rect x="44" y="16" width="11" height="120" rx="5" fill="#e8f4ff"/>' +
+    (b ? '<path d="M64 16 h11 v52 l-4 5 l-3 -5 l-4 6 Z" fill="#e8f4ff"/><path d="M64 136 h11 v-56 l-4 -4 l-3 5 l-4 -6 Z" fill="#e8f4ff"/>'
+       : '<rect x="64" y="16" width="11" height="120" rx="5" fill="#e8f4ff"/>') + '</svg>';
+}
+function openXray(){   // v15: show how it works -> practise taking the picture -> a quick question (sources as in the game's X-ray visits)
+  var who = lifeTask ? lifeTask.name : null, part = lifeTask && lifeTask.part ? lifeTask.part : "arm";
+  var title = who ? who + "'s " + part + " X-ray" : "X-ray viewer";
+  var foot = '<p style="font-size:11px;color:#585858">Practice simulation, not real X-rays. Sources: kidshealth.org/en/parents/xrays.html and kidshealth.org/en/parents/get-xray.html (as in the game\'s X-ray visits).</p>';
+  showCard('<h2>' + title + '</h2>' +
+    '<p><b>Step 1 — how it works.</b> X-rays pass through the soft parts of the body, but dense parts like bones block more of them. That\'s why bones look <b>white</b> and soft parts look darker.</p>' +
+    '<p style="text-align:center">' + xrSvg({}) + '</p>' +
+    '<button class="btn stepbtn" id="x1Next">Next: take the picture &#9654;</button><button class="btn stepbtn" id="xBack">Back to the hospital (Esc)</button>' + foot);
   bindBtn(el.card.querySelector("#xBack"), hideCard);
+  bindBtn(el.card.querySelector("#x1Next"), xrayStep2);
+}
+function xrayStep2(){
+  var shield = false, still = false;
+  showCard('<h2>' + (lifeTask ? lifeTask.name + "'s X-ray" : "X-ray practice") + '</h2>' +
+    '<p><b>Step 2 — take the picture.</b> Get the patient ready like a radiographer does, then take the X-ray.</p>' +
+    '<button class="btn stepbtn" id="xShield" aria-pressed="false">Lead shield: off</button>' +
+    '<button class="btn stepbtn" id="xStill" aria-pressed="false">Patient: wiggling</button>' +
+    '<button class="btn stepbtn" id="xTake">&#128248; Take the X-ray</button>' +
+    '<p id="xPic" style="text-align:center"></p><p id="xNote" role="status" style="color:#585858"></p>' +
+    '<button class="btn stepbtn" id="x2Next" disabled>Next: read the picture &#9654;</button><button class="btn stepbtn" id="xBack2">Back to the hospital (Esc)</button>');
+  var c = el.card, note = c.querySelector("#xNote");
+  bindBtn(c.querySelector("#xShield"), function(){ shield = !shield; var b = c.querySelector("#xShield"); b.textContent = "Lead shield: " + (shield ? "on" : "off"); b.setAttribute("aria-pressed", shield); });
+  bindBtn(c.querySelector("#xStill"), function(){ still = !still; var b = c.querySelector("#xStill"); b.textContent = "Patient: " + (still ? "holding still" : "wiggling"); b.setAttribute("aria-pressed", still); });
+  bindBtn(c.querySelector("#xTake"), function(){
+    c.querySelector("#xPic").innerHTML = xrSvg({blur: !still, label: still ? "A sharp X-ray of the forearm" : "A blurry X-ray of the forearm"});
+    var msg = still ? "Sharp picture! The bones show up white." : "Blurry — the patient moved. Ask them to hold still and try again.";
+    if(!shield) msg += " Remember the lead shield: it protects the parts of the body that aren't being X-rayed.";
+    note.textContent = msg; note.style.color = still && shield ? "#007800" : "#a05a00";
+    if(still && shield) c.querySelector("#x2Next").disabled = false;
+  });
+  bindBtn(c.querySelector("#xBack2"), hideCard);
+  bindBtn(c.querySelector("#x2Next"), xrayStep3);
+}
+var xrayRound = 0;
+function xrayStep3(){
+  var brokenFirst = (xrayRound++ % 2) === 0;
+  var pics = [{broken: brokenFirst}, {broken: !brokenFirst}];
+  showCard('<h2>' + (lifeTask ? lifeTask.name + "'s X-ray" : "X-ray practice") + '</h2>' +
+    '<p><b>Step 3 — read it.</b> Which picture shows a broken bone?</p>' +
+    '<p style="display:flex;gap:10px;justify-content:center">' + pics.map(function(p, i){
+      return '<button class="btn" data-ok="' + (p.broken ? 1 : 0) + '" style="padding:6px" aria-label="Picture ' + (i ? "B" : "A") + '">' + xrSvg({broken: p.broken, w: 110, label: "Picture " + (i ? "B" : "A")}) + '<br>Picture ' + (i ? "B" : "A") + '</button>'; }).join("") + '</p>' +
+    '<p id="x3Note" role="status" style="color:#585858"></p>' +
+    '<button class="btn stepbtn" id="xDone" disabled>Finish &#9654;</button><button class="btn stepbtn" id="xBack3">Back to the hospital (Esc)</button>');
+  var c = el.card;
+  c.querySelectorAll("[data-ok]").forEach(function(b){
+    bindBtn(b, function(){
+      var ok = b.getAttribute("data-ok") === "1", n = c.querySelector("#x3Note");
+      n.textContent = ok ? "Yes! One bone has a jagged break across it. The doctor will decide on a cast." : "Not quite — look for a bone with a jagged gap across it.";
+      n.style.color = ok ? "#007800" : "#a02000";
+      if(ok) c.querySelector("#xDone").disabled = false;
+    });
+  });
+  bindBtn(c.querySelector("#xBack3"), hideCard);
+  bindBtn(c.querySelector("#xDone"), function(){
+    var s = loadDemoSave(); s.xray = true; saveDemoSave(s);
+    var t = lifeActivityDone("xray");
+    showCard('<h2>X-ray done! &#129460;</h2>' +
+      '<p>You explained how X-rays work, took a sharp picture with the shield on, and spotted the break.</p>' +
+      (t ? '<p><b>' + t.name + ' says thank you!</b> Dr. Ben will take it from here.</p>' : '') +
+      '<p style="color:#585858">You are exactly where you left off in the hospital.</p>' +
+      '<button class="btn stepbtn" id="xClose">Back to the hospital &#9654;</button>');
+    bindBtn(el.card.querySelector("#xClose"), hideCard);
+  });
 }
 
 // ---------- minimap ----------
@@ -1031,6 +1143,656 @@ function drawMap(){
   g.restore();
   g.fillStyle=PAL.lblue; g.fillRect((roamer.group.position.x+8)*7.5-2, (roamer.group.position.z+8)*6.7-2, 4, 4);
   g.fillStyle=PAL.green; g.fillRect((4.6+8)*7.5-2, (7.6+8)*6.7-2, 4, 4);
+}
+
+
+// ==================== v15: the living hospital (LD NESv15, Claude Code) ====================
+// Patients arrive through the entrance (some with family), register at reception, wait, are called by name, are seen
+// in Cardiology or Orthopedics, sometimes with the player's help, and go home. Staff walk, escort, chat and greet.
+// One seeded simulation (?seed=N for repeatable runs); a hard cap on how many people are inside; music and sounds.
+
+// ---------- audio: original synthesized music + effects; off until the player starts; never needed to play ----------
+var AUDIO = (function(){
+  var ctx = null, master, musicGain, sfxGain, murmurGain, noiseBuf, schedT = 0, step = 0, timer = 0, fileEl = null;
+  var st = {music: true, sfx: true, mv: 0.45, sv: 0.7};
+  // Music tracks. The built-in one is an original tune made here (no recordings). Jason can add his own files later:
+  // {id:"my-song", title:"My song", src:"music/my-song.mp3"} (same-origin file; the CSP's default-src 'self' allows it).
+  var TRACKS = [{id: "morning-rounds", title: "Morning Rounds (original, built in)", bpm: 96,
+    chords: [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59],[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,62]],
+    melody: [72,0,76,79, 77,76,74,0, 72,74,76,0, 74,72,69,0, 72,0,76,79, 81,79,77,76, 74,76,72,0, 74,0,72,0]}];
+  var track = TRACKS[0];
+  function f(m){ return 440 * Math.pow(2, (m-69)/12); }
+  function load(){ var s = loadDemoSave(); if(s.audio) Object.keys(st).forEach(function(k){ if(s.audio[k] !== undefined) st[k] = s.audio[k]; }); }
+  function save(){ var s = loadDemoSave(); s.audio = {music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv}; saveDemoSave(s); }
+  function apply(){
+    if(!ctx) return;
+    musicGain.gain.setTargetAtTime(st.music ? st.mv*0.5 : 0, ctx.currentTime, 0.15);
+    sfxGain.gain.setTargetAtTime(st.sfx ? st.sv : 0, ctx.currentTime, 0.05);
+    if(fileEl){ if(st.music) fileEl.play().catch(function(){}); else fileEl.pause(); }
+  }
+  function start(){                                   // called from a user gesture (Start button / sound panel)
+    if(ctx){ if(ctx.state === "suspended") ctx.resume(); apply(); return true; }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    try{ ctx = new AC(); }catch(e){ return false; }
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0; musicGain.connect(master);
+    sfxGain = ctx.createGain(); sfxGain.gain.value = 0; sfxGain.connect(master);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0), b = 0; for(var i=0;i<d.length;i++){ b = (b + 0.02*(Math.random()*2-1)) / 1.02; d[i] = b*3.5; }
+    murmurGain = ctx.createGain(); murmurGain.gain.value = 0;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 520; bp.Q.value = 0.8;
+    src.connect(bp); bp.connect(murmurGain); murmurGain.connect(sfxGain); src.start();
+    if(track.src){ fileEl = new Audio(track.src); fileEl.loop = true; try{ ctx.createMediaElementSource(fileEl).connect(musicGain); }catch(e){} }
+    else { schedT = ctx.currentTime + 0.1; timer = setInterval(schedule, 100); }
+    document.addEventListener("visibilitychange", function(){ if(!ctx) return; if(document.hidden) ctx.suspend(); else ctx.resume(); });
+    ctx.resume(); apply();
+    return true;
+  }
+  function note(freq, t, dur, type, vol, dest){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.08, dur*0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function schedule(){                                // lookahead scheduler: soft pads, bass and a bell melody
+    if(!ctx || ctx.state !== "running") return;
+    var beat = 60 / track.bpm, half = beat/2;
+    while(schedT < ctx.currentTime + 0.6){
+      var bar = Math.floor(step/8) % track.chords.length, inBar = step % 8, ch = track.chords[bar];
+      if(inBar === 0) ch.slice(1).forEach(function(m){ note(f(m), schedT, beat*4, "triangle", 0.05, musicGain); });
+      if(inBar === 0 || inBar === 4) note(f(ch[0]-12), schedT, beat*1.6, "sine", 0.16, musicGain);
+      var mel = track.melody[step % track.melody.length];
+      if(mel && step % 2 === 0) note(f(mel), schedT, beat*0.9, "sine", 0.07, musicGain);
+      schedT += half; step++;
+    }
+  }
+  function sfx(kind){
+    if(!ctx || !st.sfx || ctx.state !== "running") return;
+    var t = ctx.currentTime;
+    if(kind === "chime"){ note(f(76), t, 0.7, "sine", 0.22, sfxGain); note(f(72), t + 0.38, 0.9, "sine", 0.22, sfxGain); }
+    else if(kind === "success"){ [72,76,79,84].forEach(function(m, i){ note(f(m), t + i*0.09, 0.35, "triangle", 0.16, sfxGain); }); }
+    else if(kind === "beep"){ note(1046, t, 0.07, "square", 0.025, sfxGain); }
+    else if(kind === "pop"){ note(f(84), t, 0.08, "sine", 0.05, sfxGain); }
+    else if(kind === "step" || kind === "door"){
+      var s = ctx.createBufferSource(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      s.buffer = noiseBuf; lp.type = "lowpass"; lp.frequency.value = kind === "step" ? 900 : 2400;
+      var dur = kind === "step" ? 0.06 : 0.6, v = kind === "step" ? 0.08 : 0.07;
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(lp); lp.connect(g); g.connect(sfxGain); s.start(t, Math.random()*0.5, dur + 0.05);
+    }
+  }
+  function murmur(level){ if(ctx && murmurGain) murmurGain.gain.setTargetAtTime(Math.min(0.06, level*0.012), ctx.currentTime, 1.5); }
+  load();
+  return {start: start, sfx: sfx, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS,
+    state: function(){ return {started: !!ctx, ctx: ctx ? ctx.state : "none", music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv,
+      musicGain: ctx ? +musicGain.gain.value.toFixed(3) : 0, scheduled: step, track: track.title}; }};
+})();
+
+// ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------
+var liteMat = null, MOBILE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+function buildLite(o){
+  if(!liteMat) liteMat = toonMat();
+  var root = new T.Group(), child = o.age < 13, teen = o.age >= 13 && o.age < 18;
+  var headR = child ? 0.25 : teen ? 0.235 : 0.22, hipY = child ? 0.55 : teen ? 0.7 : 0.78;
+  var shY = hipY + (child ? 0.45 : teen ? 0.52 : 0.58), headY = shY + headR + 0.08, w = child ? 0.19 : 0.22;
+  var m = new Mesher(liteMat);
+  m.lathe([[0,hipY-0.02],[w*0.95,hipY-0.02],[w*1.05,hipY+0.06],[w,hipY+0.25],[w*1.08,shY-0.1],[w*0.95,shY-0.02],[w*0.5,shY+0.03],[0,shY+0.04]], o.shirt, 0,0,0, 16);
+  m.lathe([[0,hipY-0.15],[w*0.98,hipY-0.15],[w*1.02,hipY],[w*0.95,hipY+0.04],[0,hipY+0.05]], o.pants, 0,0,0, 14);
+  if(o.coat){ [-1,1].forEach(function(sd){ m.rbox(0.16, shY-hipY+0.25, 0.03, 0.04, "#ffffff", sd*w*0.6, hipY+(shY-hipY)/2-0.1, w*0.92, 0, 0.01); }); }
+  m.cyl(0.06, 0.1, o.skin, 0, shY+0.05, 0, 10);
+  var len = child ? 0.4 : 0.5;
+  [-1,1].forEach(function(sd){
+    var x = sd*(w+0.06);
+    m.cap(0.06, len-0.12, o.coat ? "#ffffff" : o.shirt, x, shY-0.02-len/2+0.06, 0, 0, 0, sd*0.12);
+    m.ball(0.058, o.skin, x+sd*0.05, shY-len-0.0, 0.02, 1, 1.1, 0.9, 10);
+  });
+  if(o.cane){ m.cyl(0.018, shY-len+0.02, "#8a5a3b", w+0.13, (shY-len)/2, 0.06, 8); m.cap(0.02, 0.08, "#8a5a3b", w+0.09, shY-len+0.02, 0.06, 0, 0, Math.PI/2); }
+  if(o.badge) m.rbox(0.08, 0.1, 0.015, 0.015, "#ffffff", w*0.45, shY-0.18, w*1.0, 0, 0.004);
+  m.ball(headR, o.skin, 0, headY, 0, 1, 0.97, 0.95, 18);
+  [-1,1].forEach(function(sd){ m.ball(headR*0.2, o.skin, sd*headR*0.97, headY-0.02, 0, 0.6, 1, 1, 8); });
+  var hr = headR*1.06, hs = o.hairStyle;
+  if(hs !== "bald") m.add(new T.SphereGeometry(hr, 16, 8, 0, Math.PI*2, 0, Math.PI*(hs === "long" ? 0.62 : 0.5)), o.hair, 0, headY+0.015, -0.02, -0.32, 0, 0);
+  else [-1,1].forEach(function(sd){ m.ball(headR*0.3, o.hair, sd*headR*0.8, headY+0.02, -headR*0.3, 0.6, 1, 1.1, 8); });
+  if(hs === "long") m.ball(headR*0.8, o.hair, 0, headY-headR*0.45, -headR*0.55, 1.05, 1.3, 0.6, 12);
+  if(hs === "bun") m.ball(headR*0.42, o.hair, 0, headY+headR*0.75, -headR*0.72, 1, 1, 1, 10);
+  if(hs === "curly") for(var i=0;i<8;i++){ var a=i/8*Math.PI*2; m.ball(headR*0.3, o.hair, Math.cos(a)*headR*0.78, headY+headR*0.5, Math.sin(a)*headR*0.6-0.03, 1,1,1, 8); }
+  if(hs !== "bald") [-0.5,-0.15,0.2,0.52].forEach(function(fx){ m.ball(headR*0.34, o.hair, fx*headR, headY+headR*0.62, headR*0.6, 1.15, 0.6, 0.7, 10); });
+  var fz = headR*0.93;
+  [-1,1].forEach(function(sd){
+    m.ball(headR*0.15, "#ffffff", sd*headR*0.36, headY+0.01, fz-0.04, 0.85, 1.05, 0.5, 10);
+    m.ball(headR*0.11, "#2b2f3a", sd*headR*0.36, headY, fz-0.005, 0.85, 1.1, 0.45, 10);
+    m.ball(headR*0.11, "#ff9f9f", sd*headR*0.62, headY-headR*0.28, fz-0.06, 1.1, 0.7, 0.4, 8);
+    if(o.glasses) m.add(new T.TorusGeometry(headR*0.2, 0.01, 6, 14), "#2b3440", sd*headR*0.36, headY+0.01, fz+0.01);
+  });
+  m.add(new T.TorusGeometry(headR*0.19, 0.011, 6, 12, Math.PI), "#a33a3a", 0, headY-headR*0.36, fz-0.02, 0, 0, Math.PI);
+  var body = m.build(); root.add(body);
+  var ol = null; if(!MOBILE){ ol = outlineOf(body, 0.011); root.add(ol); }
+  function leg(sd){
+    var lm = new Mesher(liteMat), g = new T.Group();
+    lm.cap(0.07, hipY-0.24, o.pants, sd*0.09, hipY/2+0.06, 0);
+    lm.ball(0.08, o.shoes || "#ffffff", sd*0.09, 0.06, 0.05, 1, 0.65, 1.45, 10);
+    var mesh = lm.build(); g.position.set(sd*0.09, hipY-0.05, 0); mesh.position.set(-sd*0.09, -(hipY-0.05), 0); g.add(mesh); root.add(g); return g;
+  }
+  var p = {group: root, body: body, outline: ol, legL: leg(-1), legR: leg(1), hipY: hipY, headY: headY, top: headY + headR + 0.12};
+  if(o.wheelchair){
+    var cm = new Mesher(liteMat), cg = new T.Group();
+    cm.rbox(0.5, 0.06, 0.48, 0.05, "#4d6b80", 0, 0.5, 0, 0, 0.02); cm.rbox(0.5, 0.5, 0.06, 0.05, "#4d6b80", 0, 0.78, -0.24, 0, 0.02);
+    [-1,1].forEach(function(sd){ cm.add(new T.TorusGeometry(0.28, 0.025, 6, 20), "#2b3440", sd*0.29, 0.3, -0.05, 0, Math.PI/2, 0);
+      cm.ball(0.05, "#2b3440", sd*0.2, 0.05, 0.28, 1, 1, 1, 8); cm.cyl(0.015, 0.4, "#c9d6df", sd*0.25, 0.75, -0.3, 6); });
+    var chair = cm.build(); cg.add(chair); root.add(cg); p.chair = cg;
+  }
+  return p;
+}
+function disposeTree(o){ o.traverse(function(n){ if(n.geometry) n.geometry.dispose(); if(n.material && n.material.map) n.material.map.dispose(); if(n.material && n.material !== liteMat && n.material !== outlineMat && n.material.dispose) n.material.dispose(); }); }
+
+// ---------- speech bubbles and subtitles ----------
+function bubbleSprite(text){
+  var c = document.createElement("canvas"); c.width = 640; c.height = 128;
+  var g = c.getContext("2d"), fs = 44;
+  g.font = "800 " + fs + "px system-ui, sans-serif";
+  while(g.measureText(text).width > 590 && fs > 22){ fs -= 2; g.font = "800 " + fs + "px system-ui, sans-serif"; }
+  var tw = Math.min(600, g.measureText(text).width + 40), x0 = (640 - tw)/2;
+  rr(g, x0, 8, tw, 96, 34); g.fillStyle = "rgba(255,255,255,0.97)"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#26445a"; g.stroke();
+  g.beginPath(); g.moveTo(300, 103); g.lineTo(320, 124); g.lineTo(340, 103); g.closePath(); g.fillStyle = "#ffffff"; g.fill();
+  g.fillStyle = "#26445a"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 320, 56);
+  var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+  var sp = new T.Sprite(new T.SpriteMaterial({map: t, transparent: true, depthWrite: false}));
+  sp.scale.set(2.0, 0.4, 1); sp.renderOrder = 6;
+  return sp;
+}
+
+var LIFE = (function(){
+  var seed = parseInt((/[?&]seed=(\d+)/.exec(location.search) || [])[1] || String(Math.floor(Math.random()*1e9)), 10);
+  function rng(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function pick(a){ return a[Math.floor(rng()*a.length)]; }
+  // ----- walking network (every edge checked clear of walls and furniture by the tests) -----
+  var N = {OUT:[1.6,11.2], IN:[1.6,9.3], FRONT:[1.4,7.0], XOUT:[0.75,11.2], XIN:[0.75,9.3], XF:[0.55,7.3],   // two lanes through the entrance: in on the right, out on the left
+    Q0:[4.6,7.05], Q1:[4.6,6.2], Q2:[4.6,5.35], Q3:[4.6,4.5],
+    HUB:[0.0,4.4], W:[-5.2,4.4], SA0:[-6.35,3.3], SA1:[-6.35,4.1], SA2:[-6.35,4.9], SA3:[-6.35,5.7],
+    ST0:[-5.4,7.6], ST1:[-4.5,8.2], ST2:[-0.5,8.0], SAM:[-3.4,2.6], CHAT:[2.4,6.3],
+    CL_D:[-4.5,1.4], CL_IN:[-4.5,-1.3], C_CARE:[-6.1,-1.6], C_DOC:[-5.5,-0.75], C_COMP:[-5.8,-3.1],
+    CL_W:[-3.3,1.7], OR_W:[3.3,1.7],
+    OR_D:[4.5,1.4], OR_IN:[4.5,-1.3], O_CARE:[6.1,-1.6], O_DOC:[5.5,-0.75], O_COMP:[5.8,-3.1], O_IDLE:[5.5,-5.3]};
+  var E = [["OUT","IN"],["IN","FRONT"],["XOUT","XIN"],["XIN","XF"],["XF","HUB"],["XF","ST2"],["XF","FRONT"],["FRONT","Q0"],["FRONT","Q1"],["FRONT","Q2"],["FRONT","Q3"],["FRONT","HUB"],["Q3","HUB"],
+    ["HUB","W"],["W","SA0"],["W","SA1"],["W","SA2"],["W","SA3"],["W","ST0"],["W","ST1"],["HUB","ST2"],["FRONT","ST2"],["HUB","SAM"],["SAM","CL_D"],
+    ["HUB","CL_D"],["W","CL_D"],["HUB","OR_D"],["CL_W","HUB"],["CL_W","CL_D"],["CL_W","SAM"],["OR_W","HUB"],["OR_W","OR_D"],["FRONT","CHAT"],["CHAT","HUB"],
+    ["CL_D","CL_IN"],["CL_IN","C_CARE"],["CL_IN","C_DOC"],["C_CARE","C_DOC"],["C_CARE","C_COMP"],["CL_IN","C_COMP"],
+    ["OR_D","OR_IN"],["OR_IN","O_CARE"],["OR_IN","O_DOC"],["O_CARE","O_DOC"],["O_CARE","O_COMP"],["OR_IN","O_COMP"],["OR_IN","O_IDLE"],["O_DOC","O_IDLE"]];
+  var ADJ = {};
+  Object.keys(N).forEach(function(k){ ADJ[k] = []; });
+  E.forEach(function(e){ ADJ[e[0]].push(e[1]); ADJ[e[1]].push(e[0]); });
+  function d2(a, b){ return Math.hypot(N[a][0]-N[b][0], N[a][1]-N[b][1]); }
+  function route(from, to){                           // Dijkstra over ~35 nodes
+    var dist = {}, prev = {}, todo = Object.keys(N);
+    todo.forEach(function(k){ dist[k] = Infinity; }); dist[from] = 0;
+    while(todo.length){
+      todo.sort(function(a, b){ return dist[a] - dist[b]; });
+      var u = todo.shift(); if(u === to || dist[u] === Infinity) break;
+      ADJ[u].forEach(function(v){ var nd = dist[u] + d2(u, v); if(nd < dist[v]){ dist[v] = nd; prev[v] = u; } });
+    }
+    var path = [to]; while(path[0] !== from && prev[path[0]]) path.unshift(prev[path[0]]);
+    return path;
+  }
+  function nearestNode(x, z, only){ var best = null, bd = Infinity; (only || Object.keys(N)).forEach(function(k){ var d = Math.hypot(N[k][0]-x, N[k][1]-z); if(d < bd){ bd = d; best = k; } }); return best; }
+  var SEATS = [{n:"SA0", x:-7.05, z:3.3}, {n:"SA1", x:-7.05, z:4.1}, {n:"SA2", x:-7.05, z:4.9}, {n:"SA3", x:-7.05, z:5.7}];
+  var STANDS = ["ST0", "ST1", "ST2"], QUEUE = ["Q0", "Q1", "Q2", "Q3"];
+  var DEPT = {
+    cardio: {name: "Cardiology", door: "CL_D", wait: "CL_W", inside: "CL_IN", care: "C_CARE", bed: {x:-6.95, z:-1.6, yaw: Math.PI/2}, doc: "C_DOC", comp: "C_COMP", doctor: "ada", current: null, lastCall: -99},
+    ortho: {name: "Orthopedics", door: "OR_D", wait: "OR_W", inside: "OR_IN", care: "O_CARE", bed: {x:6.95, z:-1.6, yaw: -Math.PI/2}, doc: "O_DOC", comp: "O_COMP", doctor: "ben", current: null, lastCall: -99}};
+  // ----- who comes in: six patients from the game's own cases (their words), then everyday visits -----
+  var CASE_PATIENTS = [
+    {name: "Milo", age: 7, dept: "ortho", reason: "“I fell off my bike and my arm really hurts!”", activity: "xray", part: "arm", with: "Mum"},
+    {name: "Zoe", age: 8, dept: "cardio", reason: "“I'm here for my checkup… my brother said you listen to your heart with a cold metal thing.”", with: "Grandpa"},
+    {name: "Kai", age: 11, dept: "ortho", reason: "“I landed funny at basketball and twisted my ankle. It's puffy and it hurts to walk.”", activity: "xray", part: "ankle", urgent: true, with: "Dad"},
+    {name: "Dev", age: 12, dept: "cardio", reason: "“I'm training for a fun run. My heart pounds when I run — is that okay?”"},
+    {name: "Theo", age: 10, dept: "ortho", reason: "“I'm joining climbing club and need a sports checkup.”"},
+    {name: "Ella", age: 9, dept: "cardio", reason: "“I've been so tired lately, even after sleeping. My mum says I look pale.”", with: "Mum"}];
+  var FIRST = ["Alex","Kenji","Priya","Leo","Amara","Noah","Yuki","Mateo","Hana","Omar","Lily","Ravi","Sofia","Ezra","Maya","Jun","Aisha","Ivy","Diego","Nia","Finn","Lucia","Tomas"];
+  var LAST = ["Morgan","Chen","Okafor","Patel","Rivera","Kim","Haddad","Novak","Silva","Brooks","Tanaka","Mensah","Lopez","Ahmed","Walsh","Singh"];
+  var GENERIC = {
+    cardio: [{reason: "Here for an ECG heart check the doctor asked for.", activity: "ecg"}, {reason: "Routine heart checkup."}, {reason: "Follow-up visit with the heart doctor."}],
+    ortho: [{reason: "Hurt their wrist in a fall — the doctor wants an X-ray.", activity: "xray", part: "wrist"}, {reason: "Here to have a cast checked."}, {reason: "Follow-up for a sprained ankle."}]};
+  var SKINS = ["#f6c9a3", "#e8b48f", "#c98e5f", "#a86b45", "#7a4a2e", "#5a3622", "#f1d1b5"], HAIRS = ["#2a1a12", "#4a2f1c", "#6b4226", "#c8913c", "#1d1410", "#8b4a2b"];
+  var SHIRTS = ["#ff8a80", "#82b1ff", "#ffd54f", "#a5d6a7", "#ce93d8", "#ffab91", "#80deea", "#f48fb1", "#b0bec5", "#fff59d"];
+  var STYLES = ["short", "long", "bun", "curly", "short", "long"];
+  function look(age, extra){
+    var elder = age >= 65, o = {age: age, skin: pick(SKINS), hair: elder ? pick(["#d8d8d8", "#bdbdbd", "#efefef"]) : pick(HAIRS),
+      hairStyle: elder && rng() < 0.4 ? "bald" : pick(STYLES), shirt: pick(SHIRTS), pants: pick(["#3c5a99", "#5d4037", "#37474f", "#6a1b9a", "#2e7d32", "#455a64"]),
+      shoes: pick(["#ffffff", "#2b3440", "#ef5350", "#ffb74d"]), glasses: rng() < (elder ? 0.6 : 0.15), cane: elder && rng() < 0.5};
+    return Object.assign(o, extra || {});
+  }
+  // ----- state -----
+  var T0 = 0, now = 0, nextArrival = 4, ids = 0, people = [], announceQ = [], announceT = 0, log = [], tasks = [], helped = 0, arrivals = 0, departures = 0;
+  var caseOrder = [0, 1, 2, 3, 4, 5], caseUsed = 0, doorOpen = 0, doors = null, board = null, boardDirty = true, chatT = 25, subT = 0;
+  var staff = {};
+  function cap(){ return Math.min(MOBILE ? 5 : 6, 2 + Math.floor(now/60) + Math.floor(helped/2)); }
+  function patients(){ return people.filter(function(p){ return p.kind === "patient"; }); }
+  function insideCount(){ return patients().filter(function(p){ return p.state !== "gone"; }).length; }
+  // ----- people -----
+  function addNpc(kind, o, at, info){
+    var p = buildLite(o), n = Object.assign({id: ++ids, kind: kind, p: p, x: at[0], z: at[1], yaw: Math.PI, path: [], speed: o.cane ? 0.8 : o.wheelchair ? 1.0 : 1.25,
+      stride: 0, side: 0, wait: 0, bubble: null, bubbleT: 0, sit: null, state: "idle", t: 0, o: o, said: {}}, info || {});
+    if(kind === "patient") n.speed *= 0.9 + ((n.id*37) % 17)/17*0.18;   // everyone has their own pace, so people on one route spread out
+    p.group.position.set(n.x, 0, n.z); scene.add(p.group);
+    var sh = blob(0, 0, 0.36, 0.38); scene.remove(sh); sh.position.set(0, 0.02, 0); p.group.add(sh);
+    if(o.wheelchair) setSit(n, true);
+    people.push(n); return n;
+  }
+  function removeNpc(n){ scene.remove(n.p.group); disposeTree(n.p.group); people.splice(people.indexOf(n), 1); }
+  function setSit(n, on, seatY){                    // seated pose: hips at seat height, legs forward
+    var p = n.p, off = on ? (seatY || 0.52) - p.hipY : 0;
+    p.legL.rotation.x = p.legR.rotation.x = on ? -1.45 : 0;
+    p.body.position.y = off; if(p.outline) p.outline.position.y = off;
+    p.legL.position.y = p.legR.position.y = off + p.hipY - 0.05;
+    n.seated = on; n.seatOff = off;
+  }
+  function say(n, text, secs){
+    var tgt = n.p ? n.p.group : n.group, top = n.p ? n.p.top + (n.seated ? n.seatOff : 0) : 2.45;
+    if(n.bubble){ tgt.remove(n.bubble); n.bubble.material.map.dispose(); n.bubble.material.dispose(); }
+    n.bubble = bubbleSprite(text); n.bubble.position.set(0, top + 0.32, 0); tgt.add(n.bubble); n.bubbleT = secs || 3.5;
+    log.push({t: +now.toFixed(1), who: n.label || n.name || "", text: text});
+    if(log.length > 200) log.shift();
+    AUDIO.sfx("pop");
+  }
+  function announce(text, who){ announceQ.push({text: text, who: who}); }
+  function goTo(n, node, then){
+    var from = nearestNode(n.x, n.z), r = route(from, node);
+    if(Math.hypot(N[from][0]-n.x, N[from][1]-n.z) < 0.05) r.shift();
+    n.path = r.map(function(k){ return {x: N[k][0], z: N[k][1]}; }); n.then = then || null; n.dest = node;
+    if(n.seated && !n.o.wheelchair){ setSit(n, false); n.leaving = true; }
+  }
+  function goXY(n, x, z, then){ n.path.push({x: x, z: z}); n.then = then || n.then; }
+  // ----- staff: Nurse Sam (escorts), Dr. Ben (Orthopedics); Dr. Ada and Nurse Kofi are the existing characters -----
+  function init(){
+    staff.sam = addNpc("staff", {age: 30, skin: "#c98e5f", hair: "#1d1410", hairStyle: "short", shirt: "#ffb74d", pants: "#ef8f2a", shoes: "#ffffff", badge: true}, N.SAM, {name: "Nurse Sam", label: "Nurse Sam", home: "SAM"});
+    staff.ben = addNpc("staff", {age: 45, skin: "#f1d1b5", hair: "#6b4226", hairStyle: "short", shirt: "#8ecae6", pants: "#3c5a99", shoes: "#2b3440", coat: true, glasses: true, badge: true}, N.O_IDLE, {name: "Dr. Ben", label: "Dr. Ben", home: "O_IDLE"});
+    [staff.sam, staff.ben].forEach(function(s){ var tg = nameTag(s.name); tg.scale.set(1.2, 0.225, 1); tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
+    staff.ben.yaw = Math.PI*0.75; staff.ada = {name: "Dr. Ada", label: "Dr. Ada", group: roamer.group, busy: false, path: [], x: 0, z: 0, stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff"};
+    staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group};
+    buildEntrance(); buildBoard();
+    interactables.push({id: "board", x: 0, z: 0.95, range: 1.5, label: "Task board"});
+  }
+  // ----- entrance: sliding glass doors in the front wall (built in buildShell's gap) -----
+  function buildEntrance(){
+    var mat = new T.MeshBasicMaterial({color: "#bfe6ff", transparent: true, opacity: 0.45, depthWrite: false});
+    var frame = toonMat();
+    doors = [-1, 1].map(function(sd){
+      var g = new T.Group(), glass = new T.Mesh(new T.BoxGeometry(0.8, 2.25, 0.04), mat);
+      glass.position.set(0, 1.125, 0); g.add(glass);
+      var fm = new Mesher(frame); fm.box(0.82, 0.06, 0.06, "#ffffff", 0, 2.25, 0); fm.box(0.06, 2.25, 0.06, "#ffffff", -sd*0.38, 1.125, 0); g.add(fm.build());
+      g.position.set(1.2 + sd*0.4, 0, LOBBY.z2); scene.add(g); return {g: g, sd: sd};
+    });
+    var ent = signPlane(signTex("ENTRANCE", PAL.teal, "★"), 1.5, 0.47, 1.2, 2.72, LOBBY.z2 - 0.14, Math.PI);
+    ent.renderOrder = 1;
+    var path = new T.Mesh(new T.PlaneGeometry(2.6, 2.2), new T.MeshLambertMaterial({color: "#d9d2c3"}));
+    path.rotation.x = -Math.PI/2; path.position.set(1.2, -0.01, LOBBY.z2 + 1.1); scene.add(path);
+  }
+  function buildBoard(){
+    var c = document.createElement("canvas"); c.width = 512; c.height = 320;
+    var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
+    var mesh = new T.Mesh(new T.PlaneGeometry(1.5, 0.94), new T.MeshBasicMaterial({map: tex}));
+    mesh.position.set(0, 1.75, 0.15); scene.add(mesh);
+    var fm = new Mesher(); fm.rbox(1.62, 1.06, 0.05, 0.06, "#4aa3e6", 0, 1.75, 0.13, 0, 0.02); scene.add(fm.build());
+    board = {c: c, g: c.getContext("2d"), tex: tex};
+  }
+  function drawBoard(){
+    var g = board.g; g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 320);
+    g.fillStyle = "#26445a"; g.font = "800 44px system-ui, sans-serif"; g.textAlign = "left"; g.fillText("TASK BOARD", 24, 56);
+    g.font = "700 30px system-ui, sans-serif";
+    var open = tasks.filter(function(t){ return !t.done; });
+    if(!open.length){ g.fillStyle = "#5d7a8c"; g.fillText("No tasks right now", 24, 120); g.fillText("Patients are on the way!", 24, 162); }
+    open.slice(0, 3).forEach(function(t, i){ g.fillStyle = t.kind === "ecg" ? "#ef5350" : "#f29f1b"; g.fillText((t.kind === "ecg" ? "♥ " : "🦴 ") + t.name + ": " + (t.kind === "ecg" ? "ECG" : "X-ray"), 24, 120 + i*44); });
+    g.fillStyle = "#2f8f5b"; g.font = "800 30px system-ui, sans-serif"; g.fillText("Patients helped: " + helped, 24, 296);
+    board.tex.needsUpdate = true; boardDirty = false;
+  }
+  // ----- arrivals -----
+  var recentFirst = [];
+  function freshFirst(){                              // a first name nobody in the building has, not used in the last ten arrivals
+    var inUse = people.map(function(n){ return n.first; }).concat(recentFirst, CASE_PATIENTS.map(function(c){ return c.name.split(" ")[0]; }));
+    var ok = FIRST.filter(function(f){ return inUse.indexOf(f) < 0; }), f = ok.length ? pick(ok) : pick(FIRST);
+    recentFirst.push(f); if(recentFirst.length > 10) recentFirst.shift();
+    return f;
+  }
+  function spawnPatient(){
+    var spec, dept;
+    if(caseUsed < caseOrder.length && (caseUsed < 2 || rng() < 0.55)){ spec = CASE_PATIENTS[caseOrder[caseUsed++]]; dept = spec.dept; }
+    else { var wq = function(k){ return patients().filter(function(q){ return q.dept === k && q.state !== "departing" && q.state !== "gone"; }).length; };
+      var wc = wq("cardio"), wo = wq("ortho"); dept = wc === wo ? (rng() < 0.5 ? "cardio" : "ortho") : (wc < wo ? (rng() < 0.85 ? "cardio" : "ortho") : (rng() < 0.85 ? "ortho" : "cardio"));   // walk-ins go where the wait is shorter
+      var g = pick(GENERIC[dept]); spec = Object.assign({}, g, {name: freshFirst() + " " + pick(LAST), age: 6 + Math.floor(rng()*10)});
+      var r = rng(); if(r < 0.12){ spec.age = 70 + Math.floor(rng()*12); spec.with = null; spec.activity = null; spec.reason = dept === "cardio" ? "Routine heart checkup." : "Here to have a cast checked."; }
+      else if(r < 0.2){ spec.age = 34 + Math.floor(rng()*20); spec.wheelchair = true; spec.with = "Partner"; spec.activity = null; spec.reason = dept === "cardio" ? "Follow-up visit with the heart doctor." : "Here to have a cast checked."; }
+      else if(spec.age < 13 && rng() < 0.6) spec.with = pick(["Mum", "Dad", "Grandma", "Grandpa", "Aunt", "Carer"]); }
+    var o = look(spec.age, {wheelchair: !!spec.wheelchair}); if(spec.age < 65) o.cane = false;
+    var pt = addNpc("patient", o, N.OUT, {name: spec.name, first: spec.name.split(" ")[0], label: spec.name, age: spec.age, dept: dept, reason: spec.reason,
+      activity: spec.activity || null, part: spec.part || "", urgent: !!spec.urgent, arrived: now, state: "arriving", comps: []});
+    if(spec.with){
+      var cAge = /Grand/.test(spec.with) ? 68 + Math.floor(rng()*10) : 32 + Math.floor(rng()*14);
+      var comp = addNpc("companion", look(cAge, spec.wheelchair ? {cane: false} : {}), [N.OUT[0] + 0.5, N.OUT[1] + 0.4], {name: pt.first + "'s " + spec.with.toLowerCase(), label: spec.with, leader: pt, state: "follow", role: spec.with});
+      pt.comps.push(comp);
+    }
+    arrivals++;
+    toQueue(pt);
+  }
+  function queueIndex(pt){ return patients().filter(function(p){ return p.inQueue && p.qOrder < pt.qOrder; }).length; }
+  var qCounter = 0;
+  function toQueue(pt){ pt.inQueue = true; pt.qOrder = ++qCounter; pt.state = "arriving"; var qi = Math.min(3, queueIndex(pt)); goTo(pt, QUEUE[qi]); pt.qSlot = qi; }
+  function refreshQueue(){
+    patients().filter(function(p){ return p.inQueue && p.state === "arriving"; }).forEach(function(p){
+      var qi = Math.min(3, queueIndex(p));
+      if(qi !== p.qSlot && !p.path.length){ p.qSlot = qi; goTo(p, QUEUE[qi]); }
+    });
+  }
+  // ----- the day's routine, one step -----
+  function step(dt){
+    now += dt;
+    // arrivals: calm at first, busier over time and as the player helps; never more than cap() inside
+    if(now >= nextArrival){
+      var queueLen = patients().filter(function(p){ return p.inQueue; }).length;
+      if(insideCount() < cap() && queueLen < 4 && !people.some(function(n){ return Math.hypot(n.x - N.IN[0], n.z - N.IN[1]) < 0.8; })){
+        spawnPatient(); nextArrival = now + (now < 180 ? 16 + rng()*12 : 9 + rng()*8);
+      } else nextArrival = now + 3;
+    }
+    refreshQueue();
+    people.slice().forEach(function(n){ stepNpc(n, dt); });
+    // reception: register the first in line
+    var first = patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0];
+    if(first){ first.state = "registering"; first.t = 0; say(staff.kofi, "Welcome, " + first.first + "! " + (first.urgent ? "We'll get you seen soon." : "Please take a seat."), 3); first.yaw = 0; }
+    patients().forEach(function(p){
+      if(p.state === "registering" && (p.t += dt) > 2.4){ p.inQueue = false; p.state = "toSeat"; seatOrStand(p); }
+      if(p.state === "waiting") p.waited = (p.waited || 0) + dt;
+    });
+    // calling patients: a room is free, its doctor is free -> the longest-waiting (urgent first) patient is called
+    Object.keys(DEPT).forEach(function(k){
+      var D = DEPT[k], doc = staff[D.doctor];
+      if(D.current || doc.busy || now - D.lastCall < 6) return;
+      var dx0 = N[D.door][0], dz0 = N[D.door][1];   // the last patient (and family) are out of the doorway first: one door, one way at a time
+      if(people.some(function(o){ var leaving = o.state === "departing" || (o.leader && o.leader.state === "departing"); return leaving && (o.z < dz0 + 1.2 && Math.abs(o.x - dx0) < 2.6); })) return;
+      var cand = patients().filter(function(p){ return p.dept === k && p.state === "waiting"; }).sort(function(a, b){ return (b.urgent - a.urgent) || (a.arrived - b.arrived); })[0];
+      if(!cand) return;
+      D.current = cand; D.lastCall = now; doc.busy = true;
+      cand.state = "called";
+      announce(cand.name + ", please go to " + D.name + ".", staff.kofi);
+      announce(doc.name + ", your next patient is ready.", staff.kofi);
+      if(cand.activity === "xray" && k === "ortho") announce("The X-ray room is ready for " + cand.first + ".", staff.kofi);
+      say(cand, cand.age < 13 ? "That's me!" : "That's me.", 2.5);
+      freeSeat(cand);
+      if(!staff.sam.busy){ staff.sam.busy = true; staff.sam.escort = cand; goTo(staff.sam, D.wait, function(){ staff.sam.waitFor = cand; staff.sam.yaw = Math.atan2(N[D.door][0] - staff.sam.x, N[D.door][1] - staff.sam.z); }); }
+      goTo(cand, D.care, function(){ cand.state = "care"; cand.t = 0;
+        if(cand.o.wheelchair) cand.yaw = Math.atan2(D.bed.x - cand.x, D.bed.z - cand.z);   // examined in their own chair, beside the bed
+        else { cand.x = D.bed.x; cand.z = D.bed.z; cand.yaw = D.bed.yaw; setSit(cand, true, 0.82); }
+        startCare(cand, D); });
+      cand.comps.forEach(function(c){ c.state = "follow"; freeSeat(c); c.path = []; c.pending = function(){ goTo(c, D.comp, function(){ c.yaw = Math.atan2(D.bed.x - c.x, D.bed.z - c.z); }); }; });
+      // the doctor goes to the room
+      if(D.doctor === "ada"){ var a = staff.ada; a.busy = true; a.x = roamer.group.position.x; a.z = roamer.group.position.z; a.path = []; adaGo(D.doc, function(){ a.atRoom = true; }); }
+      else goTo(staff.ben, D.doc, function(){ staff.ben.yaw = Math.atan2(D.bed.x - staff.ben.x, D.bed.z - staff.ben.z); });
+    });
+    // care: with the player's help (task) or by the doctor after a while
+    patients().forEach(function(p){
+      if(p.state !== "care") return;
+      var D = DEPT[p.dept], doc = staff[D.doctor];
+      var limit = p.task && !p.task.done ? 50 : 13;
+      if(!(p.task && p.task.active && !p.task.done && p.t >= limit - 1)) p.t += dt;   // while the player is helping, the doctor waits for them
+      if(p.t > 2 && !p.said.hello){ p.said.hello = 1; say(doc, "Hi " + p.first + "! I'm " + doc.name + ". " + (p.dept === "cardio" ? "Let's check your heart." : "Let's take a look" + (p.part ? " at that " + p.part : "") + "."), 4); }
+      if(p.task && p.task.done && !p.said.done){ p.said.done = 1; p.t = Math.max(p.t, limit - 3); say(doc, "Great work! " + p.first + " is all set.", 3.5); }
+      if(p.t > limit && !p.said.bye){ p.said.bye = 1; finishCare(p, D, doc); }
+    });
+    // Sam escorts: waits at the room's door, greets the patient, walks them in, goes back
+    var sam = staff.sam;
+    if(sam.waitFor && Math.hypot(sam.waitFor.x - sam.x, sam.waitFor.z - sam.z) < 1.6){ say(sam, "This way, " + sam.waitFor.first + "!", 2.5); sam.waitFor = null; sam.escort = null;
+      goTo(sam, "SAM", function(){ sam.busy = false; sam.yaw = Math.PI; }); }
+    if(sam.waitFor && sam.waitFor.state !== "called"){ sam.waitFor = null; goTo(sam, "SAM", function(){ sam.busy = false; }); }
+    // staff chat now and then (Sam pops over to reception)
+    if(!sam.busy && (chatT -= dt) < 0){ chatT = 40 + rng()*30; sam.busy = true;
+      goTo(sam, "CHAT", function(){ sam.yaw = Math.atan2(4.6 - sam.x, 8.4 - sam.z); var lines = [["Busy morning!", "The waiting room's filling up!"], ["Did you see the new X-ray pictures?", "So clear — the bones really show up white!"], ["Time for a quick water break?", "After this patient!"]][Math.floor(rng()*3)];
+        say(sam, lines[0], 3); sam.chat = {t: 0, line: lines[1]}; }); }
+    if(sam.chat && (sam.chat.t += dt) > 2.6){ say(staff.kofi, sam.chat.line, 3); sam.chat = null; goTo(sam, "SAM", function(){ sam.busy = false; sam.yaw = Math.PI; }); }
+    // waiting families talk a little
+    patients().forEach(function(p){
+      if(p.state === "waiting" && p.comps.length && p.waited > 6 && !p.said.wait){ p.said.wait = 1;
+        var pair = p.age < 13 ? [["Will it take long?", "Not long now."], ["What will the doctor do?", "They'll explain everything first."], ["I'm a bit nervous.", "I'm right here with you."]][Math.floor(rng()*3)] : [["Good to sit down.", "They're very kind here."]][0];
+        say(p, pair[0], 3); p.reply = {t: 0, text: pair[1]}; }
+      if(p.reply && (p.reply.t += dt) > 2.8){ if(p.comps[0]) say(p.comps[0], p.reply.text, 3); p.reply = null; }
+    });
+    // greetings for the player
+    [staff.sam, staff.ben].forEach(function(s){ s.greetT = (s.greetT || 0) - dt;
+      if(s.greetT < 0 && !s.busy && Math.hypot(playerPos.x - s.x, playerPos.z - s.z) < 2.2){ s.greetT = 30; say(s, helped >= 3 ? "Our star helper! Thank you!" : pick(["Hi there!", "Good to see you!", "Ready to help today?"]), 3); } });
+    staff.kofi.greetT = (staff.kofi.greetT || 0) - dt;
+    if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
+    // announcements, one at a time, with subtitles
+    announceT -= dt;
+    if(announceQ.length && announceT <= 0){ var a = announceQ.shift(); announceT = 3.8; subtitle("📢 " + a.text); if(a.who) say(a.who, "📢 " + a.text, 3.6); AUDIO.sfx("chime"); }
+    if((subT -= dt) <= 0 && el.subs.style.opacity !== "0"){ el.subs.style.opacity = "0"; }
+    // bubbles fade
+    people.concat([staff.kofi, staff.ada]).forEach(function(n){ if(n.bubble && (n.bubbleT -= dt) <= 0){ (n.p ? n.p.group : n.group).remove(n.bubble); n.bubble.material.map.dispose(); n.bubble.material.dispose(); n.bubble = null; } });
+    // doors and sounds
+    var nearDoor = people.some(function(n){ return n.z > 8.6 && Math.abs(n.x - 1.2) < 1.6; });
+    var want = nearDoor ? 1 : 0;
+    if(want && doorOpen < 0.05 && Math.hypot(playerPos.x - 1.2, playerPos.z - 10) < 12) AUDIO.sfx("door");
+    doorOpen += (want - doorOpen) * Math.min(1, dt*4);
+    if(doors) doors.forEach(function(d){ d.g.position.x = 1.2 + d.sd*(0.4 + doorOpen*0.78); });
+    AUDIO.murmur(people.filter(function(n){ return n.z > 0; }).length - 2);
+    if(boardDirty && board) drawBoard();
+  }
+  function subtitle(text){ el.subs.textContent = text; el.subs.style.opacity = "1"; subT = 5.5; }
+  function seatOrStand(p){
+    var group = [p].concat(p.comps);
+    var free = SEATS.filter(function(s){ return !s.by; });
+    function place(n){
+      var s = n.o.wheelchair ? null : SEATS.filter(function(x){ return !x.by; })[0];
+      if(s){ s.by = n; n.seatRef = s; goTo(n, s.n, function(){ n.x = s.x; n.z = s.z; n.yaw = Math.PI/2; setSit(n, true); if(n === p) p.state = "waiting"; }); }
+      else { var st = STANDS.filter(function(k){ return !people.some(function(o){ return o.standAt === k; }); })[0] || "ST2"; n.standAt = st;
+        goTo(n, st, function(){ n.yaw = Math.atan2(4.6 - n.x, 8.4 - n.z); if(n === p) p.state = "waiting"; }); }
+    }
+    place(p); p.comps.forEach(function(c){ c.pending = function(){ place(c); }; });
+    if(free.length < group.length) {}
+  }
+  function freeSeat(n){ if(n.seatRef){ n.seatRef.by = null; n.seatRef = null; } n.standAt = null; }
+  function startCare(p, D){
+    if(p.activity){ var t = {id: p.id, kind: p.activity, name: p.first, full: p.name, part: p.part, dept: p.dept, done: false, patient: p};
+      tasks.push(t); p.task = t; boardDirty = true;
+      var spot = N[D.care]; interactables.push({id: "task" + t.id, task: t, x: spot[0] + (p.dept === "cardio" ? 0.7 : -0.7), z: spot[1] + 0.2, range: 1.5,
+        label: "Help " + p.first + ": " + (t.kind === "ecg" ? "ECG heart check" : (p.part ? p.part + " " : "") + "X-ray")});
+      announce(staff[D.doctor].name + " could use a hand with " + p.first + "'s " + (t.kind === "ecg" ? "ECG" : "X-ray") + ".", staff.kofi);
+    }
+  }
+  function finishCare(p, D, doc){
+    say(p, p.task && p.task.done ? "Thank you so much!" : "Thank you, " + doc.name + "!", 3);
+    if(p.task){ var ix = interactables.findIndex(function(it){ return it.task === p.task; }); if(ix >= 0) interactables.splice(ix, 1); if(!p.task.done){ p.task.done = true; p.task.byDoctor = true; } boardDirty = true; }
+    D.current = null; p.state = "departing"; setSit(p, false); p.leaving = true;
+    goTo(p, "XOUT", function(){ p.state = "gone"; });
+    p.comps.forEach(function(c){ c.path = []; c.pending = function(){ goTo(c, "XOUT", function(){ c.state = "gone"; }); }; });
+    var more = patients().some(function(q){ return q.dept === p.dept && (q.state === "waiting" || q.state === "toSeat"); });
+    if(D.doctor === "ada"){ if(more){ staff.ada.busy = false; staff.ada.stay = true; } else adaGo(null, null); } else goTo(staff.ben, "O_IDLE", function(){ staff.ben.busy = false; staff.ben.yaw = Math.PI*0.75; });
+  }
+  // Dr. Ada leaves her patrol for a patient and comes back to it afterwards
+  function adaGo(node, then){
+    var a = staff.ada;
+    if(node){ var from = nearestNode(a.x, a.z, a.stay ? ["C_DOC", "CL_IN"] : ["HUB", "W", "CL_D", "OR_D", "SAM", "FRONT", "Q3"]), r = route(from, node); a.stay = false; a.path = [{x: N[from][0], z: N[from][1]}].concat(r.slice(1).map(function(k){ return {x: N[k][0], z: N[k][1]}; })); a.then = then; return; }
+    var r2 = route("C_DOC", "CL_D"); a.path = r2.slice(1).map(function(k){ return {x: N[k][0], z: N[k][1]}; });
+    var back = patrolAt(roamerD); a.path.push({x: back.x, z: back.z}); a.then = function(){ a.busy = false; a.atRoom = false; };
+  }
+  function stepAda(dt){
+    var a = staff.ada;
+    if(a.stay && !a.busy){                            // waiting in Cardiology for the next patient
+      var more = patients().some(function(q){ return q.dept === "cardio" && (q.state === "waiting" || q.state === "toSeat" || q.state === "called"); });
+      if(!more){ a.busy = true; adaGo(null, null); a.stay = false; }
+      else { roamer.group.position.set(a.x, 0, a.z); return true; }
+    }
+    if(!a.busy) return false;
+    var moved = walkPath(a, dt, 1.4);
+    roamer.group.position.set(a.x, 0, a.z);
+    if(a.atRoom && !a.path.length){ var D = DEPT.cardio; a.yaw = Math.atan2(D.bed.x - a.x, D.bed.z - a.z); }
+    roamerYaw += angDiff(roamerYaw, a.yaw) * (REDUCED ? 1 : ease(8, dt)); roamer.group.rotation.y = roamerYaw;
+    if(!REDUCED){ if(moved > 0){ a.stride += moved*3.1; walkAnimPerson(roamer, a.stride, 1); } else { roamer.legL.rotation.x *= 0.8; roamer.legR.rotation.x *= 0.8; roamer.armL.rotation.x *= 0.8; roamer.armR.rotation.x *= 0.8; roamer.group.position.y = 0; } }
+    return true;
+  }
+  function prio(n){ return (n.kind === "staff" ? 1000 : 0) + (n.id || 999); }   // lower goes first; staff give way to patients and families
+  function segFree(ax, az, bx, bz){                  // a straight walk that keeps clear of walls and furniture
+    for(var i = 1; i <= 6; i++){ var f = i/6; if(blockedStatic(ax + (bx - ax)*f, az + (bz - az)*f, 0.2)) return false; }
+    return true;
+  }
+  // follow a path; wait for (or step round) people and the player in the way
+  function walkPath(n, dt, speed){
+    if(!n.path.length) return 0;
+    var tgt = n.path[0], dx = tgt.x - n.x, dz = tgt.z - n.z, d = Math.hypot(dx, dz);
+    if(d < 0.04){ n.leaving = false; n.path.shift(); if(!n.path.length && n.then){ var f = n.then; n.then = null; f(); } return 0; }
+    var ux = dx/d, uz = dz/d, stepLen = Math.min(d, speed*dt), nx = n.x + ux*stepLen, nz = n.z + uz*stepLen;
+    var blockedBy = null;
+    if(n.ghost > 0) n.ghost -= dt;
+    var ppx = nx - playerPos.x, ppz = nz - playerPos.z, ppd = Math.hypot(ppx, ppz);   // curve round the player first (like round anyone else)
+    if(ppd > 0.001 && ppd < 0.95 && Math.hypot(tgt.x - playerPos.x, tgt.z - playerPos.z) > 1.3){ var pf = (0.95 - ppd)*0.55, psx = nx + ppx/ppd*pf, psz = nz + ppz/ppd*pf; if(!blockedStatic(psx, psz, 0.2)){ nx = psx; nz = psz; } }
+    if(Math.hypot(playerPos.x - nx, playerPos.z - nz) < 0.56 && (playerPos.x - n.x)*ux + (playerPos.z - n.z)*uz > 0) blockedBy = "player";   // never walk through the player
+    if(!(n.ghost > 0)) people.forEach(function(o){ if(o === n || o === n.leader || o.seated || (n.leader && o.leader === n.leader)) return;
+      var dNext = Math.hypot(o.x - nx, o.z - nz);
+      if(dNext < 0.5 && dNext < Math.hypot(o.x - n.x, o.z - n.z) && (o.path.length === 0 || (o.wait > 0 && o.yieldTo !== n) || prio(o) < prio(n))){ if(!blockedBy) n.yieldTo = o; blockedBy = blockedBy || "npc"; } });
+    if(blockedBy){
+      n.wait += dt;
+      if(blockedBy === "npc" && n.path.length === 1 && d < 0.9 && n.wait > 0.4){ n.path.shift(); if(n.then){ var f2 = n.then; n.then = null; f2(); } return 0; }   // someone is already on our spot
+      if(blockedBy === "player" && n.wait > 1.5 && Math.hypot(tgt.x - playerPos.x, tgt.z - playerPos.z) < 0.8){   // the player is standing on our waypoint
+        n.wait = 0; n.path.shift();
+        if(!n.path.length && n.then){ var f3 = n.then; n.then = null; f3(); }   // it was where we were going: this is close enough
+        return 0;
+      }
+      if(n.wait > 3.0 && blockedBy === "player"){        // the player is still in the way: walk round them
+        var qx = -uz, qz = ux, side = ((playerPos.x - n.x)*qx + (playerPos.z - n.z)*qz) > 0 ? -1 : 1, done = false;
+        [side, -side].some(function(sg){ var wx2 = playerPos.x + qx*sg*0.95, wz2 = playerPos.z + qz*sg*0.95;
+          if(!blockedStatic(wx2, wz2, 0.22) && segFree(n.x, n.z, wx2, wz2)){ n.path.unshift({x: wx2, z: wz2}); done = true; return true; } return false; });
+        n.wait = done ? 0 : 1.0;
+      }
+      else if(n.wait > 3.0){ n.ghost = 1.2; n.wait = 0; }   // still blocked by someone: brush past rather than stall the hospital
+      else if(n.wait > 0.6){                        // walk round in an arc: sideways and a little forward, on the free side
+        var px = -uz, pz = ux, sd = n.side || 1;
+        [sd, -sd].some(function(s){ var sx = n.x + (px*s*0.8 + ux*0.45)*speed*dt, sz = n.z + (pz*s*0.8 + uz*0.45)*speed*dt; if(!blockedStatic(sx, sz, 0.22) && Math.hypot(playerPos.x - sx, playerPos.z - sz) > 0.6){ n.x = sx; n.z = sz; n.side = s; return true; } return false; });
+        if(blockedBy === "player" && !n.said.excuse && n.kind !== "staff"){ n.said.excuse = 1; say(n, "Excuse me!", 2); }
+      }
+      return 0;
+    }
+    if(!(n.ghost > 0)) people.forEach(function(o){   // curve past anyone close to our line instead of brushing through them
+      if(o === n || o === n.leader || o.leader === n || o.seated || (n.leader && o.leader === n.leader)) return;
+      var ox = nx - o.x, oz = nz - o.z, od = Math.hypot(ox, oz);
+      if(od > 0.001 && od < 0.48){ var push = (0.48 - od)*0.6, sx = nx + ox/od*push, sz = nz + oz/od*push; if(!blockedStatic(sx, sz, 0.2)){ nx = sx; nz = sz; } }
+    });
+    n.wait = 0; n.yieldTo = null; n.x = nx; n.z = nz; n.yaw = Math.atan2(ux, uz);
+    if(n.comps && n.comps.length){ var tl = n.trail || (n.trail = []), lp = tl[tl.length - 1];   // footsteps for the family to follow
+      if(!lp || Math.hypot(lp.x - nx, lp.z - nz) > 0.25){ tl.push({x: nx, z: nz}); if(tl.length > 16) tl.shift(); } }
+    return stepLen;
+  }
+  function stepNpc(n, dt){
+    if(n.kind === "companion" && n.leader && n.leader.state === "gone" && n.state !== "gone" && !n.path.length){ n.leader = null; goTo(n, "XOUT", function(){ n.state = "gone"; }); }
+    if(n.state === "gone"){ if(n.kind === "patient") departures++; removeNpc(n); return; }
+    var moved = 0;
+    if(n.kind === "companion" && n.leader && !n.leader.o.wheelchair){
+      var L = n.leader;
+      if(L.path.length && L.state !== "gone"){       // walk a step behind and to the side
+        var hx = L.path[0].x - L.x, hz = L.path[0].z - L.z, hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;   // where the leader is heading next
+        var rx = n.x - L.x, rz = n.z - L.z, bx, bz;
+        if(rx*hx + rz*hz > 0 && Math.hypot(rx, rz) < 1.1){   // we're in front (they turned round): step aside and let them pass
+          var sd = (rx*-hz + rz*hx) >= 0 ? 1 : -1; bx = L.x - hz*sd*0.7; bz = L.z + hx*sd*0.7;
+          if(blockedStatic(bx, bz, 0.2)){ bx = L.x + hz*sd*0.7; bz = L.z - hx*sd*0.7; }
+        } else {
+          bx = L.x - hx*0.8 - hz*0.25; bz = L.z - hz*0.8 + hx*0.25;
+          if(blockedStatic(bx, bz, 0.2)){ bx = L.x - hx*0.8; bz = L.z - hz*0.8; }
+        }
+        if(!segFree(n.x, n.z, bx, bz)){                 // the straight line would cut a corner: walk in the patient's footsteps
+          var tr = L.trail || [], pick2 = null;
+          for(var k = tr.length - 1; k >= 0; k--){ if(Math.hypot(tr[k].x - L.x, tr[k].z - L.z) >= 0.6 && segFree(n.x, n.z, tr[k].x, tr[k].z)){ pick2 = tr[k]; break; } }
+          if(pick2){ bx = pick2.x; bz = pick2.z; } else if(tr.length){ bx = tr[0].x; bz = tr[0].z; }
+        }
+        n.then = null; n.path = Math.hypot(bx - n.x, bz - n.z) > 0.2 ? [{x: bx, z: bz}] : [];
+        if(n.seated){ setSit(n, false); n.leaving = true; }
+      } else if(n.pending){ var fn = n.pending; n.pending = null; fn(); }
+    }
+    if(n.kind === "companion" && n.leader && n.leader.o.wheelchair && n.leader.path.length){   // the carer walks to the chair, then pushes it
+      var W = n.leader, wx = W.path[0].x - W.x, wz = W.path[0].z - W.z, wl = Math.hypot(wx, wz) || 1; wx /= wl; wz /= wl;
+      var spot = function(a){ var c = Math.cos(a), sn = Math.sin(a); return {x: W.x + (-wx*c + wz*sn)*0.75, z: W.z + (-wx*sn - wz*c)*0.75}; };
+      var ang = null, sp;
+      if(n.pushing){ sp = spot(n.pushAng); if(!blockedStatic(sp.x, sp.z, 0.2)) ang = n.pushAng; }
+      if(ang === null) [0, 0.785, -0.785, 1.571, -1.571].some(function(a){ var q = spot(a); if(!blockedStatic(q.x, q.z, 0.2)){ ang = a; return true; } return false; });   // behind if there's room, else a little to the side
+      if(ang === null) ang = 1.571;
+      sp = spot(ang);
+      if(n.pushing || Math.hypot(sp.x - n.x, sp.z - n.z) < 0.3){ n.pushing = true; n.pushAng = ang; n.x = sp.x; n.z = sp.z; n.yaw = Math.atan2(wx, wz); moved = W.wait > 0 ? 0 : W.speed*dt; n.path = []; }
+      else { n.path = [{x: sp.x, z: sp.z}]; n.then = null; moved = walkPath(n, dt, n.speed*1.15); }
+    } else {
+      n.pushing = false;
+      if(n.pending && n.leader && n.leader.o.wheelchair && !n.leader.path.length){ var fw = n.pending; n.pending = null; fw(); }
+      var waitCarer = n.o.wheelchair && n.comps && n.comps.length && n.comps[0].state !== "gone" && !n.comps[0].pushing && n.path.length;   // a wheelchair waits for its pusher
+      moved = waitCarer ? 0 : walkPath(n, dt, n.speed * (n.kind === "staff" ? 1.25 : 1));
+    }
+    var g = n.p.group;
+    g.position.x = n.x; g.position.z = n.z;
+    var cur = g.rotation.y; g.rotation.y = cur + angDiff(cur, n.yaw) * (REDUCED ? 1 : ease(8, dt));
+    if(!REDUCED && !n.seated){
+      if(moved > 0){ n.stride += moved*3.2; var s = Math.sin(n.stride); n.p.legL.rotation.x = s*0.5; n.p.legR.rotation.x = -s*0.5; g.position.y = Math.abs(Math.cos(n.stride))*0.03; if(n.o.wheelchair) g.position.y = 0; }
+      else { n.p.legL.rotation.x *= 0.8; n.p.legR.rotation.x *= 0.8; g.position.y *= 0.8; }
+    }
+    if(n.p.chair && n.o.wheelchair && moved > 0){ n.p.chair.children[0].rotation.x = 0; }
+  }
+  // the player finished an activity for a patient
+  function activityDone(kind){
+    var t = tasks.filter(function(x){ return !x.done && x.kind === kind && x.active; })[0];
+    if(!t) return null;
+    t.done = true; t.byPlayer = true; helped++; boardDirty = true;
+    var s = loadDemoSave(); s.helped = helped; saveDemoSave(s);
+    AUDIO.sfx("success");
+    if(helped === 1) announce("Thank you for helping " + t.name + "! Check the task board for more.", staff.kofi);
+    if(helped === 3) announce("Three patients helped today — Dr. Ada says you're a natural!", staff.kofi);
+    if(helped === 5) announce("Five patients helped! The hospital is getting busier — more patients are on their way.", staff.kofi);
+    return t;
+  }
+  var api = {
+    init: init,
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); },
+    adaBusy: function(){ return stepAda; },
+    stepAda: stepAda,
+    activityDone: activityDone,
+    beginTask: function(t){ tasks.forEach(function(x){ x.active = false; }); if(t) t.active = true; },
+    tasks: function(){ return tasks; },
+    helped: function(){ return helped; },
+    setHelped: function(h){ helped = h || 0; boardDirty = true; },
+    edgeReport: function(r){                          // tests: every walking route clear of walls and furniture
+      var bad = [];
+      E.forEach(function(e){ if(e[0] === "OUT" || e[1] === "OUT" || e[0] === "XOUT" || e[1] === "XOUT") return;
+        var a = N[e[0]], b = N[e[1]], L = Math.hypot(b[0]-a[0], b[1]-a[1]);
+        for(var k = 0; k <= Math.ceil(L/0.1); k++){ var t = k/Math.ceil(L/0.1), x = a[0] + (b[0]-a[0])*t, z = a[1] + (b[1]-a[1])*t;
+          if(solids.some(function(q){ return x > q.x1 - r && x < q.x2 + r && z > q.z1 - r && z < q.z2 + r; })){ bad.push(e.join("-") + " at " + x.toFixed(2) + "," + z.toFixed(2)); break; } } });
+      return bad;
+    },
+    inSolid: function(r){ return people.filter(function(n){ return !n.seated && !n.leaving && n.z < 9.8 && !(n.z > 9.55 && n.x > 0.3 && n.x < 2.1) && n.state !== "care" && solids.some(function(q){ return n.x > q.x1 - r && n.x < q.x2 + r && n.z > q.z1 - r && n.z < q.z2 + r; }); }).map(function(n){ return n.name + "@" + n.x.toFixed(2) + "," + n.z.toFixed(2); }); },
+    blocks: function(x, z, r){ return people.some(function(n){ var dn = Math.hypot(x - n.x, z - n.z); return dn < r + 0.24 && dn < Math.hypot(playerPos.x - n.x, playerPos.z - n.z) - 1e-6; }); },
+    advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); } },
+    snapshot: function(){ return {t: +now.toFixed(1), seed: seed, cap: cap(), inside: insideCount(), arrivals: arrivals, departures: departures, helped: helped,
+      queue: patients().filter(function(p){ return p.inQueue; }).length,
+      people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair}; }),
+      staff: {sam: {x: staff.sam.x, z: staff.sam.z, busy: !!staff.sam.busy}, ben: {x: staff.ben.x, z: staff.ben.z, busy: !!staff.ben.busy}, ada: {busy: !!staff.ada.busy, stay: !!staff.ada.stay, atRoom: !!staff.ada.atRoom, path: staff.ada.path.length, x: +staff.ada.x.toFixed(2), z: +staff.ada.z.toFixed(2), wait: +(staff.ada.wait||0).toFixed(1), ghost: +(staff.ada.ghost||0).toFixed(1)}},
+      tasks: tasks.map(function(t){ return {name: t.name, full: t.full, kind: t.kind, done: t.done, byPlayer: !!t.byPlayer}; }),
+      log: log.slice(-40), subtitle: el.subs.textContent, door: +doorOpen.toFixed(2)}; },
+    nodes: function(){ return {N: N, E: E}; }
+  };
+  return api;
+})();
+var lifeTask = null;
+function ecgTitle(){ return lifeTask ? lifeTask.name + "'s ECG" : "ECG machine"; }
+function openTask(t){
+  lifeTask = t; LIFE.beginTask(t);
+  if(t.kind === "ecg") openEcg(); else openXray();
+}
+function lifeActivityDone(kind){
+  var t = LIFE.activityDone(kind);
+  lifeTask = null;
+  return t;
+}
+function openBoard(){
+  var open = LIFE.tasks().filter(function(t){ return !t.done; });
+  showCard('<h2>Task board</h2>' +
+    (open.length ? '<p>These patients need a hand right now:</p><ul>' + open.map(function(t){
+      return '<li><b>' + t.name + '</b> — ' + (t.kind === "ecg" ? 'ECG heart check in <b>Cardiology</b> (with Dr. Ada)' : (t.part ? t.part + ' ' : '') + 'X-ray in <b>Orthopedics</b> (with Dr. Ben)') + '</li>'; }).join("") + '</ul><p style="color:#585858">Walk to the patient’s bed and press Space/Enter or tap to help.</p>'
+      : '<p>No tasks right now. Patients are on their way — reception will call them, and some will need your help.</p>') +
+    '<p><b>Patients you’ve helped: ' + LIFE.helped() + '</b></p>' +
+    '<p style="color:#585858">You can also practise on the ECG machine in Cardiology and the X-ray viewer in Orthopedics any time.</p>' +
+    '<button class="btn stepbtn" id="bdClose">Back to the hospital &#9654;</button>');
+  bindBtn(el.card.querySelector("#bdClose"), hideCard);
 }
 
 // ---------- boot ----------
@@ -1063,7 +1825,7 @@ function makePlayer(shirt){
 var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
-  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint"].forEach(function(id){ el[id]=$(id); });
+  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn"].forEach(function(id){ el[id]=$(id); });
   canvas = el.view;
   canvas.tabIndex = 0;
   var gd = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
@@ -1100,6 +1862,8 @@ function boot(){
   scene.add(roamer.group);
   var saved = loadDemoSave();
   activityDone = !!saved.ecg;
+  LIFE.init(); LIFE.setHelped(saved.helped || 0);
+  if(saved.audio) el.sndOn.checked = !!(saved.audio.music || saved.audio.sfx);
   var shirt = saved.shirt || PAL.blue;
   playerShadow = blob(0, 0, 0.42, 0.45); scene.remove(playerShadow); playerShadow.position.set(0, 0.02, 0);
   makePlayer(shirt);
@@ -1113,6 +1877,9 @@ function boot(){
   bindBtn(el.bStart, function(){
     var s=loadDemoSave(); s.shirt=shirt; saveDemoSave(s);
     makePlayer(shirt);
+    if(el.sndOn.checked){ if(!AUDIO.settings.music && !AUDIO.settings.sfx){ AUDIO.settings.music = AUDIO.settings.sfx = true; } AUDIO.start(); }
+    else { AUDIO.settings.music = AUDIO.settings.sfx = false; }
+    AUDIO.save(); syncSound();
     el.start.style.display="none";
     setTimeout(function(){ if(!hintGone) hideHint(); }, 8000);
     canvas.focus();
@@ -1136,6 +1903,12 @@ window.__NES_DEMO__ = {
   cam:function(){ return {mode:camMode, yaw:camYaw, zoom:zoom}; },
   setCam:function(mode, yaw, z){ camMode=mode; if(typeof yaw==="number") camYaw=yaw; if(typeof z==="number") zoom=z; camSnap=true; },
   teleport:function(x, z){ playerPos.x = x; playerPos.z = z; camSnap = true; },   // v13
+  life:function(){ return LIFE.snapshot(); },                                  // v15 (read-only)
+  lifeAdvance:function(sec){ LIFE.advance(sec); return LIFE.snapshot(); },     // v15: run the day's simulation forward (tests)
+  lifeNodes:function(){ return LIFE.nodes(); },
+  lifeEdges:function(r){ return LIFE.edgeReport(r); },
+  lifeInSolid:function(r){ return LIFE.inSolid(r); },
+  audio:function(){ return AUDIO.state(); },
   frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14
     var hd=P(1.45), ft=P(0.02), tp=P(1.78), c={x:camera.position.x, y:camera.position.y, z:camera.position.z};
     return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:segBlock(c,{x:playerPos.x,y:1.45,z:playerPos.z},0)===Infinity, losBody:segBlock(c,{x:playerPos.x,y:0.9,z:playerPos.z},0)===Infinity}; },

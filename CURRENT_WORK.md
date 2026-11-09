@@ -1,5 +1,15 @@
 # CURRENT_WORK.md — Little Doctors
 
+CHECKPOINT (2026-11-09): LD NESv15 "Bring the hospital to life" IN PROGRESS (Claude Code, claude-opus-5-5)
+BRANCH: claude/cartoon-life-v15 (from the approved v14 candidate claude/cartoon-reconcile-v14 @ cd474c9, unchanged).
+Only cartoon-demo.html, _headers (its CSP hash), tests/cartoon-v13-checks.js (Ada's new patrol) and the new
+tests/cartoon-v15-life.js changed. index.html untouched (MD5 34077cf6...). Not merged, published or deployed.
+Done so far: arriving/registering/waiting/called/escorted/care/leaving patients with families, staff, reception
+announcements + subtitles, X-ray and ECG tasks, task board, built-in original music + sounds with separate controls.
+Tested: tests/cartoon-v15-life.js 32/32 on seeds 1, 3, 7, 12, 20; cartoon-v13-checks 19/19; smoke, unit and v1.51
+browser suites pass. Still to do: camera sweep + QA harness on the final file, performance, screenshots, final notes.
+(The v14 notes below are unchanged.)
+
 LATEST: LD NESv14 RECONCILIATION of the two v13 cartoon-polish builds (Claude Code, claude-opus-5-5)
 ACTIVE BRANCH: claude/cartoon-reconcile-v14 (starts from build B = claude/cartoon-polish-v13-s2 @ fcb094b; build A =
 claude/cartoon-polish-v13 @ c90de1f; approved baseline = claude/cartoon-lobby-v12 @ ca03b80). Neither v13 branch was changed.
