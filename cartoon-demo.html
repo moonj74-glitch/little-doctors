@@ -42,7 +42,15 @@
   #helped{background:#fff;color:#2f8f5b;border-radius:16px;font:800 15px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;}
   #hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);color:#26445a;font:600 12px system-ui,sans-serif;
     background:rgba(255,255,255,.75);padding:4px 10px;border-radius:10px;z-index:4;text-align:center;max-width:94%;}
+  #talk{bottom:max(16px, env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px, calc(100% - 300px));background:#fff;border-radius:18px;
+    box-shadow:0 8px 22px rgba(40,90,120,.3);padding:10px 12px;font:15px system-ui,-apple-system,sans-serif;color:#26445a;display:none;z-index:6;max-height:46vh;overflow:auto;}
+  #talkWho{font:800 15px system-ui,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .talkrole{font:700 12px system-ui,sans-serif;background:#e6f6f2;color:#0f7d6e;border-radius:10px;padding:2px 8px}
+  #talkLine{margin:6px 0 8px;line-height:1.35}
+  #talkOpts{display:flex;flex-wrap:wrap;gap:6px} .talkopt{font-size:14px;text-align:left} .talkopt.bye{background:#eef4f8}
+  #prompt{cursor:pointer}
   @media (orientation:portrait){
+    #talk{width:calc(100% - 24px);bottom:146px;}
     #hint{top:auto;bottom:146px;left:10px;transform:none;text-align:left;max-width:60%;font-size:11px;}
     #topbar{max-width:calc(100% - 150px);}
     #prompt{bottom:210px;}
@@ -73,8 +81,9 @@
 <canvas class="hud" id="map" width="120" height="120" style="display:none" aria-label="Minimap"></canvas>
 <div class="hud" id="fps">-- fps</div>
 <div class="hud" id="prompt" role="status"></div>
+<div class="hud" id="talk" role="region" aria-label="Conversation"><div id="talkWho"></div><p id="talkLine" aria-live="polite"></p><div id="talkOpts"></div></div>
 <div class="hud" id="joy" aria-label="Movement joystick"><div id="stick"></div></div>
-<div id="hint">WASD/arrows or stick to walk &middot; drag = rotate, pinch = zoom &middot; Q/E rotate &middot; C camera &middot; +/&#8722; zoom &middot; Space/Enter = use &middot; M map &middot; F fps &middot; Esc closes cards</div>
+<div id="hint">WASD/arrows or stick to walk &middot; drag = rotate, pinch = zoom &middot; Q/E rotate &middot; C camera &middot; +/&#8722; zoom &middot; Space/Enter = use or talk (or tap a person) &middot; 1-4 answer &middot; M map &middot; F fps &middot; Esc closes cards</div>
 <div id="overlay"><div id="card"></div></div>
 <div id="start"><div class="panel">
   <h2 style="margin:0 0 8px">LITTLE DOCTORS</h2>
@@ -223,6 +232,8 @@ function signTex(text, col, icon){
     g.beginPath(); g.arc(88, h/2, 52, 0, 7); g.fillStyle=col; g.fill();
     g.fillStyle="#ffffff";
     if(icon==="heart"){ heartPath(g, 88, h/2+4, 26); g.fill(); } else if(icon==="bone") bonePath(g, 88, h/2, 30);
+    else if(icon==="lungs"){ g.beginPath(); g.ellipse(72, h/2+6, 15, 24, 0, 0, 7); g.ellipse(104, h/2+6, 15, 24, 0, 0, 7); g.fill(); g.fillRect(85, h/2-34, 6, 26); }
+    else if(icon==="tooth"){ g.beginPath(); g.moveTo(66, h/2-22); g.bezierCurveTo(58, h/2-4, 64, h/2+8, 72, h/2+12); g.lineTo(78, h/2+32); g.lineTo(86, h/2+14); g.lineTo(90, h/2+14); g.lineTo(98, h/2+32); g.lineTo(104, h/2+12); g.bezierCurveTo(112, h/2+8, 118, h/2-4, 110, h/2-22); g.bezierCurveTo(100, h/2-30, 76, h/2-30, 66, h/2-22); g.fill(); }
     else { g.font="800 64px Georgia, serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(icon, 88, h/2+4); }
     g.fillStyle="#2b3440"; g.font="800 54px system-ui, 'Segoe UI', sans-serif"; g.textAlign="left"; g.textBaseline="middle";
     var s=54; while(g.measureText(text).width > w-180 && s>20){ s-=2; g.font="800 "+s+"px system-ui, sans-serif"; }
@@ -285,8 +296,7 @@ function buildShell(){
   m.box(1.6, 0.62, WALL_T, PAL.wall, 1.2, 2.69, LOBBY.z2); m.rbox(1.7, 0.12, WALL_T+0.1, 0.05, PAL.trim, 1.2, 2.98, LOBBY.z2, 0, 0.04);
   addCamBlock(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38, 3.0);
   addSolid(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38);          // glass doors: the player stays inside
-  wallSeg(m, LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, PAL.wall);
-  wallSeg(m, LOBBY.x2, LOBBY.z1, LOBBY.x2, LOBBY.z2, PAL.wall);
+  sideWall(m, LOBBY.x1); sideWall(m, LOBBY.x2);       // v16: each side wall has a doorway to a new wing
   wallSeg(m, LOBBY.x1, 0, -5.4, 0, PAL.wall); wallSeg(m, -3.6, 0, 3.6, 0, PAL.wall); wallSeg(m, 5.4, 0, LOBBY.x2, 0, PAL.wall);
   // department doorways: rounded coloured portals with a lintel, coloured floor guide lines and big signs
   DOORS.forEach(function(d){
@@ -322,6 +332,7 @@ function buildShell(){
   plantPot(m, -7.2, 9.2, 1.25); addSolid(-7.6, 8.8, -6.8, 9.6, 1.5);
   plantPot(m, 7.3, 9.3, 1.1); addSolid(6.95, 8.95, 7.65, 9.65, 1.5);
   [-6.6, -2.4, 2.4, 6.6].forEach(function(x){ plantPot(m, x, 0.55, 0.9); addSolid(x-0.3, 0.25, x+0.3, 0.85, 1.3); });
+  buildWings(m);                                     // v16: Respiratory and Dentistry (same mesh, no extra draw call)
   scene.add(m.build());
   // windows on the front wall, signs
   var sky = canvasTex(128, 128, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#8fd3ff"); gr.addColorStop(1,"#e6f7ff"); g.fillStyle=gr; g.fillRect(0,0,w,h);
@@ -347,6 +358,100 @@ function buildShell(){
   wallShade(LOBBY.x1, LOBBY.z1, LOBBY.x1, LOBBY.z2, -1);
   wallShade(LOBBY.x2, LOBBY.z2, LOBBY.x2, LOBBY.z1, -1);
   blob(4.6, 8.2, 2.1, 0.35); blob(-2.2, 6.3, 0.8, 0.35); blob(-7.2, 4.5, 1.2, 0.3);
+  buildWingSigns();
+}
+
+// ==================== v16: two new wings off the lobby (LD NESv16, Claude Code) ====================
+// Respiratory (through a new doorway in the lobby's left wall) and Dentistry (right wall). Built with the same parts
+// as Cardiology and Orthopedics: rounded coloured portal, wainscot walls, coloured floor, big signs, one merged mesh.
+var ROOM_W = {x1:-14, x2:-8, z1:3, z2:10, key:"resp", name:"RESPIRATORY", col:"#3fa7dc"};
+var ROOM_E = {x1:8, x2:14, z1:0, z2:6.5, key:"dental", name:"DENTISTRY", col:"#2fbf9b"};
+var SIDE_DOORS = [{x:-8, z:7.45, room:"resp"}, {x:8, z:3.0, room:"dental"}];
+var WORLD = {x1:-14, x2:14, z1:-8, z2:10};
+function sideWall(m, X){                              // the lobby's side wall with its new doorway (gap of 1.8 m, like the back-wall doors)
+  var d = SIDE_DOORS.filter(function(s){ return s.x === X; })[0];
+  wallSeg(m, X, LOBBY.z1, X, d.z - 0.9, PAL.wall); wallSeg(m, X, d.z + 0.9, X, LOBBY.z2, PAL.wall);
+  var col = d.room === "resp" ? ROOM_W.col : ROOM_E.col;
+  [-0.95, 0.95].forEach(function(o){ m.rbox(0.42, 2.5, 0.26, 0.1, col, X, 1.25, d.z+o, 0, 0.05); });
+  m.rbox(0.42, 0.42, 2.16, 0.12, col, X, 2.62, d.z, 0, 0.06);
+  m.box(WALL_T, 0.17, 1.8, PAL.wall, X, 2.915, d.z);
+  addCamBlock(X-0.21, d.z-1.08, X+0.21, d.z+1.08, 2.4, 3.0);
+  [-0.95, 0.95].forEach(function(o){ addCamBlock(X-0.21, d.z+o-0.13, X+0.21, d.z+o+0.13, 0, 2.5); solids.push({x1:X-0.21, z1:d.z+o-0.13, x2:X+0.21, z2:d.z+o+0.13, h:2.5, y0:0}); });
+  var sg = X < 0 ? 1 : -1;                            // floor guide line into the lobby
+  m.rbox(3.0, 0.012, 0.3, 0.15, col, X + sg*1.6, 0.006, d.z, 0, 0.004);
+}
+function dentalChair(m, x, z){                        // a reclined dental chair facing -x, with its lamp arm and a small tray
+  var c = "#5ec8b0", d = "#3a9e88";
+  m.rbox(0.7, 0.35, 0.7, 0.2, PAL.metal, x, 0.18, z, 0, 0.05);
+  m.rbox(0.62, 0.16, 0.95, 0.12, c, x - 0.05, 0.52, z, 0, 0.06);
+  m.rbox(0.62, 0.95, 0.16, 0.1, c, x + 0.38, 0.95, z, 0, 0.06);           // backrest (upright: simple and readable)
+  m.rbox(0.36, 0.22, 0.14, 0.08, d, x + 0.38, 1.52, z, 0, 0.05);           // headrest
+  m.rbox(0.18, 0.12, 0.62, 0.06, d, x - 0.55, 0.48, z, 0, 0.04);           // footrest
+  m.cyl(0.04, 1.6, PAL.metal, x + 0.62, 0.8, z - 0.6, 10);                 // lamp pole and arm
+  m.rbox(0.06, 0.06, 0.7, 0.03, PAL.metal, x + 0.4, 1.6, z - 0.3, 0, 0.02);
+  m.rbox(0.32, 0.12, 0.22, 0.06, "#fff7c2", x + 0.08, 1.58, z - 0.02, 0, 0.04);
+  m.rbox(0.5, 0.05, 0.36, 0.08, "#ffffff", x - 0.15, 0.92, z - 0.72, 0, 0.02); // tray
+  m.cyl(0.03, 0.4, PAL.metal, x - 0.15, 0.7, z - 0.72, 8);
+  addSolid(x - 0.65, z - 0.42, x + 0.55, z + 0.42, 1.6); addSolid(x - 0.4, z - 0.95, x + 0.1, z - 0.5, 1.0);
+}
+function toothModel(m, x, z){                         // a big friendly tooth model on a low cabinet (the practice station)
+  m.rbox(1.2, 0.8, 0.6, 0.1, "#e8f6f1", x, 0.4, z, 0, 0.05); addSolid(x - 0.6, z - 0.3, x + 0.6, z + 0.32, 1.2);
+  m.rbox(1.24, 0.06, 0.64, 0.08, "#ffffff", x, 0.83, z, 0, 0.02);
+  m.ball(0.2, "#ffffff", x - 0.08, 1.12, z, 1, 1.1, 0.9, 16); m.ball(0.2, "#ffffff", x + 0.08, 1.12, z, 1, 1.1, 0.9, 16);
+  m.rbox(0.13, 0.28, 0.13, 0.06, "#fff6e8", x - 0.11, 0.94, z, 0, 0.05); m.rbox(0.13, 0.28, 0.13, 0.06, "#fff6e8", x + 0.11, 0.94, z, 0, 0.05);
+  m.rbox(0.12, 0.05, 0.4, 0.02, "#7cc4ff", x + 0.4, 0.89, z, 0.3, 0.02);    // a toothbrush beside it
+}
+function buildWings(m){                               // called from buildShell with the lobby's mesher (no extra draw calls)
+  floorMesh(ROOM_W.x1, ROOM_W.z1, ROOM_W.x2, ROOM_W.z2, "#eef7ff");
+  floorMesh(ROOM_E.x1, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, "#effbf6");
+  // Respiratory: outer wall, back wall, front wall (the lobby wall is shared)
+  var wR = "#e4f2ff", bR = "#9ccff2", wD = "#e6faf3", bD = "#8edcc4";
+  wallSeg(m, ROOM_W.x1, ROOM_W.z1, ROOM_W.x1, ROOM_W.z2, wR, WALL_H, bR);
+  wallSeg(m, ROOM_W.x1, ROOM_W.z1, ROOM_W.x2, ROOM_W.z1, wR, WALL_H, bR);
+  wallSeg(m, ROOM_W.x1, ROOM_W.z2, ROOM_W.x2, ROOM_W.z2, wR, WALL_H, bR);
+  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, wD, WALL_H, bD);
+  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x1, ROOM_E.z1, wD, WALL_H, bD);
+  wallSeg(m, ROOM_E.x2, ROOM_E.z2, ROOM_E.x1, ROOM_E.z2, wD, WALL_H, bD);
+  // Respiratory: examination bed along the outer wall, the peak-flow station (a cart) on the back wall, plants
+  bed(m, -13.3, 6.4, "#9ad0f5"); addSolid(-13.75, 5.45, -12.85, 7.35, 1.85);
+  machineCart(m, -10.6, 3.65, "#e8f6ff");
+  m.cyl(0.05, 0.22, "#ffd166", -10.45, 1.07, 3.75, 10); m.rbox(0.09, 0.09, 0.3, 0.03, "#ffffff", -10.45, 1.12, 3.95, 0, 0.02);   // a peak flow meter on the cart
+  plantPot(m, -13.4, 9.4, 1.0); addSolid(-13.75, 9.05, -13.05, 9.75, 1.4);
+  plantPot(m, -8.8, 3.6, 0.85); addSolid(-9.15, 3.25, -8.45, 3.95, 1.3);
+  // Dentistry: dental chair along the outer wall, the tooth model (practice station) on the back wall, plants
+  dentalChair(m, 12.7, 3.0);
+  toothModel(m, 10.3, 0.48);
+  plantPot(m, 13.4, 5.9, 0.95); addSolid(13.05, 5.55, 13.75, 6.25, 1.4);
+  plantPot(m, 8.8, 0.6, 0.85); addSolid(8.45, 0.25, 9.15, 0.95, 1.3);
+}
+function lungsPoster(){                               // wall picture for Respiratory: two lungs like upside-down trees, and the diaphragm
+  return canvasTex(256, 200, function(g, w, h){
+    rr(g, 4, 4, w-8, h-8, 20); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 6; g.strokeStyle = ROOM_W.col; g.stroke();
+    g.fillStyle = "#ff9aa2"; [[-1, 92], [1, 164]].forEach(function(s){ g.beginPath(); g.ellipse(s[1], 102, 40, 58, 0, 0, 7); g.fill(); });
+    g.strokeStyle = "#c0404e"; g.lineWidth = 6; g.beginPath(); g.moveTo(128, 28); g.lineTo(128, 70); g.moveTo(128, 70); g.lineTo(100, 98); g.moveTo(128, 70); g.lineTo(156, 98); g.stroke();
+    g.strokeStyle = "#7a5cff"; g.lineWidth = 7; g.beginPath(); g.moveTo(52, 172); g.quadraticCurveTo(128, 150, 204, 172); g.stroke();
+    g.fillStyle = "#26445a"; g.font = "800 18px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("Lungs + diaphragm", 128, 192);
+  });
+}
+function teethPoster(){                               // wall picture for Dentistry: brush twice a day
+  return canvasTex(256, 200, function(g, w, h){
+    rr(g, 4, 4, w-8, h-8, 20); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 6; g.strokeStyle = ROOM_E.col; g.stroke();
+    g.fillStyle = "#f4fbff"; g.strokeStyle = "#26445a"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(88, 50); g.bezierCurveTo(70, 46, 66, 90, 84, 112); g.lineTo(96, 160); g.lineTo(112, 120); g.lineTo(144, 120); g.lineTo(160, 160); g.lineTo(172, 112); g.bezierCurveTo(190, 90, 186, 46, 168, 50); g.bezierCurveTo(150, 54, 106, 54, 88, 50); g.fill(); g.stroke();
+    g.fillStyle = "#26445a"; g.beginPath(); g.arc(112, 84, 6, 0, 7); g.arc(144, 84, 6, 0, 7); g.fill();
+    g.beginPath(); g.arc(128, 96, 14, 0.2, Math.PI - 0.2); g.stroke();
+    g.font = "800 18px system-ui, sans-serif"; g.textAlign = "center"; g.fillText("Brush 2 x a day, 2 minutes", 128, 188);
+  });
+}
+function buildWingSigns(){                            // signs above the new doorways and on the far walls; contact shading
+  signPlane(signTex("RESPIRATORY", ROOM_W.col, "lungs"), 2.0, 0.62, LOBBY.x1 + 0.16, 3.28, SIDE_DOORS[0].z, Math.PI/2);
+  signPlane(signTex("DENTISTRY", ROOM_E.col, "tooth"), 2.0, 0.62, LOBBY.x2 - 0.16, 3.28, SIDE_DOORS[1].z, -Math.PI/2);
+  signPlane(signTex("RESPIRATORY", ROOM_W.col, "lungs"), 2.0, 0.62, ROOM_W.x1 + 0.16, 2.3, 7.0, Math.PI/2);
+  signPlane(signTex("DENTISTRY", ROOM_E.col, "tooth"), 2.0, 0.62, ROOM_E.x2 - 0.16, 2.3, 4.6, -Math.PI/2);
+  signPlane(lungsPoster(), 1.3, 1.02, -12.0, 1.85, ROOM_W.z1 + 0.15, 0);
+  signPlane(teethPoster(), 1.3, 1.02, 12.3, 1.85, ROOM_E.z1 + 0.15, 0);
+  wallShade(ROOM_W.x1, ROOM_W.z2, ROOM_W.x1, ROOM_W.z1, 1); wallShade(ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, 1);
+  blob(-13.3, 6.4, 1.0, 0.3); blob(-10.6, 3.65, 0.7, 0.35); blob(12.7, 3.0, 0.9, 0.3); blob(10.3, 0.48, 0.7, 0.35);
 }
 
 // ---------- equipment ----------
@@ -508,7 +613,9 @@ function angDiff(a, b){ var d = (b - a) % (Math.PI*2); if(d > Math.PI) d -= Math
 function ease(rate, dt){ return 1 - Math.exp(-rate*dt); }
 var interactables = [
   {id:"ecg", x:-4.5, z:-6.2, range:1.7, label:"ECG machine", replayLabel:"ECG machine — replay"},
-  {id:"xray", x:4.5, z:-6.2, range:1.7, label:"X-ray viewer", replayLabel:"X-ray viewer — look"}
+  {id:"xray", x:4.5, z:-6.2, range:1.7, label:"X-ray viewer", replayLabel:"X-ray viewer — look"},
+  {id:"breath", x:-10.6, z:4.45, range:1.6, label:"Peak flow station (practice)"},   // v16
+  {id:"teeth", x:10.3, z:1.3, range:1.6, label:"Tooth model (practice)"}            // v16
 ];
 var activityDone = false;
 var fpsOn = false, mapOn = false, frames=0, fpsT=0, fpsVal=0;
@@ -564,7 +671,9 @@ function bindInput(){
     if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
     if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
     if(e.code==="KeyF"){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }
-    if((e.code==="Space"||e.code==="Enter") && nearTarget()) tryInteract();      // use
+    if((e.code==="Space"||e.code==="Enter") && nearUse()) tryInteract();      // use (v16: or talk)
+    if(LIFE.talking() && /^Digit[1-4]$/.test(e.code)){ LIFE.talkPick(+e.code.slice(5) - 1); e.preventDefault(); }
+    if(e.code==="Escape" && LIFE.talking()){ LIFE.talkClose(); e.preventDefault(); }
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0) e.preventDefault();
     if(e.code==="Space") e.preventDefault();
   });
@@ -600,7 +709,11 @@ function bindInput(){
   function pEnd(e){ delete pts[e.pointerId]; if(e.type==="pointercancel") tap = null; }
   canvas.addEventListener("pointerup", function(e){
     var t = tap; tap = null;
-    if(t && t.id===e.pointerId && Math.hypot(e.clientX-t.x, e.clientY-t.y) < 12 && performance.now()-t.t < 450 && nearTarget() && !overlayOpen()) tryInteract();
+    if(t && t.id===e.pointerId && Math.hypot(e.clientX-t.x, e.clientY-t.y) < 12 && performance.now()-t.t < 450 && !overlayOpen()){
+      var r = canvas.getBoundingClientRect(), hit = LIFE.personAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);   // v16
+      if(hit && !nearTarget()){ var dd = Math.hypot(playerPos.x - hit.x, playerPos.z - hit.z); if(dd < hit.r + 0.4) LIFE.talkOpen(hit.n); else LIFE.hint("Walk up to " + LIFE.whoName(hit.n) + " to talk."); }
+      else if(nearUse()) tryInteract();
+    }
     pEnd(e);
   });
   canvas.addEventListener("pointercancel", pEnd);
@@ -621,6 +734,7 @@ function bindInput(){
   joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
   // HUD buttons
   bindBtn(el.bCam, function(){ toggleCam(); }, true);
+  el.prompt.addEventListener("click", function(){ if(!overlayOpen() && nearUse()) tryInteract(); });   // v16: the prompt itself is a button on touch screens
   bindBtn(el.bRotL, function(){ camYaw += 0.35; }, true);
   bindBtn(el.bRotR, function(){ camYaw -= 0.35; }, true);
   bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); }, true);
@@ -673,7 +787,7 @@ function tryMove(dx, dz){
 }
 function blockedStatic(x, z, r){
   for(var i=0;i<solids.length;i++){ var s=solids[i]; if(x>s.x1-r && x<s.x2+r && z>s.z1-r && z<s.z2+r) return true; }
-  return x < LOBBY.x1 + r || x > LOBBY.x2 - r || z > LOBBY.z2 - r;
+  return x < WORLD.x1 + r || x > WORLD.x2 - r || z > LOBBY.z2 - r;   // v16: the whole building (the wings are walled)
 }
 function nudge(dx, dz, sp, r){
   for(var n=0.08; n<=0.42; n+=0.06){
@@ -800,7 +914,7 @@ function update(dt){
   player.group.rotation.y = playerYaw;
   if(!LIFE.stepAda(dt)){   // v15: Dr. Ada patrols unless she is seeing a patient
   // roamer patrol in the lobby (v13: walks round the counter, not through it; steps round the player and waves)
-  var prevD = roamerD; roamerD += dt*1.3;
+  var prevD = roamerD; roamerD += LIFE.talkingTo("ada") ? 0 : dt*1.3;   // v16: she stops to talk
   var base = patrolAt(roamerD), ahead = patrolAt(roamerD + 0.25);
   var pdx = ahead.x - base.x, pdz = ahead.z - base.z, pl = Math.hypot(pdx, pdz) || 1; pdx /= pl; pdz /= pl;
   var nxp = -pdz, nzp = pdx, opx = playerPos.x - base.x, opz = playerPos.z - base.z;
@@ -811,7 +925,7 @@ function update(dt){
   }
   roamerOff += (want - roamerOff) * (REDUCED ? 1 : ease(5, dt));
   var rp = {x: base.x + nxp*roamerOff, z: base.z + nzp*roamerOff};
-  var ryaw = Math.atan2(pdx, pdz);
+  var ryaw = LIFE.talkingTo("ada") ? Math.atan2(playerPos.x - base.x, playerPos.z - base.z) : Math.atan2(pdx, pdz);
   roamerStride += (roamerD - prevD) * 3.1;
   roamer.group.position.set(rp.x, 0, rp.z);
   roamerYaw += angDiff(roamerYaw, ryaw) * (REDUCED ? 1 : ease(7, dt));
@@ -872,8 +986,8 @@ function update(dt){
   camera.position.copy(camPos);
   camera.lookAt(camLook.x, camLook.y, camLook.z);
   // interaction prompt
-  var tgt = nearTarget();
-  var ptxt = tgt ? (tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
+  var tgt = nearUse();
+  var ptxt = tgt ? (tgt.person ? tgt.label + " — Space/Enter or tap" : tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
   interactables.forEach(function(it){
     if(!it.ring) return;
     var m = it.ring.material, on = it === tgt;
@@ -926,15 +1040,23 @@ function nearTarget(){
   }
   return null;
 }
+function nearUse(){                                  // v16: a machine/task you stand at, else the nearest person you could talk to
+  var t = nearTarget(); if(t) return t;
+  if(LIFE.talking()) return null;
+  var p = LIFE.nearPerson(); return p ? {person: p.n, label: "Talk to " + LIFE.whoName(p.n) + " (" + LIFE.roleName(p.n) + ")"} : null;
+}
 
 // ---------- activities ----------
 function tryInteract(){
-  var t = nearTarget();
+  var t = nearUse();
   if(!t || overlayOpen()) return;
+  if(t.person){ LIFE.talkOpen(t.person); return; }   // v16: talk to whoever you're next to
   if(t.task){ openTask(t.task); return; }
   lifeTask = null; LIFE.beginTask(null);
   if(t.id==="board") openBoard();
   else if(t.id==="ecg") openEcg();
+  else if(t.id==="breath") openBreath();
+  else if(t.id==="teeth") openTeeth();
   else openXray();
 }
 function showCard(html){
@@ -1132,6 +1254,23 @@ function xrayStep3(){
 function drawMap(){
   var g=el.map.getContext("2d");
   g.fillStyle="#202020"; g.fillRect(0,0,120,120);
+  var SX = 120/(WORLD.x2-WORLD.x1), SZ = 120/(WORLD.z2-WORLD.z1);   // v16: the map covers the wings too
+  function mx(x){ return (x-WORLD.x1)*SX; } function mz(z){ return (z-WORLD.z1)*SZ; }
+  function rect(R,c){ g.fillStyle=c; g.fillRect(mx(R.x1), mz(R.z1), (R.x2-R.x1)*SX, (R.z2-R.z1)*SZ); }
+  rect(LOBBY,"#3a3a3a"); rect(ROOM_L,"#5a2020"); rect(ROOM_R,"#5a4a20"); rect(ROOM_W,"#204a5a"); rect(ROOM_E,"#205a48");
+  var gd = LIFE.guide(); if(gd){ g.fillStyle="#ffc94a"; g.beginPath(); g.arc(mx(gd.x), mz(gd.z), 4, 0, 7); g.fill(); }
+  g.fillStyle=PAL.teal; g.fillRect(mx(4.6)-2, mz(8.2)-2, 4, 4);
+  g.fillStyle=PAL.red; g.fillRect(mx(-4.5)-2, mz(-6.6)-2, 4, 4);
+  g.fillStyle=PAL.yellow; g.fillRect(mx(4.5)-2, mz(-6.6)-2, 4, 4);
+  var px=mx(playerPos.x), py=mz(playerPos.z);
+  g.save(); g.translate(px,py); g.rotate(playerYaw);
+  g.fillStyle=PAL.yellow; g.beginPath(); g.moveTo(0,-5); g.lineTo(4,4); g.lineTo(-4,4); g.closePath(); g.fill();
+  g.restore();
+  g.fillStyle=PAL.lblue; g.fillRect(mx(roamer.group.position.x)-2, mz(roamer.group.position.z)-2, 4, 4);
+  g.fillStyle=PAL.green; g.fillRect(mx(4.6)-2, mz(7.6)-2, 4, 4);
+}
+function drawMapV15(){
+  var g=el.map.getContext("2d");
   function rect(R,c){ g.fillStyle=c; g.fillRect((R.x1+8)*7.5, (R.z1+8)*6.7, (R.x2-R.x1)*7.5, (R.z2-R.z1)*6.7); }
   rect(LOBBY,"#3a3a3a"); rect(ROOM_L,"#5a2020"); rect(ROOM_R,"#5a4a20");
   g.fillStyle=PAL.teal; g.fillRect((4.6+8)*7.5-2, (8.2+8)*6.7-2, 4, 4);
@@ -1314,12 +1453,19 @@ var LIFE = (function(){
     ST0:[-5.4,7.6], ST1:[-4.5,8.2], ST2:[-0.5,8.0], SAM:[-3.4,2.6], CHAT:[2.4,6.3],
     CL_D:[-4.5,1.4], CL_IN:[-4.5,-1.3], C_CARE:[-6.1,-1.6], C_DOC:[-5.5,-0.75], C_COMP:[-5.8,-3.1],
     CL_W:[-3.3,1.7], OR_W:[3.3,1.7],
-    OR_D:[4.5,1.4], OR_IN:[4.5,-1.3], O_CARE:[6.1,-1.6], O_DOC:[5.5,-0.75], O_COMP:[5.8,-3.1], O_IDLE:[5.5,-5.3]};
+    OR_D:[4.5,1.4], OR_IN:[4.5,-1.3], O_CARE:[6.1,-1.6], O_DOC:[5.5,-0.75], O_COMP:[5.8,-3.1], O_IDLE:[5.5,-5.3],
+    // v16: Respiratory (west wing) and Dentistry (east wing)
+    RS_D:[-6.7,7.45], RS_W:[-6.2,6.6], RS_IN:[-9.2,7.45], RS_CARE:[-12.1,6.4], RS_DOC:[-11.5,5.5], RS_COMP:[-11.6,8.6], RS_IDLE:[-11.6,4.75],
+    DN_D:[7.2,3.0], DN_W:[6.3,1.9], DN_IN:[9.2,3.0], DN_CARE:[11.5,3.0], DN_DOC:[11.9,1.6], DN_COMP:[11.3,5.0], DN_IDLE:[12.5,1.0]};
   var E = [["OUT","IN"],["IN","FRONT"],["XOUT","XIN"],["XIN","XF"],["XF","HUB"],["XF","ST2"],["XF","FRONT"],["FRONT","Q0"],["FRONT","Q1"],["FRONT","Q2"],["FRONT","Q3"],["FRONT","HUB"],["Q3","HUB"],
     ["HUB","W"],["W","SA0"],["W","SA1"],["W","SA2"],["W","SA3"],["W","ST0"],["W","ST1"],["HUB","ST2"],["FRONT","ST2"],["HUB","SAM"],["SAM","CL_D"],
     ["HUB","CL_D"],["W","CL_D"],["HUB","OR_D"],["CL_W","HUB"],["CL_W","CL_D"],["CL_W","SAM"],["OR_W","HUB"],["OR_W","OR_D"],["FRONT","CHAT"],["CHAT","HUB"],
     ["CL_D","CL_IN"],["CL_IN","C_CARE"],["CL_IN","C_DOC"],["C_CARE","C_DOC"],["C_CARE","C_COMP"],["CL_IN","C_COMP"],
-    ["OR_D","OR_IN"],["OR_IN","O_CARE"],["OR_IN","O_DOC"],["O_CARE","O_DOC"],["O_CARE","O_COMP"],["OR_IN","O_COMP"],["OR_IN","O_IDLE"],["O_DOC","O_IDLE"]];
+    ["OR_D","OR_IN"],["OR_IN","O_CARE"],["OR_IN","O_DOC"],["O_CARE","O_DOC"],["O_CARE","O_COMP"],["OR_IN","O_COMP"],["OR_IN","O_IDLE"],["O_DOC","O_IDLE"],
+    ["RS_D","RS_IN"],["RS_IN","RS_CARE"],["RS_IN","RS_DOC"],["RS_CARE","RS_DOC"],["RS_CARE","RS_COMP"],["RS_IN","RS_COMP"],["RS_IN","RS_IDLE"],["RS_DOC","RS_IDLE"],
+    ["RS_D","W"],["RS_D","ST0"],["RS_W","RS_D"],["RS_W","W"],
+    ["DN_D","DN_IN"],["DN_IN","DN_CARE"],["DN_IN","DN_DOC"],["DN_CARE","DN_DOC"],["DN_CARE","DN_COMP"],["DN_IN","DN_COMP"],["DN_IN","DN_IDLE"],["DN_DOC","DN_IDLE"],
+    ["DN_D","HUB"],["DN_D","OR_W"],["DN_W","DN_D"],["DN_W","OR_W"]];
   var ADJ = {};
   Object.keys(N).forEach(function(k){ ADJ[k] = []; });
   E.forEach(function(e){ ADJ[e[0]].push(e[1]); ADJ[e[1]].push(e[0]); });
@@ -1339,8 +1485,14 @@ var LIFE = (function(){
   var SEATS = [{n:"SA0", x:-7.05, z:3.3}, {n:"SA1", x:-7.05, z:4.1}, {n:"SA2", x:-7.05, z:4.9}, {n:"SA3", x:-7.05, z:5.7}];
   var STANDS = ["ST0", "ST1", "ST2"], QUEUE = ["Q0", "Q1", "Q2", "Q3"];
   var DEPT = {
-    cardio: {name: "Cardiology", door: "CL_D", wait: "CL_W", inside: "CL_IN", care: "C_CARE", bed: {x:-6.95, z:-1.6, yaw: Math.PI/2}, doc: "C_DOC", comp: "C_COMP", doctor: "ada", current: null, lastCall: -99},
-    ortho: {name: "Orthopedics", door: "OR_D", wait: "OR_W", inside: "OR_IN", care: "O_CARE", bed: {x:6.95, z:-1.6, yaw: -Math.PI/2}, doc: "O_DOC", comp: "O_COMP", doctor: "ben", current: null, lastCall: -99}};
+    cardio: {name: "Cardiology", door: "CL_D", wait: "CL_W", inside: "CL_IN", care: "C_CARE", bed: {x:-6.95, z:-1.6, yaw: Math.PI/2}, doc: "C_DOC", comp: "C_COMP", doctor: "ada", current: null, lastCall: -99,
+      rect: ROOM_L, taskOff: [0.7, 0.2], seatY: 0.82, hello: "Let's check your heart."},
+    ortho: {name: "Orthopedics", door: "OR_D", wait: "OR_W", inside: "OR_IN", care: "O_CARE", bed: {x:6.95, z:-1.6, yaw: -Math.PI/2}, doc: "O_DOC", comp: "O_COMP", doctor: "ben", current: null, lastCall: -99,
+      rect: ROOM_R, taskOff: [-0.7, 0.2], seatY: 0.82, idle: "O_IDLE", idleYaw: Math.PI*0.75, hello: "Let's take a look"},
+    resp: {name: "Respiratory", door: "RS_D", wait: "RS_W", inside: "RS_IN", care: "RS_CARE", bed: {x:-12.95, z:6.4, yaw: Math.PI/2}, doc: "RS_DOC", comp: "RS_COMP", doctor: "noor", current: null, lastCall: -99,
+      rect: ROOM_W, taskOff: [0.7, 0.2], seatY: 0.82, idle: "RS_IDLE", idleYaw: Math.PI/2, hello: "Let's listen to your breathing."},
+    dental: {name: "Dentistry", door: "DN_D", wait: "DN_W", inside: "DN_IN", care: "DN_CARE", bed: {x:12.6, z:3.0, yaw: -Math.PI/2}, doc: "DN_DOC", comp: "DN_COMP", doctor: "lena", current: null, lastCall: -99,
+      rect: ROOM_E, taskOff: [-0.7, 0.25], seatY: 0.62, idle: "DN_IDLE", idleYaw: -Math.PI/2, hello: "Open wide, let's look at those teeth!"}};
   // ----- who comes in: six patients from the game's own cases (their words), then everyday visits -----
   var CASE_PATIENTS = [
     {name: "Milo", age: 7, dept: "ortho", reason: "“I fell off my bike and my arm really hurts!”", activity: "xray", part: "arm", with: "Mum"},
@@ -1348,12 +1500,19 @@ var LIFE = (function(){
     {name: "Kai", age: 11, dept: "ortho", reason: "“I landed funny at basketball and twisted my ankle. It's puffy and it hurts to walk.”", activity: "xray", part: "ankle", urgent: true, with: "Dad"},
     {name: "Dev", age: 12, dept: "cardio", reason: "“I'm training for a fun run. My heart pounds when I run — is that okay?”"},
     {name: "Theo", age: 10, dept: "ortho", reason: "“I'm joining climbing club and need a sports checkup.”"},
-    {name: "Ella", age: 9, dept: "cardio", reason: "“I've been so tired lately, even after sleeping. My mum says I look pale.”", with: "Mum"}];
-  var FIRST = ["Alex","Kenji","Priya","Leo","Amara","Noah","Yuki","Mateo","Hana","Omar","Lily","Ravi","Sofia","Ezra","Maya","Jun","Aisha","Ivy","Diego","Nia","Finn","Lucia","Tomas"];
+    {name: "Ella", age: 9, dept: "cardio", reason: "“I've been so tired lately, even after sleeping. My mum says I look pale.”", with: "Mum"},
+    // v16: from the game's Respiratory and Dentistry cases (their own words)
+    {name: "Noah", age: 9, dept: "resp", reason: "“I have asthma. Since I caught a cold, my chest feels tight and I keep coughing.”", activity: "breath", with: "Dad"},
+    {name: "Amara", age: 7, dept: "dental", reason: "“My dentist says I miss some spots when I brush. Which ones?”", activity: "teeth", with: "Mum"},
+    {name: "Ruby", age: 8, dept: "resp", reason: "“When I run, I can feel my chest go up and down really fast. How does breathing actually work?”"},
+    {name: "Tomás", age: 9, dept: "dental", reason: "“The dentist found a dark spot on my back tooth. Is it a cavity?”", activity: "teeth", with: "Grandma"}];
+  var FIRST = ["Alex","Kenji","Priya","Leo","Yuki","Mateo","Hana","Omar","Lily","Ravi","Sofia","Ezra","Maya","Jun","Aisha","Ivy","Diego","Nia","Finn","Lucia","Iris","Sami"];
   var LAST = ["Morgan","Chen","Okafor","Patel","Rivera","Kim","Haddad","Novak","Silva","Brooks","Tanaka","Mensah","Lopez","Ahmed","Walsh","Singh"];
   var GENERIC = {
     cardio: [{reason: "Here for an ECG heart check the doctor asked for.", activity: "ecg"}, {reason: "Routine heart checkup."}, {reason: "Follow-up visit with the heart doctor."}],
-    ortho: [{reason: "Hurt their wrist in a fall — the doctor wants an X-ray.", activity: "xray", part: "wrist"}, {reason: "Here to have a cast checked."}, {reason: "Follow-up for a sprained ankle."}]};
+    ortho: [{reason: "Hurt their wrist in a fall — the doctor wants an X-ray.", activity: "xray", part: "wrist"}, {reason: "Here to have a cast checked."}, {reason: "Follow-up for a sprained ankle."}],
+    resp: [{reason: "A breathing check with the peak flow meter.", activity: "breath"}, {reason: "A checkup on their asthma action plan."}, {reason: "A cough that the doctor wants to listen to."}],
+    dental: [{reason: "A dental checkup.", activity: "teeth"}, {reason: "A cleaning and a checkup."}, {reason: "A check on a wobbly tooth."}]};
   var SKINS = ["#f6c9a3", "#e8b48f", "#c98e5f", "#a86b45", "#7a4a2e", "#5a3622", "#f1d1b5"], HAIRS = ["#2a1a12", "#4a2f1c", "#6b4226", "#c8913c", "#1d1410", "#8b4a2b"];
   var SHIRTS = ["#ff8a80", "#82b1ff", "#ffd54f", "#a5d6a7", "#ce93d8", "#ffab91", "#80deea", "#f48fb1", "#b0bec5", "#fff59d"];
   var STYLES = ["short", "long", "bun", "curly", "short", "long"];
@@ -1365,8 +1524,11 @@ var LIFE = (function(){
   }
   // ----- state -----
   var T0 = 0, now = 0, nextArrival = 4, ids = 0, people = [], announceQ = [], announceT = 0, log = [], tasks = [], helped = 0, arrivals = 0, departures = 0;
-  var caseOrder = [0, 1, 2, 3, 4, 5], caseUsed = 0, doorOpen = 0, doors = null, board = null, boardDirty = true, chatT = 25, subT = 0;
-  var staff = {};
+  var caseOrder = [0, 6, 1, 7, 2, 8, 3, 9, 4, 5], caseUsed = 0, doorOpen = 0, doors = null, board = null, boardDirty = true, chatT = 25, subT = 0;
+  var staff = {}, chatI = 0, eventT = 150, eventI = 0;
+  var EVENTS = [["Dr. Lena is giving out new toothbrushes in Dentistry today!", "lena", "Twice a day, two minutes each time!"],
+    ["The peak flow station in Respiratory is open for practice.", "noor", "Come and try three good blows!"],
+    ["New X-ray pictures are up on the viewer in Orthopedics.", "ben", "See how the bones show up white?"]];
   function cap(){ return Math.min(MOBILE ? 5 : 6, 2 + Math.floor(now/60) + Math.floor(helped/2)); }
   function patients(){ return people.filter(function(p){ return p.kind === "patient"; }); }
   function insideCount(){ return patients().filter(function(p){ return p.state !== "gone"; }).length; }
@@ -1408,10 +1570,14 @@ var LIFE = (function(){
   function init(){
     staff.sam = addNpc("staff", {age: 30, skin: "#c98e5f", hair: "#1d1410", hairStyle: "short", shirt: "#ffb74d", pants: "#ef8f2a", shoes: "#ffffff", badge: true}, N.SAM, {name: "Nurse Sam", label: "Nurse Sam", home: "SAM"});
     staff.ben = addNpc("staff", {age: 45, skin: "#f1d1b5", hair: "#6b4226", hairStyle: "short", shirt: "#8ecae6", pants: "#3c5a99", shoes: "#2b3440", coat: true, glasses: true, badge: true}, N.O_IDLE, {name: "Dr. Ben", label: "Dr. Ben", home: "O_IDLE"});
-    [staff.sam, staff.ben].forEach(function(s){ var tg = nameTag(s.name); tg.scale.set(1.2, 0.225, 1); tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
+    staff.noor = addNpc("staff", {age: 38, skin: "#a86b45", hair: "#1d1410", hairStyle: "bun", shirt: "#bde0fe", pants: "#2f6f9f", shoes: "#ffffff", coat: true, badge: true}, N.RS_IDLE, {name: "Dr. Noor", label: "Dr. Noor", home: "RS_IDLE"});
+    staff.lena = addNpc("staff", {age: 41, skin: "#f6c9a3", hair: "#c8913c", hairStyle: "long", shirt: "#b8f2e6", pants: "#2e7d6b", shoes: "#2b3440", coat: true, glasses: true, badge: true}, N.DN_IDLE, {name: "Dr. Lena", label: "Dr. Lena", home: "DN_IDLE"});
+    staff.noor.yaw = Math.PI/2; staff.lena.yaw = -Math.PI/2;
+    [staff.sam, staff.ben, staff.noor, staff.lena].forEach(function(s){ var tg = nameTag(s.name); tg.scale.set(1.2, 0.225, 1); tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
     staff.ben.yaw = Math.PI*0.75; staff.ada = {name: "Dr. Ada", label: "Dr. Ada", group: roamer.group, busy: false, path: [], x: 0, z: 0, stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff"};
     staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group};
-    buildEntrance(); buildBoard();
+    staff.sam.key = "sam"; staff.ben.key = "ben"; staff.noor.key = "noor"; staff.lena.key = "lena"; staff.ada.key = "ada"; staff.kofi.key = "kofi";
+    buildEntrance(); buildBoard(); buildTalkMarks();
     interactables.push({id: "board", x: 0, z: 0.95, range: 1.5, label: "Task board"});
   }
   // ----- entrance: sliding glass doors in the front wall (built in buildShell's gap) -----
@@ -1443,7 +1609,7 @@ var LIFE = (function(){
     g.font = "700 30px system-ui, sans-serif";
     var open = tasks.filter(function(t){ return !t.done; });
     if(!open.length){ g.fillStyle = "#5d7a8c"; g.fillText("No tasks right now", 24, 120); g.fillText("Patients are on the way!", 24, 162); }
-    open.slice(0, 3).forEach(function(t, i){ g.fillStyle = t.kind === "ecg" ? "#ef5350" : "#f29f1b"; g.fillText((t.kind === "ecg" ? "♥ " : "🦴 ") + t.name + ": " + (t.kind === "ecg" ? "ECG" : "X-ray"), 24, 120 + i*44); });
+    open.slice(0, 3).forEach(function(t, i){ g.fillStyle = ({ecg: "#ef5350", xray: "#f29f1b", breath: "#2f8fc4", teeth: "#1f9e80"})[t.kind]; g.fillText(({ecg: "♥ ", xray: "🦴 ", breath: "🫁 ", teeth: "🦷 "})[t.kind] + t.name + ": " + taskShort(t), 24, 120 + i*44); });
     g.fillStyle = "#2f8f5b"; g.font = "800 30px system-ui, sans-serif"; g.fillText("Patients helped: " + helped, 24, 296);
     board.tex.needsUpdate = true; boardDirty = false;
   }
@@ -1459,10 +1625,11 @@ var LIFE = (function(){
     var spec, dept;
     if(caseUsed < caseOrder.length && (caseUsed < 2 || rng() < 0.55)){ spec = CASE_PATIENTS[caseOrder[caseUsed++]]; dept = spec.dept; }
     else { var wq = function(k){ return patients().filter(function(q){ return q.dept === k && q.state !== "departing" && q.state !== "gone"; }).length; };
-      var wc = wq("cardio"), wo = wq("ortho"); dept = wc === wo ? (rng() < 0.5 ? "cardio" : "ortho") : (wc < wo ? (rng() < 0.85 ? "cardio" : "ortho") : (rng() < 0.85 ? "ortho" : "cardio"));   // walk-ins go where the wait is shorter
+      var ks = Object.keys(DEPT), least = Math.min.apply(null, ks.map(wq)), shortest = ks.filter(function(k){ return wq(k) === least; });
+      dept = rng() < 0.85 ? pick(shortest) : pick(ks);   // walk-ins go where the wait is shorter (v16: four departments)
       var g = pick(GENERIC[dept]); spec = Object.assign({}, g, {name: freshFirst() + " " + pick(LAST), age: 6 + Math.floor(rng()*10)});
-      var r = rng(); if(r < 0.12){ spec.age = 70 + Math.floor(rng()*12); spec.with = null; spec.activity = null; spec.reason = dept === "cardio" ? "Routine heart checkup." : "Here to have a cast checked."; }
-      else if(r < 0.2){ spec.age = 34 + Math.floor(rng()*20); spec.wheelchair = true; spec.with = "Partner"; spec.activity = null; spec.reason = dept === "cardio" ? "Follow-up visit with the heart doctor." : "Here to have a cast checked."; }
+      var r = rng(); if(r < 0.12){ spec.age = 70 + Math.floor(rng()*12); spec.with = null; spec.activity = null; spec.reason = ({cardio: "Routine heart checkup.", ortho: "Here to have a cast checked.", resp: "A checkup on their breathing.", dental: "A dental checkup."})[dept]; }
+      else if(r < 0.2){ spec.age = 34 + Math.floor(rng()*20); spec.wheelchair = true; spec.with = "Partner"; spec.activity = null; spec.reason = ({cardio: "Follow-up visit with the heart doctor.", ortho: "Here to have a cast checked.", resp: "A follow-up with the lung doctor.", dental: "A dental checkup."})[dept]; }
       else if(spec.age < 13 && rng() < 0.6) spec.with = pick(["Mum", "Dad", "Grandma", "Grandpa", "Aunt", "Carer"]); }
     var o = look(spec.age, {wheelchair: !!spec.wheelchair}); if(spec.age < 65) o.cane = false;
     var pt = addNpc("patient", o, N.OUT, {name: spec.name, first: spec.name.split(" ")[0], label: spec.name, age: spec.age, dept: dept, reason: spec.reason,
@@ -1500,7 +1667,10 @@ var LIFE = (function(){
     var first = patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0];
     if(first){ first.state = "registering"; first.t = 0; say(staff.kofi, "Welcome, " + first.first + "! " + (first.urgent ? "We'll get you seen soon." : "Please take a seat."), 3); first.yaw = 0; }
     patients().forEach(function(p){
-      if(p.state === "registering" && (p.t += dt) > 2.4){ p.inQueue = false; p.state = "toSeat"; seatOrStand(p); }
+      if(p.state === "registering"){ p.t += dt;
+        if((p.dept === "resp" || p.dept === "dental") && p.t > 1.6 && !p.said.ask){ p.said.ask = 1; say(p, "Where is " + DEPT[p.dept].name + ", please?", 2.6); }
+        if(p.said.ask === 1 && p.t > 3.4){ p.said.ask = 2; say(staff.kofi, p.dept === "resp" ? "Through the blue door on the left. Have a seat first: we'll call you!" : "Through the green door on the right. Have a seat first: we'll call you!", 3.2); }
+        if(p.t > ((p.dept === "resp" || p.dept === "dental") ? 4.6 : 2.4)){ p.inQueue = false; p.state = "toSeat"; seatOrStand(p); } }
       if(p.state === "waiting") p.waited = (p.waited || 0) + dt;
     });
     // calling patients: a room is free, its doctor is free -> the longest-waiting (urgent first) patient is called
@@ -1508,7 +1678,8 @@ var LIFE = (function(){
       var D = DEPT[k], doc = staff[D.doctor];
       if(D.current || doc.busy || now - D.lastCall < 6) return;
       var dx0 = N[D.door][0], dz0 = N[D.door][1];   // the last patient (and family) are out of the doorway first: one door, one way at a time
-      if(people.some(function(o){ var leaving = o.state === "departing" || (o.leader && o.leader.state === "departing"); return leaving && (o.z < dz0 + 1.2 && Math.abs(o.x - dx0) < 2.6); })) return;
+      if(people.some(function(o){ var leaving = o.state === "departing" || (o.leader && o.leader.state === "departing");
+        return leaving && (Math.hypot(o.x - dx0, o.z - dz0) < 1.6 || (o.x > D.rect.x1 && o.x < D.rect.x2 && o.z > D.rect.z1 && o.z < D.rect.z2)); })) return;
       var cand = patients().filter(function(p){ return p.dept === k && p.state === "waiting"; }).sort(function(a, b){ return (b.urgent - a.urgent) || (a.arrived - b.arrived); })[0];
       if(!cand) return;
       D.current = cand; D.lastCall = now; doc.busy = true;
@@ -1516,17 +1687,18 @@ var LIFE = (function(){
       announce(cand.name + ", please go to " + D.name + ".", staff.kofi);
       announce(doc.name + ", your next patient is ready.", staff.kofi);
       if(cand.activity === "xray" && k === "ortho") announce("The X-ray room is ready for " + cand.first + ".", staff.kofi);
+      if(!cand.calledBefore){ cand.calledBefore = true; }
       say(cand, cand.age < 13 ? "That's me!" : "That's me.", 2.5);
       freeSeat(cand);
       if(!staff.sam.busy){ staff.sam.busy = true; staff.sam.escort = cand; goTo(staff.sam, D.wait, function(){ staff.sam.waitFor = cand; staff.sam.yaw = Math.atan2(N[D.door][0] - staff.sam.x, N[D.door][1] - staff.sam.z); }); }
       goTo(cand, D.care, function(){ cand.state = "care"; cand.t = 0;
         if(cand.o.wheelchair) cand.yaw = Math.atan2(D.bed.x - cand.x, D.bed.z - cand.z);   // examined in their own chair, beside the bed
-        else { cand.x = D.bed.x; cand.z = D.bed.z; cand.yaw = D.bed.yaw; setSit(cand, true, 0.82); }
+        else { cand.x = D.bed.x; cand.z = D.bed.z; cand.yaw = D.bed.yaw; setSit(cand, true, D.seatY); }
         startCare(cand, D); });
       cand.comps.forEach(function(c){ c.state = "follow"; freeSeat(c); c.path = []; c.pending = function(){ goTo(c, D.comp, function(){ c.yaw = Math.atan2(D.bed.x - c.x, D.bed.z - c.z); }); }; });
       // the doctor goes to the room
       if(D.doctor === "ada"){ var a = staff.ada; a.busy = true; a.x = roamer.group.position.x; a.z = roamer.group.position.z; a.path = []; adaGo(D.doc, function(){ a.atRoom = true; }); }
-      else goTo(staff.ben, D.doc, function(){ staff.ben.yaw = Math.atan2(D.bed.x - staff.ben.x, D.bed.z - staff.ben.z); });
+      else { var dr = staff[D.doctor]; dr.prepping = false; goTo(dr, D.doc, function(){ dr.yaw = Math.atan2(D.bed.x - dr.x, D.bed.z - dr.z); }); }   // v16: any of the doctors
     });
     // care: with the player's help (task) or by the doctor after a while
     patients().forEach(function(p){
@@ -1534,7 +1706,7 @@ var LIFE = (function(){
       var D = DEPT[p.dept], doc = staff[D.doctor];
       var limit = p.task && !p.task.done ? 50 : 13;
       if(!(p.task && p.task.active && !p.task.done && p.t >= limit - 1)) p.t += dt;   // while the player is helping, the doctor waits for them
-      if(p.t > 2 && !p.said.hello){ p.said.hello = 1; say(doc, "Hi " + p.first + "! I'm " + doc.name + ". " + (p.dept === "cardio" ? "Let's check your heart." : "Let's take a look" + (p.part ? " at that " + p.part : "") + "."), 4); }
+      if(p.t > 2 && !p.said.hello){ p.said.hello = 1; say(doc, "Hi " + p.first + "! I'm " + doc.name + ". " + (p.dept === "ortho" ? "Let's take a look" + (p.part ? " at that " + p.part : "") + "." : D.hello), 4); }
       if(p.task && p.task.done && !p.said.done){ p.said.done = 1; p.t = Math.max(p.t, limit - 3); say(doc, "Great work! " + p.first + " is all set.", 3.5); }
       if(p.t > limit && !p.said.bye){ p.said.bye = 1; finishCare(p, D, doc); }
     });
@@ -1545,9 +1717,19 @@ var LIFE = (function(){
     if(sam.waitFor && sam.waitFor.state !== "called"){ sam.waitFor = null; goTo(sam, "SAM", function(){ sam.busy = false; }); }
     // staff chat now and then (Sam pops over to reception)
     if(!sam.busy && (chatT -= dt) < 0){ chatT = 40 + rng()*30; sam.busy = true;
-      goTo(sam, "CHAT", function(){ sam.yaw = Math.atan2(4.6 - sam.x, 8.4 - sam.z); var lines = [["Busy morning!", "The waiting room's filling up!"], ["Did you see the new X-ray pictures?", "So clear — the bones really show up white!"], ["Time for a quick water break?", "After this patient!"]][Math.floor(rng()*3)];
+      goTo(sam, "CHAT", function(){ sam.yaw = Math.atan2(4.6 - sam.x, 8.4 - sam.z); var lines = [["Busy morning!", "The waiting room's filling up!"], ["Did you see the new X-ray pictures?", "So clear — the bones really show up white!"], ["Time for a quick water break?", "After this patient!"],
+        ["Who's next for Dentistry?", "Dr. Lena's room is free in a minute."], ["How many appointments this afternoon?", "Plenty, and every one gets called by name!"]][chatI++ % 5];
         say(sam, lines[0], 3); sam.chat = {t: 0, line: lines[1]}; }); }
     if(sam.chat && (sam.chat.t += dt) > 2.6){ say(staff.kofi, sam.chat.line, 3); sam.chat = null; goTo(sam, "SAM", function(){ sam.busy = false; sam.yaw = Math.PI; }); }
+    // v16: doctors get their rooms ready between patients; now and then something small happens in the hospital
+    ["ben", "noor", "lena"].forEach(function(key){ var dr = staff[key], D = DEPT[deptOfStaff(key)];
+      dr.prepT = (dr.prepT === undefined ? 20 + dr.id*7 : dr.prepT) - dt;
+      if(dr.prepT < 0 && !dr.busy && !dr.path.length && !D.current){ dr.prepT = 45 + rng()*30; dr.prepping = true;
+        goTo(dr, D.doc, function(){ dr.yaw = Math.atan2(D.bed.x - dr.x, D.bed.z - dr.z); if(Math.hypot(playerPos.x - dr.x, playerPos.z - dr.z) < 7) say(dr, "Getting the room ready for the next patient.", 3);
+          dr.prepBack = 3.5; }); }
+      if(dr.prepBack !== undefined && (dr.prepBack -= dt) < 0){ dr.prepBack = undefined; if(!dr.busy && dr.prepping){ dr.prepping = false; goTo(dr, D.idle, function(){ if(!dr.busy) dr.yaw = D.idleYaw; }); } } });
+    if((eventT -= dt) < 0){ eventT = 200 + rng()*120; var ev = EVENTS[eventI++ % EVENTS.length]; announce(ev[0], staff.kofi); if(ev[1]) staff[ev[1]].eventLine = {t: 4.5, text: ev[2]}; }
+    ["noor", "lena", "ben"].forEach(function(key){ var s = staff[key]; if(s.eventLine && (s.eventLine.t -= dt) < 0){ say(s, s.eventLine.text, 3.5); s.eventLine = null; } });
     // waiting families talk a little
     patients().forEach(function(p){
       if(p.state === "waiting" && p.comps.length && p.waited > 6 && !p.said.wait){ p.said.wait = 1;
@@ -1556,7 +1738,7 @@ var LIFE = (function(){
       if(p.reply && (p.reply.t += dt) > 2.8){ if(p.comps[0]) say(p.comps[0], p.reply.text, 3); p.reply = null; }
     });
     // greetings for the player
-    [staff.sam, staff.ben].forEach(function(s){ s.greetT = (s.greetT || 0) - dt;
+    [staff.sam, staff.ben, staff.noor, staff.lena].forEach(function(s){ s.greetT = (s.greetT || 0) - dt;
       if(s.greetT < 0 && !s.busy && Math.hypot(playerPos.x - s.x, playerPos.z - s.z) < 2.2){ s.greetT = 30; say(s, helped >= 3 ? "Our star helper! Thank you!" : pick(["Hi there!", "Good to see you!", "Ready to help today?"]), 3); } });
     staff.kofi.greetT = (staff.kofi.greetT || 0) - dt;
     if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
@@ -1592,11 +1774,13 @@ var LIFE = (function(){
   function startCare(p, D){
     if(p.activity){ var t = {id: p.id, kind: p.activity, name: p.first, full: p.name, part: p.part, dept: p.dept, done: false, patient: p};
       tasks.push(t); p.task = t; boardDirty = true;
-      var spot = N[D.care]; interactables.push({id: "task" + t.id, task: t, x: spot[0] + (p.dept === "cardio" ? 0.7 : -0.7), z: spot[1] + 0.2, range: 1.5,
-        label: "Help " + p.first + ": " + (t.kind === "ecg" ? "ECG heart check" : (p.part ? p.part + " " : "") + "X-ray")});
-      announce(staff[D.doctor].name + " could use a hand with " + p.first + "'s " + (t.kind === "ecg" ? "ECG" : "X-ray") + ".", staff.kofi);
+      var spot = N[D.care]; interactables.push({id: "task" + t.id, task: t, x: spot[0] + D.taskOff[0], z: spot[1] + D.taskOff[1], range: 1.5,
+        label: "Help " + p.first + ": " + taskWords(t)});
+      announce(staff[D.doctor].name + " could use a hand with " + p.first + "'s " + taskShort(t) + ".", staff.kofi);
     }
   }
+  function taskWords(t){ return t.kind === "ecg" ? "ECG heart check" : t.kind === "xray" ? (t.part ? t.part + " " : "") + "X-ray" : t.kind === "breath" ? "breathing check" : "tooth care"; }
+  function taskShort(t){ return t.kind === "ecg" ? "ECG" : t.kind === "xray" ? "X-ray" : t.kind === "breath" ? "breathing check" : "tooth care"; }
   function finishCare(p, D, doc){
     say(p, p.task && p.task.done ? "Thank you so much!" : "Thank you, " + doc.name + "!", 3);
     if(p.task){ var ix = interactables.findIndex(function(it){ return it.task === p.task; }); if(ix >= 0) interactables.splice(ix, 1); if(!p.task.done){ p.task.done = true; p.task.byDoctor = true; } boardDirty = true; }
@@ -1604,7 +1788,8 @@ var LIFE = (function(){
     goTo(p, "XOUT", function(){ p.state = "gone"; });
     p.comps.forEach(function(c){ c.path = []; c.pending = function(){ goTo(c, "XOUT", function(){ c.state = "gone"; }); }; });
     var more = patients().some(function(q){ return q.dept === p.dept && (q.state === "waiting" || q.state === "toSeat"); });
-    if(D.doctor === "ada"){ if(more){ staff.ada.busy = false; staff.ada.stay = true; } else adaGo(null, null); } else goTo(staff.ben, "O_IDLE", function(){ staff.ben.busy = false; staff.ben.yaw = Math.PI*0.75; });
+    if(D.doctor === "ada"){ if(more){ staff.ada.busy = false; staff.ada.stay = true; } else adaGo(null, null); }
+    else { var dr = staff[D.doctor]; goTo(dr, D.idle, function(){ dr.busy = false; dr.yaw = D.idleYaw; }); }
   }
   // Dr. Ada leaves her patrol for a patient and comes back to it afterwards
   function adaGo(node, then){
@@ -1741,9 +1926,226 @@ var LIFE = (function(){
     if(helped === 5) announce("Five patients helped! The hospital is getting busier — more patients are on their way.", staff.kofi);
     return t;
   }
+  // ==================== v16: talk to anyone (LD NESv16) ====================
+  // Walk up to someone (or tap them) and press Space/Enter, tap, or click: a small conversation panel opens at the bottom.
+  // It never pauses the hospital or the camera: you can keep walking (the chat ends when you walk away), patients keep
+  // their place in the day's routine, and what people say comes from what they are actually doing right now.
+  // Facts are the original game's own (sourced) lines; the sources are named in the activities and in NOTES.
+  var INFO = {
+    cardio: {name: "Cardiology", sub: "the heart, blood and circulation", col: "#ff6b6b", kind: "ecg", task: "ECG heart check",
+      where: "Cardiology is through the red doorway at the back of the lobby, on the left.",
+      facts: ["Your heart has four chambers. A kid's resting heart beats about 70 to 100 times a minute, and it never takes a day off!",
+              "The “lub” is two valves closing between the top and bottom chambers; the “dub” is two more valves closing as blood leaves the heart.",
+              "When you exercise, your heart beats faster and you breathe faster to get more oxygen to your working muscles."],
+      q: {ask: "What does the doctor listen to with the stethoscope?", good: "Your heartbeat: the “lub-dub” is your heart's valves closing", bad: "Your tummy rumbling",
+          yes: "Oh! So the lub-dub is my heart's valves. That's cool.", no: "Hmm, I don't think so. Isn't a stethoscope for the heart?"},
+      doc: "I'm Dr. Ada, a heart doctor (a cardiologist). Cardiology looks after the heart, blood and circulation. Our ECG machine records the heart's tiny electrical signals."},
+    ortho: {name: "Orthopedics", sub: "bones, joints, muscles and recovery", col: "#ffa62b", kind: "xray", task: "X-ray",
+      where: "Orthopedics is through the orange doorway at the back of the lobby, on the right.",
+      facts: ["Bones are alive! When a bone breaks, the body builds new bone across the break. Kids' bones usually heal faster than grown-ups' bones.",
+              "You have more than 600 muscles! Muscles can pull but can't push, so they work in teams, like your biceps and triceps.",
+              "A sprain hurts a ligament, a bone-to-bone strap. A strain hurts a muscle or tendon. Both usually get better with rest and the right exercises."],
+      q: {ask: "Why do I need an X-ray?", good: "X-rays are quick, painless pictures that show your bones, so the doctor can check them", bad: "To make the bone heal faster",
+          yes: "Quick and painless? Phew. Then I'll hold really still.", no: "Really? I thought it was just a picture…"},
+      doc: "I'm Dr. Ben, a bone doctor. Orthopedics looks after bones, joints, muscles and recovery. I work with radiographers: a radiographer takes X-rays and other pictures of the inside of the body."},
+    resp: {name: "Respiratory", sub: "the lungs and breathing", col: "#3fa7dc", kind: "breath", task: "breathing check",
+      where: "Respiratory is through the blue doorway in the left wall, just past the waiting chairs.",
+      facts: ["Your windpipe branches into smaller and smaller tubes that end in tiny air sacs called alveoli. That's where oxygen moves into your blood.",
+              "The diaphragm is a big muscle under your lungs. Down to breathe in, up to breathe out, all day and all night.",
+              "During an asthma flare-up, the airways swell, fill with sticky mucus and the muscles around them get tight, so breathing is harder."],
+      q: {ask: "What does a peak flow meter measure?", good: "How fast air comes out when you blow out hard and fast", bad: "How big your lungs are",
+          yes: "Hard and fast. Got it! And the highest of three tries counts.", no: "Hmm, I think it's more about blowing out…"},
+      doc: "I'm Dr. Noor, a lung doctor. Respiratory looks after the lungs and breathing. A peak flow meter shows how fast air comes out during a hard, fast blow."},
+    dental: {name: "Dentistry", sub: "teeth and gums", col: "#2fbf9b", kind: "teeth", task: "tooth care",
+      where: "Dentistry is through the green doorway in the right wall, past the reception queue.",
+      facts: ["Enamel, the outside layer of your teeth, is the hardest stuff in your whole body.",
+              "Plaque is a sticky layer of germs on your teeth. The germs use sugar to make acid, which can make a hole called a cavity.",
+              "Brush twice a day for 2 minutes with fluoride toothpaste, and floss once a day to clean between your teeth."],
+      q: {ask: "Why do we brush our teeth twice a day?", good: "To clean off plaque: its germs use sugar to make acid that can make holes", bad: "To make our teeth grow faster",
+          yes: "So brushing beats the plaque germs! Twice a day, two minutes.", no: "Grow faster? I don't think brushing does that…"},
+      doc: "I'm Dr. Lena, a dentist. A dentist looks after teeth and gums. Brushing, flossing and checkups keep smiles healthy."}};
+  var TALK = {with: null, line: "", opts: [], guide: null, memo: {}, lastAsk: {}};
+  var HOBBY = {kid: ["I love drawing dinosaurs.", "I'm learning to swim. I can do a whole length now!", "I play football on Saturdays.", "I'm building a robot out of boxes.",
+                     "We have a dog called Biscuit. He snores.", "I collect shiny stones.", "I'm reading a book about space.", "I'm learning the recorder. It's loud!"],
+               adult: ["I drive the number 12 bus.", "I teach music at the school round the corner.", "I grow tomatoes on my balcony.", "I just started a new job at the bakery.",
+                       "I coach a kids' running club.", "I'm training for a long bike ride."],
+               elder: ["I've lived in this town for fifty years.", "I'm teaching my grandson to play chess.", "I still go swimming every Tuesday.", "I knit hats for the new babies here."]};
+  var hobbyUsed = {kid: 0, adult: 0, elder: 0};
+  function hobbyFor(n){ if(!n.hobby){ var g = n.age >= 65 ? "elder" : n.age >= 18 ? "adult" : "kid", L = HOBBY[g]; n.hobby = L[hobbyUsed[g]++ % L.length]; } return n.hobby; }
+  function trait(n){ return ["cheerful", "shy", "chatty", "curious"][(n.id || 0) % 4]; }
+  function deptOfStaff(key){ return Object.keys(DEPT).filter(function(k){ return DEPT[k].doctor === key; })[0]; }
+  function openTaskIn(k){ return tasks.filter(function(t){ return !t.done && t.dept === k; })[0]; }
+  function anyOpenTask(){ return tasks.filter(function(t){ return !t.done; })[0]; }
+  function firstTime(n, key){ var id = (n.id || n.name) + ":" + key; if(TALK.memo[id]) return false; TALK.memo[id] = 1; return true; }
+  function doneFor(k){ return tasks.filter(function(t){ return t.done && t.byPlayer && t.dept === k; }); }
+  function setGuide(x, z, label){ TALK.guide = {x: x, z: z, label: label}; }
+  function guideTo(k){ var d = DEPT[k], p = N[d.inside]; setGuide(p[0], p[1], INFO[k].name); }
+  function guideTask(t){ var it = interactables.filter(function(i){ return i.task === t; })[0]; if(it) setGuide(it.x, it.z, t.name + "'s " + INFO[t.dept].task); }
+  function helpTaskOpt(t){ return {label: "Show me where to help " + t.name, run: function(){ guideTask(t); return {line: "Follow the arrow to " + t.name + " in " + INFO[t.dept].name + ". Stand by the glowing ring and press Space/Enter or tap.", opts: []}; }}; }
+  // what each kind of person says, from what they are doing now
+  function convo(n){
+    var k = n.key;
+    if(k === "kofi") return kofiTalk();
+    if(k === "sam") return samTalk();
+    if(n.kind === "staff" || k === "ada") return doctorTalk(n);
+    if(n.kind === "companion") return companionTalk(n);
+    return patientTalk(n);
+  }
+  function kofiTalk(){
+    var reg = patients().filter(function(p){ return p.state === "registering"; })[0];
+    var open = tasks.filter(function(t){ return !t.done; });
+    var line = reg ? "One moment, I'm just checking " + reg.first + " in. … There! How can I help, Doctor?" : (firstTime(staff.kofi, "hi") ? "Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way." : "Hello again! What can I do for you?");
+    return {line: line, opts: [
+      {label: "How do appointments work?", run: function(){ return {line: "Patients check in with me, then sit in the waiting area. When a room and its doctor are free, I call their name, and Nurse Sam walks them to the room. After their visit they head home.", opts: null}; }},
+      {label: "Who needs help?", run: function(){ return open.length ? {line: open.map(function(t){ return t.name + " (" + INFO[t.dept].task + ", " + INFO[t.dept].name + ")"; }).join("; ") + ".", opts: open.slice(0, 2).map(helpTaskOpt)}
+        : {line: "Nobody needs a hand right now. Every department has a practice station: the ECG machine, the X-ray viewer, the peak flow station and the tooth model.", opts: null}; }},
+      {label: "Where is…?", run: function(){ return {line: "Which department are you looking for?", opts: Object.keys(INFO).map(function(dk){ return {label: INFO[dk].name, run: function(){ guideTo(dk); return {line: INFO[dk].where + " Follow the arrow!", opts: []}; }}; })}; }}]};
+  }
+  function samTalk(){
+    var s = staff.sam, done = tasks.filter(function(t){ return t.done && t.byPlayer; }), last = done[done.length - 1];
+    var line = s.escort ? "I'm off to meet " + s.escort.first + " at " + INFO[s.escort.dept].name + ". Walk with me!" : s.chat ? "Just catching up with Kofi about the appointments!"
+      : last && firstTime(s, "praise" + last.id) ? "I saw you help " + last.name + ". That was great work!" : "Hi! I'm Nurse Sam.";
+    var factI = (TALK.memo.samFact = ((TALK.memo.samFact || 0) + 1)) - 1, keys = Object.keys(INFO), fk = keys[factI % 4];
+    return {line: line, opts: [
+      {label: "What does a nurse do?", run: function(){ return {line: "Nurses look after patients: we check how they're feeling, explain what will happen next and help the doctors. Today I'm walking patients from the waiting area to their rooms.", opts: null}; }},
+      {label: "Teach me something", run: function(){ return {line: INFO[fk].facts[Math.floor(factI / 4) % 3] + " (That's from " + INFO[fk].name + ".)", opts: null}; }},
+      {label: "Give me a job", run: function(){ var t = anyOpenTask(); if(t){ guideTask(t); return {line: t.name + " needs a hand with their " + INFO[t.dept].task + " in " + INFO[t.dept].name + ". Follow the arrow!", opts: []}; }
+        return {line: "No patient needs help this minute. Why not try a practice station? The peak flow station in Respiratory is fun.", opts: [{label: "Show me the way to Respiratory", run: function(){ guideTo("resp"); return {line: "Follow the arrow! The peak flow station is on the back wall.", opts: []}; }}]}; }}]};
+  }
+  function doctorTalk(n){
+    var key = n.key, k = deptOfStaff(key), I = INFO[k], D = DEPT[k], cur = D.current, t = openTaskIn(k), praise = doneFor(k);
+    var line;
+    if(cur && cur.state === "care") line = t ? "I'm with " + cur.first + ". Could you help with " + (cur.age < 13 ? "their" : "the") + " " + I.task + "?" : "I'm looking after " + cur.first + " right now. Come and watch!";
+    else if(cur) line = cur.first + " is on the way to me, so I'm getting the room ready.";
+    else if(praise.length && firstTime(n, "praise" + praise[praise.length - 1].id)) line = "Thank you for helping " + praise[praise.length - 1].name + "! You followed every step.";
+    else line = firstTime(n, "hi") ? "Welcome to " + I.name + "!" : "Hello again! Ready for some more " + I.name + "?";
+    var opts = [
+      {label: "What do you do?", run: function(){ return {line: I.doc, opts: null}; }},
+      {label: "Show me how it works", run: function(){ TALK.pending = {practice: I.kind}; return {line: "Let's practise together. Here we go!", opts: []}; }},
+      {label: "Any patients for me?", run: function(){ return t ? {line: "Yes! " + t.name + " needs a hand with their " + I.task + ".", opts: [helpTaskOpt(t)]} : {line: "Not right now. The practice station is a great way to get ready for the next one.", opts: null}; }}];
+    if(t && cur && cur.state === "care") opts.unshift({label: "Help " + t.name + " now", run: function(){ TALK.pending = {task: t}; return {line: "Wonderful. Let's begin!", opts: []}; }});
+    return {line: line, opts: opts};
+  }
+  function patientQ(n){
+    var I = INFO[n.dept], good = (n.id % 2) === 0;
+    var a = {label: good ? I.q.good : I.q.bad, ok: good}, b = {label: good ? I.q.bad : I.q.good, ok: !good};
+    function answer(o){ return function(){ if(o.ok){ n.calm = true; return {line: I.q.yes, opts: null}; } return {line: I.q.no + " Try another answer?", opts: [a, b].map(function(x){ return {label: x.label, run: answer(x)}; })}; }; }
+    return {line: (trait(n) === "shy" ? "Um… can I ask you something? " : "Can I ask you something? ") + I.q.ask, opts: [a, b].map(function(x){ return {label: x.label, run: answer(x)}; })};
+  }
+  function patientTalk(n){
+    var I = INFO[n.dept], tr = trait(n), doc = staff[DEPT[n.dept].doctor];
+    var line, opts = [];
+    var why = {label: "Why are you here today?", run: function(){ return {line: n.reason.charAt(0) === "“" ? n.reason : (n.age >= 18 ? "I'm here for " + n.reason.charAt(0).toLowerCase() + n.reason.slice(1) : n.reason), opts: null}; }};
+    var me = {label: "Tell me about you", run: function(){ return {line: hobbyFor(n), opts: null}; }};
+    var ask = {label: "Any questions about your visit?", run: function(){ return patientQ(n); }};
+    if(n.state === "arriving" || n.state === "registering"){ line = n.inQueue && n.state === "arriving" ? "Hi! I'm waiting to check in with Nurse Kofi." : "I'm just checking in!"; opts = [why]; }
+    else if(n.state === "toSeat"){ line = "Hello! I'm finding somewhere to wait."; opts = [why, me]; }
+    else if(n.state === "waiting"){
+      line = n.calm ? "Thanks again. I feel much better about it now!" : tr === "shy" ? "Oh, hello. I'm a little nervous…" : tr === "chatty" ? "Hello! I'm waiting for " + I.name + ". Do you work here? You look like a doctor!" : tr === "curious" ? "Hi! Is " + doc.name + " nice? I'm seeing them soon." : "Hello! I'm waiting to see " + doc.name + ".";
+      opts = [why, me, ask]; }
+    else if(n.state === "called") { line = n.age < 13 ? "That's me! I'm off to " + I.name + "!" : "That's my name! Off to " + I.name + "."; opts = [why]; }
+    else if(n.state === "care"){
+      line = n.task && !n.task.done ? doc.name + " is looking after me. Can you help with my " + I.task + "?" : doc.name + " is looking after me. " + (tr === "shy" ? "It's going okay." : "Everyone's so friendly!");
+      if(n.task && !n.task.done) opts.push({label: "Help with the " + I.task, run: function(){ TALK.pending = {task: n.task}; return {line: "Yes please!", opts: []}; }});
+      opts.push({label: "How are you feeling?", run: function(){ return {line: n.calm ? "Much calmer, thanks to you." : tr === "shy" ? "A bit nervous, but okay." : "Good! It's interesting in here.", opts: null}; }}); }
+    else if(n.state === "departing"){
+      line = n.task && n.task.byPlayer ? "Thank you for helping me today!" : "All done! " + doc.name + " was really kind.";
+      opts = [{label: "What did you learn?", run: function(){ return {line: I.facts[(n.id || 0) % 3], opts: null}; }}, me]; }
+    else { line = "Hello!"; opts = [why]; }
+    return {line: line, opts: opts};
+  }
+  function companionTalk(n){
+    var L = n.leader, rel = (n.role || "family").toLowerCase(), I = L ? INFO[L.dept] : null;
+    if(!L) return {line: "We're all done, thank you! Heading home now.", opts: []};
+    var line = rel === "partner" ? "I'm here with " + L.first + ", my partner." : rel === "carer" ? "I'm " + L.first + "'s carer. I came along today." : "I'm " + L.first + "'s " + rel + ".";
+    var how = {label: "How is " + L.first + " doing?", run: function(){ var s = L.state;
+      return {line: s === "care" ? L.first + " is with " + staff[DEPT[L.dept].doctor].name + " right now. I'm staying close." : s === "departing" ? "All done! " + L.first + " did really well." : s === "called" ? "That was " + L.first + "'s name! Off we go." : L.calm ? L.first + " feels much better since you talked." : L.first + " is a little nervous, but we're fine waiting.", opts: null}; }};
+    var q = {label: "Do you have a question?", run: function(){
+      var Q = {cardio: ["Is an ECG safe for children?", "Yes: the stickers only feel the heart's tiny electrical signals. No shocks!", "It gives the heart a little exercise", "Ah, the stickers just listen. That's reassuring!", "Hmm, I thought the stickers just listened…"],
+               ortho: ["Will the X-ray hurt?", "No: X-rays are quick and painless. You just hold still.", "A little, like a pinch", "Quick and painless. I'll tell " + L.first + "!", "Are you sure? I heard they're painless…"],
+               resp: ["Why does the meter need three tries?", "The highest of three good tries is the reading for today", "So the lungs get tired", "The best of three. That makes sense!", "Tired? I don't think that's it…"],
+               dental: ["Should my child floss too?", "Yes: floss once a day to clean between the teeth, where a brush can't reach", "No, brushing reaches everywhere", "Once a day. We'll start tonight!", "Hmm, can a brush really reach between the teeth?"]}[L.dept];
+      var flip = (n.id % 2) === 1, A = {label: flip ? Q[2] : Q[1], ok: !flip}, B = {label: flip ? Q[1] : Q[2], ok: flip};
+      function ans(o){ return function(){ return o.ok ? {line: Q[3], opts: null} : {line: Q[4] + " Try again?", opts: [A, B].map(function(x){ return {label: x.label, run: ans(x)}; })}; }; }
+      return {line: Q[0], opts: [A, B].map(function(x){ return {label: x.label, run: ans(x)}; })}; }};
+    return {line: line, opts: L.state === "departing" ? [how] : [how, q]};
+  }
+  // which person is close enough to talk to (the nearest one in front of you wins)
+  function talkables(){
+    var list = people.filter(function(n){ return n.state !== "gone"; }).map(function(n){ return {n: n, x: n.x, z: n.z, r: 1.9}; });
+    list.push({n: staff.kofi, x: 4.6, z: 9.25, r: 2.6});
+    list.push({n: staff.ada, x: roamer.group.position.x, z: roamer.group.position.z, r: 1.9});
+    return list;
+  }
+  function nearPerson(){
+    var best = null, bd = Infinity;
+    talkables().forEach(function(c){ var d = Math.hypot(playerPos.x - c.x, playerPos.z - c.z); if(d < c.r && d < bd){ bd = d; best = c; } });
+    return best ? {n: best.n, d: bd, x: best.x, z: best.z} : null;
+  }
+  function personAt(sx, sy, w, h){                    // a tap on the screen: who is under it (nearest to the camera wins)
+    var best = null, bd = Infinity, v = new T.Vector3();
+    talkables().forEach(function(c){ var top = c.n.p ? c.n.p.top : 1.8; v.set(c.x, top*0.65, c.z).project(camera);
+      if(v.z > 1) return; var px = (v.x + 1)/2*w, py = (1 - v.y)/2*h, dist = Math.hypot(camera.position.x - c.x, camera.position.z - c.z);
+      var rad = Math.max(28, 150/Math.max(1, dist)); if(Math.hypot(px - sx, py - sy) < rad && dist < bd){ bd = dist; best = c; } });
+    return best;
+  }
+  function who(n){ return n.label === "Mum" || n.label === "Dad" || n.kind === "companion" ? n.name.charAt(0).toUpperCase() + n.name.slice(1) : n.name; }
+  function roleOf(n){ return n.key === "kofi" ? "Reception" : n.key === "sam" ? "Nurse" : n.kind === "staff" || n.key === "ada" ? "Doctor · " + INFO[deptOfStaff(n.key)].name : n.kind === "companion" ? "Family" : "Patient · " + INFO[n.dept].name; }
+  function talkOpen(n){
+    var c = convo(n); TALK.with = n; TALK.line = c.line; TALK.opts = c.opts || []; TALK.base = c; TALK.hist = 0;
+    if(n.p && !n.path.length && n.state !== "care" && !n.seated){ n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
+    say(n, c.line.length > 44 ? "💬" : c.line, 3);
+    AUDIO.sfx("pop"); renderTalk();
+  }
+  function talkPick(i){
+    var o = TALK.opts[i]; if(!o) return;
+    var r = o.run(); TALK.line = r.line; TALK.opts = r.opts === null ? (TALK.base.opts || []).filter(function(x){ return x !== o; }) : r.opts; TALK.hist++;
+    log.push({t: +now.toFixed(1), who: TALK.with.label || TALK.with.name, text: r.line});
+    renderTalk();
+    if(TALK.pending){ var pend = TALK.pending; TALK.pending = null; setTimeout(function(){ talkClose(); if(pend.task) openTask(pend.task); else openPractice(pend.practice); }, 450); }
+  }
+  function talkClose(){ TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; }
+  function renderTalk(){
+    var n = TALK.with; if(!n){ el.talk.style.display = "none"; return; }
+    el.talk.style.display = "block";
+    el.talkWho.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = who(n); el.talkWho.appendChild(b);
+    var r = document.createElement("span"); r.className = "talkrole"; r.textContent = roleOf(n); el.talkWho.appendChild(r);
+    el.talkLine.textContent = TALK.line;
+    el.talkOpts.innerHTML = "";
+    TALK.opts.slice(0, 4).forEach(function(o, i){ var btn = document.createElement("button"); btn.className = "btn talkopt"; btn.textContent = (i + 1) + ". " + o.label; btn.setAttribute("data-i", i); bindBtn(btn, function(){ talkPick(i); }); el.talkOpts.appendChild(btn); });
+    var bye = document.createElement("button"); bye.className = "btn talkopt bye"; bye.textContent = "Bye!"; bindBtn(bye, talkClose); el.talkOpts.appendChild(bye);
+  }
+  function talkStep(dt){
+    var n = TALK.with;
+    if(n){ var p = n.key === "ada" ? roamer.group.position : n.key === "kofi" ? {x: 4.6, z: 9.25} : n;
+      if(Math.hypot(playerPos.x - p.x, playerPos.z - p.z) > (n.key === "kofi" ? 3.4 : 3.2) || n.state === "gone"){ talkClose(); subtitle("💬 Chat ended — you walked away."); }
+      else if(n.p && !n.path.length && n.state !== "care" && !n.seated) n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
+    if(TALK.guide && Math.hypot(playerPos.x - TALK.guide.x, playerPos.z - TALK.guide.z) < 1.6){ subtitle("📍 You found " + TALK.guide.label + "!"); TALK.guide = null; }
+    // the ring under whoever you could talk to
+    var np = TALK.with ? null : nearPerson(), tgt = TALK.with ? TALK.with : np && np.n, m = talkRing.material;
+    var pos = tgt ? (tgt.key === "ada" ? roamer.group.position : tgt.key === "kofi" ? {x: 4.6, z: 9.25} : tgt) : null;
+    if(pos){ talkRing.position.set(pos.x, 0.025, pos.z); }
+    m.opacity += ((pos && !nearTarget() ? 0.8 : 0) - m.opacity) * Math.min(1, dt*8); talkRing.visible = m.opacity > 0.03;
+    guideMark.visible = !!TALK.guide; if(TALK.guide){ guideMark.position.set(TALK.guide.x, 1.6 + (REDUCED ? 0 : Math.sin(now*4)*0.12), TALK.guide.z); guideMark.rotation.y += REDUCED ? 0 : dt*2; }
+  }
+  var talkRing = null, guideMark = null;
+  function buildTalkMarks(){
+    talkRing = new T.Mesh(new T.RingGeometry(0.42, 0.56, 32), new T.MeshBasicMaterial({color: "#14b8a6", transparent: true, opacity: 0, depthWrite: false}));
+    talkRing.rotation.x = -Math.PI/2; talkRing.renderOrder = 2; talkRing.visible = false; scene.add(talkRing);
+    guideMark = new T.Mesh(new T.ConeGeometry(0.22, 0.5, 4), new T.MeshBasicMaterial({color: "#ffc94a"}));
+    guideMark.rotation.x = Math.PI; guideMark.visible = false; scene.add(guideMark);
+  }
+
   var api = {
     init: init,
-    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); },
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); },
+    talking: function(){ return !!TALK.with; }, talkingTo: function(key){ return !!(TALK.with && TALK.with.key === key); },
+    talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
+    whoName: who, roleName: roleOf, guide: function(){ return TALK.guide; }, hint: function(t){ subtitle("💬 " + t); },
+    talkState: function(){ return {with: TALK.with ? who(TALK.with) : null, role: TALK.with ? roleOf(TALK.with) : null, line: TALK.line, opts: TALK.opts.map(function(o){ return o.label; }), guide: TALK.guide}; },
+    talkTo: function(name){ var c = talkables().filter(function(x){ return who(x.n) === name || x.n.name === name; })[0]; if(c) talkOpen(c.n); return !!c; },
+    whoCanTalk: function(){ return talkables().map(function(c){ return {name: who(c.n), role: roleOf(c.n), x: +c.x.toFixed(2), z: +c.z.toFixed(2), state: c.n.state || null}; }); },
     adaBusy: function(){ return stepAda; },
     stepAda: stepAda,
     activityDone: activityDone,
@@ -1765,7 +2167,7 @@ var LIFE = (function(){
     snapshot: function(){ return {t: +now.toFixed(1), seed: seed, cap: cap(), inside: insideCount(), arrivals: arrivals, departures: departures, helped: helped,
       queue: patients().filter(function(p){ return p.inQueue; }).length,
       people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair}; }),
-      staff: {sam: {x: staff.sam.x, z: staff.sam.z, busy: !!staff.sam.busy}, ben: {x: staff.ben.x, z: staff.ben.z, busy: !!staff.ben.busy}, ada: {busy: !!staff.ada.busy, stay: !!staff.ada.stay, atRoom: !!staff.ada.atRoom, path: staff.ada.path.length, x: +staff.ada.x.toFixed(2), z: +staff.ada.z.toFixed(2), wait: +(staff.ada.wait||0).toFixed(1), ghost: +(staff.ada.ghost||0).toFixed(1)}},
+      staff: {sam: {x: staff.sam.x, z: staff.sam.z, busy: !!staff.sam.busy}, ben: {x: staff.ben.x, z: staff.ben.z, busy: !!staff.ben.busy}, noor: {x: staff.noor.x, z: staff.noor.z, busy: !!staff.noor.busy}, lena: {x: staff.lena.x, z: staff.lena.z, busy: !!staff.lena.busy}, ada: {busy: !!staff.ada.busy, stay: !!staff.ada.stay, atRoom: !!staff.ada.atRoom, path: staff.ada.path.length, x: +staff.ada.x.toFixed(2), z: +staff.ada.z.toFixed(2), wait: +(staff.ada.wait||0).toFixed(1), ghost: +(staff.ada.ghost||0).toFixed(1)}},
       tasks: tasks.map(function(t){ return {name: t.name, full: t.full, kind: t.kind, done: t.done, byPlayer: !!t.byPlayer}; }),
       log: log.slice(-40), subtitle: el.subs.textContent, door: +doorOpen.toFixed(2)}; },
     nodes: function(){ return {N: N, E: E}; }
@@ -1773,10 +2175,234 @@ var LIFE = (function(){
   return api;
 })();
 var lifeTask = null;
+// ==================== v16: Respiratory and Dentistry activities (show -> practise -> use it) ====================
+// Content is the original game's own (Ruby and Noah in Respiratory; Amara and Tomás in Dentistry), with its sources.
+// Each activity remembers where you left off (per patient, or per practice station) until it is finished.
+var ACTPROG = {};
+function actKey(kind){ return lifeTask ? "t" + lifeTask.id : "p-" + kind; }
+function openPractice(kind){ lifeTask = null; LIFE.beginTask(null); ({ecg: openEcg, xray: openXray, breath: openBreath, teeth: openTeeth})[kind](); }
+function actHead(kind, title, stepN, of){
+  var who = lifeTask ? lifeTask.name : null;
+  return '<h2>' + (who ? who + "'s " + title : title + " practice") + '</h2><p style="font:700 12px system-ui;color:#5d7a8c;margin:-4px 0 8px">Step ' + stepN + ' of ' + of +
+    (ACTPROG[actKey(kind)] && stepN > 1 ? ' · you can stop and come back: it remembers where you were' : '') + '</p>';
+}
+function actFoot(src){ return '<p style="font-size:11px;color:#585858">Practice simulation, not medical advice. Sources: ' + src + ' (as in the game\'s visits).</p>'; }
+function backBtn(id){ return '<button class="btn stepbtn" id="' + id + '">Back to the hospital (Esc)</button>'; }
+function actDone(kind, html){
+  delete ACTPROG[actKey(kind)];
+  var s = loadDemoSave(); s.learned = s.learned || {}; s.learned[kind] = true; saveDemoSave(s);
+  var t = lifeActivityDone(kind);
+  showCard(html + (t ? '<p><b>' + t.name + ' says thank you!</b></p>' : '') + '<p style="color:#585858">You are exactly where you left off in the hospital.</p><button class="btn stepbtn" id="aClose">Back to the hospital &#9654;</button>');
+  bindBtn(el.card.querySelector("#aClose"), hideCard);
+}
+// ---------------------------------------------------------------- Respiratory: lungs, then peak flow
+var BREATH_SRC = 'kidshealth.org/en/kids/lungs.html, kidshealth.org/en/kids/word-peak-flow-meter.html, medlineplus.gov/ency/patientinstructions/000043.htm';
+function breathCase(){
+  var t = lifeTask, name = t ? t.name : null;
+  if(name === "Noah") return {readings: [58, 65, 62], zone: "yellow", who: "Noah", end: "Noah and his dad are following the yellow-zone steps on his asthma action plan, and Dr. Noor will check how he's doing. His plan is going home on the fridge."};
+  if(t) return {readings: [84, 88, 86], zone: "green", who: name, end: name + "'s highest try is in the green zone today: close to their personal best."};
+  return {readings: [72, 78, 75], zone: "yellow", who: "the patient", end: "In real life, each child's doctor sets their own zones and writes the steps in an action plan."};
+}
+function lungSvg(v){                                  // v 0 = breathed out, 1 = breathed in: lungs get bigger, diaphragm moves down
+  var s = 0.82 + v*0.2, dy = 118 + v*16;
+  return '<svg viewBox="0 0 200 170" width="220" role="img" aria-label="Model of lungs and diaphragm: ' + (v > 0.6 ? "breathing in" : v < 0.4 ? "breathing out" : "halfway") + '">' +
+    '<rect width="200" height="170" rx="14" fill="#eef7ff"/>' +
+    '<path d="M100 14 V58 M100 58 L76 80 M100 58 L124 80" stroke="#c0404e" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+    '<g transform="translate(100 88) scale(' + s.toFixed(3) + ') translate(-100 -88)"><ellipse cx="66" cy="88" rx="30" ry="44" fill="#ff9aa2"/><ellipse cx="134" cy="88" rx="30" ry="44" fill="#ff9aa2"/>' +
+    '<path d="M76 80 L60 98 M76 80 L74 110 M124 80 L140 98 M124 80 L126 110" stroke="#c0404e" stroke-width="3" fill="none"/></g>' +
+    '<path d="M28 ' + dy.toFixed(1) + ' Q100 ' + (dy - 26).toFixed(1) + ' 172 ' + dy.toFixed(1) + '" stroke="#7a5cff" stroke-width="8" fill="none" stroke-linecap="round"/>' +
+    '<text x="100" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#5a3fd6">diaphragm</text></svg>';
+}
+function openBreath(){
+  var k = actKey("breath"), at = ACTPROG[k] || 1;
+  [null, breath1, breath2, breath3, breath4, breath5][at]();
+}
+function breath1(){
+  ACTPROG[actKey("breath")] = 1;
+  var seenIn = false, seenOut = false;
+  showCard(actHead("breath", "breathing check", 1, 5) + '<p><b>Show: how breathing works.</b> Move the slider to make the model breathe out and in. Watch the diaphragm under the lungs.</p>' +
+    '<p id="lungPic" style="text-align:center">' + lungSvg(0.5) + '</p>' +
+    '<label for="lungSl" style="display:flex;justify-content:space-between;font:700 13px system-ui"><span>Breathe out</span><span>Breathe in</span></label>' +
+    '<input type="range" id="lungSl" min="0" max="100" value="50" style="width:100%;min-height:44px" aria-label="Breathe out or in">' +
+    '<p id="lungNote" role="status" style="color:#585858">Halfway: the diaphragm is moving and the lungs are changing size.</p>' +
+    '<button class="btn stepbtn" id="b1Next" disabled>Next: the peak flow meter &#9654;</button>' + backBtn("bBack") + actFoot(BREATH_SRC));
+  var c = el.card, sl = c.querySelector("#lungSl");
+  function upd(){ var v = sl.value/100; c.querySelector("#lungPic").innerHTML = lungSvg(v);
+    c.querySelector("#lungNote").textContent = v < 0.34 ? "Breathing out: the diaphragm moves back up, and air flows out of the lungs." : v < 0.67 ? "Halfway: the diaphragm is moving and the lungs are changing size." : "Breathing in: the diaphragm moves down, the lungs get bigger, and air rushes in.";
+    if(v <= 0.1) seenOut = true; if(v >= 0.9) seenIn = true;
+    if(seenIn && seenOut){ c.querySelector("#b1Next").disabled = false; c.querySelector("#lungNote").textContent += " You did both: down to breathe in, up to breathe out!"; } }
+  sl.addEventListener("input", upd);
+  bindBtn(c.querySelector("#bBack"), hideCard); bindBtn(c.querySelector("#b1Next"), breath2);
+}
+function breath2(){
+  ACTPROG[actKey("breath")] = 2;
+  showCard(actHead("breath", "breathing check", 2, 5) + '<p><b>Show: what a peak flow meter measures.</b> A peak flow meter measures how fast air comes out during a hard, fast blow.</p>' +
+    '<p>Each try: slide the marker down to zero, stand up straight, take a big breath in, close your lips around the mouthpiece and blow out once, hard and fast. Do three good tries: <b>the highest one counts</b>.</p>' +
+    '<p>The reading is compared with the person\'s <b>personal best</b>: their best reading from a time when their breathing was well controlled.</p>' +
+    '<button class="btn stepbtn" id="b2Next">Next: practise with the meter &#9654;</button>' + backBtn("bBack") + actFoot(BREATH_SRC));
+  bindBtn(el.card.querySelector("#bBack"), hideCard); bindBtn(el.card.querySelector("#b2Next"), breath3);
+}
+function meterSvg(pct, zero){
+  var y = 120 - pct;                                  // marker height on a 0-100 scale
+  return '<svg viewBox="0 0 120 140" width="130" role="img" aria-label="Peak flow meter, marker at ' + (zero ? "zero" : pct + " percent") + '">' +
+    '<rect x="40" y="12" width="40" height="112" rx="12" fill="#ffffff" stroke="#26445a" stroke-width="3"/>' +
+    '<rect x="44" y="' + (y).toFixed(0) + '" width="32" height="5" rx="2" fill="#ef5350"/>' +
+    [0, 25, 50, 75, 100].map(function(v){ return '<text x="88" y="' + (124 - v + 4) + '" font-size="10" fill="#26445a">' + v + '</text>'; }).join("") +
+    '<rect x="50" y="124" width="20" height="14" rx="4" fill="#ffd166" stroke="#26445a" stroke-width="2"/></svg>';
+}
+function breath3(){
+  ACTPROG[actKey("breath")] = 3;
+  var C = breathCase(), tries = [], marker = 50, zero = false;
+  function render(){
+    showCard(actHead("breath", "breathing check", 3, 5) + '<p><b>Practise: three good tries.</b> Reset the marker to zero before every blow.</p>' +
+      '<p style="display:flex;gap:14px;align-items:center;justify-content:center"><span id="mtr">' + meterSvg(marker, zero) + '</span><span id="tries" style="font:800 15px system-ui">' +
+      (tries.length ? tries.map(function(v, i){ return 'Try ' + (i + 1) + ': ' + v + '%'; }).join('<br>') : 'No tries yet') + '</span></p>' +
+      '<p id="pfNote" role="status" style="color:#585858">' + (tries.length === 3 ? "Three good tries!" : zero ? "Marker at zero. Big breath in, lips around the mouthpiece…" : "First, slide the marker down to zero.") + '</p>' +
+      '<button class="btn stepbtn" id="pfReset"' + (tries.length === 3 ? " disabled" : "") + '>0&#65039;&#8419; Reset the marker to zero</button>' +
+      '<button class="btn stepbtn" id="pfBlow"' + (tries.length === 3 ? " disabled" : "") + '>&#128168; Blow out once, hard and fast</button>' +
+      '<button class="btn stepbtn" id="b3Next"' + (tries.length === 3 ? "" : " disabled") + '>Next: which try counts? &#9654;</button>' + backBtn("bBack") + actFoot(BREATH_SRC));
+    var c = el.card;
+    bindBtn(c.querySelector("#pfReset"), function(){ marker = 0; zero = true; render(); el.card.querySelector("#pfReset").focus(); });
+    bindBtn(c.querySelector("#pfBlow"), function(){
+      if(!zero){ c.querySelector("#pfNote").textContent = "Reset the marker to zero first, or the meter can't show a new reading."; c.querySelector("#pfNote").style.color = "#a05a00"; return; }
+      var v = C.readings[tries.length]; tries.push(v); marker = v; zero = false; AUDIO.sfx("pop"); render();
+      var b = el.card.querySelector(tries.length === 3 ? "#b3Next" : "#pfReset"); if(b) b.focus(); });
+    bindBtn(c.querySelector("#bBack"), hideCard); bindBtn(c.querySelector("#b3Next"), function(){ breath4(tries); });
+  }
+  render();
+}
+function breath4(tries){
+  ACTPROG[actKey("breath")] = 4;
+  var C = breathCase(); tries = tries && tries.length === 3 ? tries : C.readings.slice();
+  var best = Math.max.apply(null, tries);
+  showCard(actHead("breath", "breathing check", 4, 5) + '<p><b>Use it: which try is today\'s reading?</b></p>' +
+    '<p style="display:flex;gap:8px;justify-content:center">' + tries.map(function(v, i){ return '<button class="btn" data-v="' + v + '">Try ' + (i + 1) + '<br>' + v + '%</button>'; }).join("") + '</p>' +
+    '<p id="b4Note" role="status" style="color:#585858"></p><button class="btn stepbtn" id="b4Next" disabled>Next: read the zone &#9654;</button>' + backBtn("bBack") + actFoot(BREATH_SRC));
+  var c = el.card;
+  c.querySelectorAll("[data-v]").forEach(function(b){ bindBtn(b, function(){ var ok = +b.getAttribute("data-v") === best, n = c.querySelector("#b4Note");
+    n.textContent = ok ? "Yes! The highest of the three tries is the reading for today: " + best + "%." : "Not that one. Look for the biggest number."; n.style.color = ok ? "#007800" : "#a05a00";
+    if(ok) c.querySelector("#b4Next").disabled = false; }); });
+  bindBtn(c.querySelector("#bBack"), hideCard); bindBtn(c.querySelector("#b4Next"), function(){ breath5(best); });
+}
+function breath5(best){
+  ACTPROG[actKey("breath")] = 5;
+  var C = breathCase(); best = best || Math.max.apply(null, C.readings);
+  var zones = [{id: "green", label: "Green zone: 80% or more of personal best", col: "#2fbf4a"}, {id: "yellow", label: "Yellow zone: 50 to 79%", col: "#f8b800"}, {id: "red", label: "Red zone: under 50%", col: "#ef5350"}];
+  var right = best >= 80 ? "green" : best >= 50 ? "yellow" : "red";
+  showCard(actHead("breath", "breathing check", 5, 5) + '<p><b>Use it: put today\'s reading (' + best + '%) in the right zone of the action plan.</b></p>' +
+    zones.map(function(z){ return '<button class="btn stepbtn" data-z="' + z.id + '" style="border-left:12px solid ' + z.col + '">' + z.label + '</button>'; }).join("") +
+    '<p id="b5Note" role="status" style="color:#585858">Green means go, yellow means caution, red means get help.</p>' +
+    '<button class="btn stepbtn" id="b5Done" disabled>Finish &#9654;</button>' + backBtn("bBack") + actFoot(BREATH_SRC));
+  var c = el.card;
+  c.querySelectorAll("[data-z]").forEach(function(b){ bindBtn(b, function(){ var z = b.getAttribute("data-z"), ok = z === right, n = c.querySelector("#b5Note");
+    n.textContent = ok ? (right === "yellow" ? "Yellow zone. Airflow is lower than personal best, so the nurse follows the action plan." : "Green zone: close to personal best. Go!") : "Look again: " + best + "% is " + (right === "green" ? "80% or more." : "between 50 and 79%.");
+    n.style.color = ok ? "#007800" : "#a05a00"; if(ok) c.querySelector("#b5Done").disabled = false; }); });
+  bindBtn(c.querySelector("#bBack"), hideCard);
+  bindBtn(c.querySelector("#b5Done"), function(){ actDone("breath", '<h2>Breathing check done! &#129729;</h2><p>You showed how the diaphragm moves air, did three good peak flow tries, picked the highest one and read the zone.</p><p><b>Dr. Noor:</b> ' + C.end + '</p>'); });
+}
+// ---------------------------------------------------------------- Dentistry: inside a tooth, plaque, brushing, habits
+var TEETH_SRC = 'kidshealth.org/en/kids/teeth.html, kidshealth.org/en/kids/teeth-care.html, kidshealth.org/en/kids/cavity.html, nidcr.nih.gov/health-info/fluoride';
+function teethCase(){ var t = lifeTask, n = t ? t.name : null;
+  if(n === "Amara") return {end: "Amara's a brushing pro now: outsides, insides, chewing surfaces and tongue, twice a day."};
+  if(n === "Tomás") return {end: "Tomás has a plan to keep his teeth strong: brushing twice a day with fluoride toothpaste, and fewer sugary snacks."};
+  return {end: "Brush twice a day for 2 minutes with fluoride toothpaste, floss once a day, and keep going to dentist checkups."}; }
+function openTeeth(){ var at = ACTPROG[actKey("teeth")] || 1; [null, teeth1, teeth2, teeth3, teeth4][at](); }
+function toothSvg(lit){
+  var L = function(id, d, col){ return '<path class="tl" data-l="' + id + '" d="' + d + '" fill="' + col + '" stroke="#26445a" stroke-width="2.5" tabindex="0" role="button" aria-label="' + id + '" style="cursor:pointer;opacity:' + (lit[id] ? 1 : 0.75) + '"/>'; };
+  return '<svg viewBox="0 0 160 190" width="200" role="img" aria-label="A tooth cut in half: tap each layer">' +
+    '<rect y="112" width="160" height="78" fill="#f7c6c6"/><text x="150" y="182" text-anchor="end" font-size="10" fill="#8a4a4a">gum and jawbone</text>' +
+    L("root", "M46 110 L56 176 Q62 184 70 176 L78 128 L82 128 L90 176 Q98 184 104 176 L114 110 Z", "#fff1d6") +
+    L("enamel", "M30 40 Q30 10 80 12 Q130 10 130 40 L122 110 L38 110 Z", "#ffffff") +
+    L("dentin", "M42 46 Q44 26 80 26 Q116 26 118 46 L110 108 L50 108 Z", "#fde7b0") +
+    L("pulp", "M64 56 Q80 44 96 56 L92 104 L68 104 Z", "#ff8a95") + '</svg>';
+}
+var LAYERS = {enamel: "Enamel: the hard, shiny outside layer. The hardest stuff in your whole body!", dentin: "Dentin: the layer just under the enamel. It's hard too, but not as hard.",
+  pulp: "Pulp: in the middle, with nerves and blood vessels.", root: "Root: holds the tooth in the jawbone, under the gum."};
+function teeth1(){
+  ACTPROG[actKey("teeth")] = 1;
+  var lit = {};
+  function render(msg){
+    showCard(actHead("teeth", "tooth care", 1, 4) + '<p><b>Show: what\'s inside a tooth.</b> Tap each layer.</p><p style="text-align:center" id="tPic">' + toothSvg(lit) + '</p>' +
+      '<p id="t1Note" role="status" style="color:#26445a;min-height:40px">' + (msg || "Four layers to find.") + '</p>' +
+      '<p style="display:flex;flex-wrap:wrap;gap:6px">' + Object.keys(LAYERS).map(function(k){ return '<button class="btn" data-k="' + k + '">' + (lit[k] ? "&#10003; " : "") + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join("") + '</p>' +
+      '<button class="btn stepbtn" id="t1Next"' + (Object.keys(lit).length === 4 ? "" : " disabled") + '>Next: how cavities happen &#9654;</button>' + backBtn("tBack") + actFoot(TEETH_SRC));
+    var c = el.card;
+    function hit(k){ lit[k] = true; render(LAYERS[k]); var nb = el.card.querySelector(Object.keys(lit).length === 4 ? "#t1Next" : '[data-k="' + k + '"]'); if(nb) nb.focus(); }
+    c.querySelectorAll(".tl").forEach(function(p){ p.addEventListener("pointerup", function(){ hit(p.getAttribute("data-l")); }); p.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); hit(p.getAttribute("data-l")); } }); });
+    c.querySelectorAll("[data-k]").forEach(function(b){ bindBtn(b, function(){ hit(b.getAttribute("data-k")); }); });
+    bindBtn(c.querySelector("#tBack"), hideCard); bindBtn(c.querySelector("#t1Next"), teeth2);
+  }
+  render();
+}
+function teeth2(){
+  ACTPROG[actKey("teeth")] = 2;
+  var steps = [["&#129440;", "Plaque", "A sticky layer of germs on your teeth."], ["&#127852;", "+ sugar", "The germs use sugar from food and drinks…"], ["&#129514;", "= acid", "…to make acid."], ["&#128371;", "= cavity", "Acid can make a hole in the tooth: a cavity. Once there's a hole, a dentist fills it."]];
+  var shown = 1;
+  function render(){
+    showCard(actHead("teeth", "tooth care", 2, 4) + '<p><b>Show: how a cavity happens.</b></p><p style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">' +
+      steps.slice(0, shown).map(function(s){ return '<span style="background:#f1fbf6;border-radius:14px;padding:8px;min-width:70px;text-align:center;font:800 14px system-ui"><span style="font-size:30px">' + s[0] + '</span><br>' + s[1] + '</span>'; }).join("") + '</p>' +
+      '<p role="status" style="color:#26445a">' + steps[shown - 1][2] + '</p>' +
+      (shown < 4 ? '<button class="btn stepbtn" id="t2More">What happens next? &#9654;</button>' : '<p>Brushing removes plaque, and fluoride helps make enamel stronger. Fewer sugary snacks break the chain too.</p><button class="btn stepbtn" id="t2Next">Next: brushing practice &#9654;</button>') + backBtn("tBack") + actFoot(TEETH_SRC));
+    var c = el.card;
+    if(shown < 4) bindBtn(c.querySelector("#t2More"), function(){ shown++; render(); var b = el.card.querySelector("#t2More") || el.card.querySelector("#t2Next"); if(b) b.focus(); });
+    else bindBtn(c.querySelector("#t2Next"), teeth3);
+    bindBtn(c.querySelector("#tBack"), hideCard);
+  }
+  render();
+}
+var BRUSH_ZONES = [{x: 50, y: 13, label: "top front teeth", say: "Top front teeth: brush the outsides and the insides."}, {x: 85, y: 40, label: "top back teeth", say: "Top back teeth: scrub the chewing surfaces too."},
+  {x: 15, y: 61, label: "bottom back teeth", say: "Bottom back teeth: outsides, insides and chewing surfaces."}, {x: 50, y: 88, label: "bottom front teeth", say: "Bottom front teeth: don't forget the insides, behind them."},
+  {x: 50, y: 52, label: "tongue", say: "And a gentle brush of the tongue, too."}];
+function teeth3(){
+  ACTPROG[actKey("teeth")] = 3;
+  var dirt = BRUSH_ZONES.map(function(){ return 1; });
+  showCard(actHead("teeth", "tooth care", 3, 4) + '<p><b>Practise: brush every part of the mouth.</b> Rub or tap each yellow, plaquey spot until it\'s clean (or use the buttons).</p>' +
+    '<div id="mouth" style="position:relative;width:240px;height:240px;margin:0 auto;border-radius:50%;background:#ffb3b8;touch-action:none;box-shadow:inset 0 0 0 10px #ff8a95">' +
+    '<div style="position:absolute;left:30%;top:36%;width:40%;height:30%;border-radius:50%;background:#ff7a8a"></div>' +
+    BRUSH_ZONES.map(function(z, i){ return '<div class="bz" data-i="' + i + '" style="position:absolute;left:' + (z.x - 13) + '%;top:' + (z.y - 11) + '%;width:26%;height:22%;border-radius:40%;background:#ffffff;box-shadow:0 0 0 3px #26445a inset"><div class="pl" style="position:absolute;inset:3px;border-radius:40%;background:rgba(214,170,40,.95)"></div></div>'; }).join("") + '</div>' +
+    '<p style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">' + BRUSH_ZONES.map(function(z, i){ return '<button class="btn" data-b="' + i + '">Brush ' + z.label + '</button>'; }).join("") + '</p>' +
+    '<p id="t3Note" role="status" style="color:#585858">Outsides, insides, chewing surfaces and the tongue.</p>' +
+    '<button class="btn stepbtn" id="t3Next" disabled>Next: healthy habits &#9654;</button>' + backBtn("tBack") + actFoot(TEETH_SRC));
+  var c = el.card, mouth = c.querySelector("#mouth"), last = -1;
+  function scrub(i, amt){ if(dirt[i] <= 0) return; dirt[i] = Math.max(0, dirt[i] - amt);
+    var pl = c.querySelectorAll(".bz")[i].querySelector(".pl"); pl.style.opacity = dirt[i].toFixed(2);
+    if(dirt[i] <= 0){ c.querySelector("#t3Note").textContent = BRUSH_ZONES[i].say; c.querySelector("#t3Note").style.color = "#007800"; var b = c.querySelector('[data-b="' + i + '"]'); b.disabled = true; b.textContent = "✓ " + BRUSH_ZONES[i].label; AUDIO.sfx("pop");
+      if(dirt.every(function(d){ return d <= 0; })){ c.querySelector("#t3Note").textContent = "Every surface brushed: outsides, insides, chewing surfaces and tongue! Brush twice a day for 2 minutes."; c.querySelector("#t3Next").disabled = false; c.querySelector("#t3Next").focus(); } } }
+  function zoneAt(e){ var r = mouth.getBoundingClientRect(), x = (e.clientX - r.left)/r.width*100, y = (e.clientY - r.top)/r.height*100, hit = -1;
+    BRUSH_ZONES.forEach(function(z, i){ if(Math.abs(x - z.x) < 14 && Math.abs(y - z.y) < 12) hit = i; }); return hit; }
+  mouth.addEventListener("pointerdown", function(e){ var i = zoneAt(e); if(i >= 0) scrub(i, 0.34); last = i; try{ mouth.setPointerCapture(e.pointerId); }catch(er){} });
+  mouth.addEventListener("pointermove", function(e){ if(!e.buttons && e.pointerType === "mouse") return; var i = zoneAt(e); if(i >= 0) scrub(i, 0.07); });
+  c.querySelectorAll("[data-b]").forEach(function(b){ bindBtn(b, function(){ scrub(+b.getAttribute("data-b"), 0.34); }); });
+  bindBtn(c.querySelector("#tBack"), hideCard); bindBtn(c.querySelector("#t3Next"), teeth4);
+}
+var HABITS = [{label: "Drinking water between meals", bin: "protect", why: "Water doesn't feed plaque germs."},
+  {label: "Brushing twice a day with fluoride toothpaste", bin: "protect", why: "Brushing removes plaque, and fluoride strengthens enamel."},
+  {label: "Sipping sugary drinks all day", bin: "feed", why: "Every sip feeds the plaque germs again."},
+  {label: "Nibbling sweets all afternoon", bin: "feed", why: "Lots of sugar, lots of times, gives plaque germs plenty to work with."}];
+function teeth4(){
+  ACTPROG[actKey("teeth")] = 4;
+  var done = {};
+  function render(msg, ok){
+    var all = Object.keys(done).length === HABITS.length;
+    showCard(actHead("teeth", "tooth care", 4, 4) + '<p><b>Use it: sort each habit.</b> Does it help protect teeth, or give plaque germs more sugar?</p>' +
+      HABITS.map(function(h, i){ return '<div style="background:#f6fbff;border-radius:14px;padding:8px;margin:6px 0"><b>' + (done[i] ? "&#10003; " : "") + h.label + '</b>' + (done[i] ? '<br><span style="color:#007800">' + h.why + '</span>' :
+        '<br><button class="btn" data-h="' + i + '" data-bin="protect">&#128737;&#65039; Protects teeth</button> <button class="btn" data-h="' + i + '" data-bin="feed">&#127852; Feeds plaque germs</button>') + '</div>'; }).join("") +
+      '<p id="t4Note" role="status" style="color:' + (ok === false ? "#a05a00" : "#585858") + '">' + (msg || "") + '</p>' +
+      '<button class="btn stepbtn" id="t4Done"' + (all ? "" : " disabled") + '>Finish &#9654;</button>' + backBtn("tBack") + actFoot(TEETH_SRC));
+    var c = el.card;
+    c.querySelectorAll("[data-h]").forEach(function(b){ bindBtn(b, function(){ var i = +b.getAttribute("data-h"), h = HABITS[i];
+      if(b.getAttribute("data-bin") === h.bin){ done[i] = true; render("Right! " + h.why, true); var nb = el.card.querySelector("[data-h]") || el.card.querySelector("#t4Done"); if(nb) nb.focus(); }
+      else { render("Think again: " + h.why, false); var rb = el.card.querySelector('[data-h="' + i + '"]'); if(rb) rb.focus(); } }); });
+    bindBtn(c.querySelector("#tBack"), hideCard);
+    bindBtn(c.querySelector("#t4Done"), function(){ actDone("teeth", '<h2>Tooth care done! &#129463;</h2><p>You found every layer of a tooth, followed plaque + sugar → acid → cavity, brushed every surface and sorted the habits.</p><p><b>Dr. Lena:</b> ' + teethCase().end + '</p>'); });
+  }
+  render();
+}
+
 function ecgTitle(){ return lifeTask ? lifeTask.name + "'s ECG" : "ECG machine"; }
 function openTask(t){
   lifeTask = t; LIFE.beginTask(t);
-  if(t.kind === "ecg") openEcg(); else openXray();
+  if(t.kind === "ecg") openEcg(); else if(t.kind === "breath") openBreath(); else if(t.kind === "teeth") openTeeth(); else openXray();
 }
 function lifeActivityDone(kind){
   var t = LIFE.activityDone(kind);
@@ -1787,10 +2413,10 @@ function openBoard(){
   var open = LIFE.tasks().filter(function(t){ return !t.done; });
   showCard('<h2>Task board</h2>' +
     (open.length ? '<p>These patients need a hand right now:</p><ul>' + open.map(function(t){
-      return '<li><b>' + t.name + '</b> — ' + (t.kind === "ecg" ? 'ECG heart check in <b>Cardiology</b> (with Dr. Ada)' : (t.part ? t.part + ' ' : '') + 'X-ray in <b>Orthopedics</b> (with Dr. Ben)') + '</li>'; }).join("") + '</ul><p style="color:#585858">Walk to the patient’s bed and press Space/Enter or tap to help.</p>'
+      return '<li><b>' + t.name + '</b> — ' + ({ecg: 'ECG heart check in <b>Cardiology</b> (with Dr. Ada)', xray: (t.part ? t.part + ' ' : '') + 'X-ray in <b>Orthopedics</b> (with Dr. Ben)', breath: 'breathing check in <b>Respiratory</b> (with Dr. Noor)', teeth: 'tooth care in <b>Dentistry</b> (with Dr. Lena)'})[t.kind] + '</li>'; }).join("") + '</ul><p style="color:#585858">Walk to the patient’s bed and press Space/Enter or tap to help.</p>'
       : '<p>No tasks right now. Patients are on their way — reception will call them, and some will need your help.</p>') +
     '<p><b>Patients you’ve helped: ' + LIFE.helped() + '</b></p>' +
-    '<p style="color:#585858">You can also practise on the ECG machine in Cardiology and the X-ray viewer in Orthopedics any time.</p>' +
+    '<p style="color:#585858">You can also practise any time: the ECG machine (Cardiology), the X-ray viewer (Orthopedics), the peak flow station (Respiratory) and the tooth model (Dentistry). Or just talk to people: walk up to anyone and press Space/Enter, or tap them.</p>' +
     '<button class="btn stepbtn" id="bdClose">Back to the hospital &#9654;</button>');
   bindBtn(el.card.querySelector("#bdClose"), hideCard);
 }
@@ -1825,7 +2451,7 @@ function makePlayer(shirt){
 var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
-  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn"].forEach(function(id){ el[id]=$(id); });
+  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts"].forEach(function(id){ el[id]=$(id); });
   canvas = el.view;
   canvas.tabIndex = 0;
   var gd = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
@@ -1847,7 +2473,7 @@ function boot(){
   buildEquipment();
   buildMonitor();
   interactables.forEach(function(it){                 // v14 (from A): ring marking a usable machine
-    var ring = new T.Mesh(new T.RingGeometry(0.55, 0.72, 40), new T.MeshBasicMaterial({color: it.id==="ecg" ? PAL.cardio : PAL.ortho, transparent:true, opacity:0, depthWrite:false}));
+    var ring = new T.Mesh(new T.RingGeometry(0.55, 0.72, 40), new T.MeshBasicMaterial({color: ({ecg: PAL.cardio, xray: PAL.ortho, breath: ROOM_W.col, teeth: ROOM_E.col})[it.id] || PAL.teal, transparent:true, opacity:0, depthWrite:false}));
     ring.rotation.x = -Math.PI/2; ring.position.set(it.x, 0.022, it.z + 0.1); ring.renderOrder = 2; ring.visible = false; scene.add(ring); it.ring = ring;
   });
   // Nurse Kofi works BEHIND the rounded reception counter, facing the lobby
@@ -1909,6 +2535,10 @@ window.__NES_DEMO__ = {
   lifeEdges:function(r){ return LIFE.edgeReport(r); },
   lifeInSolid:function(r){ return LIFE.inSolid(r); },
   audio:function(){ return AUDIO.state(); },
+  mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v16 (read-only)
+  talkState:function(){ return LIFE.talkState(); }, talkTo:function(n){ return LIFE.talkTo(n); }, talkPick:function(i){ LIFE.talkPick(i); return LIFE.talkState(); },
+  whoCanTalk:function(){ return LIFE.whoCanTalk(); }, nearUse:function(){ var t = nearUse(); return t ? (t.person ? "person:" + LIFE.whoName(t.person) : t.id) : null; },
+  actProgress:function(){ return JSON.parse(JSON.stringify(ACTPROG)); }, screenOf:function(x, y, z){ var v = new T.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x+1)/2*r.width, y: r.top + (1-v.y)/2*r.height}; },
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v15 (read-only)
   frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14
     var hd=P(1.45), ft=P(0.02), tp=P(1.78), c={x:camera.position.x, y:camera.position.y, z:camera.position.z};
