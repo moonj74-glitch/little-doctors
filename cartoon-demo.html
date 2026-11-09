@@ -657,6 +657,7 @@ function bindInput(){
       }
       var ae0=document.activeElement;
       if((e.code==="Enter"||e.code==="Space") && ae0 && ae0!==document.body && ae0!==canvas) return; // let the focused control activate
+      if(ae0 && ae0.tagName==="INPUT") return;           // v16: a slider in a card keeps its arrow/Home/End keys
       e.preventDefault();
       return;
     }
@@ -923,7 +924,7 @@ function update(dt){
     want = (lat > 0 ? -1 : 1) * (0.85 - Math.abs(lat));
     if(blockedStatic(base.x + nxp*want, base.z + nzp*want, 0.3)){ want = (lat > 0 ? 1 : -1) * (0.85 + Math.abs(lat)); if(blockedStatic(base.x + nxp*want, base.z + nzp*want, 0.3)) want = 0; }
   }
-  roamerOff += (want - roamerOff) * (REDUCED ? 1 : ease(5, dt));
+  if(!LIFE.talkingTo("ada")) roamerOff += (want - roamerOff) * (REDUCED ? 1 : ease(5, dt));   // v16: she stands still while you talk
   var rp = {x: base.x + nxp*roamerOff, z: base.z + nzp*roamerOff};
   var ryaw = LIFE.talkingTo("ada") ? Math.atan2(playerPos.x - base.x, playerPos.z - base.z) : Math.atan2(pdx, pdz);
   roamerStride += (roamerD - prevD) * 3.1;
@@ -1826,14 +1827,17 @@ var LIFE = (function(){
     var ux = dx/d, uz = dz/d, stepLen = Math.min(d, speed*dt), nx = n.x + ux*stepLen, nz = n.z + uz*stepLen;
     var blockedBy = null;
     if(n.ghost > 0) n.ghost -= dt;
+    if(n.squeeze > 0) n.squeeze -= dt;
     var ppx = nx - playerPos.x, ppz = nz - playerPos.z, ppd = Math.hypot(ppx, ppz);   // curve round the player first (like round anyone else)
     if(ppd > 0.001 && ppd < 0.95 && Math.hypot(tgt.x - playerPos.x, tgt.z - playerPos.z) > 1.3){ var pf = (0.95 - ppd)*0.55, psx = nx + ppx/ppd*pf, psz = nz + ppz/ppd*pf; if(!blockedStatic(psx, psz, 0.2)){ nx = psx; nz = psz; } }
-    if(Math.hypot(playerPos.x - nx, playerPos.z - nz) < 0.56 && (playerPos.x - n.x)*ux + (playerPos.z - n.z)*uz > 0) blockedBy = "player";   // never walk through the player
+    if(Math.hypot(playerPos.x - nx, playerPos.z - nz) < (n.squeeze > 0 ? 0.47 : 0.56) && (playerPos.x - n.x)*ux + (playerPos.z - n.z)*uz > 0) blockedBy = "player";   // never walk through the player
     if(!(n.ghost > 0)) people.forEach(function(o){ if(o === n || o === n.leader || o.seated || (n.leader && o.leader === n.leader)) return;
       var dNext = Math.hypot(o.x - nx, o.z - nz);
       if(dNext < 0.5 && dNext < Math.hypot(o.x - n.x, o.z - n.z) && (o.path.length === 0 || (o.wait > 0 && o.yieldTo !== n) || prio(o) < prio(n))){ if(!blockedBy) n.yieldTo = o; blockedBy = blockedBy || "npc"; } });
     if(blockedBy){
-      n.wait += dt;
+      n.wait += dt; n.stuck = (n.stuck || 0) + dt;
+      if(n.stuck > 6){ n.stuck = 0; n.ghost = 2.5; n.squeeze = 2.5;
+        if(blockedBy === "player" && !(n.askT > now)){ n.askT = now + 15; say(n, "Excuse me, could I get past?", 3); subtitle("💬 " + (n.label || n.name) + ": Excuse me, could I get past?"); } }
       if(blockedBy === "npc" && n.path.length === 1 && d < 0.9 && n.wait > 0.4){ n.path.shift(); if(n.then){ var f2 = n.then; n.then = null; f2(); } return 0; }   // someone is already on our spot
       if(blockedBy === "player" && n.wait > 1.5 && Math.hypot(tgt.x - playerPos.x, tgt.z - playerPos.z) < 0.8){   // the player is standing on our waypoint
         n.wait = 0; n.path.shift();
@@ -1842,14 +1846,15 @@ var LIFE = (function(){
       }
       if(n.wait > 3.0 && blockedBy === "player"){        // the player is still in the way: walk round them
         var qx = -uz, qz = ux, side = ((playerPos.x - n.x)*qx + (playerPos.z - n.z)*qz) > 0 ? -1 : 1, done = false;
-        [side, -side].some(function(sg){ var wx2 = playerPos.x + qx*sg*0.95, wz2 = playerPos.z + qz*sg*0.95;
-          if(!blockedStatic(wx2, wz2, 0.22) && segFree(n.x, n.z, wx2, wz2)){ n.path.unshift({x: wx2, z: wz2}); done = true; return true; } return false; });
-        n.wait = done ? 0 : 1.0;
+        [[side, 0.95, 0], [-side, 0.95, 0], [side, 1.3, 0.5], [-side, 1.3, 0.5], [side, 1.0, -0.6], [-side, 1.0, -0.6]].some(function(o){   // v16: more ways round
+          var wx2 = playerPos.x + qx*o[0]*o[1] + ux*o[2], wz2 = playerPos.z + qz*o[0]*o[1] + uz*o[2];
+          if(!blockedStatic(wx2, wz2, 0.22) && segFree(n.x, n.z, wx2, wz2) && segFree(wx2, wz2, tgt.x, tgt.z) && Math.hypot(wx2 - playerPos.x, wz2 - playerPos.z) > 0.7){ if(tgt.detour) n.path.shift(); n.path.unshift({x: wx2, z: wz2, detour: true}); done = true; return true; } return false; });
+        n.wait = done ? 0 : Math.min(n.wait, 7);
       }
       else if(n.wait > 3.0){ n.ghost = 1.2; n.wait = 0; }   // still blocked by someone: brush past rather than stall the hospital
       else if(n.wait > 0.6){                        // walk round in an arc: sideways and a little forward, on the free side
         var px = -uz, pz = ux, sd = n.side || 1;
-        [sd, -sd].some(function(s){ var sx = n.x + (px*s*0.8 + ux*0.45)*speed*dt, sz = n.z + (pz*s*0.8 + uz*0.45)*speed*dt; if(!blockedStatic(sx, sz, 0.22) && Math.hypot(playerPos.x - sx, playerPos.z - sz) > 0.6){ n.x = sx; n.z = sz; n.side = s; return true; } return false; });
+        [sd, -sd].some(function(s){ var sx = n.x + (px*s*0.8 + ux*0.45)*speed*dt, sz = n.z + (pz*s*0.8 + uz*0.45)*speed*dt; if(!blockedStatic(sx, sz, 0.22) && Math.hypot(playerPos.x - sx, playerPos.z - sz) > (n.squeeze > 0 ? 0.47 : 0.6)){ n.x = sx; n.z = sz; n.side = s; return true; } return false; });
         if(blockedBy === "player" && !n.said.excuse && n.kind !== "staff"){ n.said.excuse = 1; say(n, "Excuse me!", 2); }
       }
       return 0;
@@ -1859,7 +1864,7 @@ var LIFE = (function(){
       var ox = nx - o.x, oz = nz - o.z, od = Math.hypot(ox, oz);
       if(od > 0.001 && od < 0.48){ var push = (0.48 - od)*0.6, sx = nx + ox/od*push, sz = nz + oz/od*push; if(!blockedStatic(sx, sz, 0.2)){ nx = sx; nz = sz; } }
     });
-    n.wait = 0; n.yieldTo = null; n.x = nx; n.z = nz; n.yaw = Math.atan2(ux, uz);
+    n.wait = 0; n.yieldTo = null; n.x = nx; n.z = nz; n.yaw = Math.atan2(ux, uz); n.stuck = Math.max(0, (n.stuck || 0) - dt*0.5);
     if(n.comps && n.comps.length){ var tl = n.trail || (n.trail = []), lp = tl[tl.length - 1];   // footsteps for the family to follow
       if(!lp || Math.hypot(lp.x - nx, lp.z - nz) > 0.25){ tl.push({x: nx, z: nz}); if(tl.length > 16) tl.shift(); } }
     return stepLen;
@@ -2014,11 +2019,11 @@ var LIFE = (function(){
   }
   function doctorTalk(n){
     var key = n.key, k = deptOfStaff(key), I = INFO[k], D = DEPT[k], cur = D.current, t = openTaskIn(k), praise = doneFor(k);
-    var line;
+    var thanks = praise.length && firstTime(n, "praise" + praise[praise.length - 1].id) ? "Thank you for helping " + praise[praise.length - 1].name + "! You followed every step. " : "", line;
     if(cur && cur.state === "care") line = t ? "I'm with " + cur.first + ". Could you help with " + (cur.age < 13 ? "their" : "the") + " " + I.task + "?" : "I'm looking after " + cur.first + " right now. Come and watch!";
     else if(cur) line = cur.first + " is on the way to me, so I'm getting the room ready.";
-    else if(praise.length && firstTime(n, "praise" + praise[praise.length - 1].id)) line = "Thank you for helping " + praise[praise.length - 1].name + "! You followed every step.";
-    else line = firstTime(n, "hi") ? "Welcome to " + I.name + "!" : "Hello again! Ready for some more " + I.name + "?";
+    else line = thanks ? "" : firstTime(n, "hi") ? "Welcome to " + I.name + "!" : "Hello again! Ready for some more " + I.name + "?";
+    line = (thanks + line).trim();
     var opts = [
       {label: "What do you do?", run: function(){ return {line: I.doc, opts: null}; }},
       {label: "Show me how it works", run: function(){ TALK.pending = {practice: I.kind}; return {line: "Let's practise together. Here we go!", opts: []}; }},
@@ -2166,7 +2171,7 @@ var LIFE = (function(){
     advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); } },
     snapshot: function(){ return {t: +now.toFixed(1), seed: seed, cap: cap(), inside: insideCount(), arrivals: arrivals, departures: departures, helped: helped,
       queue: patients().filter(function(p){ return p.inQueue; }).length,
-      people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair}; }),
+      people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair, wait: +(n.wait || 0).toFixed(1), plen: n.path.length, next: n.path[0] ? [+n.path[0].x.toFixed(2), +n.path[0].z.toFixed(2)] : null, ghost: +(n.ghost || 0).toFixed(1)}; }),
       staff: {sam: {x: staff.sam.x, z: staff.sam.z, busy: !!staff.sam.busy}, ben: {x: staff.ben.x, z: staff.ben.z, busy: !!staff.ben.busy}, noor: {x: staff.noor.x, z: staff.noor.z, busy: !!staff.noor.busy}, lena: {x: staff.lena.x, z: staff.lena.z, busy: !!staff.lena.busy}, ada: {busy: !!staff.ada.busy, stay: !!staff.ada.stay, atRoom: !!staff.ada.atRoom, path: staff.ada.path.length, x: +staff.ada.x.toFixed(2), z: +staff.ada.z.toFixed(2), wait: +(staff.ada.wait||0).toFixed(1), ghost: +(staff.ada.ghost||0).toFixed(1)}},
       tasks: tasks.map(function(t){ return {name: t.name, full: t.full, kind: t.kind, done: t.done, byPlayer: !!t.byPlayer}; }),
       log: log.slice(-40), subtitle: el.subs.textContent, door: +doorOpen.toFixed(2)}; },
