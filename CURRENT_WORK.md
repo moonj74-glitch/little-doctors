@@ -1,5 +1,30 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD NESv14 RECONCILIATION of the two v13 cartoon-polish builds (Claude Code, claude-opus-5-5)
+ACTIVE BRANCH: claude/cartoon-reconcile-v14 (starts from build B = claude/cartoon-polish-v13-s2 @ fcb094b; build A =
+claude/cartoon-polish-v13 @ c90de1f; approved baseline = claude/cartoon-lobby-v12 @ ca03b80). Neither v13 branch was changed.
+STATUS: CHECKPOINT — final file built; full browser regression RUNNING (results added in the next commit). Not merged,
+published or deployed. index.html (main game v1.6) unchanged (MD5 34077cf6…).
+
+WHAT THIS BUILD IS (cartoon-demo.html only; the approved lobby design is unchanged):
+- Base: build B (scored camera placement, tap-vs-drag, Q/E tap+hold, joystick dead zone, blur releases keys, stride-synced
+  walking, thick-wall + door-post collision, corner assist, Dr. Ada round the counter and round the player, quiet prompt,
+  start()/teleport()/camState()/roamer() hooks, tests/cartoon-v13-checks.js).
+- From build A: floor shadows above the rug/guide lines (no flicker), pulsing ring marking a usable machine, no MSAA when
+  devicePixelRatio >= 2, eased camera height/distance/side/zoom (HIGH<->CLOSE and zoom glide instead of cutting).
+- Camera repairs (new): every camera spot must see the player's REAL head (not only the aim point 0.9 m to the side, which
+  let door posts hide the player); corners prefer coming closer over rising (bigger player); when nothing fits at the
+  asked-for angle (e.g. CLOSE turned into a doorway's side wall) the view turns a little toward open space instead of
+  parking the camera in the player's face. New read-only hook frame().
+- New test: tests/cartoon-camera-sweep.js (geometric: hidden / off-screen / off-centre / small, desktop + phone portrait
+  + phone landscape, fixed 60 fps clock, 0.75 s settle per view).
+
+GEOMETRIC CAMERA SWEEP (same script, same 288 views per build; 0.75 s settle):
+  v12 approved: 205 OK, 32 hidden, 63 small · build A: identical to v12 · build B: 179 OK, 50 hidden, 77 small
+  this build:   262 OK, 0 hidden, 0 off-screen, 0 off-centre, 26 small (17 of them zoomed out)
+
+# CURRENT_WORK.md — Little Doctors
+
 LATEST: v13 POLISH of cartoon-demo.html (Claude Code, claude-opus-5-5, VG AUTONOMYv1 then stopped by Jason's wrap-up prompt)
 ACTIVE BRANCH: claude/cartoon-polish-v13-s2 (from the approved claude/cartoon-lobby-v12 @ ca03b8037ce420feb7589b425492cceadb619426).
 NOTE: a DIFFERENT Claude Code session pushed its own v13 polish to claude/cartoon-polish-v13 (c90de1f, 2026-11-08 21:13) from the same

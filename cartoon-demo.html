@@ -82,6 +82,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
    v13 polish (VG AUTONOMYv1, Claude Code): smoothed spring-arm camera that never ends up behind a wall, continuous rotation,
    tap-vs-drag on the 3D view, joystick dead zone, smooth turning and stride-synced walking, corner/door-post assist,
    Dr. Ada's patrol clear of the counter (she stops for the player), name tags hidden by walls, quieter prompt.
+   v14 reconciliation (LD NESv14, Claude Code): base = v13 build B (claude/cartoon-polish-v13-s2 @ fcb094b) plus, from build A
+   (claude/cartoon-polish-v13 @ c90de1f): no z-fighting of floor shadows, a ring marking a usable machine, no MSAA on
+   high-density screens, eased camera height/distance/zoom/mode changes; and camera framing repairs (see CURRENT_WORK.md).
    Same movement, collision, cameras, cards and controls; new cartoon art, characters, lighting and full-resolution rendering.
    (Previous header:) Little Doctors — NES demo (Vibe build, LD NESv1 + NESv4 repairs). Isolated tech demo; index.html untouched.
    Low-res 3D buffer (height 270, width matched to screen aspect) upscaled with nearest-neighbour = 8-bit look.
@@ -216,7 +219,7 @@ function signPlane(tex, w, h, x, y, z, ry){
 var shadowTex;
 function blob(x, z, r, a){
   var mesh = new T.Mesh(new T.PlaneGeometry(r*2, r*2), new T.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false, opacity:a||0.55}));
-  mesh.rotation.x = -Math.PI/2; mesh.position.set(x, 0.012, z); mesh.renderOrder = 1; scene.add(mesh); return mesh;
+  mesh.rotation.x = -Math.PI/2; mesh.position.set(x, 0.02, z); mesh.renderOrder = 1; scene.add(mesh); return mesh;   // v14 (from A): above rug and guide lines, no flicker
 }
 
 // ---------- the hospital ----------
@@ -291,7 +294,7 @@ function buildShell(){
   // waiting area: two rows of chairs, a round rug, a low table with books
   [3.3, 4.1, 4.9, 5.7].forEach(function(z, i){ chair(m, -7.2, z, Math.PI/2, i%2 ? PAL.seat : PAL.seat2); });
   addSolid(-7.6, 2.9, -6.8, 6.1, 1.1);
-  m.cyl(1.3, 0.012, PAL.rug, -2.2, 0.006, 6.3, 40);                                 // rug clear of the floor guide lines
+  m.cyl(1.3, 0.008, PAL.rug, -2.2, 0.004, 6.3, 40);                                 // rug clear of the floor guide lines
   m.rbox(1.0, 0.36, 0.6, 0.25, PAL.wood, -2.2, 0.18, 6.3, 0, 0.05); addSolid(-2.7, 6.0, -1.7, 6.6, 0.4);
   [["#ff8a80",-0.25],["#82b1ff",0],["#ffd54f",0.22]].forEach(function(b){ m.rbox(0.22, 0.04, 0.3, 0.03, b[0], -2.2+b[1], 0.39, 6.3, b[1], 0.01); });
   // plants
@@ -478,6 +481,7 @@ var camMode = "high", camYaw = 0, zoom = 1;   // camYaw 0 = camera behind player
 // v13: what the camera actually shows eases toward the targets above (no popping), and snaps whenever easing would
 // put a wall between the player and the camera.
 var camYawView = 0, camPos = null, camLook = null, camSnap = true;
+var viewP = {pitch: 0.6, dist: 7.0, side: -0.9, zoom: 1};   // v14 (from A): what the camera shows eases toward the mode/zoom asked for
 var rotHold = 0, roamerOff = 0, speedNow = 0, stride = 0, targetYaw = Math.PI, roamerYaw = 0, roamerStride = 0, roamerD = 0;
 function angDiff(a, b){ var d = (b - a) % (Math.PI*2); if(d > Math.PI) d -= Math.PI*2; if(d < -Math.PI) d += Math.PI*2; return d; }
 function ease(rate, dt){ return 1 - Math.exp(-rate*dt); }
@@ -604,8 +608,7 @@ function bindInput(){
   bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }, true);
 }
 function toggleCam(){
-  camMode = camMode==="high" ? "close" : "high";
-  camSnap = true;
+  camMode = camMode==="high" ? "close" : "high";   // v14: the change glides (viewP), protected by the line-of-sight rule
   el.bCam.textContent = "CAM: " + (camMode==="high"?"HIGH":"CLOSE");
   el.bCam.classList.toggle("on", camMode==="close");
 }
@@ -674,18 +677,34 @@ function camPoint(head, yaw, pitch, dist){
 // Stop before the FIRST obstruction on the head->camera segment. If that would put the camera too close to the
 // player, raise it (the rooms are open-top, so a steeper view always has a clear line of sight).
 var CAM_CLR = 0.12, CAM_MIN = 1.3;
+// v14: the player's real head (the anchor passed in may be shifted sideways); a camera spot must see both.
+var seeHead = null;
+function clearView(anchor, c){
+  if(segBlock(anchor, c, CAM_CLR) !== Infinity) return false;
+  return !seeHead || segBlock(seeHead, c, 0.03) === Infinity;
+}
 function placeCamera(head, yaw, pitch, dist, prev){
   var want = camPoint(head, yaw, pitch, dist), t = segBlock(head, want, CAM_CLR);
-  if(t === Infinity) return want;
+  if(t === Infinity && clearView(head, want)) return want;
+  if(t === Infinity) t = 1;
   // v13: score every clear spot (raising the camera costs more than moving it closer; staying near where the camera
   // already is costs least), so the choice doesn't flip between very different spots from one frame to the next.
   var best = null, bestC = Infinity, stepD = Math.max(0.3, dist*0.1);
   for(var cp2 = pitch; cp2 <= 1.42; cp2 += 0.07){
     for(var cd = dist; cd >= CAM_MIN; cd -= stepD){
       var cc = camPoint(head, yaw, cp2, cd);
-      var cost = (cp2 - pitch)*3.0 + (dist - cd)*0.25 + (prev ? Math.hypot(cc.x-prev.x, cc.y-prev.y, cc.z-prev.z)*0.35 : 0);
+      var cost = (cp2 - pitch)*3.0 + (dist - cd)*0.14 + (prev ? Math.hypot(cc.x-prev.x, cc.y-prev.y, cc.z-prev.z)*0.35 : 0);
       if(cost >= bestC) continue;
-      if(segBlock(head, cc, CAM_CLR) === Infinity){ best = cc; bestC = cost; }
+      if(clearView(head, cc)){ best = cc; bestC = cost; }
+    }
+  }
+  if(best) return best;
+  for(var dy = 0.3; dy <= 1.6 && !best; dy += 0.3){
+    for(var sg = -1; sg <= 1; sg += 2){
+      for(var cd2 = Math.min(dist, 4.5); cd2 >= CAM_MIN; cd2 -= 0.5){
+        var cy = camPoint(head, yaw + sg*dy, pitch + 0.15, cd2);
+        if(clearView(head, cy)){ var c3 = dy*1.0 + (dist - cd2)*0.14; if(c3 < bestC){ best = cy; bestC = c3; } break; }
+      }
     }
   }
   if(best) return best;
@@ -697,16 +716,16 @@ function placeCamera(head, yaw, pitch, dist, prev){
     for(var k = 0; k < tries.length; k++){
       if(tries[k] > dist) continue;
       var c2 = camPoint(head, yaw, pp, tries[k]);
-      if(segBlock(head, c2, CAM_CLR) === Infinity) return c2;
+      if(clearView(head, c2)) return c2;
     }
   }
   var rd = Math.min(dist, 6.0);                 // NESv12: a raised camera comes no further than 6 m, so the player stays big enough
   for(var p = pitch + 0.1; p < 1.52; p += 0.1){
     var up = camPoint(head, yaw, p, rd);
-    if(segBlock(head, up, CAM_CLR) === Infinity) return up;
+    if(clearView(head, up)) return up;
   }
   var above = {x: head.x + Math.sin(yaw)*0.05, y: head.y + rd*0.9, z: head.z + Math.cos(yaw)*0.05};
-  if(segBlock(head, above, CAM_CLR) === Infinity) return above;                      // straight above (open-top rooms)
+  if(clearView(head, above)) return above;                      // straight above (open-top rooms)
   return camPoint(head, yaw, pitch, Math.max(0.35, near));   // e.g. under a door lintel: closest clear spot on the original line
 }
 
@@ -770,19 +789,25 @@ function update(dt){
   // camera: HIGH follow / CLOSE rotated, both low enough to read as rooms (M2)
   camYawView += angDiff(camYawView, camYaw) * (camSnap || REDUCED ? 1 : ease(12, dt));   // v13: rotation glides
   var head = new T.Vector3(playerPos.x, 1.45, playerPos.z);
-  var pitch = camMode==="high" ? 0.6 : 0.3;      // HIGH: elevated follow; CLOSE: over the shoulder
-  var dist = (camMode==="high" ? 7.0 : 3.0) * zoom;
+  var kv = camSnap || REDUCED ? 1 : ease(8, dt);
+  viewP.pitch += ((camMode==="high" ? 0.6 : 0.3) - viewP.pitch) * kv;      // HIGH: elevated follow; CLOSE: over the shoulder
+  viewP.dist += ((camMode==="high" ? 7.0 : 3.0) - viewP.dist) * kv;
+  viewP.side += ((camMode==="high" ? -0.9 : 0.55) - viewP.side) * kv;
+  viewP.zoom += (zoom - viewP.zoom) * kv;
+  var pitch = viewP.pitch, dist = viewP.dist * viewP.zoom;
   // NESv12: shift the camera sideways (HIGH: to the player's left; CLOSE: over the right shoulder), only when that
   // sideways step is itself clear; then the tested line-of-sight placement (NESv10) from that anchor.
-  var rx = Math.cos(camYawView), rz = -Math.sin(camYawView), side = camMode==="high" ? -0.9 : 0.55;
+  var rx = Math.cos(camYawView), rz = -Math.sin(camYawView), side = viewP.side;
   var anchor = {x: head.x + rx*side, y: head.y, z: head.z + rz*side};
   if(segBlock(head, anchor, CAM_CLR) !== Infinity) anchor = head;
   var ideal = camPoint(anchor, camYawView, pitch, dist);
+  seeHead = anchor === head ? null : head;                        // v14: spots must see the real player too
   var cp = placeCamera(anchor, camYawView, pitch, dist, camSnap ? null : camPos);
+  seeHead = null;
   var free = Math.hypot(cp.x-ideal.x, cp.y-ideal.y, cp.z-ideal.z) < 1e-3;
   var fx2=-Math.sin(camYawView), fz2=-Math.cos(camYawView), ahead2 = {x: head.x + fx2*1.6 + rx*0.25, y: 1.15, z: head.z + fz2*1.6 + rz*0.25};
   // look ahead over the shoulder only when the space ahead is open; facing a wall up close, look at the player instead
-  var lk = (camMode==="close" && free && segBlock(head, ahead2, 0.05) === Infinity) ? ahead2 : {x: head.x, y: head.y-0.25, z: head.z};
+  var lk = (viewP.side > 0 && free && segBlock(head, ahead2, 0.05) === Infinity) ? ahead2 : {x: head.x, y: head.y-0.25, z: head.z};
   // v13 spring arm: ease toward the placed camera, but snap whenever the eased spot would not see the player
   // (so the view never passes behind a wall), and on the first frame / after a camera change.
   if(!camPos || camSnap || REDUCED){ camPos = new T.Vector3(cp.x, cp.y, cp.z); camLook = new T.Vector3(lk.x, lk.y, lk.z); }
@@ -804,6 +829,13 @@ function update(dt){
   // interaction prompt
   var tgt = nearTarget();
   var ptxt = tgt ? (tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
+  interactables.forEach(function(it){
+    if(!it.ring) return;
+    var m = it.ring.material, on = it === tgt;
+    m.opacity += ((on ? 0.85 : 0) - m.opacity) * (REDUCED ? 1 : ease(8, dt));
+    var pul = REDUCED ? 1 : 1 + Math.sin(clockT*4)*0.06;
+    it.ring.scale.set(pul, pul, pul); it.ring.visible = m.opacity > 0.02;
+  });
   if(ptxt !== lastPrompt){                              // v13: only touch the live region when the text changes
     lastPrompt = ptxt; el.prompt.style.display = tgt ? "block" : "none"; el.prompt.textContent = ptxt;
   }
@@ -1040,7 +1072,7 @@ function boot(){
   outlineMat = new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide});
   shadowTex = canvasTex(64, 64, function(g, w, h){ var gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,"rgba(40,70,90,0.55)"); gr.addColorStop(1,"rgba(40,70,90,0)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   aoTex = canvasTex(8, 64, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"rgba(40,70,90,0)"); gr.addColorStop(1,"rgba(40,70,90,0.22)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
-  renderer = new T.WebGLRenderer({canvas:canvas, antialias:true, powerPreference:"high-performance"});
+  renderer = new T.WebGLRenderer({canvas:canvas, antialias:(window.devicePixelRatio||1) < 2, powerPreference:"high-performance"});   // v14 (from A)
   scene = new T.Scene();
   scene.background = new T.Color(PAL.sky);
   scene.fog = new T.Fog(PAL.sky, 22, 45);
@@ -1052,6 +1084,10 @@ function boot(){
   buildShell();
   buildEquipment();
   buildMonitor();
+  interactables.forEach(function(it){                 // v14 (from A): ring marking a usable machine
+    var ring = new T.Mesh(new T.RingGeometry(0.55, 0.72, 40), new T.MeshBasicMaterial({color: it.id==="ecg" ? PAL.cardio : PAL.ortho, transparent:true, opacity:0, depthWrite:false}));
+    ring.rotation.x = -Math.PI/2; ring.position.set(it.x, 0.022, it.z + 0.1); ring.renderOrder = 2; ring.visible = false; scene.add(ring); it.ring = ring;
+  });
   // Nurse Kofi works BEHIND the rounded reception counter, facing the lobby
   receptionist = buildPerson({shirt: PAL.scrub2, pants: "#0f8f83", skin: PAL.skin2, hair: "#1d1410", style: "curly", shoes: "#ffffff", child: false, badge: true});
   receptionist.group.position.set(4.6, 0, 9.25); receptionist.group.rotation.y = Math.PI;
@@ -1060,12 +1096,12 @@ function boot(){
   roamer = buildPerson({shirt: "#7cc4ff", pants: "#3c5a99", skin: "#f1c7a3", hair: "#6b4226", style: "bun", shoes: "#5d6d7e", coat: true, child: false, badge: true});
   roamer.group.position.set(-6, 0, 2);
   var tag2 = nameTag("Dr. Ada"); roamer.group.add(tag2); tag2.position.set(0, 2.2, 0);
-  var adaShadow = blob(0, 0, 0.45, 0.4); scene.remove(adaShadow); adaShadow.position.set(0, 0.012, 0); roamer.group.add(adaShadow);
+  var adaShadow = blob(0, 0, 0.45, 0.4); scene.remove(adaShadow); adaShadow.position.set(0, 0.02, 0); roamer.group.add(adaShadow);
   scene.add(roamer.group);
   var saved = loadDemoSave();
   activityDone = !!saved.ecg;
   var shirt = saved.shirt || PAL.blue;
-  playerShadow = blob(0, 0, 0.42, 0.45); scene.remove(playerShadow); playerShadow.position.set(0, 0.012, 0);
+  playerShadow = blob(0, 0, 0.42, 0.45); scene.remove(playerShadow); playerShadow.position.set(0, 0.02, 0);
   makePlayer(shirt);
   [PAL.blue, PAL.teal, PAL.red, PAL.green].forEach(function(c){
     var s=document.createElement("span"); s.className="swatch"+(c===shirt?" sel":""); s.style.background=c;
@@ -1100,6 +1136,9 @@ window.__NES_DEMO__ = {
   cam:function(){ return {mode:camMode, yaw:camYaw, zoom:zoom}; },
   setCam:function(mode, yaw, z){ camMode=mode; if(typeof yaw==="number") camYaw=yaw; if(typeof z==="number") zoom=z; camSnap=true; },
   teleport:function(x, z){ playerPos.x = x; playerPos.z = z; camSnap = true; },   // v13
+  frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14
+    var hd=P(1.45), ft=P(0.02), tp=P(1.78), c={x:camera.position.x, y:camera.position.y, z:camera.position.z};
+    return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:segBlock(c,{x:playerPos.x,y:1.45,z:playerPos.z},0)===Infinity, losBody:segBlock(c,{x:playerPos.x,y:0.9,z:playerPos.z},0)===Infinity}; },
   camState:function(){ return camPos ? {x:camPos.x, y:camPos.y, z:camPos.z, yawView:camYawView} : null; },   // v13
   roamer:function(){ return {x:roamer.group.position.x, z:roamer.group.position.z, off:roamerOff}; },  // v13
   start:function(){ if(el.start.style.display!=="none") el.bStart.click(); },
