@@ -1,14 +1,67 @@
 # CURRENT_WORK.md — Little Doctors
 
-CHECKPOINT (2026-11-09): LD NESv15 "Bring the hospital to life" IN PROGRESS (Claude Code, claude-opus-5-5)
-BRANCH: claude/cartoon-life-v15 (from the approved v14 candidate claude/cartoon-reconcile-v14 @ cd474c9, unchanged).
-Only cartoon-demo.html, _headers (its CSP hash), tests/cartoon-v13-checks.js (Ada's new patrol) and the new
-tests/cartoon-v15-life.js changed. index.html untouched (MD5 34077cf6...). Not merged, published or deployed.
-Done so far: arriving/registering/waiting/called/escorted/care/leaving patients with families, staff, reception
-announcements + subtitles, X-ray and ECG tasks, task board, built-in original music + sounds with separate controls.
-Tested: tests/cartoon-v15-life.js 32/32 on seeds 1, 3, 7, 12, 20; cartoon-v13-checks 19/19; smoke, unit and v1.51
-browser suites pass. Still to do: camera sweep + QA harness on the final file, performance, screenshots, final notes.
-(The v14 notes below are unchanged.)
+LATEST: LD NESv15 "BRING THE HOSPITAL TO LIFE" (Claude Code, claude-opus-5-5), 2026-11-09
+BRANCH: claude/cartoon-life-v15 (from the approved v14 candidate claude/cartoon-reconcile-v14 @ cd474c9, which is unchanged).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash only), tests/cartoon-v13-checks.js (Dr. Ada's patrol moved:
+it stands at z 5.2 and measures distance walked), NEW tests/cartoon-v15-life.js and tests/cartoon-v15-soak.js.
+index.html (the 36-case game) untouched (MD5 34077cf6...). Main save littleDoctors.save.v3 untouched; the demo's own save
+littleDoctors.cartoonDemo.v1 gains optional fields audio, helped, xray (older demo saves still load).
+Edit cartoon-demo.html directly from now on (the v15 code is the LIFE/AUDIO block before "// ---------- boot ----------").
+
+WHAT'S NEW (lobby, rooms, controls and graphics unchanged except the entrance doors):
+- Patients come in through new sliding glass doors (two lanes: in on the right, out on the left), alone or with a parent,
+  grandparent, aunt, carer or partner; children, adults, elders with canes or glasses, wheelchair users pushed by their
+  partner. They queue at reception (Nurse Kofi welcomes them by name), sit or stand, are called by name ("Zoe, please go to
+  Cardiology." / "Dr. Ada, your next patient is ready."), Nurse Sam meets them at the room, the doctor greets them, they get
+  care on the bed (wheelchair users beside it, in their chair), thank the doctor and leave. Names never repeat while
+  someone is inside, and never clash with staff.
+- Six of the game's own case patients (Milo, Zoe, Kai, Dev, Theo, Ella) come with their real complaints; others are
+  generated from a seeded list (?seed=N gives the same day every time).
+- Busier over time: starts with 1-2 patients, grows with time and with how many the player has helped, capped at 6 patients
+  inside (5 on touch phones); arrivals pause when the queue or the building is full, and new walk-ins go to the department
+  with the shorter wait. One door, one way: the next patient is called only once the last has left the doorway.
+- Staff: Dr. Ada (existing) leaves her patrol for Cardiology and stays while more heart patients wait; Dr. Ben runs
+  Orthopedics; Nurse Sam escorts and chats with Kofi now and then; staff give way to patients.
+- People avoid each other and the player: they wait, curve round, sidestep, follow their family member's footsteps, and
+  never walk through the player; walking into someone stops you.
+- Player tasks: X-ray (new 3-step card: how it works -> take the picture with shield on and patient still -> spot the
+  break) and ECG (the existing card, now for a named patient). Shown by an announcement, a marker, and the lobby task board.
+  The doctor waits while the player is helping; closing the card without finishing hands the job back. Helped count shown
+  in the top bar, saved, thanked by the patient, milestones at 1/3/5. Practice simulation, sources as in the game's visits.
+- Sound (all optional): original built-in music "Morning Rounds" (WebAudio), footsteps, doors, chime, beeps, ECG monitor
+  beep, quiet lobby murmur. Starts only after Start; "Play music and sounds" tick box; separate music and sound switches and
+  volumes (saved). Subtitles (aria-live polite) carry every announcement, so nothing needs sound.
+- Jason's own music: add an entry {id, title, src:"music/<file>.mp3"} to TRACKS in cartoon-demo.html and put the file
+  next to it (same-origin, allowed by the CSP). NOT tested with a real file.
+
+TESTS ON THE FINAL FILE (MD5 de8a28f4..., all executed, headless Chromium + SwiftShader):
+- tests/cartoon-v15-life.js 32/32 on seeds 3 and 7 (final file); the build just before the final small changes also
+  passed 32/32 on seeds 1, 12, 20. Covers a 10-minute day (calm start, cap, no backlog, state order, nobody stuck, longest
+  wait 63-113 s, routes clear of furniture, nobody inside furniture, 1-5 close passes between walkers), a player standing on
+  the busiest crossroads for 2 min, reception calls + subtitles, X-ray and ECG tasks done as the player, task board,
+  people are solid, sound on/off and saved, demo save vs main save, phone portrait, no CSP violations or page errors.
+- tests/cartoon-v15-soak.js 8/8: 30 simulated minutes, 83 arrived / 77 went home, peak 6 inside / 13 people, no
+  geometry, texture or object growth (geometries 103-139, textures ~20), draw calls 114-126 with a full lobby.
+- tests/cartoon-v13-checks.js 19/19, cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, browser-v151 17/17, backup-unit 77/77,
+  progress-unit 1055/1055.
+- tests/cartoon-camera-sweep.js 352/352 (26 small, 17 zoomed out: same as v14), run on the build just before the final
+  small changes (they do not touch the camera).
+- NOT RUN: the full QA harness (qa/cartoon-v14/harness-qa-cartoon-700ms.js) and a frame-rate comparison with v14;
+  screenshots (the attempt failed with the fake frame clock and was dropped).
+
+PERFORMANCE: draw calls rise from 45-49 (v14 desktop) to about 115-125 with six patients, families and staff (each
+person is a few merged meshes; outlines are off on touch phones). Frame rate on a real phone is UNMEASURED; this is the
+main thing to watch in the playtest. If it is slow, lower the phone cap (MOBILE ? 5 : 6) or merge people further.
+
+REMAINING / NOT TESTED:
+- Real iPhone/iPad, Safari/WebKit, real GPU, real touch, screen readers, real speakers/headphones: NOT tested.
+- Only Cardiology and Orthopedics have patients; the other rooms of the 36-case game are not in this demo yet. The system
+  is reusable: a department = an entry in DEPT plus waypoints; a task = an activity kind with a card.
+- Generated patients' complaints are general ("Here for an ECG heart check the doctor asked for."); not clinician-reviewed.
+
+NEXT STEP: Jason plays this branch's cartoon-demo.html (busy lobby feel, sound, X-ray/ECG tasks, phone speed).
+Do not merge, publish or deploy without him.
 
 LATEST: LD NESv14 RECONCILIATION of the two v13 cartoon-polish builds (Claude Code, claude-opus-5-5)
 ACTIVE BRANCH: claude/cartoon-reconcile-v14 (starts from build B = claude/cartoon-polish-v13-s2 @ fcb094b; build A =
