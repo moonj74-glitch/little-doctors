@@ -1,0 +1,15 @@
+{
+ "R2.html": {
+  "frames": 288,
+  "ok": 262,
+  "hidden": 0,
+  "offscreen": 0,
+  "small": 26,
+  "offcentre": 0,
+  "byView": "desktop 170/192, portrait 46/48, landscape 46/48",
+  "errors": []
+ }
+}
+small at zoom1 {('desktop', 'L3-cardio-corner', 'high'): 2, ('desktop', 'L5-lobby-front-corner', 'high'): 1, ('desktop', 'L6-ortho-corner', 'high'): 2, ('portrait', 'L3-cardio-corner', 'high'): 2, ('landscape', 'L3-cardio-corner', 'high'): 2}
+
+[exited with code 0]

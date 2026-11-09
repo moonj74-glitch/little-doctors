@@ -1,0 +1,42 @@
+{
+ "v12.html": {
+  "frames": 288,
+  "ok": 205,
+  "hidden": 32,
+  "offscreen": 0,
+  "small": 63,
+  "offcentre": 0,
+  "byView": "desktop 140/192, portrait 30/48, landscape 35/48",
+  "errors": []
+ },
+ "A.html": {
+  "frames": 288,
+  "ok": 205,
+  "hidden": 32,
+  "offscreen": 0,
+  "small": 63,
+  "offcentre": 0,
+  "byView": "desktop 140/192, portrait 30/48, landscape 35/48",
+  "errors": []
+ },
+ "Bb.html": {
+  "frames": 288,
+  "ok": 179,
+  "hidden": 50,
+  "offscreen": 0,
+  "small": 77,
+  "offcentre": 0,
+  "byView": "desktop 118/192, portrait 29/48, landscape 32/48",
+  "errors": []
+ },
+ "R1.html": {
+  "frames": 288,
+  "ok": 218,
+  "hidden": 0,
+  "offscreen": 0,
+  "small": 64,
+  "offcentre": 6,
+  "byView": "desktop 139/192, portrait 39/48, landscape 40/48",
+  "errors": []
+ }
+}

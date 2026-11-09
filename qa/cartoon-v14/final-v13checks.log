@@ -1,0 +1,21 @@
+PASS  Camera glides: at most 5 one-frame jumps over 1 m on the doorway walk (deliberate cuts when a wall comes between camera and player; approved build on a comparable walk: 22)  :: 3 jumps, 99th percentile 0.61 m
+PASS  Camera glides: 99% of frames move the camera less than 1 m (approved build: 3.7 m)  :: 0.611 m
+PASS  Q turns the view (26 short presses)  :: view yaw 7.78
+PASS  Holding E keeps turning smoothly (no step bigger than 0.06 rad a frame)  :: turned 1.78 rad, largest step 0.033
+PASS  Next to the ECG, the machine is in reach
+PASS  A drag starting next to the machine does not open its card (it used to)
+PASS  A tap next to the machine opens its card
+PASS  Walking straight at the edge of the Cardiology door post gets you through (it used to stop you)  :: x -3.97 z -2.70
+PASS  The lobby back wall stops you at its drawn surface (no sinking into it)  :: z 1.148
+PASS  A coloured door post is solid  :: x -5.04 z -0.45
+PASS  Dr. Ada walks round the reception counter, never through it (30 s of her patrol)  :: 0 of 1800 frames inside
+PASS  Dr. Ada steps round a player standing on her path, and keeps walking  :: closest 0.85 m, moved 4.7 m
+PASS  A key held when the window loses focus does not keep walking  :: 0.00 m after blur
+PASS  The "use" prompt is not rewritten every frame  :: 1 changes in 120 frames
+PASS  Phone: a tiny thumb wobble on the joystick does not walk
+PASS  Phone: pushing the joystick walks  :: 1.62 m
+PASS  Phone: no sideways scrolling
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+19/19 cartoon v13 checks passed (Chromium, fixed 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+exit 0

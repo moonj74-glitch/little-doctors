@@ -3,8 +3,8 @@
 LATEST: LD NESv14 RECONCILIATION of the two v13 cartoon-polish builds (Claude Code, claude-opus-5-5)
 ACTIVE BRANCH: claude/cartoon-reconcile-v14 (starts from build B = claude/cartoon-polish-v13-s2 @ fcb094b; build A =
 claude/cartoon-polish-v13 @ c90de1f; approved baseline = claude/cartoon-lobby-v12 @ ca03b80). Neither v13 branch was changed.
-STATUS: CHECKPOINT — final file built; full browser regression RUNNING (results added in the next commit). Not merged,
-published or deployed. index.html (main game v1.6) unchanged (MD5 34077cf6…).
+STATUS: VERIFIED CANDIDATE for Jason's next playtest (headless Chromium only). Not merged, published or deployed.
+index.html (main game v1.6) unchanged (MD5 34077cf6…). The tested cartoon-demo.html is byte-identical to the committed one.
 
 WHAT THIS BUILD IS (cartoon-demo.html only; the approved lobby design is unchanged):
 - Base: build B (scored camera placement, tap-vs-drag, Q/E tap+hold, joystick dead zone, blur releases keys, stride-synced
@@ -18,6 +18,35 @@ WHAT THIS BUILD IS (cartoon-demo.html only; the approved lobby design is unchang
   parking the camera in the player's face. New read-only hook frame().
 - New test: tests/cartoon-camera-sweep.js (geometric: hidden / off-screen / off-centre / small, desktop + phone portrait
   + phone landscape, fixed 60 fps clock, 0.75 s settle per view).
+
+TESTS ON THE FINAL FILE (all executed; evidence in qa/cartoon-v14/):
+- cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, backup-unit 77/77, progress-unit 1055/1055, browser-v151 17/17.
+- tests/cartoon-v13-checks.js 19/19; tests/cartoon-camera-sweep.js 352/352 (0 hidden, 0 off-screen, 0 off-centre; 26 small,
+  17 of them zoomed out).
+- Full harness (qa-cartoon.js from claude/qa-nes-demo-v2, sweep wait 60 -> 700 ms, SAVEKEY=littleDoctors.cartoonDemo.v1):
+  88 PASS / 1 FAIL. The FAIL is the harness constant (it looks for the NES green rgb(0,216,0) after a keyboard swatch pick);
+  v12, A and B fail the same check. Includes both cameras, both departments, ECG complete + X-ray card, keyboard-only,
+  mouse, touch/pinch/joystick, phone portrait 390/360 + landscape, save isolation, no CSP violations or page errors.
+- Harness screenshot sweep (colour analyser, 216 frames, 0.7 s settle): v12 34 flagged, A 40, B 41, this build 27.
+  This build's 27 are ALL "HIGH camera at maximum zoom-out"; the four lowest-scoring were inspected by eye
+  (flagged-final-lowest4.png): the player is centred, seen from high above with only the top of the head showing over a
+  wall: visible but small, not lost. v12/A/B also have flags at normal zoom and in CLOSE (5-6 each).
+
+PERFORMANCE (harness perf rows, headless Chromium + SwiftShader, same machine and conditions; NOT a phone):
+  desktop lobby fps (CLOSE/HIGH): v12 18.0/18.7 · A 19.0/15.7 · B 15.7/14.7 · this 16.3/16.0
+  phone portrait 390 (HIGH/CLOSE): v12 18.7/23.3 · A 34.3/33.3 · B 17.3/18.3 · this 38.3/37.3
+  phone landscape (HIGH/CLOSE):    v12 14.7/16.7 · A 27.7/25.7 · B 13.0/15.0 · this 27.3/26.0
+  draw calls per frame 22-67 for all builds (this build: desktop 45-49, phone 25-67). The phone gain comes from A's
+  "no MSAA when devicePixelRatio >= 2" (emulated phones are 3x); real iPhone speed is unmeasured.
+
+REMAINING / NOT TESTED:
+- Real iPhone/iPad, Safari/WebKit, a real GPU, real touch hardware, screen readers: NOT tested.
+- At maximum zoom-out with the HIGH camera turned into a wall or corner the view is steep and the player small (only the
+  top of the head over the wall). Zooming in or turning fixes it. Left as is (the player chose the far zoom).
+- The harness's swatch check needs its colour constant updated for the cartoon greens (harness fix, not a game fix).
+
+NEXT STEP: Jason's personal playtest of this branch's cartoon-demo.html (camera in doorways and corners, tap vs drag,
+joystick, Dr. Ada). GPT handles the private playtest link.
 
 GEOMETRIC CAMERA SWEEP (same script, same 288 views per build; 0.75 s settle):
   v12 approved: 205 OK, 32 hidden, 63 small · build A: identical to v12 · build B: 179 OK, 50 hidden, 77 small

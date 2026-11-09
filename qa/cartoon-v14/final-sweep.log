@@ -1,0 +1,3 @@
+Small (reported, not failed): 26 views, 17 of them zoomed out
+352/352 camera views keep the player visible, on screen and near the centre (Chromium, fixed 60 fps clock). Real phones and Safari are separate.
+exit 0
