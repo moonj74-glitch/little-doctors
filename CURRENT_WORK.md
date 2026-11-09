@@ -1,5 +1,73 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD NESv16 "EXPAND THE LIVING HOSPITAL" (Claude Code, claude-opus-5-5), 2026-11-09
+BRANCH: claude/cartoon-world-v16 (from the approved v15 claude/cartoon-life-v15 @ c54320e, which is unchanged; v14 unchanged).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash only), NEW tests/cartoon-v16-world.js, tests/cartoon-camera-sweep.js
+(adds the two new wings' doorways and corners), NEW qa/cartoon-v16/perf-v15-v16.js + .txt (measurement). index.html (the 36-case
+game) untouched (MD5 34077cf6...). Main save untouched; the demo save littleDoctors.cartoonDemo.v1 gains the optional field
+"learned" ({breath, teeth} once those activities are finished); older demo saves still load.
+
+WHAT'S NEW
+- Two new wings, built like the approved rooms (rounded coloured portal, wainscot walls, coloured floor, big signs): RESPIRATORY
+  through a new doorway in the lobby's left wall (exam bed, peak flow station, lungs poster, Dr. Noor) and DENTISTRY through the
+  right wall (dental chair, tooth model, poster, Dr. Lena, the dentist named in the game). Nothing in the lobby, Cardiology or
+  Orthopedics was redesigned; the side walls just gained doorways. Minimap covers the whole building.
+- Four departments in the patient flow: walk-ins go where the wait is shortest; four more of the game's own case patients
+  (Noah and Ruby in Respiratory, Amara and Tomás in Dentistry, with their own words). Patients for the wings ask Kofi the way
+  while checking in. Doctors get their rooms ready between patients; occasional small hospital events (toothbrush day, peak
+  flow practice, new X-ray pictures) with an announcement and a line from the doctor; Sam and Kofi also talk appointments.
+- Talk to anyone: walk up and press Space/Enter, tap them (touch), or click/tap the prompt. A teal ring shows who you can
+  talk to. The conversation panel sits at the bottom, never pauses anything (keep walking; walking away ends it), answers by
+  tap/click/1-4 keys, Esc closes. What people say comes from what they are doing right now:
+  patients (why they came, about themselves, a question about their exam you can answer, with a gentle retry; reactions
+  while waiting/called/in care/leaving; thanks when you helped), families (who they're with, how the patient is doing, a
+  question about the procedure), Nurse Sam (what nurses do, teaches a fact from each department in turn, gives you a job with
+  an arrow), the four doctors (their specialty and career, "Show me how it works" opens their practice activity, "Any patients
+  for me?", thanks after you help), Nurse Kofi at reception (how appointments work, who needs help, "Where is…?" with an arrow
+  to any department). Dr. Ada stops her rounds to talk. Facts are the original game's own sourced lines.
+- New activities (show -> practise -> use it), distinct from the ECG and X-ray cards:
+  Respiratory breathing check: a lungs + diaphragm model you breathe out and in with a slider; what a peak flow meter
+  measures; three tries with the marker reset each time (forgetting gets a reminder); pick the highest try; put it in the
+  action-plan zone; Dr. Noor explains the outcome (Noah: the game's yellow-zone ending).
+  Dentistry tooth care: tap each layer of a tooth; plaque + sugar -> acid -> cavity step by step; brush every part of a mouth
+  (rub, tap or buttons) until the plaque is gone; sort habits (protects teeth / feeds plaque germs) with reasons.
+  Both open for a patient (task) or as practice at the station, and remember where you stopped until finished.
+- Fixes found while testing: arrow/Home/End keys now work on sliders inside cards (they were blocked); walkers no longer
+  deadlock when the player stands in the narrow gap in front of the waiting chairs (more detours, then a short "squeeze" and
+  "Excuse me, could I get past?" — never through the player); Dr. Ada holds still while you talk.
+- Performance: the floors, floor shadows and wall shading are merged after building (pixel-identical), and each wing is its
+  own mesh so it is skipped when out of view. Averaged over 20 moments of a 10-minute day, same seed and views
+  (qa/cartoon-v16/perf-v15-v16.txt): draw calls desktop lobby 86 -> 83, Cardiology 47 -> 39; emulated iPhone 13 lobby
+  43 -> 40, Cardiology 40 -> 35; triangles within +6%. Crowd cap unchanged (6, 5 on phones); two more doctors. Real-phone
+  frame rate UNMEASURED (software rendering here).
+
+TESTS ON THE FINAL FILE (headless Chromium + SwiftShader; not Safari, not a real phone):
+- tests/cartoon-v16-world.js 52/52: walking through both new doorways (real keys) and the walls beside them still solid; routes
+  clear of furniture; talking by keyboard (prompt, Space, 1-4, Esc), walking while talking, walking away ends it, Dr. Ada
+  stops; every kind of person talks (patients, families, nurse, 4 doctors, reception), 11/11 opening lines different;
+  reception directions + arrow; a patient's question with a gentle retry; talking never holds up a visit; the player standing
+  in front of the waiting chairs for 5 min (17 went home, nobody closer than 0.52 m); a Dentistry patient's tooth care via
+  Dr. Lena start to finish (counts as help, she thanks you); the peak flow practice start to finish with its reminders;
+  resuming an unfinished activity; emulated iPhone 13 tap-to-talk, panel fits portrait (not over the joystick) and
+  landscape; no sideways scroll; main save untouched; no CSP violations or page errors.
+- tests/cartoon-v15-life.js 32/32 (seed 3), tests/cartoon-v15-soak.js 8/8 (30 simulated minutes, no geometry/texture growth),
+  tests/cartoon-v13-checks.js 19/19, tests/cartoon-camera-sweep.js 544/544 (now incl. the wings; 26 small, 17 zoomed out),
+  cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, browser-v151 17/17, backup-unit 77/77, progress-unit 1055/1055.
+- Final cartoon-demo.html MD5 6d6ae740...; the v15 file is unchanged on its own branch.
+
+REMAINING / NOT DONE
+- Real iPhone/iPad, Safari/WebKit, real GPU, real touch, screen readers: NOT tested.
+- 4 of the game's 12 specialties are now in the 3D hospital. The system is reusable: a department is a wing (wings16 code),
+  a DEPT entry with waypoints, INFO text (talk), and an activity kind. Natural next ones from the game's cases: Neurology
+  (reflexes, EEG), ENT (hearing), Optometry (eyes) — each needs a new wing/doorway and its own activity.
+- Dialogue text was written for this demo from the game's facts and team descriptions; nobody clinical has reviewed it.
+
+NEXT STEP: Jason plays claude/cartoon-world-v16's cartoon-demo.html (talk to everyone, both new wings, phone feel).
+Do not merge, publish or deploy without him.
+
+(The v15 notes below are unchanged.)
+
 LATEST: LD NESv15 "BRING THE HOSPITAL TO LIFE" (Claude Code, claude-opus-5-5), 2026-11-09
 BRANCH: claude/cartoon-life-v15 (from the approved v14 candidate claude/cartoon-reconcile-v14 @ cd474c9, which is unchanged).
 STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed.

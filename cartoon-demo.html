@@ -260,6 +260,7 @@ function floorMesh(x1, z1, x2, z2, tint){
   tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set((x2-x1)/1.2, (z2-z1)/1.2);
   var f = new T.Mesh(new T.PlaneGeometry(x2-x1, z2-z1), new T.MeshLambertMaterial({map:tex, color:new T.Color(tint)}));
   f.rotation.x = -Math.PI/2; f.position.set((x1+x2)/2, 0, (z1+z2)/2); scene.add(f);
+  f.userData.floor = true; f.userData.tint = new T.Color(tint);   // v16: merged with the other floors by batchStatic()
 }
 // Soft darkening along the bottom of walls (cheap contact "ambient occlusion").
 function wallShade(x1, z1, x2, z2, side){
@@ -401,7 +402,8 @@ function toothModel(m, x, z){                         // a big friendly tooth mo
   m.rbox(0.13, 0.28, 0.13, 0.06, "#fff6e8", x - 0.11, 0.94, z, 0, 0.05); m.rbox(0.13, 0.28, 0.13, 0.06, "#fff6e8", x + 0.11, 0.94, z, 0, 0.05);
   m.rbox(0.12, 0.05, 0.4, 0.02, "#7cc4ff", x + 0.4, 0.89, z, 0.3, 0.02);    // a toothbrush beside it
 }
-function buildWings(m){                               // called from buildShell with the lobby's mesher (no extra draw calls)
+function buildWings(mL){                              // v16: each wing is its own merged mesh, so it is skipped when it is out of view
+  var m = new Mesher(), mW = m;
   floorMesh(ROOM_W.x1, ROOM_W.z1, ROOM_W.x2, ROOM_W.z2, "#eef7ff");
   floorMesh(ROOM_E.x1, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, "#effbf6");
   // Respiratory: outer wall, back wall, front wall (the lobby wall is shared)
@@ -409,20 +411,22 @@ function buildWings(m){                               // called from buildShell 
   wallSeg(m, ROOM_W.x1, ROOM_W.z1, ROOM_W.x1, ROOM_W.z2, wR, WALL_H, bR);
   wallSeg(m, ROOM_W.x1, ROOM_W.z1, ROOM_W.x2, ROOM_W.z1, wR, WALL_H, bR);
   wallSeg(m, ROOM_W.x1, ROOM_W.z2, ROOM_W.x2, ROOM_W.z2, wR, WALL_H, bR);
-  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, wD, WALL_H, bD);
-  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x1, ROOM_E.z1, wD, WALL_H, bD);
-  wallSeg(m, ROOM_E.x2, ROOM_E.z2, ROOM_E.x1, ROOM_E.z2, wD, WALL_H, bD);
   // Respiratory: examination bed along the outer wall, the peak-flow station (a cart) on the back wall, plants
   bed(m, -13.3, 6.4, "#9ad0f5"); addSolid(-13.75, 5.45, -12.85, 7.35, 1.85);
   machineCart(m, -10.6, 3.65, "#e8f6ff");
   m.cyl(0.05, 0.22, "#ffd166", -10.45, 1.07, 3.75, 10); m.rbox(0.09, 0.09, 0.3, 0.03, "#ffffff", -10.45, 1.12, 3.95, 0, 0.02);   // a peak flow meter on the cart
   plantPot(m, -13.4, 9.4, 1.0); addSolid(-13.75, 9.05, -13.05, 9.75, 1.4);
   plantPot(m, -8.8, 3.6, 0.85); addSolid(-9.15, 3.25, -8.45, 3.95, 1.3);
-  // Dentistry: dental chair along the outer wall, the tooth model (practice station) on the back wall, plants
+  scene.add(mW.build()); m = new Mesher();
+  // Dentistry: dental chair along the outer wall, the tooth model (practice station) on the back wall, plants  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, wD, WALL_H, bD);
+  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x1, ROOM_E.z1, wD, WALL_H, bD);
+  wallSeg(m, ROOM_E.x2, ROOM_E.z2, ROOM_E.x1, ROOM_E.z2, wD, WALL_H, bD);
+
   dentalChair(m, 12.7, 3.0);
   toothModel(m, 10.3, 0.48);
   plantPot(m, 13.4, 5.9, 0.95); addSolid(13.05, 5.55, 13.75, 6.25, 1.4);
   plantPot(m, 8.8, 0.6, 0.85); addSolid(8.45, 0.25, 9.15, 0.95, 1.3);
+  scene.add(m.build());
 }
 function lungsPoster(){                               // wall picture for Respiratory: two lungs like upside-down trees, and the diaphragm
   return canvasTex(256, 200, function(g, w, h){
@@ -452,6 +456,50 @@ function buildWingSigns(){                            // signs above the new doo
   signPlane(teethPoster(), 1.3, 1.02, 12.3, 1.85, ROOM_E.z1 + 0.15, 0);
   wallShade(ROOM_W.x1, ROOM_W.z2, ROOM_W.x1, ROOM_W.z1, 1); wallShade(ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, 1);
   blob(-13.3, 6.4, 1.0, 0.3); blob(-10.6, 3.65, 0.7, 0.35); blob(12.7, 3.0, 0.9, 0.3); blob(10.3, 0.48, 0.7, 0.35);
+}
+
+// ==================== v16: fewer draw calls, same picture ====================
+// The floors, the soft floor shadows and the shading at the foot of the walls never move, so after the hospital is
+// built they are merged into one mesh each (UV repeat and tint baked into the vertices). Nothing looks different.
+function mergeMeshes(list, mat, bake){
+  var pos = [], nor = [], uv = [], col = [], idx = [], off = 0, cs = 3;
+  list.forEach(function(m){
+    m.updateMatrixWorld(true);
+    var g = m.geometry.clone(); g.applyMatrix4(m.matrixWorld);
+    var b = bake(m), P = g.attributes.position, Nn = g.attributes.normal, U = g.attributes.uv; cs = b.alpha === undefined ? 3 : 4;
+    for(var i = 0; i < P.count; i++){
+      pos.push(P.getX(i), P.getY(i), P.getZ(i));
+      if(Nn) nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i));
+      if(U) uv.push(U.getX(i)*b.ru, U.getY(i)*b.rv);
+      col.push(b.c.r, b.c.g, b.c.b); if(cs === 4) col.push(b.alpha);
+    }
+    var I = g.index; for(var j = 0; j < I.count; j++) idx.push(I.getX(j) + off);
+    off += P.count; g.dispose(); scene.remove(m); m.geometry.dispose();
+  });
+  var G = new T.BufferGeometry();
+  G.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  if(nor.length) G.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+  if(uv.length) G.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+  G.setAttribute("color", new T.Float32BufferAttribute(col, cs)); G.setIndex(idx);
+  var M = new T.Mesh(G, mat); scene.add(M); return M;
+}
+function batchStatic(){
+  var top = scene.children.slice(), white = new T.Color(1, 1, 1);
+  var floors = top.filter(function(o){ return o.isMesh && o.userData.floor; });
+  if(floors.length > 1){
+    floors.forEach(function(m){ m.userData.rep = [m.material.map.repeat.x, m.material.map.repeat.y]; });
+    var ft = floors[0].material.map; ft.repeat.set(1, 1);
+    mergeMeshes(floors, new T.MeshLambertMaterial({map: ft, vertexColors: true}), function(m){ return {ru: m.userData.rep[0], rv: m.userData.rep[1], c: m.userData.tint}; })
+      .userData.floor = true;
+    floors.forEach(function(m){ if(m.material.map !== ft) m.material.map.dispose(); m.material.dispose(); });
+  }
+  [[shadowTex, 1], [aoTex, 1]].forEach(function(k){
+    var list = top.filter(function(o){ return o.isMesh && o.parent === scene && o.material && o.material.map === k[0] && o.material.isMeshBasicMaterial; });
+    if(list.length < 2) return;
+    var M = mergeMeshes(list, new T.MeshBasicMaterial({map: k[0], transparent: true, depthWrite: false, vertexColors: true}), function(m){ return {ru: 1, rv: 1, c: white, alpha: m.material.opacity}; });
+    M.renderOrder = k[1];
+    list.forEach(function(m){ m.material.dispose(); });
+  });
 }
 
 // ---------- equipment ----------
@@ -2494,6 +2542,7 @@ function boot(){
   var saved = loadDemoSave();
   activityDone = !!saved.ecg;
   LIFE.init(); LIFE.setHelped(saved.helped || 0);
+  batchStatic();                                      // v16
   if(saved.audio) el.sndOn.checked = !!(saved.audio.music || saved.audio.sfx);
   var shirt = saved.shirt || PAL.blue;
   playerShadow = blob(0, 0, 0.42, 0.45); scene.remove(playerShadow); playerShadow.position.set(0, 0.02, 0);
@@ -2543,6 +2592,10 @@ window.__NES_DEMO__ = {
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v16 (read-only)
   talkState:function(){ return LIFE.talkState(); }, talkTo:function(n){ return LIFE.talkTo(n); }, talkPick:function(i){ LIFE.talkPick(i); return LIFE.talkState(); },
   whoCanTalk:function(){ return LIFE.whoCanTalk(); }, nearUse:function(){ var t = nearUse(); return t ? (t.person ? "person:" + LIFE.whoName(t.person) : t.id) : null; },
+  drawn:function(){ camera.updateMatrixWorld(); var f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), out = [];   // v16 (read-only): what the camera can see
+    scene.traverseVisible(function(o){ if(!(o.isMesh || o.isSprite)) return; var inV = o.isSprite ? f.intersectsSprite(o) : (o.geometry.boundingSphere || o.geometry.computeBoundingSphere(), f.intersectsObject(o)); if(!inV) return;
+      var q = o, tag = o.isSprite ? "sprite" : o.material.type; while(q.parent && q.parent !== scene) q = q.parent; out.push({tag: tag, top: q === o ? "static" : "group", tris: o.geometry.index ? o.geometry.index.count/3 : o.geometry.attributes.position.count/3, x: +q.position.x.toFixed(1), z: +q.position.z.toFixed(1)}); });
+    return out; },
   actProgress:function(){ return JSON.parse(JSON.stringify(ACTPROG)); }, screenOf:function(x, y, z){ var v = new T.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x+1)/2*r.width, y: r.top + (1-v.y)/2*r.height}; },
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v15 (read-only)
   frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14

@@ -1,5 +1,5 @@
 'use strict';
-// Geometric camera sweep for cartoon-demo.html (LD NESv14). Headless Chromium via Playwright, served with the _headers CSP.
+// Geometric camera sweep for cartoon-demo.html (LD NESv14; v16 adds the Respiratory and Dentistry wings). Headless Chromium via Playwright, served with the _headers CSP.
 // The page's requestAnimationFrame is a fixed 60 fps clock; each view gets 45 frames (0.75 s) to settle before it is judged.
 // Places x cameras (HIGH, CLOSE) x zooms x 8 angles, on desktop (16:10), phone portrait and phone landscape proportions.
 // Judged from the scene itself (the build's read-only frame() hook), not from colours:
@@ -16,7 +16,9 @@ const html = fs.readFileSync(path.join(root, 'cartoon-demo.html'));
 const headers = {};
 fs.readFileSync(path.join(root, '_headers'), 'utf8').split(/\r?\n/).forEach((l) => { const m = /^\s+([A-Za-z-]+):\s*(.+)$/.exec(l); if (m) headers[m[1]] = m[2].trim(); });
 const PLACES = { 'lobby back wall': [0, 0.45], 'Cardiology doorway': [-4.5, 0.0], 'Cardiology corner': [-7.45, -7.45],
-  'Cardiology inner wall': [-1.35, -4], 'lobby front corner': [-7.45, 8.4], 'Orthopedics corner': [7.45, -7.45], 'Orthopedics doorway': [4.5, 0.0] };
+  'Cardiology inner wall': [-1.35, -4], 'lobby front corner': [-7.45, 8.4], 'Orthopedics corner': [7.45, -7.45], 'Orthopedics doorway': [4.5, 0.0],
+  // v16: the new wings
+  'Respiratory doorway': [-8.0, 7.45], 'Respiratory corner': [-13.55, 3.5], 'Dentistry doorway': [8.0, 3.0], 'Dentistry corner': [13.55, 0.45] };
 (async () => {
   const srv = http.createServer((q, r) => { r.writeHead(200, Object.assign({ 'content-type': 'text/html; charset=utf-8' }, headers)); r.end(html); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
@@ -25,8 +27,8 @@ const PLACES = { 'lobby back wall': [0, 0.45], 'Cardiology doorway': [-4.5, 0.0]
   const rows = [], errors = [];
   try {
     for (const [view, vp, zooms, places] of [['desktop', { width: 320, height: 200 }, [1, 1.6], Object.keys(PLACES)],
-      ['phone portrait', { width: 195, height: 422 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway']],
-      ['phone landscape', { width: 422, height: 195 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway']]]) {
+      ['phone portrait', { width: 195, height: 422 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner']],
+      ['phone landscape', { width: 422, height: 195 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner']]]) {
       const p = await browser.newPage({ viewport: vp });
       p.on('pageerror', (e) => errors.push(String(e)));
       await p.addInitScript(() => { let q = [], t = 1000; window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
