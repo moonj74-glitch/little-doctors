@@ -90,6 +90,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await H(p, 'talkTo', ['Nurse Kofi']); st = await H(p, 'talkState');
     const whereI = st.opts.indexOf('Where is…?');
     await H(p, 'talkPick', [whereI]); st = await H(p, 'talkState');
+    if (st.opts[0] === 'Ground floor') { await H(p, 'talkPick', [0]); st = await H(p, 'talkState'); }   // v17: twelve departments, so reception asks which floor first
     check('Reception helps you find departments', st.opts.join('|') === 'Cardiology|Orthopedics|Respiratory|Dentistry', st.opts.join('|'));
     await H(p, 'talkPick', [3]); st = await H(p, 'talkState');
     check('…and an arrow shows the way (to Dentistry)', st.guide && st.guide.label === 'Dentistry' && /green doorway/.test(st.line), JSON.stringify(st.guide));
