@@ -1,5 +1,20 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD NESv19 "REAL IPHONE PLAYTEST" preparation (Claude Code, claude-opus-5-5), 2026-11-10
+BRANCH: claude/cartoon-v17-iphone-playtest = claude/cartoon-hospital-v17 @ e227bc1 (unchanged) + playtest helpers only.
+STATUS: READY FOR JASON'S PHYSICAL iPHONE/SAFARI PLAYTEST. Physical-device testing NOT done (Jason must play it).
+ADDED (nothing else changed): PLAYTEST-IPHONE-V17.md (the one path + A-E checklist + results form),
+tools/iphone-playtest/Start-iPhone-Playtest.cmd + serve-iphone-playtest.ps1 (Windows PowerShell 5.1 LAN server: checks the
+cartoon-demo.html SHA-256 0f17ca09..., serves it at http://<PC-IP>:8765/ with the _headers lines and no-store; installs
+nothing), tests/iphone-playtest-preflight.js (same responses via Node on the container's network address, iPhone 13
+emulation, journey A-E: 29/29 PASS). The .ps1 was NOT executed (no Windows PowerShell here); reviewed by reading only.
+UNCHANGED: cartoon-demo.html (SHA-256 0f17ca09...), index.html (MD5 34077cf6...), _headers, main, v14-v17 branches, saves.
+Test storage isolated: the LAN address is its own origin; the demo uses littleDoctors.cartoonDemo.v1 only.
+NEXT: Jason runs the playtest and reports; keep his results as REAL-DEVICE evidence, separate from automated results.
+No merge, publish, deploy or new features.
+
+---
+
 LATEST: LD NESv17 "COMPLETE HOSPITAL EXPANSION" (Claude Code, claude-opus-5-5), 2026-11-10
 BRANCH: claude/cartoon-hospital-v17 (from the approved v16 claude/cartoon-world-v16 @ e486f85, unchanged; v14/v15 unchanged).
 Checkpoints: Stage A+B 8fe7d37 · Stage C cce0a9e · Stage D 964c0ce · Stage E (this commit).
