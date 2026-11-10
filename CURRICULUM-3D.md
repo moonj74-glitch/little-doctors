@@ -1,0 +1,188 @@
+# Little Doctors 3D hospital: curriculum map (LD NESv17)
+
+Built from the original game (`index.html`, unchanged). The game has exactly 12 specialties (`SPECIALTIES`), 3 cases each (36). 
+Every specialty is a department in the 3D hospital with two lessons. Case-based lessons play the original case (its own words, drawings, step logic and sources) as 
+SHOW (meet the patient; teaching models and journeys) -> PRACTICE (examine, labs, procedures, tests, sorting) -> APPLY (compare pictures, make the call) -> FEEDBACK 
+(what happened, why, what you learned, sources). Wrong answers lead to Help, an explanation and another try; nothing is punished. 
+The third case of each specialty is kept unchanged in the original game for future lessons.
+
+## Cardiology (Ground floor) — staff in the 3D hospital: Dr. Ada
+
+Original cases: zoe-heart (Zoe), dev-exercise (Dev), ella-blood (Ella).
+
+- **Lesson 1: The heart's electric signals (ECG)** (cartoon activity from v15/v16). Stick on the sensors, record one heartbeat and read the QRS spike.
+  - Mechanics: stick 3 ECG sensors on the right spots (one wrong spot to avoid) -> watch one heartbeat being recorded -> pick the QRS spike.
+  - Sources: kidshealth.org/en/kids/heart.html (as cited in the game).
+  - Needs medical review: yes (wording written for the cartoon demo from the game's sourced facts).
+- **Lesson 2: Listening to Zoe's heart** — case `zoe-heart`.
+  - Teaches: Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Practice: examine the patient with a tool; Apply: make the call (explained, retry); Show: follow a path through the body.
+  - Sources (5, from the game): nhlbi.nih.gov/health/heart/anatomy, nhlbi.nih.gov/health/heart/blood-flow, kidshealth.org/en/kids/heart.html, kidshealth.org/en/parents/take-pulse.html, kidshealth.org/en/kids/word-stethoscope.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Orthopedics (Ground floor) — staff in the 3D hospital: Dr. Ben
+
+Original cases: milo-arm (Milo), theo-muscles (Theo), kai-ankle (Kai).
+
+- **Lesson 1: X-ray of a broken arm** (cartoon activity from v15/v16). Learn why bones look white, take a sharp X-ray with the shield on, and spot the break.
+  - Mechanics: see why bones look white -> take the picture (shield on, patient still; blurred if they move) -> pick the X-ray with the break.
+  - Sources: kidshealth.org/en/parents/xrays.html, kidshealth.org/en/parents/get-xray.html (as cited in the game).
+  - Needs medical review: yes (wording written for the cartoon demo from the game's sourced facts).
+- **Lesson 2: Muscles and joints with Theo** — case `theo-muscles`.
+  - Teaches: Learn how muscles pull on bones in pairs, what tendons, ligaments and cartilage do, and two kinds of joints.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Show: move a teaching model; Apply: sort into groups.
+  - Sources (5, from the game): kidshealth.org/en/kids/muscles.html, kidshealth.org/en/teens/bones-muscles-joints.html, kidshealth.org/en/kids/ligament.html, kidshealth.org/en/kids/how-joints-work.html, kidshealth.org/en/kids/bones.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Respiratory (Ground floor) — staff in the 3D hospital: Dr. Noor
+
+Original cases: ruby-breath (Ruby), noah-asthma (Noah), grace-pneumonia (Grace).
+
+- **Lesson 1: Breathing and peak flow** (cartoon activity from v15/v16). Move the lungs model, do three peak flow tries, pick the highest and read the zone.
+  - Mechanics: move the lungs + diaphragm model -> what a peak flow meter measures -> 3 tries with the marker reset each time -> pick the highest -> put it in the action-plan zone.
+  - Sources: kidshealth.org/en/kids/lungs.html, kidshealth.org/en/kids/word-peak-flow-meter.html, medlineplus.gov/ency/patientinstructions/000043.htm (as cited in the game).
+  - Needs medical review: yes (wording written for the cartoon demo from the game's sourced facts).
+- **Lesson 2: Asthma flare-up and the spacer** — case `noah-asthma` (steps 1, 2, 4, 5).
+  - Teaches: Hear wheezing, see what happens inside an airway during a flare-up, read Noah's peak flow zone, and practise using a spacer.
+  - Mechanics: Practice: examine the patient with a tool; Show: move a teaching model; Practice: hand the right tool at each stage (supervised simulation); Apply: make the call (explained, retry).
+  - Sources (10, from the game): kidshealth.org/en/kids/asthma.html, kidshealth.org/en/parents/flare-up.html, kidshealth.org/en/parents/asthma-triggers.html, kidshealth.org/en/kids/word-peak-flow-meter.html, kidshealth.org/en/parents/rescue-controller.html, kidshealth.org/en/kids/spacer.html, denverhealth.org/blog/2020/01/how-to-use-an-inhaler-with-spacer-and-mouthpiece, nationwidechildrens.org/family-resources-education/health-wellness-and-safety-resources/resources-for-parents-and-kids/how-to-use-an-epipen/epinephrine-myths-and-facts/how-to-use-an-inhaler-with-a-spacer-and-mouthpiece, medlineplus.gov/ency/patientinstructions/000043.htm, kidshealth.org/en/kids/asthma-sports.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Dentistry (Ground floor) — staff in the 3D hospital: Dr. Lena
+
+Original cases: amara-brush (Amara), tomas-cavity (Tomás), maisie-teeth (Maisie).
+
+- **Lesson 1: Inside a tooth and brushing** (cartoon activity from v15/v16). Find the layers of a tooth, see how cavities happen, brush every surface and sort healthy habits.
+  - Mechanics: tap each layer of a tooth -> plaque + sugar -> acid -> cavity, step by step -> brush every part of a mouth -> sort habits (protects / feeds plaque germs).
+  - Sources: kidshealth.org/en/kids/teeth.html, teeth-care.html, cavity.html; nidcr.nih.gov/health-info/fluoride (as cited in the game).
+  - Needs medical review: yes (wording written for the cartoon demo from the game's sourced facts).
+- **Lesson 2: Finding and filling a cavity** — case `tomas-cavity` (steps 1, 2, 3, 5).
+  - Teaches: Spot a cavity, find it on an X-ray, help Dr. Lena with a filling, and learn which habits protect teeth.
+  - Mechanics: Practice: examine the patient with a tool; Apply: compare two pictures, tap the difference; Practice: hand the right tool at each stage (supervised simulation); Apply: make the call (explained, retry).
+  - Sources (5, from the game): kidshealth.org/en/kids/cavity.html, kidshealth.org/en/kids/go-dentist.html, nidcr.nih.gov/health-info/dental-sealants, nidcr.nih.gov/health-info/tooth-decay/more-info/tooth-decay-process, nidcr.nih.gov/health-info/fluoride.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Ear, Nose & Throat (Floor 2) — staff in the 3D hospital: Dr. Iqbal
+
+Original cases: sam-ear (Sam), nia-hearing (Nia), ben-strep (Ben).
+
+- **Lesson 1: Sam's sore ear** — case `sam-ear`.
+  - Teaches: Use an otoscope finding to recognise a middle ear infection, and follow how sound travels through the ear.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Apply: compare two pictures, tap the difference; Show: follow a path through the body.
+  - Sources (6, from the game): kidshealth.org/en/kids/ear-infection.html, kidshealth.org/en/parents/otitis-media.html, nidcd.nih.gov/health/ear-infections-children, kidshealth.org/en/kids/ears.html, kidshealth.org/en/kids/word-stapes.html, nidcd.nih.gov/health/how-do-we-hear.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Nia's hearing test** — case `nia-hearing`.
+  - Teaches: See how an audiologist tests hearing by pitch, read an audiogram, and learn how to protect hearing from loud noise.
+  - Mechanics: Apply: make the call (explained, retry); Practice: test the patient and read the chart; Apply: make the call (explained, retry); Apply: sort into groups.
+  - Sources (4, from the game): kidshealth.org/en/kids/hearing-test.html, medlineplus.gov/lab-tests/hearing-tests-for-children/, medlineplus.gov/ency/article/003341.htm, noisyplanet.nidcd.nih.gov/parents/what-is-noise-induced-hearing-loss.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Optometry (Floor 2) — staff in the 3D hospital: Optometrist Ines
+
+Original cases: mia-eyes (Mia), sofia-pupils (Sofia), jada-pinkeye (Jada).
+
+- **Lesson 1: How eyes see (Mia)** — case `mia-eyes`.
+  - Teaches: Learn how the cornea, lens and retina focus light, what nearsightedness is, and how glasses help.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Show: follow a path through the body.
+  - Sources (5, from the game): kidshealth.org/en/parents/nearsightedness.html, nei.nih.gov/eye-health-information/eye-conditions-and-diseases/nearsightedness-myopia, kidshealth.org/en/kids/eyes.html, kidshealth.org/en/parents/vision.html, kidshealth.org/en/parents/hcp-optometry.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Pupils and light (Sofia)** — case `sofia-pupils`.
+  - Teaches: See how the pupil changes size with light, learn how eyes protect themselves, and choose sunglasses that block UV.
+  - Mechanics: Practice: examine the patient with a tool; Show: move a teaching model; Practice: sort into groups; Apply: make the call (explained, retry).
+  - Sources (4, from the game): kidshealth.org/en/kids/eyes.html, medlineplus.gov/ency/article/003434.htm, nei.nih.gov/eye-health-information/healthy-vision/nei-for-kids/your-eyes-natural-defenses, aao.org/eye-health/glasses-contacts/sunglasses-3.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Dermatology (Floor 2) — staff in the 3D hospital: Dr. Femi
+
+Original cases: priya-knee (Priya), omar-stitches (Omar), lucy-sun (Lucy).
+
+- **Lesson 1: Stitches for Omar's cut** — case `omar-stitches`.
+  - Teaches: Practise clean hands and gloves, learn when cuts need stitches, and follow a supervised stitching visit.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Practice: hand the right tool at each stage (supervised simulation).
+  - Sources (4, from the game): kidshealth.org/en/kids/stitches.html, kidshealth.org/en/parents/stitches.html, medlineplus.gov/ency/imagepages/19630.htm, cdc.gov/clean-hands/hcp/clinical-safety/index.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Sun safety with Lucy** — case `lucy-sun`.
+  - Teaches: Learn what causes sunburn, how melanin helps, how to soothe a mild burn, and how to cover every spot with sunscreen.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Practice: cover every spot.
+  - Sources (4, from the game): kidshealth.org/en/parents/sun-safety.html, kidshealth.org/en/parents/sunburn-sheet.html, kidshealth.org/en/parents/sunscreen.html, cdc.gov/skin-cancer/sun-safety/index.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Neurology (Floor 2) — staff in the 3D hospital: Dr. Haruto
+
+Original cases: finn-reflex (Finn), rosa-concussion (Rosa), kenji-eeg (Kenji).
+
+- **Lesson 1: Reflexes with Finn** — case `finn-reflex`.
+  - Teaches: Test reflexes, follow the message from the tap to the spinal cord and back, and tell reflexes apart from choices.
+  - Mechanics: Practice: examine the patient with a tool; Show: follow a path through the body; Practice: test the patient and read the chart; Apply: sort into groups.
+  - Sources (2, from the game): kidshealth.org/en/kids/reflexes.html, kidshealth.org/en/kids/brain.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Kenji's EEG** — case `kenji-eeg`.
+  - Teaches: Help with an EEG, learn what a seizure is, and teach seizure first aid to Kenji's friends.
+  - Mechanics: Apply: make the call (explained, retry); Practice: cover every spot; Practice: run a test and read the result; Apply: make the call (explained, retry); Apply: sort into groups.
+  - Sources (5, from the game): kidshealth.org/en/parents/eeg.html, medlineplus.gov/ency/article/003931.htm, kidshealth.org/en/kids/epilepsy.html, cdc.gov/epilepsy/first-aid-for-seizures/index.html, kidshealth.org/en/parents/seizures-sheet.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Gastroenterology (Floor 3) — staff in the 3D hospital: Dr. Clara
+
+Original cases: leo-tummy (Leo), hana-plate (Hana), raj-appendix (Raj).
+
+- **Lesson 1: Leo's tummy ache** — case `leo-tummy`.
+  - Teaches: Follow food through the digestive system, and learn when a tummy ache is mild and when to get help.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Show: follow a path through the body.
+  - Sources (6, from the game): kidshealth.org/en/kids/digestive-system.html, kidshealth.org/en/parents/digestive-system.html, medlineplus.gov/ency/article/003887.htm, niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/symptoms-causes, kidshealth.org/en/parents/appendicitis.html, niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: A healthy plate with Hana** — case `hana-plate`.
+  - Teaches: Sort foods into the MyPlate groups, learn what nutrients do, and meet the liver, gallbladder and pancreas.
+  - Mechanics: Apply: make the call (explained, retry); Practice: sort into groups; Practice: sort into groups; Apply: make the call (explained, retry).
+  - Sources (7, from the game): myplate.gov/eat-healthy/what-is-myplate, kidshealth.org/en/parents/sugar.html, kidshealth.org/en/parents/feed-child-athlete.html, kidshealth.org/en/kids/minerals.html, kidshealth.org/en/parents/fiber.html, niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works, kidshealth.org/en/parents/digestive-system.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Nephrology & Urology (Floor 3) — staff in the 3D hospital: Dr. Malik
+
+Original cases: ivy-kidneys (Ivy), mateo-dehydration (Mateo), aisha-uti (Aisha).
+
+- **Lesson 1: How kidneys work (Ivy)** — case `ivy-kidneys`.
+  - Teaches: Find the kidneys, follow how they clean the blood and make urine, and see how water changes pee colour.
+  - Mechanics: Practice: examine the patient with a tool; Show: follow a path through the body; Show: move a teaching model; Apply: sort into groups.
+  - Sources (3, from the game): niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work, kidshealth.org/en/kids/pee.html, kidshealth.org/en/kids/dehydration.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Aisha's urine test** — case `aisha-uti`.
+  - Teaches: Check Aisha's sore tummy, run a urine dipstick test, explain a urinary tract infection, and learn habits that help prevent one.
+  - Mechanics: Practice: examine the patient with a tool; Practice: run a test and read the result; Apply: make the call (explained, retry); Apply: sort into groups.
+  - Sources (3, from the game): kidshealth.org/en/parents/urinary.html, medlineplus.gov/ency/article/003584.htm, medlineplus.gov/ency/article/000505.htm.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Immunology (Floor 3) — staff in the 3D hospital: Dr. Wren
+
+Original cases: jonah-germs (Jonah), isla-vaccine (Isla), olu-allergy (Olu).
+
+- **Lesson 1: Germ defenders (Jonah)** — case `jonah-germs`.
+  - Teaches: Find Jonah's lymph nodes, meet the body's germ defenders, and follow how the immune system fights germs and remembers them.
+  - Mechanics: Practice: examine the patient with a tool; Practice: sort into groups; Show: follow a path through the body; Apply: make the call (explained, retry).
+  - Sources (5, from the game): kidshealth.org/en/kids/nose.html, medlineplus.gov/ency/article/000821.htm, kidshealth.org/en/kids/immune.html, kidshealth.org/en/parents/spleen-lymphatic.html, kidshealth.org/en/parents/fever.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Isla's vaccine** — case `isla-vaccine`.
+  - Teaches: Make a comfort plan, learn how a vaccine teaches the immune system, and help Nurse Kofi with a safe vaccine visit.
+  - Mechanics: Apply: make the call (explained, retry); Show: follow a path through the body; Practice: hand the right tool at each stage (supervised simulation); Apply: make the call (explained, retry).
+  - Sources (5, from the game): kidshealth.org/en/parents/fact-myth-immunizations.html, kidshealth.org/en/kids/immune.html, cdc.gov/vaccines/basics/possible-side-effects.html, kidshealth.org/en/parents/scared-shots.html, kidshealth.org/en/teens/tips-shots.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Endocrinology (Floor 3) — staff in the 3D hospital: Dr. Beatriz
+
+Original cases: eli-growth (Eli), zara-diabetes (Zara), tess-growing (Tess).
+
+- **Lesson 1: Growth charts (Eli)** — case `eli-growth`.
+  - Teaches: Measure Eli's height, read his growth chart, and learn how growth hormone and sleep help kids grow.
+  - Mechanics: Practice: examine the patient with a tool; Practice: run a test and read the result; Show: follow a path through the body; Practice: sort into groups; Apply: make the call (explained, retry).
+  - Sources (3, from the game): kidshealth.org/en/kids/endocrine.html, kidshealth.org/en/parents/growth-charts.html, kidshealth.org/en/teens/sleep-growth.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+- **Lesson 2: Blood sugar with Zara** — case `zara-diabetes`.
+  - Teaches: Learn how insulin works like a key, help check Zara's blood sugar, and know what to do if her sugar gets low.
+  - Mechanics: Show: follow a path through the body; Practice: run a test and read the result; Apply: make the call (explained, retry); Apply: make the call (explained, retry).
+  - Sources (6, from the game): kidshealth.org/en/kids/type1.html, kidshealth.org/en/parents/type1.html, kidshealth.org/en/kids/treating-type1.html, kidshealth.org/en/kids/low-blood-sugar.html, medlineplus.gov/ency/patientinstructions/000964.htm, cdc.gov/diabetes/about/about-type-1-diabetes.html.
+  - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
+
+## Not reviewed by a clinician
+
+Neither the original game nor the 3D hospital has been reviewed by a clinician. The new text in the 3D hospital (dialogue, the four v15/v16 activities, department 
+introductions, patient questions) was written from the game's sourced facts and should be read by a medical reviewer before release.

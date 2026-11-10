@@ -155,7 +155,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     // ---- 4. Respiratory: the peak flow station (practice) start to finish, by keys and buttons ----
     await H(p, 'teleport', [-10.6, 5.0]); await pump(p, 3);
     check('At the peak flow station, the prompt offers the practice', (await H(p, 'nearUse')) === 'breath', await H(p, 'nearUse'));
-    await p.keyboard.press('Space'); await pump(p, 2);
+    await p.keyboard.press('Space'); await pump(p, 2); await p.click('#card [data-l="resp-1"]'); await pump(p, 2);   // v17: stations open the department's lessons; Lesson 1 is this activity
     check('Show: the breathing model opens (step 1)', /breathing check practice/.test(await p.textContent('#card h2')) && await p.isDisabled('#b1Next'));
     await p.focus('#lungSl'); await p.keyboard.press('Home'); await p.keyboard.press('End');
     check('Show: moving the model to breathe out and in explains the diaphragm', /diaphragm moves down/.test(await p.textContent('#lungNote')) && !(await p.isDisabled('#b1Next')), await p.textContent('#lungNote'));
@@ -176,10 +176,10 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await p.click('#aClose');
     // ---- 5. coming back to an unfinished activity ----
     await H(p, 'teleport', [10.3, 2.0]); await pump(p, 3);
-    await p.keyboard.press('Space'); await pump(p, 2);
+    await p.keyboard.press('Space'); await pump(p, 2); await p.click('#card [data-l="dental-1"]'); await pump(p, 2);   // v17: stations open the department's lessons; Lesson 1 is this activity
     for (const k of ['enamel', 'dentin', 'pulp', 'root']) await p.click('#card [data-k="' + k + '"]');
     await p.click('#t1Next'); await p.click('#tBack'); await pump(p, 2);
-    await p.keyboard.press('Space'); await pump(p, 2);
+    await p.keyboard.press('Space'); await pump(p, 2); await p.click('#card [data-l="dental-1"]'); await pump(p, 2);   // v17: stations open the department's lessons; Lesson 1 is this activity
     check('Leaving an activity and coming back picks up where you were (step 2 of 4)', /Step 2 of 4/.test(await p.textContent('#card')) && /remembers/.test(await p.textContent('#card')));
     await p.click('#tBack');
     check('The main game save is untouched', (await p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'))) === MAIN);
