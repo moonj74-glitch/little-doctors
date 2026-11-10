@@ -29,12 +29,12 @@ function check(name, ok, info) { if (ok) pass++; else fail++; console.log((ok ? 
     for (let m = 1; m <= 30; m++) {
       const s = await H('lifeAdvance', [60]); await p.evaluate(() => __pump(3));
       const mem = await H('mem');
-      rows.push({ min: m, inside: s.inside, people: s.people.length, arrivals: s.arrivals, departures: s.departures, queue: s.queue, ...mem });
+      rows.push({ min: m, inside: s.inside, people: s.people.filter((x) => x.kind !== 'staff').length, arrivals: s.arrivals, departures: s.departures, queue: s.queue, ...mem });
     }
     rows.forEach((r) => console.log('  min ' + String(r.min).padStart(2) + '  inside ' + r.inside + '  people ' + String(r.people).padStart(2) + '  arrived ' + String(r.arrivals).padStart(3) + '  left ' + String(r.departures).padStart(3) + '  objects ' + r.objects + '  geometries ' + r.geometries + '  textures ' + r.textures + '  draw calls ' + r.calls));
     const peakPeople = Math.max(...rows.map((r) => r.people)), peakInside = Math.max(...rows.map((r) => r.inside));
     check('Never more than 6 patients inside, all day', peakInside <= 6, 'peak ' + peakInside);
-    check('Never more than 16 people walking about (patients, families, Nurse Sam, Dr. Ben)', peakPeople <= 16, 'peak ' + peakPeople);
+    check('Never more than 12 patients and family members about (v17: staff counted separately; 14 staff on three floors)', peakPeople <= 12, 'peak ' + peakPeople);
     const stalls = []; for (let i = 5; i < rows.length; i += 5) if (rows[i].departures <= rows[i - 5].departures) stalls.push(rows[i].min);
     check('Patients keep going home every five minutes, all day (no backlog)', stalls.length === 0, stalls.length ? 'no departures in the 5 min before minute ' + stalls.join(', ') : rows[rows.length - 1].departures + ' went home in 30 min');
     const last = rows[rows.length - 1];

@@ -90,7 +90,7 @@ const ORDER = ['arriving', 'registering', 'toSeat', 'waiting', 'called', 'care',
     await H(p, 'teleport', [0, 5.2]); await p.evaluate(() => __pump(4));
     // ---- 2. helping a patient: X-ray, then ECG, as the player ----
     async function waitTask(kind, limit) { for (let i = 0; i < limit; i++) { const s = await H(p, 'lifeAdvance', [1]); const t = s.tasks.find((x) => x.kind === kind && !x.done); if (t) return t; } return null; }
-    const xt = await waitTask('xray', 900);
+    const xt = await waitTask('xray', 3000);
     check('An X-ray task appears for an Orthopedics patient', !!xt, xt && xt.name);
     if (xt) {
       await H(p, 'teleport', [5.4, -1.4]); await p.evaluate(() => __pump(6));
@@ -103,7 +103,7 @@ const ORDER = ['arriving', 'registering', 'toSeat', 'waiting', 'called', 'care',
       check('The patient thanks the player and heads home', /Thank you so much/.test(JSON.stringify((await H(p, 'life')).log)) && (await H(p, 'life')).people.some((x) => x.name === xt.full && x.state === 'departing'));
       check('The helped counter on screen shows 1', /1/.test(await p.textContent('#helped')));
     }
-    const et = await waitTask('ecg', 1500);
+    const et = await waitTask('ecg', 3000);
     check('An ECG task appears for a Cardiology patient', !!et, et && et.name);
     if (et) {
       await H(p, 'teleport', [-5.4, -1.4]); await p.evaluate(() => __pump(6));

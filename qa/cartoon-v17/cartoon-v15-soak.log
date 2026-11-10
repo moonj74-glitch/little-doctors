@@ -1,0 +1,39 @@
+  min  1  inside 2  people  3  arrived   2  left   0  objects 324  geometries 95  textures 21  draw calls 86
+  min  2  inside 3  people  4  arrived   4  left   1  objects 332  geometries 101  textures 21  draw calls 92
+  min  3  inside 3  people  4  arrived   7  left   4  objects 333  geometries 91  textures 22  draw calls 83
+  min  4  inside 6  people 10  arrived  10  left   4  objects 380  geometries 101  textures 21  draw calls 87
+  min  5  inside 5  people  9  arrived  13  left   8  objects 375  geometries 107  textures 22  draw calls 99
+  min  6  inside 6  people 10  arrived  15  left   9  objects 382  geometries 108  textures 21  draw calls 78
+  min  7  inside 4  people  6  arrived  18  left  14  objects 349  geometries 112  textures 22  draw calls 103
+  min  8  inside 6  people 11  arrived  21  left  15  objects 390  geometries 131  textures 23  draw calls 109
+  min  9  inside 6  people 11  arrived  23  left  17  objects 390  geometries 126  textures 21  draw calls 102
+  min 10  inside 6  people 10  arrived  28  left  22  objects 383  geometries 117  textures 22  draw calls 109
+  min 11  inside 6  people  9  arrived  30  left  24  objects 377  geometries 122  textures 22  draw calls 98
+  min 12  inside 5  people  9  arrived  34  left  29  objects 375  geometries 111  textures 22  draw calls 103
+  min 13  inside 6  people 11  arrived  37  left  31  objects 390  geometries 114  textures 21  draw calls 105
+  min 14  inside 6  people  9  arrived  40  left  34  objects 374  geometries 109  textures 22  draw calls 93
+  min 15  inside 5  people  5  arrived  43  left  38  objects 342  geometries 102  textures 22  draw calls 89
+  min 16  inside 6  people  7  arrived  45  left  39  objects 359  geometries 113  textures 21  draw calls 94
+  min 17  inside 6  people  9  arrived  48  left  42  objects 376  geometries 99  textures 21  draw calls 80
+  min 18  inside 6  people  9  arrived  52  left  46  objects 372  geometries 101  textures 21  draw calls 92
+  min 19  inside 6  people  9  arrived  55  left  49  objects 372  geometries 101  textures 21  draw calls 87
+  min 20  inside 5  people  7  arrived  58  left  53  objects 360  geometries 106  textures 23  draw calls 99
+  min 21  inside 6  people  8  arrived  61  left  55  objects 369  geometries 117  textures 23  draw calls 105
+  min 22  inside 6  people  6  arrived  63  left  57  objects 350  geometries 101  textures 21  draw calls 87
+  min 23  inside 5  people  7  arrived  68  left  63  objects 358  geometries 111  textures 22  draw calls 103
+  min 24  inside 6  people  8  arrived  70  left  64  objects 367  geometries 117  textures 22  draw calls 94
+  min 25  inside 5  people 10  arrived  73  left  68  objects 383  geometries 127  textures 22  draw calls 108
+  min 26  inside 5  people  7  arrived  77  left  72  objects 359  geometries 121  textures 24  draw calls 105
+  min 27  inside 5  people  6  arrived  81  left  76  objects 349  geometries 111  textures 22  draw calls 98
+  min 28  inside 6  people  8  arrived  83  left  77  objects 366  geometries 106  textures 22  draw calls 88
+  min 29  inside 6  people  8  arrived  86  left  80  objects 366  geometries 105  textures 22  draw calls 97
+  min 30  inside 4  people  5  arrived  89  left  85  objects 346  geometries 107  textures 24  draw calls 96
+PASS  Never more than 6 patients inside, all day  :: peak 6
+PASS  Never more than 12 patients and family members about (v17: staff counted separately; 14 staff on three floors)  :: peak 11
+PASS  Patients keep going home every five minutes, all day (no backlog)  :: 85 went home in 30 min
+PASS  Everyone who arrived is either still inside or has gone home  :: 89 arrived, 85 left, 4 inside
+PASS  No geometry leak: GPU geometries stay level after the first minutes  :: minute 5: 107, end: 107, range 99-131
+PASS  No texture leak (speech bubbles are freed)  :: minute 5: 22, max: 24, end: 24
+PASS  No scene object leak  :: minute 5: 375, max: 390, end: 346
+PASS  No page errors or CSP violations  :: 
+8/8 long-day checks passed (Chromium, fixed seed and 60 fps clock, 30 simulated minutes). Real phones and Safari are separate.

@@ -98,7 +98,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('The arrow goes away when you get there', (await H(p, 'talkState')).guide === null);
     // a waiting patient: why they came, about them, a question about their visit (gentle retry)
     let s = await H(p, 'life'), wp = s.people.find((x) => x.kind === 'patient' && x.state === 'waiting');
-    for (let i = 0; i < 60 && !wp; i++) { s = await H(p, 'lifeAdvance', [2]); wp = s.people.find((x) => x.kind === 'patient' && x.state === 'waiting'); }
+    for (let i = 0; i < 600 && !wp; i++) { s = await H(p, 'lifeAdvance', [1]); wp = s.people.find((x) => x.kind === 'patient' && x.state === 'waiting'); }   // v17: 12 departments, so waits are short
     await H(p, 'teleport', [wp.x + 1.0, wp.z]); await pump(p, 2);
     await H(p, 'talkTo', [wp.name]); st = await H(p, 'talkState');
     check('A waiting patient chats and offers topics', /Patient/.test(st.role) && st.opts.includes('Why are you here today?') && st.opts.includes('Any questions about your visit?'), JSON.stringify(st));

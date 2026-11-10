@@ -1,5 +1,77 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD NESv17 "COMPLETE HOSPITAL EXPANSION" (Claude Code, claude-opus-5-5), 2026-11-10
+BRANCH: claude/cartoon-hospital-v17 (from the approved v16 claude/cartoon-world-v16 @ e486f85, unchanged; v14/v15 unchanged).
+Checkpoints: Stage A+B 8fe7d37 · Stage C cce0a9e · Stage D 964c0ce · Stage E (this commit).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash only), NEW CURRICULUM-3D.md (the curriculum map), NEW
+tests/cartoon-v17-hospital.js, tests/cartoon-v16-world.js (stations now open the department's lessons; reception asks which
+floor first), tests/cartoon-camera-sweep.js (upper-floor spots). index.html (the 36-case game) untouched (MD5 34077cf6...).
+Main save untouched; the demo save littleDoctors.cartoonDemo.v1 gains optional "lessons" {id: date} and "lessonAt" {id: step};
+v15/v16 saves count what they finished (ecg -> cardio-1, xray -> ortho-1, learned.breath -> resp-1, learned.teeth -> dental-1).
+
+WHAT'S NEW
+- 12 departments = the game's 12 specialties (verified against index.html SPECIALTIES): Ground floor Cardiology, Orthopedics,
+  Respiratory, Dentistry (unchanged rooms); Floor 2 Ear Nose & Throat, Optometry, Dermatology, Neurology; Floor 3
+  Gastroenterology, Nephrology & Urology, Immunology, Endocrinology. Each upper floor reuses the approved ground-floor plan
+  (hall with waiting chairs + nurse station, two rooms behind, two side wings) in the same rounded style, with department
+  colours, signs, its specialist (Dr. Iqbal, Optometrist Ines, Dr. Femi, Dr. Haruto, Dr. Clara, Dr. Malik, Dr. Wren,
+  Dr. Beatriz), a lesson station with specialty equipment (ear model, lenses, skin layers + lamp, brain model + reflex
+  hammer, food plate, kidney model + water cooler, sink, height chart), a bed and a nurse (Nurse Mo, Nurse Joy).
+- A lift beside reception (doors on the hall's right wall) joins the floors. Directory: a 🏥 button (top bar) and boards
+  by the entrance and on each floor: all 12 departments with n/2 lessons, "Show the way" (arrow; via the lift if upstairs,
+  the lift card highlights the floor), "Take me there" (quick travel), "Back to reception", and a sticker book of all 24.
+  Minimap shows the floor you're on.
+- 24 lessons (see CURRICULUM-3D.md): Lesson 1 of the ground-floor departments is the v15/v16 activity (ECG, X-ray, breathing
+  + peak flow, tooth care); the other 20 play the original game's cases with their own words, drawings, step logic and
+  sources: the game's step renderers and drawing library are copied unchanged into a private lesson engine. Each lesson
+  runs Show (meet the patient; models and journeys) -> Practice (examine, labs, procedures, tests, sorting) -> Apply
+  (compare pictures, make the call) -> Feedback (what happened, why, what you learned, sticker, sources). Help glows the
+  right control, "Think again" explains, retry is always possible. Lessons start at the department's station, from its
+  doctor ("Show me your lessons"), or with a patient who needs help (counts as helping). Progress is saved; leaving keeps
+  your place (also after a reload); replays never count twice.
+- Living hospital on three floors: patients check in at reception, ride the lift with their family, wait on their
+  department's floor, are called by that floor's nurse, seen, and leave. All 12 departments get patients; the crowd cap is
+  unchanged (6, 5 on phones). Every doctor prepares their room and talks about their specialty (team roles from the game);
+  patients and families ask questions taken from the game's own decisions and notes.
+- Performance: only the floor you are on is drawn and collided with (other floors keep simulating, hidden).
+
+TESTS: all run on the final cartoon-demo.html (MD5 5f9bb15b...), headless Chromium + SwiftShader; logs in qa/cartoon-v17/.
+- tests/cartoon-v17-hospital.js 37/37: directory (12 departments, 0/24, sticker book), quick travel to another floor and
+  back to reception, all 12 department doorways walked through with keys, routes clear on every floor, guided route via the
+  lift (lift card highlights the floor, arrow then points to the department and clears on arrival), floor nurses and all 8
+  new specialists talk about their specialty, ALL 24 LESSONS FINISHED THROUGH THE INTERFACE from each department's station
+  (20 case lessons by Help + the glowing control; the 4 v15/v16 activities with their own buttons), directory 24/24 and 12/12
+  with a full sticker book, replay never counts twice, progress in the demo save and main save untouched, an upper-floor
+  patient's lesson opened from their doctor and counted as help, patients seen in all 12 departments in 15 minutes with
+  nobody stuck or inside furniture and at most 6 inside, draw calls per floor, a lesson left and resumed after a reload,
+  a v15/v16 save counting 4 lessons, emulated iPhone 13 portrait (directory fits, travel, a lesson opened by tapping the
+  station prompt, fits and responds to taps) and landscape, no CSP violations or page errors.
+- Before the floors existed, all 20 case lessons were also played by a scratch script (all reached Feedback, no errors).
+- tests/cartoon-v16-world.js 52/52, tests/cartoon-v15-life.js 32/32, tests/cartoon-v15-soak.js 8/8, tests/cartoon-v13-checks.js
+  19/19, tests/cartoon-camera-sweep.js 896/896 (now incl. the lift and upper-floor doorways/corners; 44 small, 27 zoomed out),
+  cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, browser-v151 17/17 (original game), backup-unit 77/77, progress-unit 1055/1055.
+- Test expectation changes (design changed, said here): v16 test opens Lesson 1 from the station's chooser and picks a floor
+  in reception's directions, and looks up to 10 min for a waiting patient (12 departments, short waits); v15 test waits up to
+  50 min of simulated time for an X-ray / ECG patient (patients now spread over 12 departments); long-day test counts patients
+  and families (max 12) separately from the 14 staff.
+- PERFORMANCE (qa/cartoon-v17/perf-v16-v17.txt, averaged over 20 moments of a 10-minute day, same seed and views): draw calls
+  desktop lobby 83 -> 83, Cardiology 39 -> 34; emulated iPhone lobby 40 -> 45, Cardiology 35 -> 27; Floor 2 / Floor 3 halls
+  23-38. Real-phone frame rate UNMEASURED.
+
+REMAINING / NOT DONE
+- Real iPhone/iPad, Safari/WebKit, real GPU, real touch, screen readers: NOT tested.
+- Not clinician-reviewed (neither the game nor the 3D hospital). New text to review: department/doctor introductions, patient
+  and family lines, the four v15/v16 activities. The 20 case lessons use the game's text unchanged; its notes call some
+  people in it "Nurse Kofi"/"Dr. Ada" (the game's mentors), which the 3D hospital places at reception and in Cardiology.
+- The third case of each specialty is unused so far (kept in index.html for future lessons). The lesson panel has no
+  read-aloud (the game's read-aloud is not copied).
+
+NEXT STEP: Jason plays claude/cartoon-hospital-v17's cartoon-demo.html (directory, lift, both lessons in a few departments,
+phone feel). Do not merge, publish or deploy without him.
+
+(The v16 notes below are unchanged.)
+
 LATEST: LD NESv16 "EXPAND THE LIVING HOSPITAL" (Claude Code, claude-opus-5-5), 2026-11-09
 BRANCH: claude/cartoon-world-v16 (from the approved v15 claude/cartoon-life-v15 @ c54320e, which is unchanged; v14 unchanged).
 STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed.

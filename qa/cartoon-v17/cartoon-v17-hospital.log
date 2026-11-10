@@ -1,0 +1,38 @@
+PASS  The hospital directory lists all 12 departments on three floors
+PASS  The directory shows progress toward 24 lessons, and a sticker book of all 24  :: Lessons: 0/24
+PASS  "Take me there" goes straight to a department on another floor (Neurology, Floor 2)  :: {"x":49.2,"z":3,"yaw":1.5707963267948966}
+PASS  "Back to reception" brings you home from any floor
+PASS  All 12 department entrances can be walked through (keys, from the hall)
+PASS  No walking route crosses a wall or furniture, on any floor
+PASS  "Show the way" to a department upstairs first points to the lift  :: {"x":7.15,"z":7,"label":"the lift"}
+PASS  At the lift the prompt offers it
+PASS  The lift card highlights the floor you are heading to (Floor 3)
+PASS  Riding the lift to Floor 3, the arrow now points to Endocrinology  :: {"x":89.2,"z":3,"label":"Endocrinology"}
+PASS  …and goes away when you arrive
+PASS  Each upper floor has a nurse who explains the floor and the lift  :: ["What's on this floor?","Who needs help up here?","How do I get around?"]
+PASS  Every new department has its specialist, who explains the specialty
+PASS  All 24 lessons can be finished through the interface (2 per department, from each station)  :: count 24
+PASS  The directory shows 24/24, every department 2/2, and the sticker book is full
+PASS  A finished lesson can be played again from its station
+PASS  Replaying never counts a lesson twice (still 24/24)
+PASS  Progress is saved in the demo's own save; the main game save is untouched
+PASS  Patients on the upper floors need the player's help too  :: Nia ent-2
+PASS  Their doctor asks for help by name  :: I'm with Nia. Could you help with their Nia's hearing test? / Help Nia now | What do you do? | Show me your lessons | Any patients for me?
+PASS  The lesson opens with that patient and finishing it counts as help  :: {"id":"ent-2","i":0,"of":4,"type":"intro","task":"Nia"}
+PASS  In 15 minutes, patients are seen in all 12 departments  :: ortho,ent,neuro,resp,cardio,endo,immune,optic,kidney,dental,derm,gastro
+PASS  Nobody gets stuck on their way (lift rides included) or walks through furniture
+PASS  The hospital stays lively but not crowded (at most 6 patients inside)  :: inside 6
+PASS  Draw calls stay modest on every floor (only the current floor is drawn)  :: ground/F2/F3: 100 / 51 / 50
+PASS  A lesson shows its stage (Show, Practice, Apply, Feedback)
+PASS  Esc leaves the lesson and you can walk again
+PASS  After a reload, the station offers to continue where you stopped  :: ▶ Continue (step 1)
+PASS  …and continues at that step
+PASS  A v15/v16 save keeps what it finished: 4 lessons count (ECG, X-ray, breathing, tooth care)
+PASS  iPhone portrait: the directory fits the screen  :: {"l":0,"r":390}
+PASS  iPhone: tapping "Take me there" works
+PASS  iPhone portrait: a lesson opens by tapping the station prompt and fits the screen
+PASS  iPhone: lesson controls respond to taps
+PASS  iPhone landscape: the lesson panel is on screen and scrolls  :: {"l":35,"r":715,"t":10}
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+37/37 v17 hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.

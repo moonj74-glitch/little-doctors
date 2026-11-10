@@ -2819,7 +2819,7 @@ var LIFE = (function(){
   }
   function companionTalk(n){
     var L = n.leader, rel = (n.role || "family").toLowerCase(), I = L ? INFO[L.dept] : null;
-    if(!L) return {line: "We're all done, thank you! Heading home now.", opts: []};
+    if(!L) return {line: "We're all done, thank you! Heading home now.", opts: [{label: "How did it go?", run: function(){ return {line: "Really well. Everyone was so kind!", opts: []}; }}]};
     var line = rel === "partner" ? "I'm here with " + L.first + ", my partner." : rel === "carer" ? "I'm " + L.first + "'s carer. I came along today." : "I'm " + L.first + "'s " + rel + ".";
     var how = {label: "How is " + L.first + " doing?", run: function(){ var s = L.state;
       return {line: s === "care" ? L.first + " is with " + staff[DEPT[L.dept].doctor].name + " right now. I'm staying close." : s === "departing" ? "All done! " + L.first + " did really well." : s === "called" ? "That was " + L.first + "'s name! Off we go." : L.calm ? L.first + " feels much better since you talked." : L.first + " is a little nervous, but we're fine waiting.", opts: null}; }};
@@ -2915,7 +2915,7 @@ var LIFE = (function(){
     talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
     whoName: who, roleName: roleOf, guide: function(){ return TALK.guide; },
     setGuide: function(x, z, label){ TALK.guide = x === null ? null : {x: x, z: z, label: label}; },   // v17
-    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1])}; }, hint: function(t){ subtitle("💬 " + t); },
+    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), door: {x: a[0], z: a[1]}, rect: D.rect, floor: D.floor || 0}; }, hint: function(t){ subtitle("💬 " + t); },
     talkState: function(){ return {with: TALK.with ? who(TALK.with) : null, role: TALK.with ? roleOf(TALK.with) : null, line: TALK.line, opts: TALK.opts.map(function(o){ return o.label; }), guide: TALK.guide}; },
     talkTo: function(name){ var c = talkables().filter(function(x){ return who(x.n) === name || x.n.name === name; })[0]; if(c) talkOpen(c.n); return !!c; },
     whoCanTalk: function(){ return talkables().map(function(c){ return {name: who(c.n), role: roleOf(c.n), x: +c.x.toFixed(2), z: +c.z.toFixed(2), state: c.n.state || null}; }); },
@@ -6919,7 +6919,7 @@ window.__NES_DEMO__ = {
   audio:function(){ return AUDIO.state(); },
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v16 (read-only)
   lesson:function(){ return LESSON.state(); }, lessonsList:function(){ return LESSON.list().filter(function(l){ return !l.custom; }).map(function(l){ return l.id; }); }, closeLesson:function(){ LESSON.close(); return true; }, lessonOpen:function(id){ LESSON.open(id); return LESSON.state(); }, lessonsDone:function(){ return LESSON.doneMap(); }, lessonCount:function(){ return LESSON.countDone(); },
-  travel:function(k){ travelTo(k); return {x: playerPos.x, z: playerPos.z}; }, floor:function(){ return floorOf(playerPos.x); },
+  travel:function(k){ travelTo(k); return {x: playerPos.x, z: playerPos.z}; }, dept:function(k){ return LIFE.deptSpot(k); }, interactAt:function(id){ var t = interactables.filter(function(i){ return i.id === id || i.dept === id; }); return t.map(function(i){ return {id: i.id, x: i.x, z: i.z}; }); }, floor:function(){ return floorOf(playerPos.x); },
   talkState:function(){ return LIFE.talkState(); }, talkTo:function(n){ return LIFE.talkTo(n); }, talkPick:function(i){ LIFE.talkPick(i); return LIFE.talkState(); },
   whoCanTalk:function(){ return LIFE.whoCanTalk(); }, nearUse:function(){ var t = nearUse(); return t ? (t.person ? "person:" + LIFE.whoName(t.person) : t.id) : null; },
   drawn:function(){ camera.updateMatrixWorld(); var f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), out = [];   // v16 (read-only): what the camera can see

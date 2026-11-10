@@ -1,5 +1,5 @@
 'use strict';
-// Geometric camera sweep for cartoon-demo.html (LD NESv14; v16 adds the Respiratory and Dentistry wings). Headless Chromium via Playwright, served with the _headers CSP.
+// Geometric camera sweep for cartoon-demo.html (LD NESv14; v16 adds the Respiratory and Dentistry wings; v17 the upper floors). Headless Chromium via Playwright, served with the _headers CSP.
 // The page's requestAnimationFrame is a fixed 60 fps clock; each view gets 45 frames (0.75 s) to settle before it is judged.
 // Places x cameras (HIGH, CLOSE) x zooms x 8 angles, on desktop (16:10), phone portrait and phone landscape proportions.
 // Judged from the scene itself (the build's read-only frame() hook), not from colours:
@@ -18,7 +18,10 @@ fs.readFileSync(path.join(root, '_headers'), 'utf8').split(/\r?\n/).forEach((l) 
 const PLACES = { 'lobby back wall': [0, 0.45], 'Cardiology doorway': [-4.5, 0.0], 'Cardiology corner': [-7.45, -7.45],
   'Cardiology inner wall': [-1.35, -4], 'lobby front corner': [-7.45, 8.4], 'Orthopedics corner': [7.45, -7.45], 'Orthopedics doorway': [4.5, 0.0],
   // v16: the new wings
-  'Respiratory doorway': [-8.0, 7.45], 'Respiratory corner': [-13.55, 3.5], 'Dentistry doorway': [8.0, 3.0], 'Dentistry corner': [13.55, 0.45] };
+  'Respiratory doorway': [-8.0, 7.45], 'Respiratory corner': [-13.55, 3.5], 'Dentistry doorway': [8.0, 3.0], 'Dentistry corner': [13.55, 0.45],
+  // v17: Floors 2 and 3 (lift, doorways, corners)
+  'Floor 2 lift': [46.6, 7.0], 'ENT doorway (F2)': [35.5, 0.0], 'Dermatology doorway (F2)': [32.0, 7.45], 'Neurology corner (F2)': [53.55, 0.45],
+  'Floor 3 lift': [86.6, 7.0], 'Kidney doorway (F3)': [84.5, 0.0], 'Immunology corner (F3)': [66.45, 3.5], 'Endocrinology doorway (F3)': [88.0, 3.0] };
 (async () => {
   const srv = http.createServer((q, r) => { r.writeHead(200, Object.assign({ 'content-type': 'text/html; charset=utf-8' }, headers)); r.end(html); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
@@ -27,8 +30,8 @@ const PLACES = { 'lobby back wall': [0, 0.45], 'Cardiology doorway': [-4.5, 0.0]
   const rows = [], errors = [];
   try {
     for (const [view, vp, zooms, places] of [['desktop', { width: 320, height: 200 }, [1, 1.6], Object.keys(PLACES)],
-      ['phone portrait', { width: 195, height: 422 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner']],
-      ['phone landscape', { width: 422, height: 195 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner']]]) {
+      ['phone portrait', { width: 195, height: 422 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner', 'Floor 2 lift', 'ENT doorway (F2)', 'Immunology corner (F3)']],
+      ['phone landscape', { width: 422, height: 195 }, [1], ['Cardiology doorway', 'Cardiology corner', 'Cardiology inner wall', 'Orthopedics doorway', 'Respiratory doorway', 'Dentistry corner', 'Floor 2 lift', 'ENT doorway (F2)', 'Immunology corner (F3)']]]) {
       const p = await browser.newPage({ viewport: vp });
       p.on('pageerror', (e) => errors.push(String(e)));
       await p.addInitScript(() => { let q = [], t = 1000; window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
