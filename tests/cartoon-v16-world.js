@@ -158,7 +158,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await H(p, 'teleport', [-10.6, 5.0]); await pump(p, 3);
     check('At the peak flow station, the prompt offers the practice', (await H(p, 'nearUse')) === 'breath', await H(p, 'nearUse'));
     await p.keyboard.press('Space'); await pump(p, 2); await p.click('#card [data-l="resp-1"]'); await pump(p, 2);   // v17: stations open the department's lessons; Lesson 1 is this activity
-    check('Show: the breathing model opens (step 1)', /breathing check practice/.test(await p.textContent('#card h2')) && await p.isDisabled('#b1Next'));
+    check('Show: the breathing model opens (step 1)', /Breathing check practice/.test(await p.textContent('#card h2')) && await p.isDisabled('#b1Next'));
     await p.focus('#lungSl'); await p.keyboard.press('Home'); await p.keyboard.press('End');
     check('Show: moving the model to breathe out and in explains the diaphragm', /diaphragm moves down/.test(await p.textContent('#lungNote')) && !(await p.isDisabled('#b1Next')), await p.textContent('#lungNote'));
     await p.click('#b1Next');

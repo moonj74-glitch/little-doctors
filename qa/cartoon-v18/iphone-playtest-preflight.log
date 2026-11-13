@@ -1,0 +1,38 @@
+PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: 39836dce2b67659bd51260ce55689e6d7826acd19252fcbf5d9d147725e6cf04
+PASS  The launcher files are plain ASCII (Windows PowerShell 5.1 reads them correctly)
+PASS  Start-iPhone-Playtest.cmd has Windows line endings and runs the script for this window only (no system change)
+  serving the v18 build at http://192.0.2.2:45071/ (a network address, not localhost)
+PASS  A. Safari-style page load at the PC's address: the start screen appears
+PASS  A. Plain http on the home network (not a secure context) is enough: the game needs no https-only features
+PASS  A. A fresh start in this separate test address: no lessons yet, and Nurse Kofi says hello
+PASS  A. The hospital is drawn  :: draw calls 54
+PASS  A. "Show me what to do": he explains the stick and looking around, in touch words
+PASS  A. Touch movement: the joystick walks the player  :: 2.26 m
+PASS  A. Sliding a finger across the screen turns the view
+PASS  A. Settings opens by tap and its turn button works too
+PASS  A. Nurse Kofi calls when the first patient is ready
+PASS  A. Following him ends at the Orthopedics door, with a yellow arrow over the spot beside Milo
+PASS  A. Tapping the prompt beside Milo opens his X-ray
+PASS  C. Ground floor: Milo's X-ray finished by touch (shield on, patient still, sharp picture, spot the break)
+PASS  C. …the card fits the iPhone screen
+PASS  C. …and it counts: one patient helped (the medal), one lesson done  :: 🏅 1
+PASS  B. Talking to Nurse Kofi (tap the prompt)  :: person:Nurse Kofi
+PASS  B. The directory lists all 12 specialties
+PASS  B. The lift visits all three floors (by tapping)  :: 1,2,0
+PASS  B. Walking into a department with the joystick (Cardiology), without getting stuck  :: z -3.05
+PASS  B. "Take me there" lands inside the room on another floor (Optometry, Floor 2)
+PASS  C. Floor 2: "Pupils and light (Sofia)" finished by touch (examine, pupil model, sorting, a decision)  :: done
+PASS  C. …the panel fits, and its smallest text is at least 11 px  :: smallest 12 px
+PASS  C. Both lessons are recorded
+PASS  D. After closing and reopening: finished lessons and the helped patient are still recorded, and the welcome does not start again
+PASS  D. The unfinished lesson offers to continue
+PASS  D. …and continues at that step
+PASS  D. "Back to reception" brings you home
+PASS  D. The original game save on this address is untouched
+PASS  E. Landscape: no sideways scrolling
+PASS  E. Landscape: the lesson panel fits
+PASS  E. Top-bar buttons are at least 44 px (comfortable touch targets)  :: smallest 50 px
+PASS  E. Five minutes of patients arriving and leaving: the page keeps running  :: 12 arrived, 7 left
+PASS  No Content-Security-Policy violations (served with the site's headers)
+PASS  No page errors
+36/36 iPhone playtest pre-flight checks passed (Chromium iPhone 13 emulation over plain http on a network address; NOT Safari, NOT a real iPhone).

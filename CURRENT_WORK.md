@@ -46,9 +46,35 @@ TEST EXPECTATIONS CHANGED (the design changed; said here)
 - v17-hospital: directory text "Lessons done: N of 24" / "Departments finished: N of 12" (was "Lessons: N/24", "Departments complete").
 - v16-world, v15-life: start as a returning player ({"welcomed":1}), because the welcome panel covers people on a phone and the
   doctor waits for a new player; the welcome itself is tested in cartoon-v18-kids.js. v15-life opens sound through #bMenu (was #bSound).
+  v16-world expects the heading "Breathing check practice" (practice headings now start with a capital).
 
-TESTS (checkpoint 1): on this build (cartoon-demo.html SHA-256 39836dce2b67659b...) tests/cartoon-v18-kids.js 94/94 and
-tests/iphone-playtest-preflight.js 36/36. The full regression is running; results follow in the next commit.
+TESTS: all run one at a time on the final cartoon-demo.html (SHA-256 39836dce2b67659b..., unchanged before and after the run),
+headless Chromium + SwiftShader, 2026-11-13; logs in qa/cartoon-v18/.
+- tests/cartoon-v18-kids.js 94/94 (fixed seed and 60 fps clock, _headers CSP, a recorder in place of the device voice):
+  start screen and top bar wording; Settings (every control, 44 px, Escape / tap outside closes, keyboard shortcuts);
+  prompts and hints per input; read-aloud off by default, 🔊 works anyway, switch remembered, live regions off while on,
+  conversations / guidance / chooser / activity card / changing messages (once) / lesson intro, steps, decisions and feedback read,
+  pieces of at most 220 characters, the voice stops on bye / close / leaving, announcements only when idle, no-voice device;
+  Kofi's welcome (hello, view turned to him, tapping him keeps the welcome, touch wording, number keys, the call at about 40 s,
+  the doctor waits, "Let's go!", he waits when you stay behind, both reach the door, never inside a wall or furniture, arrow at
+  the patient, "Good luck", the X-ray opens with Milo, he walks home, no check-ins while away and they resume, no welcome next
+  time); Escape / by myself / find it myself / walking away / wandering off / an unanswered welcome (doctor finishes after about
+  3 min) / a v17 save with progress is not interrupted; phone (emulated iPhone 13): one-row top bar, directory rows clear of
+  each other with 44 px buttons side by side, "Take me there" 3 m or more inside each of the 12 rooms in clear view, station on
+  screen, finger prompt, the follow-up click of a closing touch does not reopen the card, Settings fits portrait and landscape;
+  main save untouched on every page; no CSP violations or page errors.
+- tests/iphone-playtest-preflight.js 36/36 (served like the Windows launcher, plain http on the container's network address,
+  emulated iPhone 13 with touch events): launcher fingerprint and file format; the welcome; joystick; finger-drag look; Settings;
+  Kofi's call, walk and Milo's X-ray finished by taps (medal 1); talk to Kofi; directory 12; lift to all floors; joystick walk into
+  Cardiology; "Take me there" upstairs; a floor-2 lesson by taps; panels fit; smallest text 11 px or more; close, reopen and resume
+  with no second welcome; back to reception; main save untouched; landscape; 44 px top bar; 5 simulated minutes; no CSP/page errors.
+- Regressions: cartoon-v17-hospital 37/37, cartoon-v16-world 52/52, cartoon-v15-life 32/32, cartoon-v15-soak 8/8,
+  cartoon-v13-checks 19/19, cartoon-camera-sweep 896/896 (44 small, 27 zoomed out: same as v17), cartoon-demo-smoke 19,
+  nes-demo-smoke 24, browser-v151 17 (original game), backup-unit 77, progress-unit 1055.
+- Drawing cost v17 vs v18 (qa/cartoon-v18/perf-v17-v18.txt): at most +1 draw call on the ground floor (Kofi's own shadow),
+  triangles unchanged. Counts only; real-phone frame rate UNMEASURED.
+- Found and fixed during testing: the first card after the overlay was hidden was not read; picture buttons were read twice;
+  a redrawn step re-read the whole card (now only its new message); the ghost click through the prompt (above).
 
 NOT DONE / NOT TESTED
 - Real iPhone/iPad, Safari/WebKit, a real voice (how it sounds, iOS speech quirks), real GPU, real touch, screen readers: NOT tested.

@@ -1,0 +1,95 @@
+PASS  Start screen: a welcome for the child; the note about the preview is marked "For grown-ups"; no file names in the child's words  ::  LITTLE DOCTORS Welcome to the hospital! Patients are arriving. Pick the colour of your sc
+PASS  Start screen: a "Read the words out loud" switch, off until chosen
+PASS  Top bar: three picture buttons (directory, read aloud, settings) and the helped counter  :: bDir,helped,bSay,bMenu
+PASS  Top bar buttons are at least 44 px
+PASS  View, turn, zoom, map and speed meter are out of the way (inside Settings) until asked for
+PASS  Settings opens with every control in it, each at least 44 px tall
+PASS  Settings buttons work: turn, zoom and the view  :: {"mode":"close","yaw":0.35,"zoom":0.88}
+PASS  The little map switch says what it is and shows the map
+PASS  Words a child can read: no "CAM", "FPS" or "MAP" labels
+PASS  Escape closes Settings
+PASS  A click or tap on the hospital closes Settings
+PASS  Keyboard shortcuts still work with Settings closed (C, Q, +, M)
+PASS  The prompt fits how you play: "press Space" with a keyboard, a pointing finger on a touch screen (never both)  :: Talk to Nurse Kofi · press Space | 👆 Talk to Nurse Kofi
+PASS  The first hint fits how you play: the stick and a finger on touch; keys on a keyboard
+PASS  Cards no longer show keyboard words ("Esc") on their buttons
+PASS  Lesson header: the lesson's name and "Step 1 of 5" (the stray word "practice" is gone)  :: ❤️ Cardiology · Lesson 2 Listening to Zoe's heart · Step 1 of 5
+PASS  Read-aloud is off until the player switches it on
+PASS  While it is off nothing is read by itself
+PASS  …but a 🔊 button still reads its words (here: Nurse Kofi's line and what you can say)  :: Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way. You can say: Show me what to do. How do appointmen
+PASS  The top-bar switch turns read-aloud on, says so, and is remembered
+PASS  Screen readers are not told twice: live regions are switched off while the game reads aloud
+PASS  A conversation is read: the line, then the choices  :: Hello again! What can I do for you? You can say: Show me what to do. How do appointments work. Who needs help. Where is. Or say bye.
+PASS  …and so is the answer
+PASS  Long text is read in short pieces (no piece over 220 characters)  :: 217,37
+PASS  Saying bye stops the voice
+PASS  Guidance is read ("You're at Cardiology.")  :: You're at Cardiology.
+PASS  The lesson chooser is read: both lessons and what to do
+PASS  Cards have a 🔊 button, and the keyboard starts on the card's first real button (not on 🔊)
+PASS  An activity card is read: its title and what to do, without the small print  :: ECG machine. Step 1, stick on the sensors. Tap the 3 real sensor spots (right arm, left arm, left leg): The stickers feel the heart's tiny electrical signals, no shocks!
+PASS  A message that changes inside a card is read once ("That spot isn't used for ECG…")  :: That spot isn't used for ECG, try the arms or the leg.
+PASS  …and not again when it has not changed
+PASS  Closing a card stops the voice
+PASS  A lesson's first screen is read: who the patient is, what they say, and the goal  :: Meet Zoe, age 8. Zoe says: I'm here for my checkup, but my brother said you listen to your heart with a cold metal thing and it sounded kind of scary. Dr. Ada s
+PASS  …and has its own 🔊 button beside the heading
+PASS  Each lesson step reads its instruction (the game's own narration)  :: First, find a good spot to check Zoe's pulse while you chat with her.
+PASS  Lesson steps show the game's 🔊 buttons  :: 1 buttons
+PASS  …and a 🔊 button reads its text
+PASS  A decision is read with its choices
+PASS  The end of a lesson is read: what happened, what you learned, and the sticker  :: Lesson complete! What happened: Zoe's heart is healthy and strong, and she isn't scared of the stethoscope anymore. Hear
+PASS  Leaving a lesson stops the voice
+PASS  A loudspeaker announcement is read when nothing else is being read  :: Milo, please go to Orthopedics.
+PASS  …but it never cuts into something that is being read (it still shows as words)  :: 📢 Dr. Ben, your next patient is ready.
+PASS  The music goes quiet while the voice reads, and comes back after
+PASS  After a reload read-aloud is still on (start-screen switch ticked)
+PASS  The start-screen switch turns it off again, and that is remembered
+PASS  No voice on the device: the switches and 🔊 buttons are not shown
+PASS  …and conversations, cards and lessons work as before
+PASS  A brand-new player is greeted by Nurse Kofi as soon as they start
+PASS  His welcome is read aloud, with the two answers
+PASS  …and the view has turned so that he is on screen  :: 446,153
+PASS  Tapping Nurse Kofi during his welcome keeps his welcome (not a different chat)
+PASS  "Show me what to do": he explains the stick and looking around (touch words on a touch screen)
+PASS  Meeting him is remembered straight away (it never starts by itself again)
+PASS  The number keys answer him too; after "OK!" his panel closes and he waits for the first patient
+PASS  When the first patient is in their room, Kofi calls you: who it is, what the doctor needs, and an offer to walk you there  :: at 38.7 s: Your first patient is ready! Dr. Ben could use a hand with Milo's X-ray. Come with me, I'll walk you there.
+PASS  The doctor waits for you while Kofi is bringing you (70 s later the X-ray is still yours to do)
+PASS  "Let's go!": he leaves his desk and says "Follow me!"
+PASS  You cannot start a different chat with him while he is walking you
+PASS  If you stay behind he stops and waits ("This way!"), never further than a few steps ahead  :: 4.5 m ahead
+PASS  Following him, you both reach the Orthopedics doorway  :: {"x":3.28,"z":1.71,"away":true,"path":0}
+PASS  He never walks through a wall, the counter or furniture on the way  :: 9 spots checked, 0 blocked
+PASS  He tells you what to do next, and a yellow arrow marks the spot beside the patient
+PASS  His guidance on the way is read aloud
+PASS  At the patient he wishes you luck and heads back; the prompt offers to help Milo  :: 👆 Help Milo: arm X-ray
+PASS  …and the X-ray activity opens with Milo
+PASS  Kofi walks back to his desk  :: {"x":4.58,"z":9.25,"away":false,"path":0}
+PASS  Nobody was checked in at the desk while he was away  :: away from 108.9 to 133.7 s
+PASS  …and check-ins carry on once he is back
+PASS  You can talk to him normally again
+PASS  Next time you play there is no welcome (you have met him)
+PASS  Escape (or "I'll look around by myself") ends the welcome kindly and for good
+PASS  You can still ask him later: "Show me what to do" is in his chat
+PASS  …and asking starts his explanation
+PASS  Walking off during the explanation counts as "OK!" (he will still call you)
+PASS  "I'll find it myself": Kofi stays at his desk and a yellow arrow shows the way
+PASS  …and the doctor no longer waits: if you do not come, he finishes and the room is free again
+PASS  Walking away from the welcome ends it kindly
+PASS  If you wander off for a long time he goes back to his desk and leaves you the yellow arrow  :: off
+PASS  A welcome that is never answered does not hold the room for good: after at most a few minutes the doctor finishes  :: 181 s after the X-ray was called for
+PASS  A player with earlier progress (a v17 save) is not interrupted by the welcome
+PASS  Phone: the top bar is one row and fits the screen  :: [8,11,8,8]
+PASS  Phone: touch words from the start (a finger, no key names)
+PASS  Phone directory: in all 12 rows the name, the description, the progress and the two buttons sit clear of each other; buttons are at least 44 px and side by side  :: 0 rows wrong
+PASS  Phone directory: nothing spills sideways
+PASS  "Take me there" puts you well inside each of the 12 rooms (3 m or more past the doorway), in clear view and clear of furniture
+PASS  …with the room's lesson station on screen ahead of you  :: 175,267
+PASS  Phone: the prompt is a pointing finger and the name of the thing  :: 👆 Cardiology lessons (ECG machine)
+PASS  Phone: "Back to the hospital" closes a card for good: the tap's follow-up click does not press the prompt underneath
+PASS  …and a real tap on the prompt a moment later still works
+PASS  Phone: Settings fits the screen  :: {"left":8,"right":308,"bottom":554,"sw":300,"cw":300}
+PASS  Phone on its side: Settings stays on screen (it scrolls inside itself)  :: {"bottom":374,"scrolls":true}
+PASS  The original game's save is untouched by all of this (checked on every page before it closed)
+PASS  No Content-Security-Policy violations (served with the site's headers)
+PASS  No page errors
+94/94 v18 checks passed (Chromium, fixed seed and 60 fps clock, a recorder in place of the device voice, served with the _headers CSP). Real phones, Safari and real voices are separate.
