@@ -26,6 +26,7 @@ const ORDER = ['arriving', 'registering', 'toSeat', 'waiting', 'called', 'care',
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
     await page.addInitScript((main) => {
       if (!localStorage.getItem('littleDoctors.save.v3')) localStorage.setItem('littleDoctors.save.v3', main);
+      if (!localStorage.getItem('littleDoctors.cartoonDemo.v1')) localStorage.setItem('littleDoctors.cartoonDemo.v1', '{"welcomed":1}');   // v18: a returning player (Nurse Kofi's welcome has its own test)
       let q = [], t = 1000; window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
       window.__pump = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; const c = q; q = []; c.forEach((cb) => cb(t)); } };
     }, MAIN);
@@ -130,7 +131,7 @@ const ORDER = ['arriving', 'registering', 'toSeat', 'waiting', 'called', 'care',
     await p.waitForTimeout(700);
     const a1 = await H(p, 'audio');
     check('Sound starts with the Start button (music scheduled)', a0.started && a1.scheduled > 0, JSON.stringify(a1));
-    await p.click('#bSound'); await p.click('#bMusic');
+    await p.click('#bMenu'); await p.click('#bMusic');   // v18: sound lives in Settings
     const a2 = await H(p, 'audio'), saved = await p.evaluate(() => JSON.parse(localStorage.getItem('littleDoctors.cartoonDemo.v1')));
     check('Music can be switched off separately from sounds, and the choice is saved', a2.music === false && a2.sfx === true && saved.audio && saved.audio.music === false && (await p.getAttribute('#bMusic', 'aria-pressed')) === 'false');
     check('Progress is saved in the demo\'s own key; the main game save is untouched', saved.helped === 2 && (await p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'))) === MAIN);

@@ -30,6 +30,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); });
     await page.addInitScript((main) => {
       if (!localStorage.getItem('littleDoctors.save.v3')) localStorage.setItem('littleDoctors.save.v3', main);
+      if (!localStorage.getItem('littleDoctors.cartoonDemo.v1')) localStorage.setItem('littleDoctors.cartoonDemo.v1', '{"welcomed":1}');   // v18: a returning player (Nurse Kofi's welcome has its own test)
       let q = [], t = 1000; window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
       window.__pump = (n) => { for (let i = 0; i < n; i++) { t += 1000 / 60; const c = q; q = []; c.forEach((cb) => cb(t)); } };
     }, MAIN);

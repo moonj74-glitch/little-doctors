@@ -1,5 +1,67 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD v18 "FIT FOR A CHILD ON A PHONE" (step 1 of the improvement plan; Jason: "Start step 1", 2026-11-13; Claude Code)
+BRANCH: claude/cartoon-kid-phone-v18 (from the v17 claude/cartoon-hospital-v17 @ e227bc1, unchanged; v14-v17 and the v17 playtest branch
+claude/cartoon-v17-iphone-playtest @ 519e849 unchanged).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed. Steps 2-5 of the plan NOT started.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash only), NEW tests/cartoon-v18-kids.js, tests/cartoon-v15-life.js +
+cartoon-v16-world.js + cartoon-v17-hospital.js (expectations where the design changed, listed below), tests/iphone-playtest-preflight.js
+and tools/iphone-playtest/ (brought over from the playtest branch and retargeted to v18), NEW PLAYTEST-IPHONE-V18.md, NEW qa/cartoon-v18/.
+index.html (the 36-case game) untouched (MD5 34077cf6...). Main save untouched. The demo save littleDoctors.cartoonDemo.v1 gains two
+optional fields: "readAloud" (true/false) and "welcomed" (1); v15-v17 saves load unchanged. Medical lesson text unchanged.
+
+WHAT'S NEW (the five items of step 1)
+1. READ-ALOUD (the device's own voice, Web Speech API; off until switched on: start screen tick box or the talking-head button).
+   Read by itself when on: conversations (the line, then "You can say: ..."), Nurse Kofi's guidance and hints, every card (title and
+   words, then the choices; not the small print), a message that changes inside a card (role="status") or a switch whose label changes,
+   every lesson screen (the original game's own narrate() calls and .say buttons work again; new narration for the Meet and Feedback
+   screens), and loudspeaker announcements only when nothing else is being read and no card/chat is open. A 🔊 button on every card,
+   chat and lesson heading reads its words even when the switch is off. Long text is spoken in pieces of at most 220 characters;
+   the newest line wins; closing a card/chat/lesson stops the voice; the music drops to 30% while it reads; aria-live regions are
+   switched off while it is on (never announced twice). No voice on the device: switch and 🔊 buttons hidden, everything else as before.
+   NOT read: small speech bubbles over people's heads; the prompt bubble.
+2. CHILD WORDING. Start screen: a welcome, "START", the preview note marked "For grown-ups". Prompts fit the input: "👆 Talk to
+   Dr. Ada" on touch, "Talk to Dr. Ada · press Space" on a keyboard (switches when you touch or use the keys). The first hint is
+   touch words on touch and key names on a keyboard. "(Esc)" removed from buttons; "CAM/FPS/MAP" gone; lesson header shows
+   "Step 1 of 5" without the stray word "practice"; practice headings start with a capital. Lesson phases (Show/Practice/Apply/
+   Feedback) and all medical text are unchanged.
+3. SLIM CONTROLS. Top bar = three picture buttons (🏥 directory, 🗣️ read aloud, ⚙️ settings) and the helped counter. Settings holds
+   music + volume, sounds + volume, view (from above / up close), turn, zoom, little map, speed meter (for grown-ups); Escape, Close
+   or a tap on the hospital shuts it. Keyboard shortcuts unchanged (C, Q/E, +/-, M, F).
+4. NURSE KOFI'S WELCOME. A brand-new player (no "welcomed", no lesson, nobody helped) is greeted when they press START (the view
+   turns to him). "Show me what to do" -> how to move (touch or keyboard words) -> he waits. When the day's first ground-floor
+   patient with a task is in their room (Milo's X-ray, about 40 s into the day), Kofi calls: "Let's go!" -> he leaves the desk, a
+   yellow marker floats over him, the view turns towards the door, he waits ("This way!") whenever you are more than 4.5 m behind,
+   stops beside the department door, tells you what to do, a yellow arrow marks the spot beside the patient, and he walks back.
+   Check-ins wait while he is away; the patient's doctor waits for you while the welcome is active (at most 180 s). Every panel
+   has a "by myself" answer; walking 6 m away, another chat or Escape end it kindly; it never comes back by itself. Kofi's chat
+   offers "Show me what to do" until you have helped someone. Kofi is still the same figure; his name tag and shadow now move with him.
+5. TRAVEL AND DIRECTORY. "Take me there" puts you up to 2.4 m further into the room (clear of furniture and people), so the view
+   is of the room, not of the door frame. Directory rows: name, description, progress, then two side-by-side buttons (Take me
+   there / Show the way) that never sit on the words.
+ALSO FIXED (found by the phone pre-flight): a touch on a card button that closes the card was followed by the browser's own click
+landing on the prompt bubble underneath, which opened the card again. The prompt now ignores a click for 0.5 s after a button touch.
+
+TEST EXPECTATIONS CHANGED (the design changed; said here)
+- v17-hospital: directory text "Lessons done: N of 24" / "Departments finished: N of 12" (was "Lessons: N/24", "Departments complete").
+- v16-world, v15-life: start as a returning player ({"welcomed":1}), because the welcome panel covers people on a phone and the
+  doctor waits for a new player; the welcome itself is tested in cartoon-v18-kids.js. v15-life opens sound through #bMenu (was #bSound).
+
+TESTS (checkpoint 1): on this build (cartoon-demo.html SHA-256 39836dce2b67659b...) tests/cartoon-v18-kids.js 94/94 and
+tests/iphone-playtest-preflight.js 36/36. The full regression is running; results follow in the next commit.
+
+NOT DONE / NOT TESTED
+- Real iPhone/iPad, Safari/WebKit, a real voice (how it sounds, iOS speech quirks), real GPU, real touch, screen readers: NOT tested.
+  The Windows launcher (tools/iphone-playtest/*.ps1) was NOT run (no Windows PowerShell here); only read.
+- Not clinician-reviewed. New child-facing text in v18 is interface and guidance only (Kofi's welcome, prompts, settings, spoken
+  joining words such as "You can say:"); no medical claim was added or changed.
+- Known and left for later steps: the blue task board on the lobby's back wall still reads as a plain blue rectangle from a distance;
+  upstairs rooms are bare; lessons are still flat cards over the 3D room (step 2 of the plan); thin rewards (step 3).
+NEXT (one action, Jason): play v18 on the iPhone with PLAYTEST-IPHONE-V18.md and send the notes back. Then decide on step 2
+(one lesson moved into the 3D room as a trial). No merge, publish or deploy without Jason.
+
+---
+
 LATEST: LD NESv17 "COMPLETE HOSPITAL EXPANSION" (Claude Code, claude-opus-5-5), 2026-11-10
 BRANCH: claude/cartoon-hospital-v17 (from the approved v16 claude/cartoon-world-v16 @ e486f85, unchanged; v14/v15 unchanged).
 Checkpoints: Stage A+B 8fe7d37 · Stage C cce0a9e · Stage D 964c0ce · Stage E (this commit).

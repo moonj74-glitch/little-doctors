@@ -85,7 +85,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await act(p, '#bDir'); await pump(p, 2);
     let card = await p.textContent('#card');
     check('The hospital directory lists all 12 departments on three floors', ['Cardiology', 'Orthopedics', 'Respiratory', 'Dentistry', 'Ear, Nose & Throat', 'Optometry', 'Dermatology', 'Neurology', 'Gastroenterology', 'Nephrology & Urology', 'Immunology', 'Endocrinology'].every((n) => card.includes(n)) && /Floor 2/.test(card) && /Floor 3/.test(card));
-    check('The directory shows progress toward 24 lessons, and a sticker book of all 24', /Lessons: 0\/24/.test(card) && (await p.$$('#card [data-t]')).length === 12 && (card.match(/❓/g) || []).length === 24, (card.match(/Lessons: \d+\/24/) || [''])[0]);
+    check('The directory shows progress toward 24 lessons, and a sticker book of all 24', /Lessons done: 0 of 24/.test(card) && (await p.$$('#card [data-t]')).length === 12 && (card.match(/❓/g) || []).length === 24, (card.match(/Lessons done: \d+ of 24/) || [''])[0]);
     await act(p, '#card [data-t="neuro"]'); await pump(p, 3);
     let pos = await H(p, 'pos'), dn = await H(p, 'dept', ['neuro']);
     check('"Take me there" goes straight to a department on another floor (Neurology, Floor 2)', (await H(p, 'floor')) === 1 && inRect(pos, dn.rect), JSON.stringify(pos));
@@ -145,7 +145,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const done = await H(p, 'lessonsDone'), count = await H(p, 'lessonCount');
     check('All 24 lessons can be finished through the interface (2 per department, from each station)', notDone.length === 0 && count === 24, 'count ' + count + (notDone.length ? '; not finished: ' + notDone.join(', ') : ''));
     await act(p, '#bDir'); await pump(p, 2); card = await p.textContent('#card');
-    check('The directory shows 24/24, every department 2/2, and the sticker book is full', /Lessons: 24\/24/.test(card) && /Departments complete: 12\/12/.test(card) && (card.match(/❓/g) || []).length === 0);
+    check('The directory shows 24/24, every department 2/2, and the sticker book is full', /Lessons done: 24 of 24/.test(card) && /Departments finished: 12 of 12/.test(card) && (card.match(/❓/g) || []).length === 0);
     await act(p, '#dirClose');
     await H(p, 'travel', ['optic']); const sto = (await H(p, 'interactAt', ['optic']))[0]; await H(p, 'teleport', [sto.x, sto.z + 0.3]); await pump(p, 3);
     await p.keyboard.press('Space'); await pump(p, 2);
@@ -199,7 +199,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await q.close();
     const old = await open('?seed=5', null, JSON.stringify({ shirt: '#2f80ed', ecg: true, xray: true, learned: { breath: true, teeth: true }, helped: 3, audio: { music: false, sfx: false } }));
     await act(old, '#bDir'); await pump(old, 2);
-    check('A v15/v16 save keeps what it finished: 4 lessons count (ECG, X-ray, breathing, tooth care)', (await H(old, 'lessonCount')) === 4 && /Lessons: 4\/24/.test(await old.textContent('#card')));
+    check('A v15/v16 save keeps what it finished: 4 lessons count (ECG, X-ray, breathing, tooth care)', (await H(old, 'lessonCount')) === 4 && /Lessons done: 4 of 24/.test(await old.textContent('#card')));
     await old.close();
     // ---- 10. an emulated iPhone: directory, quick travel, a lesson by touch; portrait and landscape ----
     const ph = await open('?seed=6', Object.assign({}, devices['iPhone 13']));

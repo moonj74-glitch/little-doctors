@@ -3,14 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Doctors — Cartoon 3D hospital (preview)</title>
+<title>Little Doctors — 3D hospital (preview)</title>
 <style>
   html,body{margin:0;height:100%;background:#cdeeff;overflow:hidden;touch-action:none;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;}
   #view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;}
   #view:focus-visible{box-shadow:inset 0 0 0 4px #ffc94a;}
   .hud{position:fixed;z-index:5;}
-  #topbar{top:max(8px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 150px);}
+  #topbar{top:max(8px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 16px);}
+  body.mapon #topbar{max-width:calc(100% - 150px);}
+  .btn.pic{font-size:24px;line-height:1;padding:6px 10px;min-width:50px;min-height:50px;}
+  .saybtn{background:#eaf5fb;border:none;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;line-height:1;cursor:pointer;color:#26445a;}
+  .saybtn:focus-visible{outline:3px solid #ffc94a;outline-offset:2px;}
+  #card .cardsay{float:right;margin:0 0 6px 8px;}
+  #talkWho .saybtn{margin-left:auto;}
+  .dirrow{border-left:8px solid #ccd;background:#f6fbff;border-radius:12px;padding:8px 10px;margin:8px 0;}
+  .dirrow .dirsub{display:block;font-size:12px;color:#5d7a8c;margin:2px 0;}
+  .dirrow .dirprog{font:700 13px system-ui,sans-serif;margin:2px 0 8px;}
+  .dirbtns{display:flex;gap:8px;flex-wrap:wrap;} .dirbtns .btn{flex:1 1 120px;font-size:14px;padding:8px 10px;}
+  #lesson .lsn-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} #lesson .lsn-h h3{margin:0;}
   .btn{background:#ffffff;border:none;color:#26445a;font:800 15px system-ui,-apple-system,sans-serif;min-height:44px;min-width:44px;
     padding:8px 14px;cursor:pointer;border-radius:16px;box-shadow:0 3px 0 #b9d7e8, 0 6px 14px rgba(40,90,120,.18);}
   .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b9d7e8, 0 3px 8px rgba(40,90,120,.18);}
@@ -34,13 +45,15 @@
   .swatch{display:inline-block;width:44px;height:44px;border-radius:50%;margin:4px;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);}
   .swatch.sel{outline:4px solid #ffc94a;outline-offset:2px;}
   .swatch:focus-visible{outline:4px solid #26445a;}
-  #subs{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);background:rgba(38,68,90,.88);color:#fff;
+  #subs{top:max(70px, calc(env(safe-area-inset-top) + 64px));left:50%;transform:translateX(-50%);background:rgba(38,68,90,.88);color:#fff;
     font:800 15px system-ui,sans-serif;padding:8px 16px;border-radius:14px;max-width:min(92%,560px);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;}
-  #soundPanel{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:max(8px, env(safe-area-inset-left));background:#fff;border-radius:16px;padding:10px 12px;
-    box-shadow:0 6px 16px rgba(40,90,120,.25);font:700 14px system-ui,sans-serif;color:#26445a;display:none;flex-direction:column;gap:8px;z-index:7;width:250px;max-width:80vw;}
-  #soundPanel .row{display:flex;align-items:center;gap:8px;} #soundPanel input[type=range]{flex:1;min-height:44px;}
+  #menu{top:max(70px, calc(env(safe-area-inset-top) + 64px));left:max(8px, env(safe-area-inset-left));background:#fff;border-radius:16px;padding:10px 12px;box-sizing:border-box;
+    box-shadow:0 6px 16px rgba(40,90,120,.25);font:700 14px system-ui,sans-serif;color:#26445a;display:none;flex-direction:column;gap:8px;z-index:7;width:300px;max-width:calc(100vw - 16px);
+    max-height:calc(100% - 86px);overflow:auto;}
+  #menu .mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} #menu input[type=range]{flex:1;min-width:90px;min-height:44px;}
+  #menu .btn.wide{flex:1;text-align:left;} #menu .mlab{font:700 13px system-ui,sans-serif;color:#5d7a8c;flex:1;} #menu .mnote{font:600 12px system-ui,sans-serif;color:#5d7a8c;}
   #helped{background:#fff;color:#2f8f5b;border-radius:16px;font:800 15px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;}
-  #hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);color:#26445a;font:600 12px system-ui,sans-serif;
+  #hint{position:fixed;top:70px;left:50%;transform:translateX(-50%);color:#26445a;font:600 12px system-ui,sans-serif;
     background:rgba(255,255,255,.75);padding:4px 10px;border-radius:10px;z-index:4;text-align:center;max-width:94%;}
   #talk{bottom:max(16px, env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px, calc(100% - 300px));background:#fff;border-radius:18px;
     box-shadow:0 8px 22px rgba(40,90,120,.3);padding:10px 12px;font:15px system-ui,-apple-system,sans-serif;color:#26445a;display:none;z-index:6;max-height:46vh;overflow:auto;}
@@ -52,7 +65,6 @@
   @media (orientation:portrait){
     #talk{width:calc(100% - 24px);bottom:146px;}
     #hint{top:auto;bottom:146px;left:10px;transform:none;text-align:left;max-width:60%;font-size:11px;}
-    #topbar{max-width:calc(100% - 150px);}
     #prompt{bottom:210px;}
   }
 /* v17: the original game's styles, scoped to the lesson panel (#lesson) */
@@ -569,41 +581,40 @@
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Little Doctors NES demo 3D view"></canvas>
+<canvas id="view" aria-label="Little Doctors hospital, 3D view"></canvas>
 <div class="hud" id="topbar">
-  <button class="btn" id="bCam">CAM: HIGH</button>
-  <button class="btn" id="bRotL">&#9664;</button>
-  <button class="btn" id="bRotR">&#9654;</button>
-  <button class="btn" id="bZoomOut">&#8722;</button>
-  <button class="btn" id="bZoomIn">+</button>
-  <button class="btn" id="bMap">MAP</button>
-  <button class="btn" id="bFps">FPS</button>
-  <button class="btn" id="bSound" aria-expanded="false" aria-controls="soundPanel" aria-label="Sound settings">&#9835;</button>
-  <button class="btn" id="bDir" aria-label="Hospital directory: find any department">&#127973;</button>
+  <button class="btn pic" id="bDir" aria-label="Hospital directory: find any room">&#127973;</button>
   <span id="helped" role="status" aria-label="Patients helped">&#127941; 0</span>
+  <button class="btn pic" id="bSay" aria-pressed="false" aria-label="Read aloud">&#128483;&#65039;</button>
+  <button class="btn pic" id="bMenu" aria-expanded="false" aria-controls="menu" aria-label="Settings: sound, view and map">&#9881;&#65039;</button>
 </div>
 <div class="hud" id="subs" aria-live="polite"></div>
-<div class="hud" id="soundPanel" role="group" aria-label="Sound settings">
-  <div class="row"><button class="btn" id="bMusic" aria-pressed="true">&#127925; Music: on</button></div>
-  <div class="row"><label for="mVol">Music volume</label><input type="range" id="mVol" min="0" max="100" value="45"></div>
-  <div class="row"><button class="btn" id="bSfx" aria-pressed="true">&#128276; Sounds: on</button></div>
-  <div class="row"><label for="sVol">Sounds volume</label><input type="range" id="sVol" min="0" max="100" value="70"></div>
-  <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">Sound is optional: announcements always show as subtitles.</div>
+<div class="hud" id="menu" role="group" aria-label="Settings">
+  <div class="mrow"><button class="btn" id="bMusic" aria-pressed="true">&#127925; Music: on</button><input type="range" id="mVol" min="0" max="100" value="45" aria-label="Music volume"></div>
+  <div class="mrow"><button class="btn" id="bSfx" aria-pressed="true">&#128276; Sounds: on</button><input type="range" id="sVol" min="0" max="100" value="70" aria-label="Sounds volume"></div>
+  <div class="mrow"><button class="btn wide" id="bCam">&#128064; View: from above</button></div>
+  <div class="mrow"><span class="mlab">Turn the view</span><button class="btn" id="bRotL" aria-label="Turn the view left">&#9664;</button><button class="btn" id="bRotR" aria-label="Turn the view right">&#9654;</button></div>
+  <div class="mrow"><span class="mlab">Closer or further</span><button class="btn" id="bZoomOut" aria-label="Zoom out">&#8722;</button><button class="btn" id="bZoomIn" aria-label="Zoom in">+</button></div>
+  <div class="mrow"><button class="btn wide" id="bMap" aria-pressed="false">&#128506;&#65039; Little map: off</button></div>
+  <div class="mrow"><button class="btn wide" id="bFps" aria-pressed="false">&#9201; Speed meter (for grown-ups): off</button></div>
+  <div class="mnote">Sound is optional: announcements always show as words on the screen.</div>
+  <div class="mrow"><button class="btn wide" id="bMenuClose">Close</button></div>
 </div>
 <canvas class="hud" id="map" width="120" height="120" style="display:none" aria-label="Minimap"></canvas>
 <div class="hud" id="fps">-- fps</div>
 <div class="hud" id="prompt" role="status"></div>
 <div class="hud" id="talk" role="region" aria-label="Conversation"><div id="talkWho"></div><p id="talkLine" aria-live="polite"></p><div id="talkOpts"></div></div>
 <div class="hud" id="joy" aria-label="Movement joystick"><div id="stick"></div></div>
-<div id="hint">WASD/arrows or stick to walk &middot; drag = rotate, pinch = zoom &middot; Q/E rotate &middot; C camera &middot; +/&#8722; zoom &middot; Space/Enter = use or talk (or tap a person) &middot; 1-4 answer &middot; M map &middot; F fps &middot; Esc closes cards</div>
+<div id="hint"></div>
 <div id="overlay"><div id="card"></div></div>
 <div id="start"><div class="panel">
   <h2 style="margin:0 0 8px">LITTLE DOCTORS</h2>
-  <p style="margin:0 0 6px">Cartoon 3D hospital preview &middot; patients are arriving! Pick your scrubs:</p>
+  <p style="margin:0 0 6px">Welcome to the hospital! Patients are arriving. Pick the colour of your scrubs:</p>
   <p id="swatches"></p>
-  <label style="display:flex;align-items:center;gap:8px;margin:6px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> Play music and sounds</label>
-  <button class="btn" id="bStart" style="width:100%;margin-top:8px">START SHIFT &#9654;</button>
-  <p style="font-size:11px;color:#585858">Visual preview. The full game (index.html) is unchanged. Saves are separate.</p>
+  <label style="display:flex;align-items:center;gap:8px;margin:6px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> &#127925; Play music and sounds</label>
+  <label id="readRow" style="display:flex;align-items:center;gap:8px;margin:6px 0;min-height:44px"><input type="checkbox" id="readOn" style="width:24px;height:24px"> &#128483;&#65039; Read the words out loud</label>
+  <button class="btn" id="bStart" style="width:100%;margin-top:8px">START &#9654;</button>
+  <p class="fine" style="font-size:11px;color:#585858">For grown-ups: this is a preview of the 3D hospital. Progress here is saved separately from the main Little Doctors game.</p>
 </div></div>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -1346,11 +1357,15 @@ function bindInput(){
     if(e.code==="KeyE" && !e.repeat) camYaw -= 0.12;
     if(e.code==="Equal"||e.code==="NumpadAdd") zoom=clamp(zoom*0.92,0.55,1.7);   // M4: +/- zoom keys
     if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
-    if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
-    if(e.code==="KeyF"){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }
+    if(e.code==="KeyM") setMap(!mapOn);
+    if(e.code==="KeyF") setFps(!fpsOn);
+    if(e.code==="Escape" && el.menu.style.display === "flex"){ setMenu(false); e.preventDefault(); }
+    if(TOUCH && /^(Arrow|Key[WASD]$)/.test(e.code)){ TOUCH = false; setHint(); }
     if((e.code==="Space"||e.code==="Enter") && nearUse()) tryInteract();      // use (v16: or talk)
     if(LIFE.talking() && /^Digit[1-4]$/.test(e.code)){ LIFE.talkPick(+e.code.slice(5) - 1); e.preventDefault(); }
+    else if(LIFE.guidePanel() && /^Digit[1-4]$/.test(e.code)){ LIFE.guidePick(+e.code.slice(5) - 1); e.preventDefault(); }
     if(e.code==="Escape" && LIFE.talking()){ LIFE.talkClose(); e.preventDefault(); }
+    else if(e.code==="Escape" && LIFE.guidePanel()){ LIFE.guideEscape(); e.preventDefault(); }
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0) e.preventDefault();
     if(e.code==="Space") e.preventDefault();
   });
@@ -1363,6 +1378,8 @@ function bindInput(){
   var pts = {};
   var tap = null;   // v13: a tap = one finger/mouse, little movement, short press
   canvas.addEventListener("pointerdown", function(e){
+    if(el.menu.style.display === "flex") setMenu(false);     // v18: a tap on the hospital closes the settings
+    if(e.pointerType === "touch" && !TOUCH){ TOUCH = true; setHint(); }
     pts[e.pointerId] = {x:e.clientX, y:e.clientY};
     try{ canvas.setPointerCapture(e.pointerId); }catch(er){}
     tap = Object.keys(pts).length===1 ? {id:e.pointerId, x:e.clientX, y:e.clientY, t:performance.now()} : null;
@@ -1410,16 +1427,18 @@ function bindInput(){
   function joyEnd(e){ if(e.pointerId===joy.id){ joy.id=null; joy.x=joy.y=0; stick.style.left="50%"; stick.style.top="50%"; } }
   joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
   // HUD buttons
-  bindBtn(el.bCam, function(){ toggleCam(); }, true);
+  bindBtn(el.bCam, function(){ toggleCam(); });
   bindBtn(el.bDir, function(){ if(!overlayOpen()) openDirectory(); }, true);   // v17
-  el.prompt.addEventListener("click", function(){ if(!overlayOpen() && nearUse()) tryInteract(); });   // v16: the prompt itself is a button on touch screens
-  bindBtn(el.bRotL, function(){ camYaw += 0.35; }, true);
-  bindBtn(el.bRotR, function(){ camYaw -= 0.35; }, true);
-  bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); }, true);
-  bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); }, true);
-  bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }, true);
-  bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }, true);
-  bindBtn(el.bSound, function(){ var open = el.soundPanel.style.display !== "flex"; el.soundPanel.style.display = open ? "flex" : "none"; el.bSound.setAttribute("aria-expanded", open); if(open) AUDIO.start(); syncSound(); });
+  el.prompt.addEventListener("click", function(){ if(Date.now() - lastTouchUp < 500) return; if(!overlayOpen() && nearUse()) tryInteract(); });   // v16: the prompt itself is a button on touch screens
+  bindBtn(el.bRotL, function(){ camYaw += 0.35; });
+  bindBtn(el.bRotR, function(){ camYaw -= 0.35; });
+  bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); });
+  bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); });
+  bindBtn(el.bMap, function(){ setMap(!mapOn); });
+  bindBtn(el.bFps, function(){ setFps(!fpsOn); });
+  bindBtn(el.bMenu, function(){ setMenu(el.menu.style.display !== "flex"); });
+  bindBtn(el.bMenuClose, function(){ setMenu(false); }, true);
+  bindBtn(el.bSay, function(){ SPEECH.set(!SPEECH.isOn()); }, true);
   bindBtn(el.bMusic, function(){ AUDIO.settings.music = !AUDIO.settings.music; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
   bindBtn(el.bSfx, function(){ AUDIO.settings.sfx = !AUDIO.settings.sfx; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
   el.mVol.addEventListener("input", function(){ AUDIO.settings.mv = el.mVol.value/100; AUDIO.apply(); AUDIO.save(); });
@@ -1434,6 +1453,7 @@ function syncSound(){
 var lastHelped = -1, beepT = 0;
 var boardT = 0;
 function hudTick(dt){
+  SPEECH.tick(dt);
   if((boardT -= dt) < 0){ boardT = 1; refreshBoards(); }   // v17: directory boards show lesson progress
   var h = LIFE.helped();
   if(h !== lastHelped){ lastHelped = h; el.helped.textContent = "\uD83C\uDFC5 " + h; el.helped.setAttribute("aria-label", h + " patients helped"); }
@@ -1441,8 +1461,7 @@ function hudTick(dt){
 }
 function toggleCam(){
   camMode = camMode==="high" ? "close" : "high";   // v14: the change glides (viewP), protected by the line-of-sight rule
-  el.bCam.textContent = "CAM: " + (camMode==="high"?"HIGH":"CLOSE");
-  el.bCam.classList.toggle("on", camMode==="close");
+  syncMenu();
 }
 
 // ---------- collision / camera occlusion ----------
@@ -1620,9 +1639,10 @@ function update(dt){
   LIFE.update(dt);
   hudTick(dt);
   // receptionist idle
-  receptionist.head.rotation.y = REDUCED ? 0 : Math.sin(clockT*0.8)*0.35;
-  var wave = REDUCED ? 0 : Math.max(0, Math.sin(clockT*0.6) - 0.6) * 2.5;          // a friendly wave every ~10 s
-  receptionist.armR.rotation.z = wave * 2.4; receptionist.armR.rotation.x = -wave * 0.3;
+  var kAway = LIFE.kofiAway();                         // v18: no desk wave while he is walking someone to a room
+  receptionist.head.rotation.y = REDUCED || kAway ? 0 : Math.sin(clockT*0.8)*0.35;
+  var wave = REDUCED || kAway ? 0 : Math.max(0, Math.sin(clockT*0.6) - 0.6) * 2.5;          // a friendly wave every ~10 s
+  receptionist.armR.rotation.z = wave * 2.4; if(!kAway) receptionist.armR.rotation.x = -wave * 0.3;
   receptionist.armR.children[0].rotation.y = 0;
   // monitor animation at ~8 Hz (paused with reduced motion)
   if(!REDUCED && Math.floor(clockT*8) !== Math.floor((clockT-dt)*8)) drawMonitor(clockT);
@@ -1668,7 +1688,7 @@ function update(dt){
   camera.lookAt(camLook.x, camLook.y, camLook.z);
   // interaction prompt
   var tgt = nearUse();
-  var ptxt = tgt ? (tgt.person ? tgt.label + " — Space/Enter or tap" : tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
+  var ptxt = tgt ? promptText(tgt) : "";
   interactables.forEach(function(it){
     if(!it.ring) return;
     var m = it.ring.material, on = it === tgt;
@@ -1683,6 +1703,23 @@ function update(dt){
   if(mapOn) drawMap();
 }
 var lastPrompt = null;
+// v18: words that fit how you are playing (finger or keyboard)
+var TOUCH = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+function promptText(tgt){ var lab = tgt.id === "ecg" && activityDone ? tgt.replayLabel : tgt.label; return TOUCH ? "\uD83D\uDC46 " + lab : lab + " \u00B7 press Space"; }
+function useWord(){ return TOUCH ? "tap" : "press Space"; }
+function setHint(){ if(!el.hint) return; el.hint.textContent = TOUCH ? "Push the round stick to walk \u00B7 slide a finger across the screen to look around \u00B7 tap a person to talk"
+  : "Arrow keys or W A S D to walk \u00B7 drag to look around \u00B7 Space to talk or use things \u00B7 Q/E turn \u00B7 +/\u2212 zoom \u00B7 C view \u00B7 M map \u00B7 Esc closes"; }
+function setMenu(open){
+  el.menu.style.display = open ? "flex" : "none"; el.bMenu.setAttribute("aria-expanded", open ? "true" : "false"); el.bMenu.classList.toggle("on", open);
+  if(open){ AUDIO.start(); syncSound(); syncMenu(); }
+}
+function syncMenu(){
+  el.bCam.textContent = "\uD83D\uDC40 View: " + (camMode === "high" ? "from above" : "up close"); el.bCam.classList.toggle("on", camMode === "close");
+  el.bMap.textContent = "\uD83D\uDDFA\uFE0F Little map: " + (mapOn ? "on" : "off"); el.bMap.setAttribute("aria-pressed", mapOn ? "true" : "false");
+  el.bFps.textContent = "\u23F1 Speed meter (for grown-ups): " + (fpsOn ? "on" : "off"); el.bFps.setAttribute("aria-pressed", fpsOn ? "true" : "false");
+}
+function setMap(v){ mapOn = v; el.map.style.display = mapOn ? "block" : "none"; document.body.classList.toggle("mapon", mapOn); syncMenu(); }
+function setFps(v){ fpsOn = v; el.fps.style.display = fpsOn ? "block" : "none"; syncMenu(); }
 // v13: Dr. Ada's loop runs in front of the reception counter (z 7.1) instead of through it; walked at a steady speed.
 var PATROL = [[-6,2],[-6,5.2],[2.2,5.2],[2.2,2]], PATROL_LEN = 0;   // v15: clear of the reception queue and the entrance
 (function(){ for(var i=0;i<4;i++){ var a=PATROL[i], b=PATROL[(i+1)%4]; PATROL_LEN += Math.hypot(b[0]-a[0], b[1]-a[1]); } })();
@@ -1725,7 +1762,7 @@ function nearTarget(){
 function nearUse(){                                  // v16: a machine/task you stand at, else the nearest person you could talk to
   var t = nearTarget(); if(t) return t;
   if(LIFE.talking()) return null;
-  var p = LIFE.nearPerson(); return p ? {person: p.n, label: "Talk to " + LIFE.whoName(p.n) + " (" + LIFE.roleName(p.n) + ")"} : null;
+  var p = LIFE.nearPerson(); return p ? {person: p.n, label: "Talk to " + LIFE.whoName(p.n)} : null;
 }
 
 // ---------- activities ----------
@@ -1744,16 +1781,22 @@ function tryInteract(){
   else if(t.id==="teeth") LESSON.chooser("dental");
   else LESSON.chooser("ortho");
 }
-function showCard(html){
-  el.card.innerHTML = html;
+function showCard(html, sayText){                    // v18: sayText = what to read aloud (default: the card's own words; false = nothing)
+  el.card.innerHTML = (SPEECH.can ? '<button class="saybtn cardsay" type="button" aria-label="Read this out loud">&#128266;</button>' : '') + html;
+  var sb = el.card.querySelector(".cardsay");
+  if(sb) bindBtn(sb, function(){ SPEECH.say(sayText || cardText(), {force: true}); });
   el.overlay.setAttribute("role","dialog");          // L4: dialog semantics
   el.overlay.setAttribute("aria-modal","true");
   el.overlay.setAttribute("aria-label","Learning activity");
   el.overlay.style.display="flex";
-  var f = el.card.querySelector("button, .spotdot");
+  // v18 read-aloud (after the card is on screen): the whole card; or, when the same step was only redrawn, just its new message
+  var ck = cardHead(), same = ck === cardKey && sayText === undefined, note = cardNote(); cardKey = ck; SPEECH.sync();
+  if(same){ if(note && note !== noteSeen) SPEECH.say(note); } else if(sayText !== false) SPEECH.say(sayText || cardText());
+  noteSeen = note;
+  var f = el.card.querySelector("button:not(.cardsay), .spotdot");
   if(f) f.focus();
 }
-function hideCard(){ el.overlay.style.display="none"; canvas.focus(); if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } }
+function hideCard(){ if(el.overlay.style.display === "flex") SPEECH.stop(); cardKey = ""; el.overlay.style.display="none"; canvas.focus(); if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } }
 
 var BODY_SVG =
   '<svg viewBox="0 0 120 150" width="260" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
@@ -1775,10 +1818,10 @@ function openEcg(){
     '<h2>'+ecgTitle()+'</h2>' +
     '<p><b>Step 1 — stick on the sensors.</b> Tap the 3 real sensor spots (right arm, left arm, left leg):</p>' +
     '<p style="text-align:center">' + BODY_SVG + '</p>' +
-    '<p id="a1note" style="color:#585858">The stickers feel the heart\'s tiny electrical signals — no shocks!</p>' +
+    '<p id="a1note" role="status" style="color:#585858">The stickers feel the heart\'s tiny electrical signals — no shocks!</p>' +
     '<button class="btn stepbtn" id="aNext" disabled>Next: record the trace &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack">Back to the hospital (Esc)</button>' +
-    '<p style="font-size:11px;color:#585858">Practice simulation. Source: kidshealth.org/en/kids/heart.html (as in the game\'s heart visits).</p>'
+    '<button class="btn stepbtn" id="aBack">Back to the hospital</button>' +
+    '<p class="fine" style="font-size:11px;color:#585858">Practice simulation. Source: kidshealth.org/en/kids/heart.html (as in the game\'s heart visits).</p>'
   );
   var left=3;
   el.card.querySelectorAll(".spotdot").forEach(function(sp){
@@ -1801,7 +1844,7 @@ function step2(){
     '<canvas id="ecgcv" width="384" height="110" style="width:100%"></canvas>' +
     '<p id="a2note" style="color:#585858"></p>' +
     '<button class="btn stepbtn" id="aNext2" disabled>Next: what is the tall spike? &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack2">Back to the hospital (Esc)</button>'
+    '<button class="btn stepbtn" id="aBack2">Back to the hospital</button>'
   );
   bindBtn(el.card.querySelector("#aBack2"), hideCard);
   var cv=el.card.querySelector("#ecgcv"), g=cv.getContext("2d"), t0=null;
@@ -1835,9 +1878,9 @@ function step3(){
     '<p><b>Step 3 — the tall spike (QRS) is:</b></p>' +
     '<button class="btn stepbtn" data-ok="1">The electrical signal that makes the big bottom chambers (ventricles) squeeze</button>' +
     '<button class="btn stepbtn" data-ok="0">The heart taking a rest</button>' +
-    '<p id="a3note" style="color:#585858"></p>' +
+    '<p id="a3note" role="status" style="color:#585858"></p>' +
     '<button class="btn stepbtn" id="aDone" disabled>Finish &#9654;</button>' +
-    '<button class="btn stepbtn" id="aBack3">Back to the hospital (Esc)</button>'
+    '<button class="btn stepbtn" id="aBack3">Back to the hospital</button>'
   );
   bindBtn(el.card.querySelector("#aBack3"), hideCard);
   el.card.querySelectorAll("[data-ok]").forEach(function(b){
@@ -1873,11 +1916,11 @@ function xrSvg(opts){       // a forearm X-ray drawing: two bones; optional brea
 function openXray(){   // v15: show how it works -> practise taking the picture -> a quick question (sources as in the game's X-ray visits)
   var who = lifeTask ? lifeTask.name : null, part = lifeTask && lifeTask.part ? lifeTask.part : "arm";
   var title = who ? who + "'s " + part + " X-ray" : "X-ray viewer";
-  var foot = '<p style="font-size:11px;color:#585858">Practice simulation, not real X-rays. Sources: kidshealth.org/en/parents/xrays.html and kidshealth.org/en/parents/get-xray.html (as in the game\'s X-ray visits).</p>';
+  var foot = '<p class="fine" style="font-size:11px;color:#585858">Practice simulation, not real X-rays. Sources: kidshealth.org/en/parents/xrays.html and kidshealth.org/en/parents/get-xray.html (as in the game\'s X-ray visits).</p>';
   showCard('<h2>' + title + '</h2>' +
     '<p><b>Step 1 — how it works.</b> X-rays pass through the soft parts of the body, but dense parts like bones block more of them. That\'s why bones look <b>white</b> and soft parts look darker.</p>' +
     '<p style="text-align:center">' + xrSvg({}) + '</p>' +
-    '<button class="btn stepbtn" id="x1Next">Next: take the picture &#9654;</button><button class="btn stepbtn" id="xBack">Back to the hospital (Esc)</button>' + foot);
+    '<button class="btn stepbtn" id="x1Next">Next: take the picture &#9654;</button><button class="btn stepbtn" id="xBack">Back to the hospital</button>' + foot);
   bindBtn(el.card.querySelector("#xBack"), hideCard);
   bindBtn(el.card.querySelector("#x1Next"), xrayStep2);
 }
@@ -1889,7 +1932,7 @@ function xrayStep2(){
     '<button class="btn stepbtn" id="xStill" aria-pressed="false">Patient: wiggling</button>' +
     '<button class="btn stepbtn" id="xTake">&#128248; Take the X-ray</button>' +
     '<p id="xPic" style="text-align:center"></p><p id="xNote" role="status" style="color:#585858"></p>' +
-    '<button class="btn stepbtn" id="x2Next" disabled>Next: read the picture &#9654;</button><button class="btn stepbtn" id="xBack2">Back to the hospital (Esc)</button>');
+    '<button class="btn stepbtn" id="x2Next" disabled>Next: read the picture &#9654;</button><button class="btn stepbtn" id="xBack2">Back to the hospital</button>');
   var c = el.card, note = c.querySelector("#xNote");
   bindBtn(c.querySelector("#xShield"), function(){ shield = !shield; var b = c.querySelector("#xShield"); b.textContent = "Lead shield: " + (shield ? "on" : "off"); b.setAttribute("aria-pressed", shield); });
   bindBtn(c.querySelector("#xStill"), function(){ still = !still; var b = c.querySelector("#xStill"); b.textContent = "Patient: " + (still ? "holding still" : "wiggling"); b.setAttribute("aria-pressed", still); });
@@ -1912,7 +1955,7 @@ function xrayStep3(){
     '<p style="display:flex;gap:10px;justify-content:center">' + pics.map(function(p, i){
       return '<button class="btn" data-ok="' + (p.broken ? 1 : 0) + '" style="padding:6px" aria-label="Picture ' + (i ? "B" : "A") + '">' + xrSvg({broken: p.broken, w: 110, label: "Picture " + (i ? "B" : "A")}) + '<br>Picture ' + (i ? "B" : "A") + '</button>'; }).join("") + '</p>' +
     '<p id="x3Note" role="status" style="color:#585858"></p>' +
-    '<button class="btn stepbtn" id="xDone" disabled>Finish &#9654;</button><button class="btn stepbtn" id="xBack3">Back to the hospital (Esc)</button>');
+    '<button class="btn stepbtn" id="xDone" disabled>Finish &#9654;</button><button class="btn stepbtn" id="xBack3">Back to the hospital</button>');
   var c = el.card;
   c.querySelectorAll("[data-ok]").forEach(function(b){
     bindBtn(b, function(){
@@ -1978,7 +2021,7 @@ function drawMapV15(){
 // ---------- audio: original synthesized music + effects; off until the player starts; never needed to play ----------
 var AUDIO = (function(){
   var ctx = null, master, musicGain, sfxGain, murmurGain, noiseBuf, schedT = 0, step = 0, timer = 0, fileEl = null;
-  var st = {music: true, sfx: true, mv: 0.45, sv: 0.7};
+  var st = {music: true, sfx: true, mv: 0.45, sv: 0.7}, duckK = 1;   // v18: the music goes quiet while a voice is reading
   // Music tracks. The built-in one is an original tune made here (no recordings). Jason can add his own files later:
   // {id:"my-song", title:"My song", src:"music/my-song.mp3"} (same-origin file; the CSP's default-src 'self' allows it).
   var TRACKS = [{id: "morning-rounds", title: "Morning Rounds (original, built in)", bpm: 96,
@@ -1990,7 +2033,7 @@ var AUDIO = (function(){
   function save(){ var s = loadDemoSave(); s.audio = {music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv}; saveDemoSave(s); }
   function apply(){
     if(!ctx) return;
-    musicGain.gain.setTargetAtTime(st.music ? st.mv*0.5 : 0, ctx.currentTime, 0.15);
+    musicGain.gain.setTargetAtTime(st.music ? st.mv*0.5*duckK : 0, ctx.currentTime, 0.15);
     sfxGain.gain.setTargetAtTime(st.sfx ? st.sv : 0, ctx.currentTime, 0.05);
     if(fileEl){ if(st.music) fileEl.play().catch(function(){}); else fileEl.pause(); }
   }
@@ -2049,10 +2092,117 @@ var AUDIO = (function(){
   }
   function murmur(level){ if(ctx && murmurGain) murmurGain.gain.setTargetAtTime(Math.min(0.06, level*0.012), ctx.currentTime, 1.5); }
   load();
-  return {start: start, sfx: sfx, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS,
+  return {start: start, sfx: sfx, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS, duck: function(b){ duckK = b ? 0.3 : 1; apply(); },
     state: function(){ return {started: !!ctx, ctx: ctx ? ctx.state : "none", music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv,
       musicGain: ctx ? +musicGain.gain.value.toFixed(3) : 0, scheduled: step, track: track.title}; }};
 })();
+
+// ==================== v18: read-aloud (LD step 1, Claude Code) ====================
+// The device's own voice (Web Speech API) reads conversations, cards, lessons, Nurse Kofi's guidance and, when nothing
+// else is being read, the loudspeaker announcements. It is off until the player switches it on (start screen or the
+// top bar); a 🔊 button reads its own text either way. On a device with no voice the switch and the 🔊 buttons are not
+// shown and everything else works as before. Small speech bubbles over people's heads are not read.
+var SPEECH = (function(){
+  var can = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  var on = false, token = 0, busy = false, idleT = 0, said = [];
+  function clean(t){
+    return String(t).replace(/\s*[→➜➡]\s*/g, ", then ").replace(/(\d+)\s*\/\s*(\d+)/g, "$1 of $2")
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{25A0}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, " ")
+      .replace(/[“”"]/g, "").replace(/\s*[·•]\s*/g, ", ").replace(/\s+—\s+/g, ", ")
+      .replace(/\s+/g, " ").replace(/\s+([,.!?;:])/g, "$1").replace(/^[,\s]+/, "").trim();
+  }
+  function chunks(t){                                  // short pieces: some browsers stop a long utterance part-way
+    var parts = t.match(/[^.!?…]+[.!?…]*\s*/g) || [t], out = [], cur = "";
+    parts.forEach(function(p){
+      while(p.length > 220){ var cut = p.lastIndexOf(" ", 200); if(cut < 60) cut = 200; if(cur){ out.push(cur); cur = ""; } out.push(p.slice(0, cut)); p = p.slice(cut); }
+      if((cur + p).length > 220){ out.push(cur); cur = p; } else cur += p;
+    });
+    if(cur.trim()) out.push(cur);
+    return out.map(function(x){ return x.trim(); }).filter(Boolean);
+  }
+  function setBusy(b){ idleT = 0; if(busy === b) return; busy = b; AUDIO.duck(b); }
+  function stop(){ token++; if(can){ try{ window.speechSynthesis.cancel(); }catch(e){} } setBusy(false); }
+  // say(text): the newest line wins. {force:true} speaks even when the switch is off (a 🔊 button);
+  // {ambient:true} speaks only when nothing else is being read (loudspeaker announcements).
+  function say(text, o){
+    o = o || {};
+    if(!can || (!on && !o.force)) return false;
+    var t = clean(text); if(!t) return false;
+    if(o.ambient && busy) return false;
+    var my = ++token, list = chunks(t), i = 0;
+    said.push(t); if(said.length > 60) said.shift();
+    var cut = false; try{ cut = window.speechSynthesis.speaking || window.speechSynthesis.pending; if(cut) window.speechSynthesis.cancel(); }catch(e){}
+    setBusy(true);
+    function next(){
+      if(my !== token) return;
+      if(i >= list.length){ setBusy(false); return; }
+      var u = new SpeechSynthesisUtterance(list[i++]);
+      u.lang = document.documentElement.lang || "en"; u.rate = 0.95; u.pitch = 1.1;
+      u.onend = next; u.onerror = function(){ if(my === token) setBusy(false); };
+      try{ window.speechSynthesis.speak(u); }catch(e){ setBusy(false); }
+    }
+    if(cut) setTimeout(next, 70); else next();          // (some phones drop a line spoken in the same instant as a cancel)
+    return true;
+  }
+  function tick(dt){                                   // a voice that never reports "finished" must not keep the music quiet
+    if(!busy) return;
+    if(can && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) idleT = 0;
+    else if((idleT += dt) > 2.5) setBusy(false);
+  }
+  function sync(){                                     // the switch, and screen-reader live regions (never both announce the same words)
+    var mode = on ? "off" : "polite";
+    document.querySelectorAll('[data-live], #subs, #talkLine, #prompt, #card [role="status"]').forEach(function(n){ n.setAttribute("aria-live", mode); });
+    if(typeof el === "undefined" || !el.bSay) return;
+    el.bSay.style.display = can ? "" : "none"; el.bSay.classList.toggle("on", on); el.bSay.setAttribute("aria-pressed", on ? "true" : "false");
+    el.bSay.setAttribute("aria-label", on ? "Read aloud is on. Tap to turn it off." : "Read aloud is off. Tap to have the words read out loud.");
+    if(el.readOn){ el.readOn.checked = on; el.readRow.style.display = can ? "flex" : "none"; }
+  }
+  function set(v, quiet){
+    on = !!v && can;
+    var s = loadDemoSave(); s.readAloud = on; saveDemoSave(s);
+    sync();
+    if(on){ if(!quiet) say("Okay! I'll read the words out loud."); } else stop();
+  }
+  function unlock(){ if(can && on){ try{ var u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); }catch(e){} } }
+  on = can && loadDemoSave().readAloud === true;
+  document.addEventListener("click", function(e){      // every 🔊 button in a lesson (the game's own .say buttons)
+    var b = e.target.closest ? e.target.closest(".say") : null;
+    if(b && b.getAttribute("data-say")) say(b.getAttribute("data-say"), {force: true});
+  });
+  return {can: can, isOn: function(){ return on; }, set: set, say: say, stop: stop, sync: sync, tick: tick, unlock: unlock, clean: clean,
+    state: function(){ return {can: can, on: on, busy: busy, said: said.slice()}; }};
+})();
+// what a card says, for read-aloud: its heading and words, then the things you can choose
+function cardText(){
+  var out = [];
+  el.card.querySelectorAll("h2, h3, p, li").forEach(function(n){
+    if(n.closest(".fine, details, .nosay") || n.offsetParent === null) return;
+    var c = n.cloneNode(true); c.querySelectorAll("button, svg, input, select").forEach(function(x){ x.remove(); });   // (buttons are read as choices; pictures are not read)
+    var t = SPEECH.clean(c.textContent); if(t) out.push(/[.!?:…]$/.test(t) ? t : t + ".");
+  });
+  var ch = [].filter.call(el.card.querySelectorAll("button"), function(b){
+    return !b.disabled && b.offsetParent !== null && !b.classList.contains("saybtn") && !/^\W*(Back to|Next|Finish|Close|Stay here)/.test(b.textContent.trim()); })
+    .map(function(b){ return (b.getAttribute("aria-label") || b.textContent).trim().replace(/[.!?]$/, ""); }).filter(Boolean);
+  if(ch.length) out.push("You can choose: " + ch.join(". ") + ".");
+  return out.join(" ");
+}
+var noteSeen = "", cardKey = "";
+function cardHead(){ var h = el.card.querySelector("h2"), p1 = el.card.querySelector("p"); return (h ? h.textContent : "") + "|" + (p1 ? p1.textContent : ""); }
+function cardNote(){ var st = el.card.querySelectorAll('[role="status"]'); return st.length ? st[st.length - 1].textContent.trim() : ""; }
+function watchCard(){                                  // a message (role="status") or a switch's label that changes inside a card is read once
+  if(!window.MutationObserver) return;
+  new MutationObserver(function(muts){
+    var txt = "";
+    muts.forEach(function(m){
+      var t = m.target.nodeType === 3 ? m.target.parentNode : m.target; if(!t || t === el.card || !t.closest) return;
+      var bt = t.closest("button"); if(bt && !bt.classList.contains("saybtn") && el.card.contains(bt)){ txt = bt.textContent.trim(); return; }
+      var st = t.closest('[role="status"]');
+      if(!st && t.querySelectorAll){ var inner = t.querySelectorAll('[role="status"]'); st = inner.length ? inner[inner.length - 1] : null; }
+      if(st && el.card.contains(st)) txt = st.textContent.trim();
+    });
+    if(txt && txt !== noteSeen){ noteSeen = txt; SPEECH.say(txt); }
+  }).observe(el.card, {subtree: true, childList: true, characterData: true});
+}
 
 // ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------
 var liteMat = null, MOBILE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
@@ -2308,7 +2458,7 @@ var LIFE = (function(){
       [40*f + 4.6, 9.25], {name: f === 1 ? "Nurse Mo" : "Nurse Joy", label: f === 1 ? "Nurse Mo" : "Nurse Joy", home: null, talkR: 2.6}); nn.yaw = Math.PI; nn.key = "nurse" + f; nn.floorDesk = f; });
     Object.keys(staff).filter(function(k){ return staff[k].p && k !== "noor" && k !== "lena" && k !== "sam" && k !== "ben"; }).concat(["sam", "ben", "noor", "lena"]).map(function(k){ return staff[k]; }).forEach(function(s){ var tg = nameTag(s.name); tg.scale.set(1.2, 0.225, 1); tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
     staff.ben.yaw = Math.PI*0.75; staff.ada = {name: "Dr. Ada", label: "Dr. Ada", group: roamer.group, busy: false, path: [], x: 0, z: 0, stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff"};
-    staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group};
+    staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group, x: 4.6, z: 9.25, yaw: Math.PI, path: [], stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff", away: false};
     staff.sam.key = "sam"; staff.ben.key = "ben"; staff.noor.key = "noor"; staff.lena.key = "lena"; staff.ada.key = "ada"; staff.kofi.key = "kofi";
     if(staff.iqbal) staff.iqbal.key = "iqbal"; if(staff.ines) staff.ines.key = "ines"; if(staff.femi) staff.femi.key = "femi"; if(staff.haruto) staff.haruto.key = "haruto"; if(staff.clara) staff.clara.key = "clara"; if(staff.malik) staff.malik.key = "malik"; if(staff.wren) staff.wren.key = "wren"; if(staff.beatriz) staff.beatriz.key = "beatriz";
     buildEntrance(); buildBoard(); buildTalkMarks(); buildDirectoryBoard(-0.1, 9.86, Math.PI);
@@ -2398,7 +2548,7 @@ var LIFE = (function(){
     refreshQueue();
     people.slice().forEach(function(n){ stepNpc(n, dt); });
     // reception: register the first in line
-    var first = patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0];
+    var first = kofiHome() ? patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0] : null;   // v18: check-ins wait while Kofi is away from his desk
     if(first){ first.state = "registering"; first.t = 0; say(staff.kofi, "Welcome, " + first.first + "! " + (first.urgent ? "We'll get you seen soon." : "Please take a seat."), 3); first.yaw = 0; }
     patients().forEach(function(p){
       if(p.state === "registering"){ p.t += dt;
@@ -2441,7 +2591,7 @@ var LIFE = (function(){
       if(p.state !== "care") return;
       var D = DEPT[p.dept], doc = staff[D.doctor];
       var limit = p.task && !p.task.done ? 50 : 13;
-      if(!(p.task && p.task.active && !p.task.done && p.t >= limit - 1)) p.t += dt;   // while the player is helping, the doctor waits for them
+      if(!(p.task && (p.task.active || guideHolds(p.task)) && !p.task.done && p.t >= limit - 1)) p.t += dt;   // while the player is helping, the doctor waits for them
       if(p.t > 2 && !p.said.hello){ p.said.hello = 1; say(doc, "Hi " + p.first + "! I'm " + doc.name + ". " + (p.dept === "ortho" ? "Let's take a look" + (p.part ? " at that " + p.part : "") + "." : D.hello), 4); }
       if(p.task && p.task.done && !p.said.done){ p.said.done = 1; p.t = Math.max(p.t, limit - 3); say(doc, "Great work! " + p.first + " is all set.", 3.5); }
       if(p.t > limit && !p.said.bye){ p.said.bye = 1; finishCare(p, D, doc); }
@@ -2477,10 +2627,11 @@ var LIFE = (function(){
     Object.keys(staff).map(function(k){ return staff[k]; }).filter(function(s){ return s.p && s.key !== "nurse1" && s.key !== "nurse2"; }).forEach(function(s){ s.greetT = (s.greetT || 0) - dt;
       if(s.greetT < 0 && !s.busy && Math.hypot(playerPos.x - s.x, playerPos.z - s.z) < 2.2){ s.greetT = 30; say(s, helped >= 3 ? "Our star helper! Thank you!" : pick(["Hi there!", "Good to see you!", "Ready to help today?"]), 3); } });
     staff.kofi.greetT = (staff.kofi.greetT || 0) - dt;
-    if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
+    if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first && kofiHome() && GUIDE.state === "off"){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
     // announcements, one at a time, with subtitles
     announceT -= dt;
-    if(announceQ.length && announceT <= 0){ var a = announceQ.shift(); announceT = 3.8; subtitle("📢 " + a.text); if(a.who) say(a.who, "📢 " + a.text, 3.6); AUDIO.sfx("chime"); }
+    if(announceQ.length && announceT <= 0){ var a = announceQ.shift(); announceT = 3.8; subtitle("📢 " + a.text); if(a.who && !(a.who === staff.kofi && !kofiHome())) say(a.who, "📢 " + a.text, 3.6); AUDIO.sfx("chime");
+      if(!overlayOpen() && !TALK.with && !GUIDE.panel) SPEECH.say(a.text, {ambient: true}); }
     if((subT -= dt) <= 0 && el.subs.style.opacity !== "0"){ el.subs.style.opacity = "0"; }
     // bubbles fade
     people.concat([staff.kofi, staff.ada]).forEach(function(n){ if(n.bubble && (n.bubbleT -= dt) <= 0){ (n.p ? n.p.group : n.group).remove(n.bubble); n.bubble.material.map.dispose(); n.bubble.material.dispose(); n.bubble = null; } });
@@ -2736,7 +2887,7 @@ var LIFE = (function(){
   function setGuide(x, z, label){ TALK.guide = {x: x, z: z, label: label}; }
   function guideTo(k){ var d = DEPT[k], p = N[d.inside]; setGuide(p[0], p[1], INFO[k].name); }
   function guideTask(t){ var it = interactables.filter(function(i){ return i.task === t; })[0]; if(!it) return; if(floorOf(it.x) !== floorOf(playerPos.x)){ dirGuide(t.dept); return; } setGuide(it.x, it.z, t.name + "'s " + INFO[t.dept].task); }
-  function helpTaskOpt(t){ return {label: "Show me where to help " + t.name, run: function(){ guideTask(t); return {line: "Follow the arrow to " + t.name + " in " + INFO[t.dept].name + ". Stand by the glowing ring and press Space/Enter or tap.", opts: []}; }}; }
+  function helpTaskOpt(t){ return {label: "Show me where to help " + t.name, run: function(){ guideTask(t); return {line: "Follow the arrow to " + t.name + " in " + INFO[t.dept].name + ". Stand by the glowing ring and " + useWord() + ".", opts: []}; }}; }
   // what each kind of person says, from what they are doing now
   function convo(n){
     var k = n.key;
@@ -2751,11 +2902,13 @@ var LIFE = (function(){
     var reg = patients().filter(function(p){ return p.state === "registering"; })[0];
     var open = tasks.filter(function(t){ return !t.done; });
     var line = reg ? "One moment, I'm just checking " + reg.first + " in. … There! How can I help, Doctor?" : (firstTime(staff.kofi, "hi") ? "Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way." : "Hello again! What can I do for you?");
-    return {line: line, opts: [
+    var kopts = [
       {label: "How do appointments work?", run: function(){ return {line: "Patients check in with me, then sit in the waiting area. When a room and its doctor are free, I call their name, and Nurse Sam walks them to the room. After their visit they head home.", opts: null}; }},
       {label: "Who needs help?", run: function(){ return open.length ? {line: open.map(function(t){ return t.name + " (" + INFO[t.dept].task + ", " + INFO[t.dept].name + ")"; }).join("; ") + ".", opts: open.slice(0, 2).map(helpTaskOpt)}
         : {line: "Nobody needs a hand right now. Every department has a practice station: the ECG machine, the X-ray viewer, the peak flow station and the tooth model.", opts: null}; }},
-      {label: "Where is…?", run: function(){ return {line: "Which department are you looking for? (There are 12: the directory by the entrance lists them all.)", opts: [0, 1, 2].map(function(f){ return {label: FLOOR_NAMES[f], run: function(){ return {line: "On the " + FLOOR_NAMES[f] + ":", opts: Object.keys(INFO).filter(function(dk){ return DEPT[dk] && DEPT[dk].floor === f; }).map(function(dk){ return {label: INFO[dk].name, run: function(){ dirGuide(dk); return {line: INFO[dk].where + " Follow the arrow!", opts: []}; }}; })}; }}; })}; }}]};
+      {label: "Where is…?", run: function(){ return {line: "Which department are you looking for? (There are 12: the directory by the entrance lists them all.)", opts: [0, 1, 2].map(function(f){ return {label: FLOOR_NAMES[f], run: function(){ return {line: "On the " + FLOOR_NAMES[f] + ":", opts: Object.keys(INFO).filter(function(dk){ return DEPT[dk] && DEPT[dk].floor === f; }).map(function(dk){ return {label: INFO[dk].name, run: function(){ dirGuide(dk); return {line: INFO[dk].where + " Follow the arrow!", opts: []}; }}; })}; }}; })}; }}];
+    if(!loadDemoSave().helped && GUIDE.state === "off" && kofiHome()) kopts.unshift({label: "Show me what to do", run: function(){ setTimeout(function(){ talkClose(); guideBegin(true); }, 400); return {line: "Of course! Let me explain.", opts: []}; }});
+    return {line: line, opts: kopts};
   }
   function nurseTalk(n){                              // v17: the nurse at an upper floor's station
     var f = n.floorDesk, here = Object.keys(DEPT).filter(function(k){ return DEPT[k].floor === f; }), open = tasks.filter(function(t){ return !t.done && DEPT[t.dept].floor === f; });
@@ -2844,7 +2997,7 @@ var LIFE = (function(){
   // which person is close enough to talk to (the nearest one in front of you wins)
   function talkables(){
     var list = people.filter(function(n){ return n.state !== "gone"; }).map(function(n){ return {n: n, x: n.x, z: n.z, r: n.talkR || 1.9}; });
-    list.push({n: staff.kofi, x: 4.6, z: 9.25, r: 2.6});
+    if(kofiHome()) list.push({n: staff.kofi, x: 4.6, z: 9.25, r: 2.6});
     list.push({n: staff.ada, x: roamer.group.position.x, z: roamer.group.position.z, r: 1.9});
     return list;
   }
@@ -2863,6 +3016,8 @@ var LIFE = (function(){
   function who(n){ return n.label === "Mum" || n.label === "Dad" || n.kind === "companion" ? n.name.charAt(0).toUpperCase() + n.name.slice(1) : n.name; }
   function roleOf(n){ return n.key === "kofi" ? "Reception" : n.key === "sam" || n.key === "nurse1" || n.key === "nurse2" ? "Nurse" : n.kind === "staff" || n.key === "ada" ? "Doctor · " + INFO[deptOfStaff(n.key)].name : n.kind === "companion" ? "Family" : "Patient · " + INFO[n.dept].name; }
   function talkOpen(n){
+    if(n === staff.kofi && GUIDE.panel){ renderGuide(); return; }   // v18: he is already talking to you
+    if(GUIDE.state === "hello") guideEnd(null); else if(GUIDE.state === "how") guideWait();   // chatting with someone else: carry on by yourself
     var c = convo(n); TALK.with = n; TALK.line = c.line; TALK.opts = c.opts || []; TALK.base = c; TALK.hist = 0;
     if(n.p && !n.path.length && n.state !== "care" && !n.seated){ n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
     say(n, c.line.length > 44 ? "💬" : c.line, 3);
@@ -2875,7 +3030,7 @@ var LIFE = (function(){
     renderTalk();
     if(TALK.pending){ var pend = TALK.pending; TALK.pending = null; setTimeout(function(){ talkClose(); if(pend.task) openTask(pend.task); else if(pend.chooser) LESSON.chooser(pend.chooser); else openPractice(pend.practice); }, 450); }
   }
-  function talkClose(){ TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; }
+  function talkClose(){ if(TALK.with) SPEECH.stop(); TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; if(GUIDE.panel) renderGuide(); }
   function renderTalk(){
     var n = TALK.with; if(!n){ el.talk.style.display = "none"; return; }
     el.talk.style.display = "block";
@@ -2886,19 +3041,27 @@ var LIFE = (function(){
     el.talkOpts.innerHTML = "";
     TALK.opts.slice(0, 4).forEach(function(o, i){ var btn = document.createElement("button"); btn.className = "btn talkopt"; btn.textContent = (i + 1) + ". " + o.label; btn.setAttribute("data-i", i); bindBtn(btn, function(){ talkPick(i); }); el.talkOpts.appendChild(btn); });
     var bye = document.createElement("button"); bye.className = "btn talkopt bye"; bye.textContent = "Bye!"; bindBtn(bye, talkClose); el.talkOpts.appendChild(bye);
+    talkVoice(TALK.line, TALK.opts.slice(0, 4).map(function(o){ return o.label; }), true);
+  }
+  function talkVoice(line, labels, bye){                // v18: read the line, then what you can say; the 🔊 button repeats it
+    var text = line + (labels.length ? " You can say: " + labels.map(function(l){ return l.replace(/[.!?\u2026]+$/, ""); }).join(". ") + "." + (bye ? " Or say bye." : "") : "");
+    if(SPEECH.can){ var sb = document.createElement("button"); sb.className = "saybtn"; sb.type = "button"; sb.setAttribute("aria-label", "Read this out loud"); sb.textContent = "\uD83D\uDD0A";
+      bindBtn(sb, function(){ SPEECH.say(text, {force: true}); }); el.talkWho.appendChild(sb); }
+    SPEECH.say(text);
   }
   function talkStep(dt){
     var n = TALK.with;
     if(n){ var p = n.key === "ada" ? roamer.group.position : n.key === "kofi" ? {x: 4.6, z: 9.25} : n;
-      if(Math.hypot(playerPos.x - p.x, playerPos.z - p.z) > (n.key === "kofi" ? 3.4 : 3.2) || n.state === "gone"){ talkClose(); subtitle("💬 Chat ended — you walked away."); }
+      if(Math.hypot(playerPos.x - p.x, playerPos.z - p.z) > (n.key === "kofi" ? 3.4 : 3.2) || n.state === "gone"){ talkClose(); subtitle("💬 You walked away, so the chat ended."); }
       else if(n.p && !n.path.length && n.state !== "care" && !n.seated) n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
-    if(TALK.guide && Math.hypot(playerPos.x - TALK.guide.x, playerPos.z - TALK.guide.z) < 1.6){ subtitle("📍 You found " + TALK.guide.label + "!"); TALK.guide = null; }
+    if(TALK.guide && Math.hypot(playerPos.x - TALK.guide.x, playerPos.z - TALK.guide.z) < 1.6){ subtitle("📍 You found " + TALK.guide.label + "!"); SPEECH.say("You found " + TALK.guide.label + "!", {ambient: true}); TALK.guide = null; }
     // the ring under whoever you could talk to
     var np = TALK.with ? null : nearPerson(), tgt = TALK.with ? TALK.with : np && np.n, m = talkRing.material;
     var pos = tgt ? (tgt.key === "ada" ? roamer.group.position : tgt.key === "kofi" ? {x: 4.6, z: 9.25} : tgt) : null;
     if(pos){ talkRing.position.set(pos.x, 0.025, pos.z); }
     m.opacity += ((pos && !nearTarget() ? 0.8 : 0) - m.opacity) * Math.min(1, dt*8); talkRing.visible = m.opacity > 0.03;
-    guideMark.visible = !!TALK.guide; if(TALK.guide){ guideMark.position.set(TALK.guide.x, 1.6 + (REDUCED ? 0 : Math.sin(now*4)*0.12), TALK.guide.z); guideMark.rotation.y += REDUCED ? 0 : dt*2; }
+    if(GUIDE.state === "lead"){ guideMark.visible = true; guideMark.position.set(staff.kofi.x, 2.5 + (REDUCED ? 0 : Math.sin(now*4)*0.1), staff.kofi.z); guideMark.rotation.y += REDUCED ? 0 : dt*2; }   // v18: follow Kofi
+    else { guideMark.visible = !!TALK.guide; if(TALK.guide){ guideMark.position.set(TALK.guide.x, 1.6 + (REDUCED ? 0 : Math.sin(now*4)*0.12), TALK.guide.z); guideMark.rotation.y += REDUCED ? 0 : dt*2; } }
   }
   var talkRing = null, guideMark = null;
   function buildTalkMarks(){
@@ -2908,14 +3071,123 @@ var LIFE = (function(){
     guideMark.rotation.x = Math.PI; guideMark.visible = false; scene.add(guideMark); guideMark.userData.keep = true;
   }
 
+  // ==================== v18: Nurse Kofi's welcome (LD step 1, Claude Code) ====================
+  // A brand-new player is greeted by Nurse Kofi and told how to move. When the day's first patient is ready in their
+  // room, Kofi leaves his desk and walks the player there. Nothing is timed or forced: every panel has a "by myself"
+  // answer, walking away ends it kindly, and it only comes back if you ask Kofi ("Show me what to do"). While Kofi is
+  // away from the desk, check-ins wait for him; the patient's doctor waits for the player (at most 3 minutes).
+  var GUIDE = {state: "off", panel: null, task: null, holdT: 0, t: 0, nag: 0, pts: null, ox: 0, oz: 0};
+  var KHOME = {x: 4.6, z: 9.25};
+  function kofiHome(){ return !staff.kofi.away; }
+  function guideSave(){ var s = loadDemoSave(); if(!s.welcomed){ s.welcomed = 1; saveDemoSave(s); } }
+  function guidePanel(line, opts){ GUIDE.panel = {line: line, opts: opts}; if(!TALK.with) renderGuide(); }
+  function guideHide(){ GUIDE.panel = null; if(!TALK.with) el.talk.style.display = "none"; }
+  function renderGuide(){
+    var g = GUIDE.panel; if(!g){ el.talk.style.display = "none"; return; }
+    el.talk.style.display = "block"; el.talkWho.innerHTML = "";
+    var b = document.createElement("b"); b.textContent = "Nurse Kofi"; el.talkWho.appendChild(b);
+    var r = document.createElement("span"); r.className = "talkrole"; r.textContent = "Reception"; el.talkWho.appendChild(r);
+    el.talkLine.textContent = g.line; el.talkOpts.innerHTML = "";
+    g.opts.forEach(function(o, i){ var btn = document.createElement("button"); btn.className = "btn talkopt" + (o.quiet ? " bye" : ""); btn.textContent = (i + 1) + ". " + o.label; btn.setAttribute("data-g", i);
+      bindBtn(btn, function(){ guidePick(i); }); el.talkOpts.appendChild(btn); });
+    talkVoice(g.line, g.opts.map(function(o){ return o.label; }), false);
+  }
+  function guidePick(i){ var g = GUIDE.panel; if(!g || !g.opts[i]) return false; AUDIO.sfx("pop"); g.opts[i].run(); return true; }
+  function kofiSays(line, bubble){ say(staff.kofi, bubble || (line.length > 44 ? "💬" : line), 3.5); subtitle("💬 Nurse Kofi: " + line); SPEECH.say(line); }
+  function groundTask(){ return tasks.filter(function(t){ return !t.done && DEPT[t.dept].floor === 0; })[0] || null; }
+  function guideHolds(t){ return GUIDE.task === t && GUIDE.state !== "off" && GUIDE.holdT < 180; }
+  function guideBegin(force){                          // from the Start button (a brand-new player), or by asking Kofi
+    var s = loadDemoSave();
+    if(!force && (s.welcomed || s.helped || LESSON.countDone() > 0)) return false;
+    if(GUIDE.state !== "off" || staff.kofi.away) return false;
+    GUIDE.state = "hello"; GUIDE.t = 0; GUIDE.task = null; GUIDE.ox = playerPos.x; GUIDE.oz = playerPos.z;
+    if(force){ guideHow(); return true; }
+    say(staff.kofi, "Hello!", 3);
+    guidePanel("Hello! I'm Nurse Kofi. Welcome to Little Doctors Hospital! Today you are helping our doctors and nurses look after the patients.",
+      [{label: "Hi, Nurse Kofi! Show me what to do", run: guideHow},
+       {label: "I'll look around by myself", quiet: true, run: function(){ guideEnd("Okay! Have fun looking around. Come and see me at the desk if you want some help."); }}]);
+    return true;
+  }
+  function guideHow(){
+    guideSave(); GUIDE.state = "how"; GUIDE.ox = playerPos.x; GUIDE.oz = playerPos.z;
+    guidePanel((TOUCH ? "To walk, push the round stick at the bottom of the screen. Slide a finger across the screen to look around. Tap a person to talk to them."
+        : "To walk, use the arrow keys. Drag with the mouse to look around. Walk up to a person and press Space to talk to them.") +
+      " Our first patient is on the way. When they are ready for you, I'll walk you to them!",
+      [{label: "OK!", run: guideWait}]);
+  }
+  function guideWait(){ GUIDE.state = "wait"; guideHide(); SPEECH.stop(); }
+  function guideEnd(line){                             // finished or declined: it does not come back by itself
+    guideSave(); GUIDE.state = "off"; GUIDE.task = null; guideHide();
+    if(line) kofiSays(line);
+  }
+  function guideCall(t){
+    GUIDE.state = "call"; GUIDE.task = t;
+    AUDIO.sfx("chime");
+    guidePanel("Your first patient is ready! " + staff[DEPT[t.dept].doctor].name + " could use a hand with " + t.name + "'s " + taskShort(t) + ". Come with me, I'll walk you there.",
+      [{label: "Let's go!", run: guideLead},
+       {label: "I'll find it myself", quiet: true, run: function(){ guideTask(t); guideEnd("Okay! Follow the yellow arrow to " + t.name + "."); }}]);
+  }
+  function guideLead(){
+    var t = GUIDE.task, k = staff.kofi;
+    if(!t || t.done){ guideEnd(null); return; }
+    if(floorOf(playerPos.x) !== 0){ guideTask(t); guideEnd(t.name + " is on the ground floor. Follow the yellow arrow."); return; }
+    GUIDE.state = "lead"; GUIDE.t = 0; GUIDE.nag = 0; guideHide();
+    var pts = [{x: 2.45, z: 9.25}, {x: 2.45, z: 7.35}].concat(route("FRONT", DEPT[t.dept].wait).map(function(n){ return {x: N[n][0], z: N[n][1]}; }));
+    if(pts.length > 3 && segFree(pts[1].x, pts[1].z, pts[3].x, pts[3].z)) pts.splice(2, 1);   // straight on from the desk when the way is clear
+    GUIDE.pts = pts; k.away = true; k.path = pts.slice(); k.then = guideArrive; k.wait = 0; k.stuck = 0;
+    var end = pts[pts.length - 1]; camYaw = Math.atan2(end.x - playerPos.x, end.z - playerPos.z) + Math.PI;   // the view turns (gently) towards where we are going
+    kofiSays("Follow me!");
+  }
+  function guideArrive(){
+    var t = GUIDE.task, k = staff.kofi;
+    GUIDE.state = "arrive"; GUIDE.t = 0;
+    k.yaw = Math.atan2(playerPos.x - k.x, playerPos.z - k.z);
+    if(t && !t.done){ guideTask(t);
+      kofiSays("Here we are! " + t.name + " is inside with " + staff[DEPT[t.dept].doctor].name + ". Stand in the glowing ring next to " + t.name + ", then " + useWord() + ".", "In you go!"); }
+  }
+  function guideHomeward(line){                        // Kofi walks back to his desk the way he came
+    var k = staff.kofi, pts = GUIDE.pts || [], passed = Math.max(0, pts.length - k.path.length - (GUIDE.state === "lead" ? 0 : 1));
+    GUIDE.state = "return"; guideSave(); guideHide();
+    k.path = pts.slice(0, GUIDE.pts ? Math.min(pts.length - 1, passed) : 0).reverse().concat([{x: KHOME.x, z: KHOME.z}]);
+    k.then = function(){ k.away = false; k.yaw = Math.PI; GUIDE.state = "off"; GUIDE.task = null; GUIDE.pts = null; };
+    if(line) kofiSays(line);
+  }
+  function guideStep(dt){
+    var k = staff.kofi, g = GUIDE;
+    if(k.away){                                         // Kofi on his feet: out with the player, or back to the desk
+      var lead = g.state === "lead", pd = Math.hypot(playerPos.x - k.x, playerPos.z - k.z), far = lead && (pd > 4.5 || floorOf(playerPos.x) !== 0), moved = 0;
+      if(far){ k.yaw = Math.atan2(playerPos.x - k.x, playerPos.z - k.z); if((g.nag -= dt) < 0){ g.nag = 7; say(k, "This way!", 2.5); }
+        if((g.t += dt) > 45){ if(g.task && !g.task.done) guideTask(g.task); guideHomeward(g.task && !g.task.done ? "I must get back to my desk. Follow the yellow arrow to " + g.task.name + "!" : "I'll be at my desk if you need me!"); } }
+      else { if(lead) g.t = 0; moved = walkPath(k, dt, lead ? 1.9 : 1.6); }
+      var grp = k.group; grp.position.x = k.x; grp.position.z = k.z; grp.rotation.y += angDiff(grp.rotation.y, k.yaw) * (REDUCED ? 1 : ease(8, dt));
+      if(!REDUCED){ if(moved > 0){ k.stride += moved*3.1; walkAnimPerson(receptionist, k.stride, 1); }
+        else { ["legL", "legR", "armL", "armR"].forEach(function(q){ receptionist[q].rotation.x *= 0.8; }); grp.position.y *= 0.8; } }
+      if(!k.away){ grp.position.set(KHOME.x, 0, KHOME.z); grp.rotation.y = Math.PI; ["legL", "legR", "armL", "armR"].forEach(function(q){ receptionist[q].rotation.x = 0; }); }
+    }
+    if(g.state === "off" || g.state === "return") return;
+    if(g.task && !g.task.done) g.holdT += dt;
+    if(!g.task && (g.state === "hello" || g.state === "how" || g.state === "wait")){ var ft = groundTask(); if(ft){ g.task = ft; g.holdT = 0; } }
+    if(g.state === "wait" && g.task && !g.task.done && !overlayOpen() && !TALK.with) guideCall(g.task);
+    if(g.state === "hello" || g.state === "how"){       // walked off: that is a "by myself" (hello) or an "OK" (how)
+      if(Math.hypot(playerPos.x - g.ox, playerPos.z - g.oz) > 6 || floorOf(playerPos.x) !== 0){ if(g.state === "hello") guideEnd("Come and see me at the desk if you want some help!"); else guideWait(); }
+    }
+    else if(g.state === "wait" || g.state === "call"){ if(g.task && g.task.done){ g.task = null; if(g.state === "call"){ g.state = "wait"; guideHide(); } } }
+    else if(g.state === "arrive"){ var t = g.task; g.t += dt;
+      if(t && t.done && !t.byPlayer) guideHomeward(staff[DEPT[t.dept].doctor].name + " has finished with " + t.name + " already. The task board shows who needs help next!");
+      else if(!t || t.done || t.active) guideHomeward(null);
+      else if(!TALK.guide) guideHomeward("Good luck!");
+      else if(g.t > 25) guideHomeward("I must get back to my desk. You can do it!"); }
+  }
+
   var api = {
     init: init,
-    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf; }); },
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); guideStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf; }); },
     talking: function(){ return !!TALK.with; }, talkingTo: function(key){ return !!(TALK.with && TALK.with.key === key); },
     talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
     whoName: who, roleName: roleOf, guide: function(){ return TALK.guide; },
+    crowded: function(x, z, r){ return people.some(function(n){ return n.state !== "gone" && Math.hypot(n.x - x, n.z - z) < r; }); },   // v18
     setGuide: function(x, z, label){ TALK.guide = x === null ? null : {x: x, z: z, label: label}; },   // v17
-    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), door: {x: a[0], z: a[1]}, rect: D.rect, floor: D.floor || 0}; }, hint: function(t){ subtitle("💬 " + t); },
+    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), door: {x: a[0], z: a[1]}, rect: D.rect, floor: D.floor || 0}; }, hint: function(t){ subtitle("💬 " + t); SPEECH.say(t); },
     talkState: function(){ return {with: TALK.with ? who(TALK.with) : null, role: TALK.with ? roleOf(TALK.with) : null, line: TALK.line, opts: TALK.opts.map(function(o){ return o.label; }), guide: TALK.guide}; },
     talkTo: function(name){ var c = talkables().filter(function(x){ return who(x.n) === name || x.n.name === name; })[0]; if(c) talkOpen(c.n); return !!c; },
     whoCanTalk: function(){ return talkables().map(function(c){ return {name: who(c.n), role: roleOf(c.n), x: +c.x.toFixed(2), z: +c.z.toFixed(2), state: c.n.state || null}; }); },
@@ -2936,7 +3208,11 @@ var LIFE = (function(){
     },
     inSolid: function(r){ return people.filter(function(n){ return !n.seated && !n.leaving && n.z < 9.8 && !(n.z > 9.55 && n.x > 0.3 && n.x < 2.1) && n.state !== "care" && (solidsAll || solids).some(function(q){ return n.x > q.x1 - r && n.x < q.x2 + r && n.z > q.z1 - r && n.z < q.z2 + r; }); }).map(function(n){ return n.name + "@" + n.x.toFixed(2) + "," + n.z.toFixed(2); }); },
     blocks: function(x, z, r){ return people.some(function(n){ var dn = Math.hypot(x - n.x, z - n.z); return dn < r + 0.24 && dn < Math.hypot(playerPos.x - n.x, playerPos.z - n.z) - 1e-6; }); },
-    advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); } },
+    advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); guideStep(1/30); } },
+    guideBegin: guideBegin, guidePick: guidePick, guidePanel: function(){ return !!GUIDE.panel; }, guideEscape: function(){ var g = GUIDE.panel; return g ? guidePick(g.opts.length - 1) : false; },
+    kofiAway: function(){ return !!staff.kofi.away; },
+    guideState: function(){ return {state: GUIDE.state, line: GUIDE.panel ? GUIDE.panel.line : null, opts: GUIDE.panel ? GUIDE.panel.opts.map(function(o){ return o.label; }) : [], task: GUIDE.task ? GUIDE.task.name : null,
+      hold: !!(GUIDE.task && guideHolds(GUIDE.task)), kofi: {x: +staff.kofi.x.toFixed(2), z: +staff.kofi.z.toFixed(2), away: !!staff.kofi.away, path: staff.kofi.path.length}}; },
     snapshot: function(){ return {t: +now.toFixed(1), seed: seed, cap: cap(), inside: insideCount(), arrivals: arrivals, departures: departures, helped: helped,
       queue: patients().filter(function(p){ return p.inQueue; }).length,
       people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair, wait: +(n.wait || 0).toFixed(1), plen: n.path.length, next: n.path[0] ? [+n.path[0].x.toFixed(2), +n.path[0].z.toFixed(2)] : null, ghost: +(n.ghost || 0).toFixed(1)}; }),
@@ -2956,11 +3232,11 @@ function actKey(kind){ return lifeTask ? "t" + lifeTask.id : "p-" + kind; }
 function openPractice(kind){ lifeTask = null; LIFE.beginTask(null); ({ecg: openEcg, xray: openXray, breath: openBreath, teeth: openTeeth})[kind](); }
 function actHead(kind, title, stepN, of){
   var who = lifeTask ? lifeTask.name : null;
-  return '<h2>' + (who ? who + "'s " + title : title + " practice") + '</h2><p style="font:700 12px system-ui;color:#5d7a8c;margin:-4px 0 8px">Step ' + stepN + ' of ' + of +
+  return '<h2>' + (who ? who + "'s " + title : title.charAt(0).toUpperCase() + title.slice(1) + " practice") + '</h2><p style="font:700 12px system-ui;color:#5d7a8c;margin:-4px 0 8px">Step ' + stepN + ' of ' + of +
     (ACTPROG[actKey(kind)] && stepN > 1 ? ' · you can stop and come back: it remembers where you were' : '') + '</p>';
 }
-function actFoot(src){ return '<p style="font-size:11px;color:#585858">Practice simulation, not medical advice. Sources: ' + src + ' (as in the game\'s visits).</p>'; }
-function backBtn(id){ return '<button class="btn stepbtn" id="' + id + '">Back to the hospital (Esc)</button>'; }
+function actFoot(src){ return '<p class="fine" style="font-size:11px;color:#585858">Practice simulation, not medical advice. Sources: ' + src + ' (as in the game\'s visits).</p>'; }
+function backBtn(id){ return '<button class="btn stepbtn" id="' + id + '">Back to the hospital</button>'; }
 function actDone(kind, html){
   delete ACTPROG[actKey(kind)];
   var s = loadDemoSave(); s.learned = s.learned || {}; s.learned[kind] = true; saveDemoSave(s);
@@ -3181,14 +3457,16 @@ function teeth4(){
 // Wrong answers never punish: Help glows the right spot, "Think again" explains, and you can try again.
 var LESSON = (function(){
   // ---------- small stand-ins for the game's app shell (no credit ledger, no read-aloud: the cartoon demo keeps its own progress) ----------
-  var canSpeak = false, TEST_HOOKS = null, viewGeneration = 0, currentStepView = null, activeCase = null, flowIndex = 0, evN = 0;
+  var canSpeak = SPEECH.can, TEST_HOOKS = null, viewGeneration = 0, currentStepView = null, activeCase = null, flowIndex = 0, evN = 0;
   var Sound = {tap: function(){ AUDIO.sfx("pop"); }, good: function(){ AUDIO.sfx("success"); }, boing: function(){ AUDIO.sfx("beep"); }, giggle: function(){ AUDIO.sfx("pop"); },
     heartbeat: function(){ AUDIO.sfx("beep"); }, gurgle: function(){ AUDIO.sfx("pop"); }, whoosh: function(){ AUDIO.sfx("door"); }, beep: function(){ AUDIO.sfx("beep"); }};
-  function narrate(){} function stopSpeech(){} function sayBtn(){ return ""; } function creditShownStep(){} function finishPractice(){}
+  function narrate(text){ SPEECH.say(text); } function stopSpeech(){ SPEECH.stop(); } function creditShownStep(){} function finishPractice(){}
+  function sayBtn(text){ return canSpeak ? '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read this out loud">\uD83D\uDD0A</button>' : ""; }
+  function plain(html){ var d = document.createElement("div"); d.innerHTML = html; return d.textContent; }
   function viewToken(){ return viewGeneration; }
   function answerEventId(){ return ++evN; }
   function deliverAnswer(ev, q){ var o = q.options[ev.option]; return {good: isGoodOption(o, ev.option)}; }
-  function afterStepRender(){ var h = host.querySelector("h3"); if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll: true}); }catch(e){} } host.scrollTop = 0; box.scrollTop = 0; }
+  function afterStepRender(){ var h = host.querySelector("h3"); if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll: true}); }catch(e){} } host.scrollTop = 0; box.scrollTop = 0; SPEECH.sync(); }
 
 var MENTORS = {
   Nurse:"Nurse Kofi", Doctor:"Dr. Ada", Radiographer:"Radiographer Jun", Physiotherapist:"Physio Maya",
@@ -6608,7 +6886,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   function header(phase, stepTxt){
     var d = DEPTS[L.def.dept];
     box.querySelector(".lsn-title").innerHTML = '<span class="lsn-dept" style="background:' + d.col + '">' + d.icon + ' ' + esc(d.name) + ' · Lesson ' + L.def.n + '</span> <b>' + esc(L.def.title) + '</b>' +
-      (L.task ? ' <span class="lsn-pt">with ' + esc(L.task.name) + '</span>' : ' <span class="lsn-pt">practice</span>') + (stepTxt ? ' <span class="lsn-pt">' + stepTxt + '</span>' : '');
+      (L.task ? ' <span class="lsn-pt">with ' + esc(L.task.name) + '</span>' : '') + (stepTxt ? ' <span class="lsn-pt">' + stepTxt + '</span>' : '');
     box.querySelector(".lsn-phases").innerHTML = ["Show", "Practice", "Apply", "Feedback"].map(function(p){ return '<span class="lsn-ph' + (p === phase ? ' on' : '') + '"' + (p === phase ? ' aria-current="step"' : '') + '>' + p + '</span>'; }).join('<span aria-hidden="true">&#8594;</span>');
   }
   function open(id, task){
@@ -6622,23 +6900,25 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     box.style.display = "flex"; box.className = "";
     if(L.i > 0 && L.i <= flow.length) renderStep(); else { L.i = 0; renderIntro(); }
   }
-  function close(){ if(!box) return; box.style.display = "none"; host.innerHTML = ""; viewGeneration++; L = null; if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } canvas.focus(); }
+  function close(){ if(!box) return; if(isOpen()) SPEECH.stop(); box.style.display = "none"; host.innerHTML = ""; viewGeneration++; L = null; if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } canvas.focus(); }
   function renderIntro(){
     viewGeneration++;
     var d = DEPTS[L.def.dept], c = L.c;
     header("Show", "");
-    host.innerHTML = '<div class="card stepcard"><h3 tabindex="-1">Meet ' + esc(c.name) + ', age ' + c.age + '</h3>' +
+    var hello = L.def.hello || ("Hello " + c.name + "! I'm " + d.staff + ". Let's find out what's going on, together.");
+    var introSay = "Meet " + c.name + ", age " + c.age + ". " + c.name + " says: " + plain(c.complaint) + " " + d.staff + " says: " + hello + " In this lesson: " + c.goal;
+    host.innerHTML = '<div class="card stepcard"><div class="lsn-h"><h3 tabindex="-1">Meet ' + esc(c.name) + ', age ' + c.age + '</h3>' + sayBtn(introSay) + '</div>' +
       '<div class="lsn-meet"><div class="lsn-pic">' + bodySvg(c.look, "worried") + '</div><div><p class="lsn-say">' + c.complaint + '</p>' +
       '<p><b>' + esc(d.staff) + ':</b> ' + esc(L.def.hello || ("Hello " + c.name + "! I'm " + d.staff + ". Let's find out what's going on, together.")) + '</p><p class="stepnote"><b>In this lesson:</b> ' + esc(c.goal) + '</p></div></div>' +
       '<p class="modelnote">Show &#8594; Practice &#8594; Apply &#8594; Feedback. Pictures and models are simplified to help you learn. Practice simulations are not treatment.</p>' +
       '<div class="row"><button class="btn secondary lsn-go" type="button">Let&#8217;s start &#9654;</button></div></div>';
     host.querySelector(".lsn-go").addEventListener("click", function(){ L.i = 1; setPlace(L.def.id, 1); renderStep(); });
-    afterStepRender();
+    afterStepRender(); narrate(introSay);
   }
   function renderStep(){
     viewGeneration++; currentStepView = {gen: viewGeneration, idx: L.i - 1, caseId: L.c.id}; flowIndex = L.i - 1;
     var step = L.flow[L.i - 1];
-    header(phaseOf(step, L.flow, L.i - 1), "· step " + L.i + " of " + L.flow.length);
+    header(phaseOf(step, L.flow, L.i - 1), "· Step " + L.i + " of " + L.flow.length);
     host.innerHTML = "";
     STEP_RENDERERS[step.type](step, host);
     afterStepRender();
@@ -6654,7 +6934,9 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     markDone(L.def.id);
     var t = L.task ? lifeActivityDone(L.def.id) : null;
     header("Feedback", "");
-    host.innerHTML = '<div class="card stepcard lsn-fb"><h3 tabindex="-1">' + (first ? "Lesson complete! " : "Lesson replayed! ") + '&#11088;</h3>' +
+    var fbSay = (first ? "Lesson complete! " : "Lesson replayed! ") + "What happened: " + c.ending + (c.fact ? " " + c.fact.title + ": " + c.fact.text : "") + (c.more ? " Why it works: " + c.more : "") +
+      " What you learned: " + c.goal + (t ? " " + t.name + " says thank you! That counts as helping a patient." : "") + " You earned a sticker: " + L.def.title + ".";
+    host.innerHTML = '<div class="card stepcard lsn-fb"><div class="lsn-h"><h3 tabindex="-1">' + (first ? "Lesson complete! " : "Lesson replayed! ") + '&#11088;</h3>' + sayBtn(fbSay) + '</div>' +
       '<p><b>What happened:</b> ' + esc(c.ending) + '</p>' +
       (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
       (c.more ? '<p><b>Why it works:</b> ' + esc(c.more) + '</p>' : '') +
@@ -6668,7 +6950,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     var done = host.querySelector(".lsn-done");
     done.addEventListener("click", close);
     host.querySelector(".lsn-again").addEventListener("click", function(){ L.i = 0; L.task = null; renderIntro(); });
-    afterStepRender();
+    afterStepRender(); narrate(fbSay);
   }
   function deptDone(k){ var d = doneMap(); return LESSONS.filter(function(l){ return l.dept === k && d[l.id]; }).length; }
   // the department's lesson chooser (stations, doctors, the directory)
@@ -6678,7 +6960,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
       ls.map(function(l){ var at = l.custom ? 0 : placeOf(l.id);
         return '<div style="background:#f6fbff;border-radius:14px;padding:8px 10px;margin:8px 0"><b>Lesson ' + l.n + ': ' + esc(l.title) + '</b>' + (dm[l.id] ? ' <span style="color:#2f8f5b">&#10003; done</span>' : '') +
           '<br><span style="font-size:13px;color:#5d7a8c">' + esc(l.blurb) + '</span><br><button class="btn stepbtn" data-l="' + l.id + '">' + (at ? "&#9654; Continue (step " + at + ")" : dm[l.id] ? "&#8635; Play again" : "&#9654; Start") + '</button></div>'; }).join("") +
-      '<button class="btn stepbtn" id="chClose">Back to the hospital</button>');
+      '<button class="btn stepbtn" id="chClose">Back to the hospital</button>',
+      d.name + " lessons. " + ls.map(function(l){ return "Lesson " + l.n + ": " + l.title + ". " + l.blurb + (dm[l.id] ? " You have finished this one." : ""); }).join(" ") + " Pick a lesson to start.");
     el.card.querySelectorAll("[data-l]").forEach(function(b){ bindBtn(b, function(){ open(b.getAttribute("data-l")); }); });
     bindBtn(el.card.querySelector("#chClose"), hideCard);
   }
@@ -6697,8 +6980,14 @@ function travelTo(k){                                 // quick travel: straight 
   var p = k === "reception" ? {x: 4.6, z: 6.6, yaw: 0} : LIFE.deptSpot(k);
   if(!p) return;
   hideCard(); LIFE.talkClose();
-  playerPos.x = p.x; playerPos.z = p.z; if(typeof p.yaw === "number"){ camYaw = p.yaw + Math.PI; playerYaw = targetYaw = p.yaw; }
-  camSnap = true; setFloor(floorOf(p.x));
+  setFloor(floorOf(p.x));
+  var tx = p.x, tz = p.z;
+  if(k !== "reception"){                               // v18: stand well inside the room, so the view is of the room (not of the door frame)
+    var fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+    for(var dd = 2.4; dd > 0.1; dd -= 0.4){ var qx = p.x + fx*dd, qz = p.z + fz*dd; if(!blocked(qx, qz, 0.45) && !LIFE.crowded(qx, qz, 0.9)){ tx = qx; tz = qz; break; } }
+  }
+  playerPos.x = tx; playerPos.z = tz; if(typeof p.yaw === "number"){ camYaw = p.yaw + Math.PI; playerYaw = targetYaw = p.yaw; }
+  camSnap = true;
   LIFE.setGuide(null); pendingGuide = null;
   LIFE.hint(k === "reception" ? "You're back at reception." : "You're at " + LESSON.depts()[k].name + ".");
 }
@@ -6713,14 +7002,14 @@ function setFloor(f){ if(typeof showFloor === "function") showFloor(f); }
 function openDirectory(){
   var D = LESSON.depts(), dm = LESSON.doneMap(), all = LESSON.list(), here = floorOf(playerPos.x), done = LESSON.countDone();
   var keys = Object.keys(D), full = keys.filter(function(k){ return LESSON.deptDone(k) === 2; }).length;
-  var html = '<h2>&#127973; Hospital directory</h2><p style="margin-top:-4px"><b>Lessons: ' + done + '/' + all.length + '</b> · Departments complete: ' + full + '/12 · You are on the <b>' + FLOOR_NAMES[here] + '</b></p>';
+  var html = '<h2>&#127973; Hospital directory</h2><p style="margin-top:-4px"><b>Lessons done: ' + done + ' of ' + all.length + '</b> · Departments finished: ' + full + ' of 12<br>You are on the <b>' + FLOOR_NAMES[here] + '</b>.</p>';
   [0, 1, 2].forEach(function(f){
     html += '<h3 style="margin:10px 0 4px">' + FLOOR_NAMES[f] + (f ? ' <span style="font:600 12px system-ui;color:#5d7a8c">(take the lift beside reception)</span>' : '') + '</h3>';
     keys.filter(function(k){ return D[k].floor === f; }).forEach(function(k){
       var d = D[k], n = LESSON.deptDone(k);
-      html += '<div style="border-left:8px solid ' + d.col + ';background:#f6fbff;border-radius:12px;padding:6px 8px;margin:6px 0"><b>' + d.icon + ' ' + d.name + '</b> <span style="font-size:12px;color:#5d7a8c">' + d.sub + ' · ' + d.staff + '</span><br>' +
-        '<span style="font:700 13px system-ui;color:' + (n === 2 ? '#2f8f5b' : '#26445a') + '">' + n + '/2 lessons' + (n === 2 ? ' &#10003;' : '') + '</span>' +
-        (d.open ? ' <button class="btn" data-g="' + k + '">&#10140; Show the way</button> <button class="btn" data-t="' + k + '">Take me there</button>' : ' <span style="font-size:12px;color:#a05a00">Opening soon</span>') + '</div>';
+      html += '<div class="dirrow" style="border-left-color:' + d.col + '"><b>' + d.icon + ' ' + d.name + '</b><span class="dirsub">' + d.sub + ' · ' + d.staff + '</span>' +
+        '<div class="dirprog" style="color:' + (n === 2 ? '#2f8f5b' : '#26445a') + '">' + n + '/2 lessons' + (n === 2 ? ' &#10003;' : '') + '</div>' +
+        (d.open ? '<div class="dirbtns"><button class="btn" data-t="' + k + '" aria-label="Take me to ' + d.name + '">Take me there</button><button class="btn" data-g="' + k + '" aria-label="Show the way to ' + d.name + '">&#10140; Show the way</button></div>' : '<span style="font-size:12px;color:#a05a00">Opening soon</span>') + '</div>';
     });
   });
   html += '<button class="btn stepbtn" id="dirHome">&#127968; Back to reception</button>';
@@ -6728,7 +7017,7 @@ function openDirectory(){
     all.map(function(l){ var d = D[l.dept], got = dm[l.id]; return '<div style="border-radius:12px;padding:6px;font:700 12px system-ui;background:' + (got ? '#fff7d6' : '#eef2f4') + ';color:' + (got ? '#26445a' : '#9aaab5') + '">' +
       '<span style="font-size:20px">' + (got ? d.icon : '&#10067;') + '</span><br>' + l.title + (got ? '<br><span style="color:#2f8f5b">&#10003; ' + (got === "earlier" ? "done" : got) + '</span>' : '') + '</div>'; }).join("") + '</div>';
   html += '<button class="btn stepbtn" id="dirClose">Close</button>';
-  showCard(html);
+  showCard(html, "Hospital directory. You have finished " + done + " of " + all.length + " lessons. You are on the " + FLOOR_NAMES[here] + ". Pick a department, then choose Take me there, or Show the way.");
   el.card.querySelectorAll("[data-g]").forEach(function(b){ bindBtn(b, function(){ dirGuide(b.getAttribute("data-g")); }); });
   el.card.querySelectorAll("[data-t]").forEach(function(b){ bindBtn(b, function(){ travelTo(b.getAttribute("data-t")); }); });
   bindBtn(el.card.querySelector("#dirHome"), function(){ travelTo("reception"); });
@@ -6766,7 +7055,7 @@ function openLift(){                                  // the lift: pick a floor 
       var list = Object.keys(D).filter(function(k){ return D[k].floor === f; }).map(function(k){ return D[k].name; }).join(", ");
       var glow = pendingGuide && D[pendingGuide].floor === f;
       return '<button class="btn stepbtn" data-f="' + f + '"' + (f === here ? ' disabled' : '') + (glow ? ' style="background:#ffd76b"' : '') + '><b>' + FLOOR_NAMES[f] + '</b>' + (f === 0 ? ' (reception)' : '') + '<br><span style="font-size:13px">' + list + '</span></button>'; }).join("") +
-    '<button class="btn stepbtn" id="lfClose">Stay here</button>');
+    '<button class="btn stepbtn" id="lfClose">Stay here</button>', "Lift. You are on the " + FLOOR_NAMES[here] + ". Where to? " + [0, 1, 2].filter(function(f){ return f !== here; }).map(function(f){ return FLOOR_NAMES[f]; }).join(", or ") + "?");
   el.card.querySelectorAll("[data-f]").forEach(function(b){ bindBtn(b, function(){ rideLift(+b.getAttribute("data-f")); }); });
   bindBtn(el.card.querySelector("#lfClose"), hideCard);
 }
@@ -6792,10 +7081,10 @@ function openBoard(){
   var open = LIFE.tasks().filter(function(t){ return !t.done; });
   showCard('<h2>Task board</h2>' +
     (open.length ? '<p>These patients need a hand right now:</p><ul>' + open.map(function(t){
-      return '<li><b>' + t.name + '</b> — ' + (({ecg: 'ECG heart check in <b>Cardiology</b> (with Dr. Ada)', xray: (t.part ? t.part + ' ' : '') + 'X-ray in <b>Orthopedics</b> (with Dr. Ben)', breath: 'breathing check in <b>Respiratory</b> (with Dr. Noor)', teeth: 'tooth care in <b>Dentistry</b> (with Dr. Lena)'})[t.kind] || ('lesson “' + LESSON.title(t.kind) + '” in <b>' + LESSON.depts()[t.dept].name + '</b>')) + '</li>'; }).join("") + '</ul><p style="color:#585858">Walk to the patient’s bed and press Space/Enter or tap to help.</p>'
+      return '<li><b>' + t.name + '</b> — ' + (({ecg: 'ECG heart check in <b>Cardiology</b> (with Dr. Ada)', xray: (t.part ? t.part + ' ' : '') + 'X-ray in <b>Orthopedics</b> (with Dr. Ben)', breath: 'breathing check in <b>Respiratory</b> (with Dr. Noor)', teeth: 'tooth care in <b>Dentistry</b> (with Dr. Lena)'})[t.kind] || ('lesson “' + LESSON.title(t.kind) + '” in <b>' + LESSON.depts()[t.dept].name + '</b>')) + '</li>'; }).join("") + '</ul><p style="color:#585858">Walk to the patient’s bed, then ' + useWord() + ' to help.</p>'
       : '<p>No tasks right now. Patients are on their way — reception will call them, and some will need your help.</p>') +
     '<p><b>Patients you’ve helped: ' + LIFE.helped() + '</b></p>' +
-    '<p style="color:#585858">You can also practise any time: the ECG machine (Cardiology), the X-ray viewer (Orthopedics), the peak flow station (Respiratory) and the tooth model (Dentistry). Or just talk to people: walk up to anyone and press Space/Enter, or tap them.</p>' +
+    '<p style="color:#585858">You can also practise any time: the ECG machine (Cardiology), the X-ray viewer (Orthopedics), the peak flow station (Respiratory) and the tooth model (Dentistry). Or just talk to people: walk up to anyone, then ' + useWord() + '.</p>' +
     '<button class="btn stepbtn" id="bdClose">Back to the hospital &#9654;</button>');
   bindBtn(el.card.querySelector("#bdClose"), hideCard);
 }
@@ -6830,7 +7119,7 @@ function makePlayer(shirt){
 var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
-  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir"].forEach(function(id){ el[id]=$(id); });
+  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","menu","bMenu","bMenuClose","bSay","readOn","readRow","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir"].forEach(function(id){ el[id]=$(id); });
   canvas = el.view;
   canvas.tabIndex = 0;
   var gd = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
@@ -6859,8 +7148,9 @@ function boot(){
   // Nurse Kofi works BEHIND the rounded reception counter, facing the lobby
   receptionist = buildPerson({shirt: PAL.scrub2, pants: "#0f8f83", skin: PAL.skin2, hair: "#1d1410", style: "curly", shoes: "#ffffff", child: false, badge: true});
   receptionist.group.position.set(4.6, 0, 9.25); receptionist.group.rotation.y = Math.PI;
-  var tag1 = nameTag("Nurse Kofi · Reception"); tag1.position.set(4.6, 2.12, 9.0); scene.add(tag1);
-  scene.add(receptionist.group); blob(4.6, 9.25, 0.45, 0.4);
+  var tag1 = nameTag("Nurse Kofi · Reception"); tag1.position.set(0, 2.12, 0.25); receptionist.group.add(tag1);
+  var kShadow = blob(0, 0, 0.45, 0.4); scene.remove(kShadow); kShadow.position.set(0, 0.02, 0); receptionist.group.add(kShadow);
+  scene.add(receptionist.group);
   roamer = buildPerson({shirt: "#7cc4ff", pants: "#3c5a99", skin: "#f1c7a3", hair: "#6b4226", style: "bun", shoes: "#5d6d7e", coat: true, child: false, badge: true});
   roamer.group.position.set(-6, 0, 2);
   var tag2 = nameTag("Dr. Ada"); roamer.group.add(tag2); tag2.position.set(0, 2.2, 0);
@@ -6888,11 +7178,15 @@ function boot(){
     if(el.sndOn.checked){ if(!AUDIO.settings.music && !AUDIO.settings.sfx){ AUDIO.settings.music = AUDIO.settings.sfx = true; } AUDIO.start(); }
     else { AUDIO.settings.music = AUDIO.settings.sfx = false; }
     AUDIO.save(); syncSound();
+    SPEECH.unlock();
     el.start.style.display="none";
+    if(LIFE.guideBegin()){ playerYaw = targetYaw = Math.atan2(4.6 - playerPos.x, 9.25 - playerPos.z); camYaw = playerYaw + Math.PI; camSnap = true; hideHint(); }
     setTimeout(function(){ if(!hintGone) hideHint(); }, 8000);
     canvas.focus();
   });
   bindInput();
+  setHint(); syncMenu(); watchCard(); SPEECH.sync();
+  el.readOn.addEventListener("change", function(){ SPEECH.set(el.readOn.checked); });   // (a tap, so the voice may start here)
   requestAnimationFrame(loop);
 }
 function loop(t){
@@ -6938,7 +7232,9 @@ window.__NES_DEMO__ = {
   near:function(){ var t=nearTarget(); return t?t.id:null; },
   activityDone:function(){ return activityDone; },
   closeOverlay:function(){ hideCard(); },
-  fps:function(){ return fpsVal; }
+  fps:function(){ return fpsVal; },
+  blockedAt:function(x, z, r){ return blockedStatic(x, z, r); }, guide:function(){ return LIFE.guideState(); }, guidePick:function(i){ return LIFE.guidePick(i); }, guideBegin:function(f){ return LIFE.guideBegin(f); },
+  speech:function(){ return SPEECH.state(); }, setSpeech:function(v){ SPEECH.set(v, true); return SPEECH.isOn(); }, touchMode:function(v){ if(typeof v === "boolean"){ TOUCH = v; setHint(); } return TOUCH; }   // v18
 };
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

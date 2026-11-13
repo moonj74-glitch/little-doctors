@@ -1,0 +1,10 @@
+v17 (e227bc1) vs v18: average draw calls and triangles over 10 moments of a 5-minute day, same seed (9) and views,
+returning player, headless Chromium + SwiftShader, fixed 60 fps clock. Counts only: frame rates here say nothing about a phone.
+
+desktop 1280x720   v17  lobby 94 calls 122k tris | reception 104 calls 133k tris | cardiology 36 calls 51k tris | floor 2 hall 62 calls 88k tris
+desktop 1280x720   v18  lobby 95 calls 122k tris | reception 105 calls 133k tris | cardiology 36 calls 51k tris | floor 2 hall 62 calls 88k tris
+iPhone 13 (emul.)  v17  lobby 53 calls  57k tris | reception  60 calls  77k tris | cardiology 22 calls 38k tris | floor 2 hall 36 calls 54k tris
+iPhone 13 (emul.)  v18  lobby 53 calls  57k tris | reception  61 calls  77k tris | cardiology 22 calls 38k tris | floor 2 hall 36 calls 54k tris
+
+v18 adds at most one draw call on the ground floor (Nurse Kofi's shadow now travels with him instead of being part of the
+static shadow mesh). Triangles are unchanged. (Measured on the build before the last two small script-only changes.)
