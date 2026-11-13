@@ -56,8 +56,8 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
   async function playCase(p) {
     for (let k = 0; k < 300; k++) {
       const st = await H(p, 'lesson'); if (!st) return 'closed'; if (st.type === 'feedback') return 'done';
-      const did = await p.evaluate(() => { const box = document.querySelector('#lesson .lsn-host');
-        const vis = (e) => e && !e.hidden && e.offsetParent !== null && !e.disabled;
+      const did = await p.evaluate(() => { const box = document.querySelector('#lesson');   // v18: a staged lesson has its spots on the patient, outside the sheet
+        const vis = (e) => e && !e.hidden && e.getClientRects().length > 0 && !e.disabled && !e.classList.contains('off');
         const clk = (e) => { if (e.click) e.click(); else e.dispatchEvent(new MouseEvent('click', { bubbles: true })); };
         const first = (sel) => [...box.querySelectorAll(sel)].find(vis);
         let e = first('.lsn-go') || first('.nextbtn') || first('.actionbtn'); if (e) { clk(e); return 'next'; }

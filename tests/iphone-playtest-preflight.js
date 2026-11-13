@@ -65,8 +65,8 @@ const check = (name, ok, extra2) => { checks++; if (!ok) failed++; console.log((
     async function playByTouch(p) {                 // finishes the open lesson by tapping, as a stuck child would (Help, then the glowing control)
       for (let k = 0; k < 300; k++) {
         const st = await H(p, 'lesson'); if (!st) return 'closed'; if (st.type === 'feedback') return 'done';
-        const target = await p.evaluateHandle(() => { const box = document.querySelector('#lesson .lsn-host');
-          const vis = (e) => e && !e.hidden && e.offsetParent !== null && !e.disabled;
+        const target = await p.evaluateHandle(() => { const box = document.querySelector('#lesson');   // v18: a staged lesson has its spots on the patient, outside the sheet
+          const vis = (e) => e && !e.hidden && e.getClientRects().length > 0 && !e.disabled && !e.classList.contains('off');
           const first = (sel) => [...box.querySelectorAll(sel)].find(vis);
           const e = first('.lsn-go') || first('.nextbtn') || first('.actionbtn'); if (e) return e;
           const ans = box.querySelector('.answerbtn'); if (vis(ans) && !ans.dataset.t) { ans.dataset.t = 1; return ans; }
@@ -89,8 +89,9 @@ const check = (name, ok, extra2) => { checks++; if (!ok) failed++; console.log((
     check('A. The hospital is drawn', (await H(p, 'mem')).calls > 10, 'draw calls ' + (await H(p, 'mem')).calls);
     let q0 = await H(p, 'pos'); await joystick(p, 0, -50, 60); let q1 = await H(p, 'pos');
     check('A. Touch movement: the joystick walks the player', Math.hypot(q1.x - q0.x, q1.z - q0.z) > 0.8, Math.hypot(q1.x - q0.x, q1.z - q0.z).toFixed(2) + ' m');
-    const y0 = (await H(p, 'cam')).yaw; await tap(p, '#bRotL'); await pump(p, 10);
-    check('A. Camera controls respond to taps', Math.abs((await H(p, 'cam')).yaw - y0) > 0.1);
+    // v18: the turn/zoom/close-up controls moved into Settings (the gear); dragging the picture still turns the view
+    const y0 = (await H(p, 'cam')).yaw; await tap(p, '#bSound'); await pump(p, 2); await tap(p, '#bRotL'); await pump(p, 10); await tap(p, '#setClose'); await pump(p, 2);
+    check('A. Camera controls (in Settings) respond to taps', Math.abs((await H(p, 'cam')).yaw - y0) > 0.1);
     // ---- B. explore ----
     await H(p, 'teleport', [4.6, 7.25]); await pump(p, 4);
     const near = await H(p, 'nearUse');

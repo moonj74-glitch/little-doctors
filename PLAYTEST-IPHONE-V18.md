@@ -1,0 +1,81 @@
+# Little Doctors v18: real iPhone playtest
+
+**Build under test:** the v18 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v18`, commit `__COMMIT__` (SHA-256 `__SHA__`).
+
+v18 is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
+
+Your Windows computer serves the game to your iPhone over your home Wi-Fi. This has never been run on a real iPhone; your playtest is the first.
+
+## How to play it on your iPhone (one way, about 5 minutes)
+
+You need your Windows computer and your iPhone on the **same home Wi-Fi**.
+
+1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v18** from the branch menu, then press **Code**, then **Download ZIP**.
+2. **Unzip.** Right-click the downloaded ZIP and choose **Extract All…**, then pick any folder you like (for example Desktop).
+3. **Start.** In the extracted folder, open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
+   - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
+   - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
+   - A black window opens. It should say **Build check: OK (v18)** and show an address like `http://192.168.1.23:8765/`.
+4. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
+5. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
+
+Nothing is installed on the computer. Closing the window stops it completely.
+
+**If the iPhone can't open the page:** check both are on the same Wi-Fi. Then, on the computer, open Settings → Network & internet → Wi-Fi → your network, and make sure the profile is **Private network**. Close the black window and start it again.
+
+## Your saved games are safe
+
+- This test runs at its own address (your computer's address on the Wi-Fi). Safari keeps each address's saves apart, so this test can't see or change your Little Doctors progress anywhere else.
+- The cartoon hospital also keeps its own save (`littleDoctors.cartoonDemo.v1`). It never writes the main game's save.
+- Don't clear Safari data or website data for this test. Nothing needs resetting.
+
+## What to try
+
+Tick what worked, and write a few words where something felt wrong. "Fine" is a useful answer too.
+
+**A. Start**
+- [ ] The start screen shows your doctor above the choices, and Start is in reach without scrolling.
+- [ ] Changing skin, hair, hair colour and scrubs changes the doctor straight away.
+- [ ] Typing a name works (and the keyboard doesn't break the layout).
+
+**B. Your first patient (the part I most need your eyes on)**
+- [ ] After Start, Nurse Kofi sends you to Zoe and a yellow arrow shows the way.
+- [ ] Getting there: try the joystick, and try tapping the floor where you want to go.
+- [ ] By Zoe's bed the big yellow button says **Meet Zoe**.
+- [ ] The lesson happens in the room: Zoe on the bed, Dr. Ada beside her, the words in a sheet below (portrait) or beside (landscape).
+- [ ] The spots on Zoe are easy to hit with a finger. A wrong spot makes her giggle; the right one moves on.
+- [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
+- [ ] **Does this feel better than a lesson in a panel?** (Do one upstairs to compare, for example Optometry on Floor 2.)
+
+**C. Moving around**
+- [ ] Walls: stand against a wall or in a doorway and turn the view (drag). You should always see your doctor through a soft hole in the wall, and the camera should never jump up close.
+- [ ] "Go to" (top left): "Take me there" to a department, and the lift to Floors 2 and 3.
+- [ ] Tap a person across the room: your doctor should walk over and start talking.
+- [ ] The gear (top right): turn, zoom, close-up view and the little map are in there.
+
+**D. Rewards, save and return**
+- [ ] The star count in the top bar goes up when a lesson is finished.
+- [ ] In the lobby, the back wall has a thank-you wall and a sticker wall; Zoe's crayon drawing hangs above her bed.
+- [ ] Close the Safari tab completely, open the address again and press Start: your doctor, stars and drawings are still there.
+- [ ] Gear → For grown-ups → **Save a backup file**: Safari offers to download it. (Restoring is the button beside it.)
+- [ ] Gear → **Read to me**: the lesson's words are spoken. The little speaker buttons read one line.
+
+**E. How it feels on the phone**
+- [ ] Portrait and landscape both work.
+- [ ] Walking is smooth (or note any stutter, and where).
+- [ ] The music and sounds, and the heartbeat when you find Zoe's pulse.
+- [ ] After about 10 minutes: does the phone get warm? Does the game slow down?
+
+**Phone details:** iPhone model ______ · iOS version ______ (Settings → General → About)
+
+**Anything else** (confusing, boring, broken or lovely): ______
+
+Send your notes back as they are. They'll be kept as **real-device results**, separate from the automated checks below.
+
+## Automated pre-flight (not a real iPhone)
+
+`node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` covers everything new in v18, including the phone layouts.
+
+Results: __RESULTS__
+
+**What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

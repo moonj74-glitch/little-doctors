@@ -6,6 +6,11 @@ SHOW (meet the patient; teaching models and journeys) -> PRACTICE (examine, labs
 (what happened, why, what you learned, sources). Wrong answers lead to Help, an explanation and another try; nothing is punished. 
 The third case of each specialty is kept unchanged in the original game for future lessons.
 
+**v18 (LD NESv21):** one lesson, Cardiology Lesson 2 ("Listening to Zoe's heart"), is now played inside the room instead of in a panel: Zoe sits on the Cardiology bed as a cartoon character, Dr. Ada stands beside her, and the two examine steps are done on Zoe herself. 
+Its words, steps, order, answers, help and sources are the game's own and are unchanged. The other 23 lessons still use the panel. 
+Every lesson's ending is now short (what happened, the patient's drawing, the sticker), with the fact, the "why it works" and "what you learned" one tap away under "Tell me more"; nothing was removed. 
+Read-aloud is available again (off until switched on), as in the original game.
+
 ## Cardiology (Ground floor) — staff in the 3D hospital: Dr. Ada
 
 Original cases: zoe-heart (Zoe), dev-exercise (Dev), ella-blood (Ella).
@@ -17,6 +22,7 @@ Original cases: zoe-heart (Zoe), dev-exercise (Dev), ella-blood (Ella).
 - **Lesson 2: Listening to Zoe's heart** — case `zoe-heart`.
   - Teaches: Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body.
   - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Practice: examine the patient with a tool; Apply: make the call (explained, retry); Show: follow a path through the body.
+  - v18 staging: played in the Cardiology room. The pulse and stethoscope spots (head / wrist / tummy; foot / chest / head) are on the cartoon Zoe; a wrong spot gets one of the game's giggle lines, Help makes the right spot glow, and Zoe's own lines ("Is that my heartbeat? It's going so fast!", "Lub-dub! Hey… it's not cold at all!") appear in her speech bubble. The two "your call" steps and the heart model are shown in the sheet beside the scene. New in v18 and not from the game: Zoe's facial expressions, a heartbeat sound, Dr. Ada's nods, the heart sticker on Zoe's shirt (the game's `after: heartSticker`), and a crayon picture above her bed carrying her drawing's caption.
   - Sources (5, from the game): nhlbi.nih.gov/health/heart/anatomy, nhlbi.nih.gov/health/heart/blood-flow, kidshealth.org/en/kids/heart.html, kidshealth.org/en/parents/take-pulse.html, kidshealth.org/en/kids/word-stethoscope.html.
   - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
 

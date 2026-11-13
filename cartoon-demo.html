@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Doctors — Cartoon 3D hospital (preview)</title>
+<title>Little Doctors — Riverbend Kids' Hospital (3D)</title>
 <style>
   html,body{margin:0;height:100%;background:#cdeeff;overflow:hidden;touch-action:none;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;}
   #view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;}
   #view:focus-visible{box-shadow:inset 0 0 0 4px #ffc94a;}
   .hud{position:fixed;z-index:5;}
-  #topbar{top:max(8px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 150px);}
+  /* v18: a child's top bar: Go to, stars, patients helped ... settings. Camera, zoom, map, sound and the frame-rate counter live in Settings. */
+  #topbar{top:max(8px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none;}
+  #topbar > *{pointer-events:auto;flex:none;} #topbar .grow{flex:1 1 0;min-width:0;pointer-events:none;} #topbar #goal{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .btn.big{min-height:52px;font-size:17px;padding:8px 16px;border-radius:18px;}
+  .chip{background:#fff;color:#26445a;border-radius:16px;font:800 16px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;white-space:nowrap;}
   .btn{background:#ffffff;border:none;color:#26445a;font:800 15px system-ui,-apple-system,sans-serif;min-height:44px;min-width:44px;
     padding:8px 14px;cursor:pointer;border-radius:16px;box-shadow:0 3px 0 #b9d7e8, 0 6px 14px rgba(40,90,120,.18);}
   .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b9d7e8, 0 3px 8px rgba(40,90,120,.18);}
   .btn:focus-visible{outline:3px solid #ffc94a;outline-offset:2px;}
   .btn.on{background:#ffd76b;}
   .btn:disabled{opacity:.5;cursor:default;}
-  #map{top:max(8px, env(safe-area-inset-top));right:max(8px, env(safe-area-inset-right));background:#26445a;border-radius:14px;border:3px solid #fff;box-shadow:0 6px 14px rgba(40,90,120,.2);}
-  #fps{top:142px;right:10px;background:#26445a;color:#8ff0b4;font:800 13px system-ui,sans-serif;padding:4px 10px;border-radius:10px;display:none;}
-  #prompt{bottom:136px;left:50%;transform:translateX(-50%);background:#ffffff;color:#26445a;border-radius:18px;
-    padding:10px 18px;font:800 15px system-ui,sans-serif;display:none;box-shadow:0 6px 16px rgba(40,90,120,.25);text-align:center;}
+  #map{top:max(70px, calc(env(safe-area-inset-top) + 62px));right:max(8px, env(safe-area-inset-right));background:#26445a;border-radius:14px;border:3px solid #fff;box-shadow:0 6px 14px rgba(40,90,120,.2);}
+  #fps{top:200px;right:10px;background:#26445a;color:#8ff0b4;font:800 13px system-ui,sans-serif;padding:4px 10px;border-radius:10px;display:none;}
+  /* v18: the one big action button ("Talk to ...", "Cardiology lessons"); bottom right under the thumb on touch screens */
+  #prompt{bottom:136px;left:50%;transform:translateX(-50%);background:#ffd76b;color:#26445a;border-radius:22px;min-height:52px;box-sizing:border-box;
+    padding:14px 22px;font:800 17px system-ui,sans-serif;display:none;box-shadow:0 4px 0 #d9a93a, 0 8px 18px rgba(40,90,120,.25);text-align:center;max-width:min(92%, 460px);}
+  #prompt:active{transform:translateX(-50%) translateY(2px);box-shadow:0 2px 0 #d9a93a, 0 4px 10px rgba(40,90,120,.25);}
+  #prompt kbd{font:700 12px system-ui,sans-serif;background:rgba(255,255,255,.65);border-radius:6px;padding:2px 7px;margin-left:8px;}
+  body.touch #prompt{left:auto;right:max(16px, env(safe-area-inset-right));bottom:max(40px, calc(env(safe-area-inset-bottom) + 24px));transform:none;max-width:calc(100% - 172px);}
+  body.touch #prompt:active{transform:translateY(2px);} body.touch #prompt kbd{display:none;}
   #joy{left:max(16px, env(safe-area-inset-left));bottom:max(16px, env(safe-area-inset-bottom));width:120px;height:120px;border:3px solid rgba(255,255,255,.9);background:rgba(38,68,90,.18);border-radius:50%;}
   #stick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;background:#fff;border-radius:50%;box-shadow:0 4px 10px rgba(40,90,120,.3);}
   #overlay{position:fixed;inset:0;background:rgba(30,60,80,.45);display:none;align-items:center;justify-content:center;z-index:9;}
@@ -28,18 +37,38 @@
     padding:18px;max-height:86%;overflow:auto;font:15px system-ui,-apple-system,sans-serif;color:#26445a;}
   #card h2{margin:0 0 8px;font-size:20px;}
   #card .stepbtn{display:block;width:100%;margin:8px 0;text-align:left;}
-  #start{position:fixed;inset:0;background:linear-gradient(#bfe8ff,#e9fbf3);display:flex;align-items:center;justify-content:center;z-index:10;}
-  #start .panel{background:#fff;border-radius:24px;box-shadow:0 14px 40px rgba(20,50,70,.25);padding:22px;width:340px;max-width:90%;
+  /* v18: the start screen: make your doctor, with the hospital and your doctor in view beside (landscape) or above (portrait) the panel */
+  body.prestart .hud, body.prestart #hint{display:none !important;}
+  #start{position:fixed;inset:0;display:block;z-index:10;pointer-events:none;}
+  #start .panel{pointer-events:auto;position:absolute;right:max(14px, env(safe-area-inset-right));top:50%;transform:translateY(-50%);background:#fff;border-radius:24px;
+    box-shadow:0 14px 40px rgba(20,50,70,.25);padding:14px 16px;width:392px;max-width:94%;max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box;
     font:15px system-ui,-apple-system,sans-serif;color:#26445a;}
-  .swatch{display:inline-block;width:44px;height:44px;border-radius:50%;margin:4px;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);}
+  #start h2{margin:0;font-size:24px;letter-spacing:.02em;} #start .sub{margin:0 0 4px;font:800 12px system-ui,sans-serif;color:#0f7d6e;text-transform:uppercase;letter-spacing:.07em;}
+  #start .lead{margin:0 0 6px;} #start .fine{font-size:11px;color:#585858;margin:8px 0 0;}
+  #start .mk{display:flex;align-items:center;gap:6px;margin:5px 0;} #start .mkl{width:58px;flex:none;font:800 12px system-ui,sans-serif;line-height:1.1;}
+  #start .mk > span:last-child{display:flex;flex-wrap:wrap;gap:5px;} #start .swatch{width:42px;height:42px;} #start .swatch.txt{width:auto;padding:0 9px;font-size:12.5px;}
+  #start .nm{display:flex;align-items:center;gap:8px;margin:6px 0;font:800 13px system-ui,sans-serif;}
+  #pName{flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:2px solid #cfe1ec;border-radius:12px;padding:4px 10px;font:700 16px system-ui,sans-serif;color:#26445a;-webkit-user-select:text;user-select:text;}
+  @media (orientation:portrait){#start .panel{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-width:none;border-radius:24px 24px 0 0;max-height:64%;padding-bottom:max(14px, env(safe-area-inset-bottom));}
+    #start .lead{display:none;}}
+  @media (max-width:380px){#start .swatch{width:38px;height:38px;} #start .mkl{width:52px;}}
+  @media (orientation:landscape) and (max-height:470px){#start .lead, #start .fine{display:none;} #start .panel{padding:10px 14px;} #start .mk{margin:3px 0;}}
+  .swatch{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);box-sizing:border-box;}
+  .swatch.txt{width:auto;border-radius:14px;padding:0 11px;font:800 13px system-ui,sans-serif;color:#26445a;background:#eaf3f8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);}
+  #goal{border:none;cursor:pointer;background:#fff3c4;animation:goalpulse 1.6s ease-in-out infinite;} @keyframes goalpulse{0%,100%{box-shadow:0 3px 0 #e2c35a;}50%{box-shadow:0 3px 0 #e2c35a, 0 0 0 6px rgba(255,201,74,.35);}}
+  .chip.pop{animation:chippop .7s ease;} @keyframes chippop{0%{transform:scale(1);}35%{transform:scale(1.35);}100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){#goal, .chip.pop{animation:none;}}
   .swatch.sel{outline:4px solid #ffc94a;outline-offset:2px;}
   .swatch:focus-visible{outline:4px solid #26445a;}
   #subs{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);background:rgba(38,68,90,.88);color:#fff;
     font:800 15px system-ui,sans-serif;padding:8px 16px;border-radius:14px;max-width:min(92%,560px);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;}
-  #soundPanel{top:max(64px, calc(env(safe-area-inset-top) + 58px));left:max(8px, env(safe-area-inset-left));background:#fff;border-radius:16px;padding:10px 12px;
-    box-shadow:0 6px 16px rgba(40,90,120,.25);font:700 14px system-ui,sans-serif;color:#26445a;display:none;flex-direction:column;gap:8px;z-index:7;width:250px;max-width:80vw;}
-  #soundPanel .row{display:flex;align-items:center;gap:8px;} #soundPanel input[type=range]{flex:1;min-height:44px;}
-  #helped{background:#fff;color:#2f8f5b;border-radius:16px;font:800 15px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;}
+  #soundPanel{top:max(70px, calc(env(safe-area-inset-top) + 62px));right:max(8px, env(safe-area-inset-right));background:#fff;border-radius:16px;padding:10px 12px;
+    box-shadow:0 6px 16px rgba(40,90,120,.25);font:700 14px system-ui,sans-serif;color:#26445a;display:none;flex-direction:column;gap:8px;z-index:7;width:280px;max-width:86vw;
+    max-height:calc(100% - 96px);overflow:auto;box-sizing:border-box;}
+  #soundPanel .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} #soundPanel input[type=range]{flex:1;min-height:44px;}
+  #soundPanel h3{margin:2px 0 0;font-size:16px;} #soundPanel .sect{font:800 12px system-ui,sans-serif;color:#5d7a8c;text-transform:uppercase;letter-spacing:.05em;margin-top:4px;}
+  #soundPanel .row .btn{flex:1;font-size:14px;padding:8px 10px;} #soundPanel details{font-size:13px;} #soundPanel summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;}
+  #helped{color:#2f8f5b;} #stars{color:#a86a00;}
   #hint{position:fixed;top:64px;left:50%;transform:translateX(-50%);color:#26445a;font:600 12px system-ui,sans-serif;
     background:rgba(255,255,255,.75);padding:4px 10px;border-radius:10px;z-index:4;text-align:center;max-width:94%;}
   #talk{bottom:max(16px, env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(560px, calc(100% - 300px));background:#fff;border-radius:18px;
@@ -51,9 +80,10 @@
   #prompt{cursor:pointer}
   @media (orientation:portrait){
     #talk{width:calc(100% - 24px);bottom:146px;}
-    #hint{top:auto;bottom:146px;left:10px;transform:none;text-align:left;max-width:60%;font-size:11px;}
-    #topbar{max-width:calc(100% - 150px);}
+    #hint{top:auto;bottom:150px;left:10px;transform:none;text-align:left;max-width:70%;font-size:12px;}
     #prompt{bottom:210px;}
+    body.touch #prompt{bottom:max(40px, calc(env(safe-area-inset-bottom) + 24px));}
+    .btn.big .lbl, #goal .lbl{display:none;}
   }
 /* v17: the original game's styles, scoped to the lesson panel (#lesson) */
 #lesson{--bg:#eef6f3;
@@ -566,44 +596,84 @@
 #lesson .lsn-say{font-weight:800} #lesson .lsn-art{font-size:26px} #lesson .lsn-sticker{background:#fff7d6;border-radius:12px;padding:8px}
 #lesson details{margin:8px 0;font-size:13px} #lesson details li{margin:4px 0}
 #bDir{background:#e8fbf6}
+/* v18: a lesson staged in the room: the scene stays in view, the lesson is a sheet beside (landscape) or below (portrait) it */
+body.staged .hud, body.staged #hint{display:none !important;}
+#lesson.staged{background:none;pointer-events:none;padding:0;overflow:visible;}
+#lesson.staged .lsn-card{pointer-events:auto;position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;border-radius:22px 22px 0 0;max-height:58%;overflow:auto;
+  padding:10px 12px max(10px, env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(20,50,70,.28);}
+@media (orientation:landscape){#lesson.staged .lsn-card{left:auto;top:max(10px, env(safe-area-inset-top));bottom:auto;right:max(10px, env(safe-area-inset-right));width:min(440px, 46%);max-height:calc(100% - 20px);border-radius:22px;padding:12px;}}
+#lesson .lsn-stage{position:fixed;inset:0;pointer-events:none;display:none;overflow:hidden;} #lesson.staged .lsn-stage{display:block;}
+#lesson .stg-spot{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(95,184,224,.38);border:3px dashed #2f8fc4;cursor:pointer;padding:0;pointer-events:auto;}
+#lesson .stg-spot.done{background:rgba(31,163,138,.4);border:3px solid #1fa38a;} #lesson .stg-spot.off{pointer-events:none;opacity:.35;} #lesson .stg-spot.done.off{opacity:1;}
+#lesson .stg-spot:focus-visible{outline:4px solid #ffc24b;outline-offset:2px;}
+#lesson .stg-bubble{position:absolute;left:0;top:0;background:#fff;border:3px solid #26445a;border-radius:18px;padding:8px 12px;font:800 15px system-ui,sans-serif;color:#26445a;width:max-content;max-width:min(290px, 72vw);text-align:center;line-height:1.25;}
+#lesson .stg-bubble::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:#fff;border-right:3px solid #26445a;border-bottom:3px solid #26445a;transform:translateX(-50%) rotate(45deg);}
+#lesson .stg-tool{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none;}
+#lesson .stg-tool::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #ff7a5c;animation:stgpulse 1s ease-out infinite;}
+@keyframes stgpulse{0%{transform:scale(.6);opacity:.9;}100%{transform:scale(1.7);opacity:0;}}
+#lesson .lsn-toprow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;} #lesson .lsn-read{flex:none;width:44px;height:44px;font-size:1.2rem;}
+#lesson .stg-ex{display:flex;flex-direction:column;align-items:center;gap:10px;}
+#lesson .lsn-short{font-size:1.02rem;font-weight:700;margin:6px 0;} #lesson .lsn-end .lsn-foot{display:none;} #lesson .lsn-fb .row{margin:10px 0;}
+#lesson .lsn-fb .drawingcard{margin:8px 0;padding:10px 12px;}
+@media (prefers-reduced-motion: reduce){#lesson .stg-tool::before{animation:none;opacity:.6;}}
+#fade{position:fixed;inset:0;background:#eaf7f2;opacity:0;pointer-events:none;z-index:8;transition:opacity .5s ease;}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="Little Doctors NES demo 3D view"></canvas>
 <div class="hud" id="topbar">
-  <button class="btn" id="bCam">CAM: HIGH</button>
-  <button class="btn" id="bRotL">&#9664;</button>
-  <button class="btn" id="bRotR">&#9654;</button>
-  <button class="btn" id="bZoomOut">&#8722;</button>
-  <button class="btn" id="bZoomIn">+</button>
-  <button class="btn" id="bMap">MAP</button>
-  <button class="btn" id="bFps">FPS</button>
-  <button class="btn" id="bSound" aria-expanded="false" aria-controls="soundPanel" aria-label="Sound settings">&#9835;</button>
-  <button class="btn" id="bDir" aria-label="Hospital directory: find any department">&#127973;</button>
-  <span id="helped" role="status" aria-label="Patients helped">&#127941; 0</span>
+  <button class="btn big" id="bDir" aria-label="Go to: the hospital directory, find any department">&#128205; <span class="lbl">Go to</span></button>
+  <span class="chip" id="stars" role="status" aria-label="Lessons finished">&#11088; 0</span>
+  <span class="chip" id="helped" role="status" aria-label="Patients helped">&#127941; 0</span>
+  <button class="chip" id="goal" style="display:none" aria-label="Your first patient: Zoe, in Cardiology. Show the way.">&#11088; <span class="lbl">First patient:&nbsp;</span>Zoe &#10140;</button>
+  <span class="grow"></span>
+  <button class="btn big" id="bSound" aria-expanded="false" aria-controls="soundPanel" aria-label="Settings: sound, view, little map">&#9881;&#65039;</button>
 </div>
 <div class="hud" id="subs" aria-live="polite"></div>
-<div class="hud" id="soundPanel" role="group" aria-label="Sound settings">
-  <div class="row"><button class="btn" id="bMusic" aria-pressed="true">&#127925; Music: on</button></div>
+<!-- v18: Settings (ids bSound / soundPanel kept from v15, where this panel held only the sound controls) -->
+<div class="hud" id="soundPanel" role="group" aria-label="Settings">
+  <h3>Settings</h3>
+  <div class="sect">Sound</div>
+  <div class="row"><button class="btn" id="bMusic" aria-pressed="true">&#127925; Music: on</button><button class="btn" id="bSfx" aria-pressed="true">&#128276; Sounds: on</button></div>
   <div class="row"><label for="mVol">Music volume</label><input type="range" id="mVol" min="0" max="100" value="45"></div>
-  <div class="row"><button class="btn" id="bSfx" aria-pressed="true">&#128276; Sounds: on</button></div>
   <div class="row"><label for="sVol">Sounds volume</label><input type="range" id="sVol" min="0" max="100" value="70"></div>
   <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">Sound is optional: announcements always show as subtitles.</div>
+  <div class="row" id="readRow"><button class="btn" id="bRead" aria-pressed="false">&#128483;&#65039; Read to me: off</button></div>
+  <div class="sect">View</div>
+  <div class="row"><button class="btn" id="bRotL" aria-label="Turn the view left">&#9664; Turn</button><button class="btn" id="bRotR" aria-label="Turn the view right">Turn &#9654;</button></div>
+  <div class="row"><button class="btn" id="bZoomOut" aria-label="Zoom out">&#8722; Zoom</button><button class="btn" id="bZoomIn" aria-label="Zoom in">Zoom +</button></div>
+  <div class="row"><button class="btn" id="bCam" aria-pressed="false">Close-up view: off</button><button class="btn" id="bMap" aria-pressed="false">Little map: off</button></div>
+  <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">You can also drag the picture to look around and pinch to zoom.</div>
+  <details id="grownups"><summary>For grown-ups</summary>
+    <div class="row"><button class="btn" id="bFps" aria-pressed="false">Show speed (frames per second): off</button></div>
+    <div class="sect">Progress backup</div>
+    <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">Progress is kept in this browser on this device. A backup file lets you keep it safe or move it. The original Little Doctors game has its own backups.</div>
+    <div class="row"><button class="btn" id="bBackup">Save a backup file</button><button class="btn" id="bRestore">Restore from a file&#8230;</button></div>
+    <input type="file" id="fRestore" accept="application/json,.json" style="display:none" aria-label="Choose a backup file">
+    <div id="bkMsg" role="status" style="font:700 12px system-ui,sans-serif;color:#26445a"></div>
+  </details>
+  <div class="row"><button class="btn" id="setClose">Done</button></div>
 </div>
 <canvas class="hud" id="map" width="120" height="120" style="display:none" aria-label="Minimap"></canvas>
 <div class="hud" id="fps">-- fps</div>
-<div class="hud" id="prompt" role="status"></div>
+<div class="hud" id="prompt" role="status"><span id="promptT"></span><kbd>Space</kbd></div>
 <div class="hud" id="talk" role="region" aria-label="Conversation"><div id="talkWho"></div><p id="talkLine" aria-live="polite"></p><div id="talkOpts"></div></div>
 <div class="hud" id="joy" aria-label="Movement joystick"><div id="stick"></div></div>
-<div id="hint">WASD/arrows or stick to walk &middot; drag = rotate, pinch = zoom &middot; Q/E rotate &middot; C camera &middot; +/&#8722; zoom &middot; Space/Enter = use or talk (or tap a person) &middot; 1-4 answer &middot; M map &middot; F fps &middot; Esc closes cards</div>
+<div id="hint">Arrow keys or WASD to walk &middot; click where you want to go &middot; Space to talk or use &middot; drag to look around</div>
 <div id="overlay"><div id="card"></div></div>
+<div id="fade"></div>
 <div id="start"><div class="panel">
-  <h2 style="margin:0 0 8px">LITTLE DOCTORS</h2>
-  <p style="margin:0 0 6px">Cartoon 3D hospital preview &middot; patients are arriving! Pick your scrubs:</p>
-  <p id="swatches"></p>
-  <label style="display:flex;align-items:center;gap:8px;margin:6px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> Play music and sounds</label>
-  <button class="btn" id="bStart" style="width:100%;margin-top:8px">START SHIFT &#9654;</button>
-  <p style="font-size:11px;color:#585858">Visual preview. The full game (index.html) is unchanged. Saves are separate.</p>
+  <h2>LITTLE DOCTORS</h2>
+  <p class="sub">Riverbend Kids&#8217; Hospital</p>
+  <p class="lead">Make your doctor, then start your shift. Patients are arriving!</p>
+  <div class="mk"><span class="mkl" id="lSkin">Skin</span><span id="skins" role="group" aria-labelledby="lSkin"></span></div>
+  <div class="mk"><span class="mkl" id="lHair">Hair</span><span id="hairs" role="group" aria-labelledby="lHair"></span></div>
+  <div class="mk"><span class="mkl" id="lHairC">Hair colour</span><span id="hairCols" role="group" aria-labelledby="lHairC"></span></div>
+  <div class="mk"><span class="mkl" id="lScrubs">Scrubs</span><span id="swatches" role="group" aria-labelledby="lScrubs"></span></div>
+  <label class="nm" for="pName">Your name <input type="text" id="pName" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="if you like"></label>
+  <label style="display:flex;align-items:center;gap:8px;margin:2px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> Play music and sounds</label>
+  <button class="btn big" id="bStart" style="width:100%;margin-top:6px;background:#ffd76b;box-shadow:0 4px 0 #d9a93a, 0 8px 18px rgba(40,90,120,.2)">START SHIFT &#9654;</button>
+  <p class="fine">Your progress is kept on this device. This 3D hospital has its own progress, separate from the original Little Doctors game, which is unchanged.</p>
 </div></div>
 <script>
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -713,6 +783,29 @@ function outlineOf(mesh, w){
 var flatMat; // NESv12: cartoon toon material (vertex colours, 3-band shading); name kept for the shared code
 var toonGrad;
 function toonMat(extra){ return new T.MeshToonMaterial(Object.assign({vertexColors:true, gradientMap: toonGrad}, extra||{})); }
+// ==================== v18: walls that never hide the player (LD NESv21, Claude Code) ====================
+// Walls, door frames, windows, lift doors, wall signs and boards are drawn with a material that leaves a soft round
+// hole wherever they stand between the camera and the player (a cone from the camera to the player's chest). The
+// camera can then simply stay where it is asked to be: it no longer has to come close or climb to see past a wall.
+// ?oldcam keeps the v14-v17 line-of-sight camera (walls solid) for comparison.
+var CUTAWAY = !/[?&]oldcam\b/.test(location.search);
+var CUT = {a: {value: new T.Vector3()}, b: {value: new T.Vector3(0, 1, 0)}, r: {value: 0}, end: {value: 0}, near: {value: 0}};
+function cutCompile(sh){
+  sh.uniforms.uCutA = CUT.a; sh.uniforms.uCutB = CUT.b; sh.uniforms.uCutR = CUT.r; sh.uniforms.uCutEnd = CUT.end; sh.uniforms.uCutNear = CUT.near;
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCutW;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCutW;\nuniform vec3 uCutA;\nuniform vec3 uCutB;\nuniform float uCutR;\nuniform float uCutEnd;\nuniform float uCutNear;")
+    .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" +
+      "if(uCutR > 0.0){ vec3 cAB = uCutB - uCutA; float cT = dot(vCutW - uCutA, cAB) / dot(cAB, cAB);\n" +
+      "  float cN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n" +
+      "  if(length(vCutW - uCutA) < uCutNear*(0.82 + 0.18*cN)) discard;\n" +          // wall parts right in front of the lens (a door sign, a wall top)
+      "  if(cT > 0.03 && cT < uCutEnd){ float cD = length(vCutW - (uCutA + cAB*cT)) / (uCutR*cT);\n" +
+      "    if(cD < 0.74 + 0.26*cN) discard; } }");
+}
+function cutPatch(mat){ mat.onBeforeCompile = cutCompile; return mat; }
+var wallMat = null, WM = null;                        // the wall material, and the mesher collecting the walls being built
+function wallM(){ if(!WM) WM = new Mesher(wallMat); return WM; }
+function flushWalls(){ if(WM && WM.parts.length){ var w = WM.build(); w.userData.cut = true; scene.add(w); } WM = null; }
 var solids = [];  // {x1,z1,x2,z2} AABBs for collision (v17: the current floor's; solidsAll has every floor)
 var walls = [];   // same AABBs + height, for camera occlusion
 function addSolid(x1,z1,x2,z2,h){ var s={x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),h:h||WALL_H,y0:0}; solids.push(s); walls.push(s); }
@@ -722,6 +815,7 @@ function addCamBlock(x1,z1,x2,z2,y0,h){ walls.push({x1:Math.min(x1,x2),z1:Math.m
 // Wall with a coloured wainscot band, a white skirting and a rounded white top trim on both faces.
 function wallSeg(m, x1,z1,x2,z2, color, h, band){
   var w=Math.abs(x2-x1)||WALL_T, d=Math.abs(z2-z1)||WALL_T, cx=(x1+x2)/2, cz=(z1+z2)/2, H=h||WALL_H;
+  m = wallM();                                        // v18: walls go into the see-through wall mesh
   m.box(w,H,d,color,cx,H/2,cz);
   m.box(w+0.04, 0.95, d+0.04, band || PAL.wainscot, cx, 0.475, cz);
   m.box(w+0.07, 0.07, d+0.07, PAL.trim, cx, 0.97, cz);
@@ -753,8 +847,8 @@ function signTex(text, col, icon){
   });
 }
 function signPlane(tex, w, h, x, y, z, ry){
-  var mesh=new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tex, transparent:true}));
-  mesh.position.set(x, y, z); mesh.rotation.y = ry||0; scene.add(mesh); return mesh;
+  var mesh=new T.Mesh(new T.PlaneGeometry(w, h), cutPatch(new T.MeshBasicMaterial({map:tex, transparent:true})));
+  mesh.position.set(x, y, z); mesh.rotation.y = ry||0; mesh.userData.cut = true; scene.add(mesh); return mesh;
 }
 var shadowTex;
 function blob(x, z, r, a){
@@ -762,7 +856,78 @@ function blob(x, z, r, a){
   mesh.rotation.x = -Math.PI/2; mesh.position.set(x, 0.02, z); mesh.renderOrder = 1; scene.add(mesh); return mesh;   // v14 (from A): above rug and guide lines, no flicker
 }
 
-// ---------- the hospital ----------
+// ==================== v18: fuller rooms and a world outside (LD NESv21, Claude Code) ====================
+// Nothing here can be bumped into or stands on a walking route: rugs lie flat, posters, shelves and windows hang on
+// the walls, and the grass, path, trees and clouds are outside the building.
+var skyTex = null;
+function skyPic(){
+  return skyTex || (skyTex = canvasTex(128, 128, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#8fd3ff"); gr.addColorStop(1,"#e6f7ff"); g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.fillStyle="#ffffff"; [[30,40,16],[46,36,12],[90,70,14],[104,66,10]].forEach(function(c){ g.beginPath(); g.arc(c[0],c[1],c[2],0,7); g.fill(); });
+    g.fillStyle="#9ad98c"; g.beginPath(); g.ellipse(64, h+30, 110, 60, 0, 0, 7); g.fill(); }));
+}
+var SKYQ = [];                                       // window pictures waiting to be merged into one mesh per floor
+function skyQuad(w, h, x, y, z, ry){ SKYQ.push([w, h, x, y, z, ry]); }
+function flushSky(){
+  if(!SKYQ.length) return;
+  var pos = [], uv = [], idx = [];
+  SKYQ.forEach(function(q, i){ var hw = q[0]/2, hh = q[1]/2, cs = Math.cos(q[5]), sn = Math.sin(q[5]);
+    [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]].forEach(function(c){ pos.push(q[2] + c[0]*hw*cs, q[3] + c[1]*hh, q[4] - c[0]*hw*sn); uv.push(c[2], c[3]); });
+    idx.push(i*4, i*4 + 1, i*4 + 2, i*4, i*4 + 2, i*4 + 3); });
+  var g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  var mesh = new T.Mesh(g, cutPatch(new T.MeshBasicMaterial({map: skyPic()}))); mesh.userData.cut = true; scene.add(mesh); SKYQ = [];
+}
+function windowAt(x, y, z, ry, w){                    // a window on a wall's inner face at (x, z), looking into the room along ry
+  var W = wallM(), sn = Math.sin(ry), cs = Math.cos(ry), at = function(d){ return {x: x + sn*d, z: z + cs*d}; };
+  var a = at(0); W.rbox(w + 0.22, 1.52, 0.03, 0.12, "#ffffff", a.x, y, a.z, ry, 0.01);
+  var b = at(0.024); skyQuad(w, 1.3, b.x, y, b.z, ry);
+  var c = at(0.045); W.rbox(w, 0.05, 0.1, 0.02, "#ffffff", c.x, y, c.z, ry, 0.01); W.rbox(0.05, 1.3, 0.1, 0.02, "#ffffff", c.x, y, c.z, ry, 0.01);
+  var e = at(0.065); W.rbox(w + 0.3, 0.08, 0.2, 0.03, "#ffffff", e.x, y - 0.69, e.z, ry, 0.02);
+}
+function shelfAt(x, y, z, ry, len, cols){             // a wall shelf with a few coloured boxes on it
+  var W = wallM(), sn = Math.sin(ry), cs = Math.cos(ry), px = x + sn*0.11, pz = z + cs*0.11;
+  W.rbox(len, 0.05, 0.22, 0.02, "#ffffff", px, y, pz, ry, 0.01);
+  cols.forEach(function(col, i){ var t = (i - (cols.length - 1)/2)*(len/(cols.length + 0.6)), hh = 0.16 + (i % 2)*0.07; W.rbox(0.15, hh, 0.14, 0.03, col, px + cs*t, y + 0.025 + hh/2, pz - sn*t, ry, 0.02); });
+}
+function iconPoster(d){                               // a department's wall poster: its picture, name and what it looks after (the game's own words)
+  return canvasTex(256, 200, function(g, w, h){
+    rr(g, 4, 4, w-8, h-8, 20); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 7; g.strokeStyle = d.col; g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "86px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif"; g.fillStyle = d.col; g.fillText(d.icon, w/2, 84);
+    g.fillStyle = "#26445a"; var fs = 22; g.font = "800 " + fs + "px system-ui, sans-serif"; while(g.measureText(d.name).width > w - 30 && fs > 12){ fs -= 1; g.font = "800 " + fs + "px system-ui, sans-serif"; } g.fillText(d.name, w/2, 150);
+    fs = 14; g.font = "700 " + fs + "px system-ui, sans-serif"; g.fillStyle = "#5d7a8c"; while(g.measureText(d.sub).width > w - 26 && fs > 9){ fs -= 1; g.font = "700 " + fs + "px system-ui, sans-serif"; } g.fillText(d.sub, w/2, 175);
+  });
+}
+function decorBackRoom(m, R, side, key){              // the two rooms behind a hall (side -1: the left one, +1: the right one)
+  var d = LESSON.depts()[key], inner = side < 0 ? R.x2 : R.x1, outer = side < 0 ? R.x1 : R.x2, ix = inner + side*0.137, ry = side < 0 ? -Math.PI/2 : Math.PI/2;
+  m.cyl(1.1, 0.008, shade(d.col, 0.24), inner + side*2.3, 0.004, R.z1 + 4.5, 36);
+  signPlane(iconPoster(d), 1.05, 0.82, ix + side*0.012, 1.95, R.z1 + 4.5, ry);
+  shelfAt(ix, 1.5, R.z1 + 2.3, ry, 1.3, [d.col, "#ffffff", shade(d.col, 0.2), "#ffd166"]);
+  windowAt(outer - side*1.45, 1.85, R.z1 + 0.137, 0, 1.4);
+}
+function decorWing(m, R, west, key, poster){          // the two side wings
+  var d = LESSON.depts()[key];
+  if(west){ m.cyl(1.0, 0.008, shade(d.col, 0.24), R.x1 + 3.3, 0.004, R.z1 + 4.6, 36); windowAt(R.x1 + 0.137, 1.85, R.z1 + 1.45, Math.PI/2, 1.3);
+    if(poster) signPlane(iconPoster(d), 1.05, 0.82, R.x1 + 2.0, 1.9, R.z1 + 0.15, 0); }
+  else { m.cyl(1.0, 0.008, shade(d.col, 0.24), R.x1 + 2.7, 0.004, R.z1 + 4.4, 36); windowAt(R.x1 + 3.2, 1.85, R.z2 - 0.137, Math.PI, 1.4);
+    if(poster) signPlane(iconPoster(d), 1.05, 0.82, R.x1 + 4.3, 1.9, R.z1 + 0.15, 0); }
+}
+function buildOutside(ox, floor){                     // grass, a path and trees round the ground floor; a bed of clouds round the upper floors
+  var ground = new T.Mesh(new T.PlaneGeometry(96, 76), new T.MeshLambertMaterial({color: floor ? "#eaf7ff" : "#bfe6a8"}));
+  ground.rotation.x = -Math.PI/2; ground.position.set(ox, -0.035, 1); ground.userData.outside = true; scene.add(ground);
+  var m = new Mesher();
+  if(!floor){
+    m.box(2.6, 0.02, 15, "#d9d2c3", 1.2, -0.02, 19.6);                                           // the path to the entrance
+    [[-11, 16.6, 1.1], [-4.6, 17.4, 0.9], [6.4, 17.0, 1.0], [12.6, 16.2, 1.15], [-20.5, 6.5, 1.2], [-20.8, -2.5, 1.0], [20.5, 9, 1.05], [20.8, -3.4, 1.2], [-6.5, -14.6, 1.1], [3.2, -15.0, 0.95], [11, -14.4, 1.15], [-13.5, -14, 0.9]].forEach(function(t){
+      var x = t[0], z = t[1], s = t[2]; m.cyl(0.16*s, 1.3*s, "#9a6b4b", x, 0.65*s, z, 8);
+      [[0, 1.95, 0, 0.95], [0.5, 1.55, 0.2, 0.7], [-0.5, 1.6, -0.15, 0.72], [0.05, 2.55, 0, 0.6]].forEach(function(l, i){ m.ball(l[3]*s, i % 2 ? "#6cc070" : "#58b368", x + l[0]*s, l[1]*s, z + l[2]*s, 1, 0.95, 1, 7); }); });
+    [[-9, 11.2], [-2.6, 11.4], [4.6, 11.3], [9.4, 11.1]].forEach(function(b){ m.ball(0.55, "#7ccc6e", b[0], 0.3, b[1], 1.3, 0.75, 1, 8); m.ball(0.14, "#ff8a80", b[0] - 0.3, 0.62, b[1] + 0.2, 1, 1, 1, 6); m.ball(0.14, "#ffd54f", b[0] + 0.28, 0.6, b[1] - 0.1, 1, 1, 1, 6); });
+  } else {
+    [[-19, 12, 2.6], [-6, 14.5, 2.2], [9, 14, 2.8], [20, 9, 2.4], [-20, -1, 2.3], [20.5, -4, 2.7], [-9, -12, 2.5], [6, -12.5, 2.2], [16, -11, 2.0]].forEach(function(c){
+      m.ball(c[2], "#ffffff", ox + c[0], -0.75, c[1], 1.7, 0.42, 1.1, 8); m.ball(c[2]*0.7, "#ffffff", ox + c[0] + c[2]*1.2, -0.6, c[1] + 0.6, 1.5, 0.45, 1, 8); });
+  }
+  var mesh = m.build(); mesh.userData.outside = true; scene.add(mesh);
+}
+
+// ---------- the hospital ----------// ---------- the hospital ----------
 function floorMesh(x1, z1, x2, z2, tint){
   var tex = canvasTex(256, 256, function(g, w, h){
     g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h);
@@ -806,7 +971,7 @@ function buildShell(){
   // lobby walls: front z=10, sides x=±8, back z=0 with two doorways
   // v15: the front wall has an entrance (sliding glass doors, built by LIFE) between x 0.4 and 2.0
   wallSeg(m, LOBBY.x1, LOBBY.z2, 0.4, LOBBY.z2, PAL.wall); wallSeg(m, 2.0, LOBBY.z2, LOBBY.x2, LOBBY.z2, PAL.wall);
-  m.box(1.6, 0.62, WALL_T, PAL.wall, 1.2, 2.69, LOBBY.z2); m.rbox(1.7, 0.12, WALL_T+0.1, 0.05, PAL.trim, 1.2, 2.98, LOBBY.z2, 0, 0.04);
+  wallM().box(1.6, 0.62, WALL_T, PAL.wall, 1.2, 2.69, LOBBY.z2); wallM().rbox(1.7, 0.12, WALL_T+0.1, 0.05, PAL.trim, 1.2, 2.98, LOBBY.z2, 0, 0.04);
   addCamBlock(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38, 3.0);
   addSolid(0.4, LOBBY.z2-0.13, 2.0, LOBBY.z2+0.13, 2.38);          // glass doors: the player stays inside
   sideWall(m, LOBBY.x1); sideWall(m, LOBBY.x2);       // v16: each side wall has a doorway to a new wing
@@ -814,8 +979,8 @@ function buildShell(){
   // department doorways: rounded coloured portals with a lintel, coloured floor guide lines and big signs
   DOORS.forEach(function(d){
     var col = d.room==="cardio" ? PAL.cardio : PAL.ortho;
-    [-0.95, 0.95].forEach(function(o){ m.rbox(0.26, 2.5, 0.42, 0.1, col, d.x+o, 1.25, 0, 0, 0.05); });
-    m.rbox(2.16, 0.42, 0.42, 0.12, col, d.x, 2.62, 0, 0, 0.06);
+    [-0.95, 0.95].forEach(function(o){ wallM().rbox(0.26, 2.5, 0.42, 0.1, col, d.x+o, 1.25, 0, 0, 0.05); });
+    wallM().rbox(2.16, 0.42, 0.42, 0.12, col, d.x, 2.62, 0, 0, 0.06);
     addCamBlock(d.x-1.08, -0.21, d.x+1.08, 0.21, 2.4, 3.0);
     [-0.95, 0.95].forEach(function(o){ addCamBlock(d.x+o-0.13, -0.21, d.x+o+0.13, 0.21, 0, 2.5); });   // the posts block the camera too
     [-0.95, 0.95].forEach(function(o){ solids.push({x1:d.x+o-0.13, z1:-0.21, x2:d.x+o+0.13, z2:0.21, h:2.5, y0:0}); });  // v13: and the player
@@ -845,21 +1010,19 @@ function buildShell(){
   plantPot(m, -7.2, 9.2, 1.25); addSolid(-7.6, 8.8, -6.8, 9.6, 1.5);
   plantPot(m, 7.3, 9.3, 1.1); addSolid(6.95, 8.95, 7.65, 9.65, 1.5);
   [-6.6, -2.4, 2.4, 6.6].forEach(function(x){ plantPot(m, x, 0.55, 0.9); addSolid(x-0.3, 0.25, x+0.3, 0.85, 1.3); });
-  buildWings(m);                                     // v16: Respiratory and Dentistry (same mesh, no extra draw call)
-  scene.add(m.build());
-  // windows on the front wall, signs
-  var sky = canvasTex(128, 128, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"#8fd3ff"); gr.addColorStop(1,"#e6f7ff"); g.fillStyle=gr; g.fillRect(0,0,w,h);
-    g.fillStyle="#ffffff"; [[30,40,16],[46,36,12],[90,70,14],[104,66,10]].forEach(function(c){ g.beginPath(); g.arc(c[0],c[1],c[2],0,7); g.fill(); });
-    g.fillStyle="#9ad98c"; g.beginPath(); g.ellipse(64, h+30, 110, 60, 0, 0, 7); g.fill(); });
-  var wm = new Mesher();
+  var wm = wallM();                                   // windows on the front wall (v18: built with the lobby's walls, pictures merged per floor)
   [-5.2, -1.8].forEach(function(x){
-    signPlane(sky, 2.2, 1.3, x, 1.85, LOBBY.z2-0.16, Math.PI);                       // sky picture in front of its frame
+    skyQuad(2.2, 1.3, x, 1.85, LOBBY.z2-0.16, Math.PI);                              // sky picture in front of its frame
     wm.rbox(2.42, 1.52, 0.03, 0.12, "#ffffff", x, 1.85, LOBBY.z2-0.137, 0, 0.01);
     wm.rbox(2.2, 0.05, 0.12, 0.02, "#ffffff", x, 1.85, LOBBY.z2-0.18, 0, 0.01);       // window bars
     wm.rbox(0.05, 1.3, 0.12, 0.02, "#ffffff", x, 1.85, LOBBY.z2-0.18, 0, 0.01);
     wm.rbox(2.5, 0.08, 0.22, 0.03, "#ffffff", x, 1.16, LOBBY.z2-0.2, 0, 0.02);       // sill
   });
-  scene.add(wm.build());
+  decorBackRoom(m, ROOM_L, -1, "cardio"); decorBackRoom(m, ROOM_R, 1, "ortho");   // v18
+  buildWings(m);                                     // v16: Respiratory and Dentistry (same mesh, no extra draw call)
+  scene.add(m.build());
+  // windows on the front wall, signs
+  flushWalls(); flushSky();
   signPlane(signTex("CARDIOLOGY", PAL.cardio, "heart"), 2.0, 0.62, -4.5, 3.28, 0.25, 0);
   signPlane(signTex("ORTHOPEDICS", PAL.ortho, "bone"), 2.0, 0.62, 4.5, 3.28, 0.25, 0);
   signPlane(signTex("RECEPTION", PAL.counter, "i"), 1.9, 0.6, 4.6, 2.62, LOBBY.z2-0.14, Math.PI);
@@ -885,9 +1048,9 @@ function sideWall(m, X){                              // the lobby's side wall w
   var d = SIDE_DOORS.filter(function(s){ return s.x === X; })[0];
   wallSeg(m, X, LOBBY.z1, X, d.z - 0.9, PAL.wall); wallSeg(m, X, d.z + 0.9, X, LOBBY.z2, PAL.wall);
   var col = d.room === "resp" ? ROOM_W.col : ROOM_E.col;
-  [-0.95, 0.95].forEach(function(o){ m.rbox(0.42, 2.5, 0.26, 0.1, col, X, 1.25, d.z+o, 0, 0.05); });
-  m.rbox(0.42, 0.42, 2.16, 0.12, col, X, 2.62, d.z, 0, 0.06);
-  m.box(WALL_T, 0.17, 1.8, PAL.wall, X, 2.915, d.z);
+  [-0.95, 0.95].forEach(function(o){ wallM().rbox(0.42, 2.5, 0.26, 0.1, col, X, 1.25, d.z+o, 0, 0.05); });
+  wallM().rbox(0.42, 0.42, 2.16, 0.12, col, X, 2.62, d.z, 0, 0.06);
+  wallM().box(WALL_T, 0.17, 1.8, PAL.wall, X, 2.915, d.z);
   addCamBlock(X-0.21, d.z-1.08, X+0.21, d.z+1.08, 2.4, 3.0);
   [-0.95, 0.95].forEach(function(o){ addCamBlock(X-0.21, d.z+o-0.13, X+0.21, d.z+o+0.13, 0, 2.5); solids.push({x1:X-0.21, z1:d.z+o-0.13, x2:X+0.21, z2:d.z+o+0.13, h:2.5, y0:0}); });
   var sg = X < 0 ? 1 : -1;                            // floor guide line into the lobby
@@ -916,6 +1079,7 @@ function toothModel(m, x, z){                         // a big friendly tooth mo
 }
 function buildWings(mL){                              // v16: each wing is its own merged mesh, so it is skipped when it is out of view
   var m = new Mesher(), mW = m;
+  flushWalls();                                       // v18: the lobby's walls are their own mesh; each wing's walls too
   floorMesh(ROOM_W.x1, ROOM_W.z1, ROOM_W.x2, ROOM_W.z2, "#eef7ff");
   floorMesh(ROOM_E.x1, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, "#effbf6");
   // Respiratory: outer wall, back wall, front wall (the lobby wall is shared)
@@ -929,7 +1093,8 @@ function buildWings(mL){                              // v16: each wing is its o
   m.cyl(0.05, 0.22, "#ffd166", -10.45, 1.07, 3.75, 10); m.rbox(0.09, 0.09, 0.3, 0.03, "#ffffff", -10.45, 1.12, 3.95, 0, 0.02);   // a peak flow meter on the cart
   plantPot(m, -13.4, 9.4, 1.0); addSolid(-13.75, 9.05, -13.05, 9.75, 1.4);
   plantPot(m, -8.8, 3.6, 0.85); addSolid(-9.15, 3.25, -8.45, 3.95, 1.3);
-  scene.add(mW.build()); m = new Mesher();
+  decorWing(m, ROOM_W, true, "resp");                 // v18
+  scene.add(mW.build()); flushWalls(); m = new Mesher();
   // Dentistry: dental chair along the outer wall, the tooth model (practice station) on the back wall, plants  wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x2, ROOM_E.z2, wD, WALL_H, bD);
   wallSeg(m, ROOM_E.x2, ROOM_E.z1, ROOM_E.x1, ROOM_E.z1, wD, WALL_H, bD);
   wallSeg(m, ROOM_E.x2, ROOM_E.z2, ROOM_E.x1, ROOM_E.z2, wD, WALL_H, bD);
@@ -938,7 +1103,8 @@ function buildWings(mL){                              // v16: each wing is its o
   toothModel(m, 10.3, 0.48);
   plantPot(m, 13.4, 5.9, 0.95); addSolid(13.05, 5.55, 13.75, 6.25, 1.4);
   plantPot(m, 8.8, 0.6, 0.85); addSolid(8.45, 0.25, 9.15, 0.95, 1.3);
-  scene.add(m.build());
+  decorWing(m, ROOM_E, false, "dental");              // v18
+  scene.add(m.build()); flushWalls();
 }
 function lungsPoster(){                               // wall picture for Respiratory: two lungs like upside-down trees, and the diaphragm
   return canvasTex(256, 200, function(g, w, h){
@@ -1024,13 +1190,14 @@ var floorGroups = [null, null, null], curFloor = 0, solidsAll = null, wallsAll =
 var DEPT_ROOMS = {};                                   // key -> room rectangle (for the minimap)
 function sideWallAt(m, X, doorZ, col, z1, z2){         // a hall side wall with a doorway (1.8 m gap) and a rounded portal
   wallSeg(m, X, z1, X, doorZ - 0.9, PAL.wall); wallSeg(m, X, doorZ + 0.9, X, z2, PAL.wall);
-  [-0.95, 0.95].forEach(function(o){ m.rbox(0.42, 2.5, 0.26, 0.1, col, X, 1.25, doorZ+o, 0, 0.05); solids.push({x1:X-0.21, z1:doorZ+o-0.13, x2:X+0.21, z2:doorZ+o+0.13, h:2.5, y0:0}); addCamBlock(X-0.21, doorZ+o-0.13, X+0.21, doorZ+o+0.13, 0, 2.5); });
-  m.rbox(0.42, 0.42, 2.16, 0.12, col, X, 2.62, doorZ, 0, 0.06); m.box(WALL_T, 0.17, 1.8, PAL.wall, X, 2.915, doorZ);
+  [-0.95, 0.95].forEach(function(o){ wallM().rbox(0.42, 2.5, 0.26, 0.1, col, X, 1.25, doorZ+o, 0, 0.05); solids.push({x1:X-0.21, z1:doorZ+o-0.13, x2:X+0.21, z2:doorZ+o+0.13, h:2.5, y0:0}); addCamBlock(X-0.21, doorZ+o-0.13, X+0.21, doorZ+o+0.13, 0, 2.5); });
+  wallM().rbox(0.42, 0.42, 2.16, 0.12, col, X, 2.62, doorZ, 0, 0.06); wallM().box(WALL_T, 0.17, 1.8, PAL.wall, X, 2.915, doorZ);
   addCamBlock(X-0.21, doorZ-1.08, X+0.21, doorZ+1.08, 2.4, 3.0);
   m.rbox(3.0, 0.012, 0.3, 0.15, col, X + (doorZ > 5 ? 1.6 : -1.6), 0.006, doorZ, 0, 0.004);   // guide line into the hall
 }
 function liftDoors(m, X, Z){                           // lift doors drawn on a wall (inner face at X - 0.13), with a frame, buttons and a sign
   var x = X - 0.16;
+  m = wallM();                                        // v18: part of the wall
   m.rbox(0.08, 2.5, 1.7, 0.08, "#9fb3c8", x, 1.25, Z, 0, 0.03);
   m.rbox(0.06, 2.25, 0.66, 0.04, "#dfe8f1", x - 0.04, 1.14, Z - 0.34, 0, 0.02); m.rbox(0.06, 2.25, 0.66, 0.04, "#dfe8f1", x - 0.04, 1.14, Z + 0.34, 0, 0.02);
   m.rbox(0.05, 2.2, 0.03, 0.01, "#7d93a8", x - 0.07, 1.14, Z, 0, 0.01);
@@ -1064,8 +1231,8 @@ function buildUpperFloor(F){
   sideWallAt(m, H.x1, 7.45, S.wingW.col, H.z1, H.z2); sideWallAt(m, H.x2, 3.0, S.wingE.col, H.z1, H.z2);
   wallSeg(m, H.x1, 0, ox - 5.4, 0, PAL.wall); wallSeg(m, ox - 3.6, 0, ox + 3.6, 0, PAL.wall); wallSeg(m, ox + 5.4, 0, H.x2, 0, PAL.wall);
   [[ox - 4.5, S.backL], [ox + 4.5, S.backR]].forEach(function(dd){ var x = dd[0], col = dd[1].col;
-    [-0.95, 0.95].forEach(function(o){ m.rbox(0.26, 2.5, 0.42, 0.1, col, x+o, 1.25, 0, 0, 0.05); solids.push({x1:x+o-0.13, z1:-0.21, x2:x+o+0.13, z2:0.21, h:2.5, y0:0}); addCamBlock(x+o-0.13, -0.21, x+o+0.13, 0.21, 0, 2.5); });
-    m.rbox(2.16, 0.42, 0.42, 0.12, col, x, 2.62, 0, 0, 0.06); addCamBlock(x-1.08, -0.21, x+1.08, 0.21, 2.4, 3.0);
+    [-0.95, 0.95].forEach(function(o){ wallM().rbox(0.26, 2.5, 0.42, 0.1, col, x+o, 1.25, 0, 0, 0.05); solids.push({x1:x+o-0.13, z1:-0.21, x2:x+o+0.13, z2:0.21, h:2.5, y0:0}); addCamBlock(x+o-0.13, -0.21, x+o+0.13, 0.21, 0, 2.5); });
+    wallM().rbox(2.16, 0.42, 0.42, 0.12, col, x, 2.62, 0, 0, 0.06); addCamBlock(x-1.08, -0.21, x+1.08, 0.21, 2.4, 3.0);
     m.rbox(0.3, 0.012, 6.0, 0.15, col, x, 0.006, 3.1, 0, 0.004); });
   // the four rooms: walls in their own colours, a bed (or chair), the department's lesson station
   [[RL, S.backL, "back", -1], [RR, S.backR, "back", 1]].forEach(function(r){ var R = r[0], d = r[1], wc = shade(d.col, 0.36), band = shade(d.col, 0.12);
@@ -1073,7 +1240,7 @@ function buildUpperFloor(F){
     var outerX = r[3] < 0 ? R.x1 : R.x2, innerX = r[3] < 0 ? R.x2 : R.x1;
     wallSeg(m, outerX, R.z1, outerX, R.z2, wc, WALL_H, band); wallSeg(m, innerX, R.z1, innerX, R.z2, wc, WALL_H, band);
     var bx = ox + r[3]*7.3; bed(m, bx, -1.6, shade(d.col, 0.2)); addSolid(bx - 0.45, -2.55, bx + 0.45, -0.65, 1.85);
-    STATION_PROPS[d.key](m, ox + r[3]*4.5, -6.6); plantPot(m, ox + r[3]*1.6, -7.3, 0.9); });
+    STATION_PROPS[d.key](m, ox + r[3]*4.5, -6.6); plantPot(m, ox + r[3]*1.6, -7.3, 0.9); decorBackRoom(m, R, r[3], d.key); });
   var wW = shade(S.wingW.col, 0.36), bW = shade(S.wingW.col, 0.12), wE = shade(S.wingE.col, 0.36), bE = shade(S.wingE.col, 0.12);
   wallSeg(m, RW.x1, RW.z1, RW.x1, RW.z2, wW, WALL_H, bW); wallSeg(m, RW.x1, RW.z1, RW.x2, RW.z1, wW, WALL_H, bW); wallSeg(m, RW.x1, RW.z2, RW.x2, RW.z2, wW, WALL_H, bW);
   wallSeg(m, RE.x2, RE.z1, RE.x2, RE.z2, wE, WALL_H, bE); wallSeg(m, RE.x2, RE.z1, RE.x1, RE.z1, wE, WALL_H, bE); wallSeg(m, RE.x2, RE.z2, RE.x1, RE.z2, wE, WALL_H, bE);
@@ -1081,6 +1248,8 @@ function buildUpperFloor(F){
   STATION_PROPS[S.wingW.key](m, ox - 10.6, 3.65); plantPot(m, ox - 13.4, 9.4, 1.0); addSolid(ox - 13.75, 9.05, ox - 13.05, 9.75, 1.4);
   bed(m, ox + 12.9, 3.0, shade(S.wingE.col, 0.2)); addSolid(ox + 12.45, 2.05, ox + 13.35, 3.95, 1.85);
   STATION_PROPS[S.wingE.key](m, ox + 10.3, 0.6); plantPot(m, ox + 13.4, 5.9, 0.95); addSolid(ox + 13.05, 5.55, ox + 13.75, 6.25, 1.4);
+  decorWing(m, RW, true, S.wingW.key, true); decorWing(m, RE, false, S.wingE.key, true);   // v18
+  buildOutside(ox, F.floor); flushSky();
   // hall furniture: nurse station, waiting chairs, rug and table, plants
   m.rbox(3.3, 1.05, 1.15, 0.5, PAL.counter, ox + 4.6, 0.525, 8.2, 0, 0.06); addSolid(ox + 2.9, 7.6, ox + 6.3, 8.8, 1.2);
   m.rbox(3.5, 0.08, 1.3, 0.55, PAL.counterTop, ox + 4.6, 1.09, 8.2, 0, 0.03);
@@ -1089,7 +1258,7 @@ function buildUpperFloor(F){
   plantPot(m, ox - 7.2, 9.2, 1.25); addSolid(ox - 7.6, 8.8, ox - 6.8, 9.6, 1.5);
   [-6.6, -2.4, 2.4, 6.6].forEach(function(x){ plantPot(m, ox + x, 0.55, 0.9); addSolid(ox + x - 0.3, 0.25, ox + x + 0.3, 0.85, 1.3); });
   liftDoors(m, H.x2, 7.7);
-  scene.add(m.build());
+  scene.add(m.build()); flushWalls();
   // signs, windows, directory, lift sign, floor name
   [[ox - 4.5, 3.28, 0.25, 0, S.backL], [ox + 4.5, 3.28, 0.25, 0, S.backR], [H.x1 + 0.16, 3.28, 7.45, Math.PI/2, S.wingW], [H.x2 - 0.16, 3.28, 3.0, -Math.PI/2, S.wingE]].forEach(function(sg){ signPlane(deptSign(sg[4]), 2.0, 0.62, sg[0], sg[1], sg[2], sg[3]); });
   signPlane(deptSign(S.backL), 2.0, 0.62, ox - 4.5, 2.3, -7.84, 0); signPlane(deptSign(S.backR), 2.0, 0.62, ox + 4.5, 2.3, -7.84, 0);
@@ -1108,7 +1277,7 @@ function buildUpperFloor(F){
   scene = keep;
 }
 function buildGroundLift(){                            // the ground floor's lift beside reception
-  var m = new Mesher(); liftDoors(m, LOBBY.x2, 7.7); scene.add(m.build());
+  liftDoors(null, LOBBY.x2, 7.7); flushWalls();
   liftSign(LOBBY.x2, 7.7, "LIFT · Floors 2 & 3");
   interactables.push({id: "lift", x: LIFTS[0].x, z: LIFTS[0].z, range: 1.3, label: "Lift to Floors 2 and 3", col: "#26445a"});
 }
@@ -1191,7 +1360,8 @@ function drawMonitor(t){
 }
 
 // ---------- cartoon people: smooth body parts, faces with eyes/brows/smile, hair, outlines; limbs on pivots ----------
-// o: {shirt, pants, skin, hair, style:'short'|'bun'|'curly', shoes, coat, backpack, child, badge}
+// o: {shirt, pants, skin, hair, style:'short'|'bun'|'curly'|'puffs'|'long', shoes, coat, backpack, child, badge, shorts, sticker}
+// v18: faces can change (setMood: happy / ok / worried / wow) and blink; `sticker` adds a hidden heart sticker on the shirt.
 function buildPerson(o){
   var child = o.child !== false, root = new T.Group();
   var S = child ? 1 : 1.13;                       // grown-ups are a little taller with a smaller head
@@ -1222,7 +1392,8 @@ function buildPerson(o){
   }, new T.Vector3(0, 0, 0));
   // legs (trousers + rounded shoes), pivoting at the hip
   function leg(sd){ return part(function(m){
-    m.cap(0.075, hipY-0.24, o.pants, sd*0.095, hipY/2+0.06, 0);
+    m.cap(0.075, hipY-0.24, o.shorts ? o.skin : o.pants, sd*0.095, hipY/2+0.06, 0);
+    if(o.shorts) m.cap(0.084, 0.1, o.pants, sd*0.095, hipY-0.13, 0);                               // v18: shorts over bare legs
     m.ball(0.085, o.shoes, sd*0.095, 0.06, 0.05, 1, 0.65, 1.45, 14);
   }, new T.Vector3(sd*0.095, hipY-0.05, 0)); }
   var legL = leg(-1), legR = leg(1);
@@ -1244,6 +1415,8 @@ function buildPerson(o){
     if(o.style === "curly"){ for(var i=0;i<9;i++){ var a=i/9*Math.PI*2; m.ball(headR*0.32, o.hair, Math.cos(a)*headR*0.78, headY+headR*0.5+Math.sin(i*1.7)*0.03, Math.sin(a)*headR*0.6-0.04, 1, 1, 1, 10); } }
     [-0.55,-0.18,0.2,0.55].forEach(function(f, i){ m.ball(headR*0.36, o.hair, f*headR, headY+headR*0.62, headR*0.62, 1.15, 0.62, 0.7, 12); });   // fringe
     if(o.style === "bun"){ m.ball(headR*0.42, o.hair, 0, headY+headR*0.75, -headR*0.75, 1, 1, 1, 14); }
+    if(o.style === "puffs") [-1,1].forEach(function(sd){ m.ball(headR*0.5, o.hair, sd*headR*0.8, headY+headR*0.8, -0.03, 1, 1, 1, 14); });   // v18
+    if(o.style === "long") m.ball(headR*0.86, o.hair, 0, headY-headR*0.42, -headR*0.52, 1.08, 1.35, 0.6, 14);                             // v18
     if(o.style === "short") [-1,1].forEach(function(sd){ m.ball(headR*0.3, o.hair, sd*headR*0.82, headY+0.05, -headR*0.15, 0.6, 1.2, 1.1, 10); });
   }, new T.Vector3(0, headY, 0));
   var face = new Mesher(mat), fz = headR*0.93, fy = headY;
@@ -1251,14 +1424,42 @@ function buildPerson(o){
     face.ball(headR*0.16, "#ffffff", sd*headR*0.36, fy+0.01, fz-0.04, 0.85, 1.05, 0.5, 14);                   // eye white
     face.ball(headR*0.115, "#2b2f3a", sd*headR*0.36, fy+0.0, fz-0.005, 0.85, 1.1, 0.45, 14);                 // pupil
     face.ball(headR*0.04, "#ffffff", sd*headR*0.36+0.012, fy+0.022, fz+0.012, 1, 1, 0.5, 8);                  // sparkle
-    face.cap(0.008, headR*0.22, shade(o.hair, -0.1), sd*headR*0.36, fy+headR*0.36, fz-0.02, 0, 0, Math.PI/2 + sd*0.18);   // eyebrow
     face.ball(headR*0.12, "#ff9f9f", sd*headR*0.62, fy-headR*0.28, fz-0.06, 1.1, 0.7, 0.4, 10);              // cheek
   });
   face.ball(headR*0.09, shade(o.skin, -0.08), 0, fy-headR*0.12, fz+0.01, 1, 0.85, 0.8, 10);                  // nose
-  var smile = new T.TorusGeometry(headR*0.2, 0.012, 6, 16, Math.PI);
-  face.add(smile, "#a33a3a", 0, fy-headR*0.36, fz-0.02, 0, 0, Math.PI);                                       // smile
   var fm = face.build(); fm.position.set(0, -headY, 0); head.add(fm);
-  return {group: root, head: head, body: body, legL: legL, legR: legR, armL: armL, armR: armR, opts: o};
+  // v18: brows and mouth are separate little meshes, one per mood, so a face can change
+  function expr(build){ var m2 = new Mesher(mat); build(m2); var e = m2.build(); e.position.set(0, -headY, 0); e.visible = false; head.add(e); return e; }
+  var browCol = shade(o.hair, -0.1), mouthCol = "#a33a3a";
+  function brows(m2, tilt, up){ [-1,1].forEach(function(sd){ m2.cap(0.008, headR*0.22, browCol, sd*headR*0.36, fy+headR*(0.36 + (up||0)), fz-0.02, 0, 0, Math.PI/2 + sd*tilt); }); }
+  var faces = {
+    happy: expr(function(m2){ brows(m2, 0.18); m2.add(new T.TorusGeometry(headR*0.2, 0.012, 6, 16, Math.PI), mouthCol, 0, fy-headR*0.36, fz-0.02, 0, 0, Math.PI); }),
+    ok: expr(function(m2){ brows(m2, 0.1); m2.add(new T.TorusGeometry(headR*0.3, 0.011, 6, 12, Math.PI*0.42), mouthCol, 0, fy-headR*0.22, fz-0.035, 0, 0, Math.PI*1.29); }),
+    worried: expr(function(m2){ brows(m2, -0.32, 0.05); m2.add(new T.TorusGeometry(headR*0.17, 0.012, 6, 14, Math.PI*0.8), mouthCol, 0, fy-headR*0.6, fz-0.04, 0, 0, Math.PI*0.1); }),
+    wow: expr(function(m2){ brows(m2, 0.3, 0.06); m2.ball(headR*0.1, "#7a2c2c", 0, fy-headR*0.44, fz-0.035, 1, 1.25, 0.5, 10); })};
+  faces.happy.visible = true;
+  var lids = expr(function(m2){ [-1,1].forEach(function(sd){ m2.ball(headR*0.178, o.skin, sd*headR*0.36, fy+0.008, fz-0.03, 0.92, 1.12, 0.56, 12); m2.cap(0.006, headR*0.2, "#2b2f3a", sd*headR*0.36, fy-headR*0.03, fz+0.028, 0, 0, Math.PI/2); }); });
+  var sticker = null;
+  if(o.sticker){ var sm = new Mesher(mat), sy = shoulderY - 0.17, sz = (child ? 0.21 : 0.22)*1.04;                // a little heart sticker (shown at the end of a visit)
+    [-1,1].forEach(function(sd){ sm.ball(0.03, "#e85f41", sd*0.022, sy+0.014, sz, 1, 1, 0.4, 10); }); sm.add(new T.ConeGeometry(0.046, 0.06, 10), "#e85f41", 0, sy-0.022, sz, Math.PI, 0, 0, 1, 1, 0.4);
+    sticker = sm.build(); sticker.visible = false; body.add(sticker); }
+  var P = {group: root, head: head, body: body, legL: legL, legR: legR, armL: armL, armR: armR, opts: o, faces: faces, lids: lids, sticker: sticker, mood: "happy", blinkT: 1 + Math.random()*3,
+    dims: {hipY: hipY, shoulderY: shoulderY, headY: headY, headR: headR, w: child ? 0.21 : 0.22, armLen: child ? 0.42 : 0.5, armX: child ? 0.27 : 0.29}};
+  P.setMood = function(m){ if(!faces[m]) return; Object.keys(faces).forEach(function(k2){ faces[k2].visible = k2 === m; }); P.mood = m; };
+  BLINKERS.push(P);
+  return P;
+}
+var BLINKERS = [];
+function blinkAll(dt){                                // v18: everyone drawn in detail blinks now and then
+  if(REDUCED) return;
+  for(var i = BLINKERS.length - 1; i >= 0; i--){ var b = BLINKERS[i];
+    if(!b.group.parent){ if(b.gone){ BLINKERS.splice(i, 1); } continue; }
+    b.blinkT -= dt; if(b.blinkT < 0){ b.lids.visible = !b.lids.visible; b.blinkT = b.lids.visible ? 0.11 : 2.2 + Math.random()*3.4; } }
+}
+function sitPerson(p, on, seatY){                     // v18: a detailed person sitting on a bed or chair (legs forward, hands on the lap)
+  p.group.position.y = on ? (seatY || 0.52) - p.dims.hipY + 0.04 : 0;
+  p.legL.rotation.x = p.legR.rotation.x = on ? -1.4 : 0; p.armL.rotation.x = p.armR.rotation.x = on ? -0.55 : 0;
+  p.armL.rotation.z = on ? -0.18 : 0; p.armR.rotation.z = on ? 0.18 : 0;
 }
 function shade(hex, k){ var c = new T.Color(hex); var h = {}; c.getHSL(h); c.setHSL(h.h, h.s, Math.max(0, Math.min(1, h.l + k))); return "#" + c.getHexString(); }
 function nameTag(text){
@@ -1269,8 +1470,14 @@ function nameTag(text){
   g.fillText(text, 256, 50);
   var t=new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
   var sp=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthWrite:false}));   // v13: depth-tested
-  sp.scale.set(1.6, 0.3, 1); sp.renderOrder = 5;
+  sp.scale.set(1.6, 0.3, 1); sp.renderOrder = 5; sp.userData.tagW = 1.6; TAGS.push(sp);
   return sp;
+}
+var TAGS = [], tagV = null;
+function sizeTags(){                                  // v18: about the same size on screen from 3 m to 8 m away
+  if(!tagV) tagV = new T.Vector3();
+  var stg = STAGE.isOn();
+  TAGS.forEach(function(sp){ if(!sp.parent) return; sp.visible = !stg; if(stg) return; sp.getWorldPosition(tagV); var k = clamp(camera.position.distanceTo(tagV)/7.5, 0.42, 1.1), w = sp.userData.tagW; sp.scale.set(w*k, w*0.1875*k, 1); });
 }
 
 // ---------- state ----------
@@ -1320,14 +1527,16 @@ function bindBtn(b, fn, hud){
     if(hud && e.detail > 0 && canvas) canvas.focus();
   });
 }
-function overlayOpen(){ return el.overlay.style.display==="flex" || (typeof LESSON !== "undefined" && LESSON.isOpen()); }
+var started = false;                                 // v18: nothing in the hospital answers the keys or taps until Start
+function overlayOpen(){ return !started || el.overlay.style.display==="flex" || (typeof LESSON !== "undefined" && LESSON.isOpen()); }
 function bindInput(){
   window.addEventListener("keydown", function(e){
+    if(e.target && e.target.tagName === "INPUT" && e.target.type === "text"){ if(e.code === "Enter" && !started){ el.bStart.click(); e.preventDefault(); } return; }   // v18: typing a name is just typing
     if(el.start.style.display!=="none" && (e.code==="Enter"||e.code==="Space") && document.activeElement===document.body){ el.bStart.click(); e.preventDefault(); return; }
     if(overlayOpen()){                                   // H6: input isolated while a card is open
       if(e.code==="Escape"){ if(LESSON.isOpen()) LESSON.close(); else hideCard(); e.preventDefault(); return; }
       if(e.code==="Tab"){                                // NESv10: Tab cycles inside the open card (focus trap)
-        var f=[].filter.call((LESSON.isOpen() ? LESSON.card() : el.card).querySelectorAll("button, [tabindex], input, summary"), function(n){ return !n.disabled && n.getAttribute("tabindex")!=="-1" && n.offsetParent !== null; });
+        var f=[].filter.call((!started ? el.start : LESSON.isOpen() ? LESSON.box() : el.card).querySelectorAll("button, [tabindex], input, summary"), function(n){ return !n.disabled && n.getAttribute("tabindex")!=="-1" && n.getClientRects().length > 0; });
         if(f.length){ var i=f.indexOf(document.activeElement), nx = e.shiftKey ? (i<=0 ? f.length-1 : i-1) : (i<0 || i===f.length-1 ? 0 : i+1); f[nx].focus(); }
         e.preventDefault(); return;
       }
@@ -1346,15 +1555,15 @@ function bindInput(){
     if(e.code==="KeyE" && !e.repeat) camYaw -= 0.12;
     if(e.code==="Equal"||e.code==="NumpadAdd") zoom=clamp(zoom*0.92,0.55,1.7);   // M4: +/- zoom keys
     if(e.code==="Minus"||e.code==="NumpadSubtract") zoom=clamp(zoom*1.09,0.55,1.7);
-    if(e.code==="KeyM"){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }
-    if(e.code==="KeyF"){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }
+    if(e.code==="KeyM") toggleMap();
+    if(e.code==="KeyF") toggleFps();
     if((e.code==="Space"||e.code==="Enter") && nearUse()) tryInteract();      // use (v16: or talk)
     if(LIFE.talking() && /^Digit[1-4]$/.test(e.code)){ LIFE.talkPick(+e.code.slice(5) - 1); e.preventDefault(); }
     if(e.code==="Escape" && LIFE.talking()){ LIFE.talkClose(); e.preventDefault(); }
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0) e.preventDefault();
     if(e.code==="Space") e.preventDefault();
   });
-  window.addEventListener("keyup", function(e){ keys[e.code]=false; });
+  window.addEventListener("keyup", function(e){ if(e.target && e.target.tagName === "INPUT" && e.target.type === "text") return; keys[e.code]=false; });
   // v13: a key released while the page is in the background never reaches us, so forget held keys on blur
   function releaseAll(){ keys = {}; joy.x = joy.y = 0; joy.id = null; if(el.stick){ el.stick.style.left = "50%"; el.stick.style.top = "50%"; } }
   window.addEventListener("blur", releaseAll);
@@ -1387,9 +1596,12 @@ function bindInput(){
   canvas.addEventListener("pointerup", function(e){
     var t = tap; tap = null;
     if(t && t.id===e.pointerId && Math.hypot(e.clientX-t.x, e.clientY-t.y) < 12 && performance.now()-t.t < 450 && !overlayOpen()){
-      var r = canvas.getBoundingClientRect(), hit = LIFE.personAt(e.clientX - r.left, e.clientY - r.top, r.width, r.height);   // v16
-      if(hit && !nearTarget()){ var dd = Math.hypot(playerPos.x - hit.x, playerPos.z - hit.z); if(dd < hit.r + 0.4) LIFE.talkOpen(hit.n); else LIFE.hint("Walk up to " + LIFE.whoName(hit.n) + " to talk."); }
-      else if(nearUse()) tryInteract();
+      var r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, hit = LIFE.personAt(sx, sy, r.width, r.height);   // v16
+      if(hit && !nearTarget()){ var dd = Math.hypot(playerPos.x - hit.x, playerPos.z - hit.z); if(dd < hit.r + 0.4) LIFE.talkOpen(hit.n); else walkToPerson(hit); }   // v18: walk over and say hello
+      else { var thing = thingAt(sx, sy, r.width, r.height), nt = nearTarget();
+        if(nt && (!thing || thing === nt)) tryInteract();
+        else if(thing) walkToThing(thing);
+        else { var gp = tapGround(sx, sy, r.width, r.height); if(gp && planWalk(gp.x, gp.z)){} else if(nearUse()) tryInteract(); } }
     }
     pEnd(e);
   });
@@ -1417,9 +1629,17 @@ function bindInput(){
   bindBtn(el.bRotR, function(){ camYaw -= 0.35; }, true);
   bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); }, true);
   bindBtn(el.bZoomOut, function(){ zoom=clamp(zoom*1.14,0.55,1.7); }, true);
-  bindBtn(el.bMap, function(){ mapOn=!mapOn; el.map.style.display=mapOn?"block":"none"; }, true);
-  bindBtn(el.bFps, function(){ fpsOn=!fpsOn; el.fps.style.display=fpsOn?"block":"none"; }, true);
+  bindBtn(el.bMap, toggleMap, true);
+  bindBtn(el.bFps, toggleFps, true);
   bindBtn(el.bSound, function(){ var open = el.soundPanel.style.display !== "flex"; el.soundPanel.style.display = open ? "flex" : "none"; el.bSound.setAttribute("aria-expanded", open); if(open) AUDIO.start(); syncSound(); });
+  bindBtn(el.bRead, function(){ SPEAK.set(!SPEAK.isOn()); syncSound(); LESSON.syncRead(); if(SPEAK.isOn()) SPEAK.say("I will read the words out loud."); });
+  bindBtn(el.bBackup, function(){ backupDownload(); });
+  bindBtn(el.bRestore, function(){ el.fRestore.value = ""; el.fRestore.click(); });
+  el.fRestore.addEventListener("change", function(){ var f = el.fRestore.files && el.fRestore.files[0]; if(!f) return;
+    if(f.size > 200000){ el.bkMsg.textContent = "That file is too big to be a backup. Your progress has not been changed."; return; }
+    var rd = new FileReader(); rd.onerror = function(){ el.bkMsg.textContent = "That file could not be read. Your progress has not been changed."; };
+    rd.onload = function(){ backupOffer(String(rd.result || "")); }; rd.readAsText(f); });
+  bindBtn(el.setClose, function(){ el.soundPanel.style.display = "none"; el.bSound.setAttribute("aria-expanded", "false"); }, true);
   bindBtn(el.bMusic, function(){ AUDIO.settings.music = !AUDIO.settings.music; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
   bindBtn(el.bSfx, function(){ AUDIO.settings.sfx = !AUDIO.settings.sfx; AUDIO.start(); AUDIO.apply(); AUDIO.save(); syncSound(); });
   el.mVol.addEventListener("input", function(){ AUDIO.settings.mv = el.mVol.value/100; AUDIO.apply(); AUDIO.save(); });
@@ -1430,19 +1650,75 @@ function syncSound(){
   el.bMusic.textContent = "\uD83C\uDFB5 Music: " + (a.music ? "on" : "off"); el.bMusic.setAttribute("aria-pressed", a.music);
   el.bSfx.textContent = "\uD83D\uDD14 Sounds: " + (a.sfx ? "on" : "off"); el.bSfx.setAttribute("aria-pressed", a.sfx);
   el.mVol.value = Math.round(a.mv*100); el.sVol.value = Math.round(a.sv*100);
+  if(el.bRead){ el.bRead.textContent = "\uD83D\uDDE3\uFE0F Read to me: " + (SPEAK.isOn() ? "on" : "off"); el.bRead.setAttribute("aria-pressed", SPEAK.isOn()); el.bRead.classList.toggle("on", SPEAK.isOn()); el.readRow.style.display = SPEAK.can ? "" : "none"; }
 }
-var lastHelped = -1, beepT = 0;
+var lastHelped = -1, lastStars = -1, starT = 0, beepT = 0;
 var boardT = 0;
 function hudTick(dt){
   if((boardT -= dt) < 0){ boardT = 1; refreshBoards(); }   // v17: directory boards show lesson progress
   var h = LIFE.helped();
   if(h !== lastHelped){ lastHelped = h; el.helped.textContent = "\uD83C\uDFC5 " + h; el.helped.setAttribute("aria-label", h + " patients helped"); }
+  if((starT -= dt) < 0){ starT = 1;
+    var st = LESSON.countDone();
+    if(st !== lastStars){ if(lastStars >= 0 && st > lastStars){ el.stars.classList.remove("pop"); void el.stars.offsetWidth; el.stars.classList.add("pop"); drawRewardWalls(); endGoal(); }
+      lastStars = st; el.stars.textContent = "\u2B50 " + st; el.stars.setAttribute("aria-label", st + " of 24 lessons finished"); } }
   if(playerPos.x < -0.9 && playerPos.z < 0 && (beepT -= dt) < 0){ beepT = 0.85; AUDIO.sfx("beep"); }   // the heart monitor in Cardiology
 }
 function toggleCam(){
-  camMode = camMode==="high" ? "close" : "high";   // v14: the change glides (viewP), protected by the line-of-sight rule
-  el.bCam.textContent = "CAM: " + (camMode==="high"?"HIGH":"CLOSE");
-  el.bCam.classList.toggle("on", camMode==="close");
+  camMode = camMode==="high" ? "close" : "high";   // v14: the change glides (viewP)
+  el.bCam.textContent = "Close-up view: " + (camMode==="high" ? "off" : "on");
+  el.bCam.classList.toggle("on", camMode==="close"); el.bCam.setAttribute("aria-pressed", camMode==="close");
+}
+function toggleMap(){ mapOn = !mapOn; el.map.style.display = mapOn ? "block" : "none"; el.bMap.textContent = "Little map: " + (mapOn ? "on" : "off"); el.bMap.classList.toggle("on", mapOn); el.bMap.setAttribute("aria-pressed", mapOn); }
+function toggleFps(){ fpsOn = !fpsOn; el.fps.style.display = fpsOn ? "block" : "none"; el.bFps.textContent = "Show speed (frames per second): " + (fpsOn ? "on" : "off"); el.bFps.setAttribute("aria-pressed", fpsOn); }
+
+// ==================== v18: tap (or click) where you want to go ====================
+// A tap on the floor walks the player there, round walls and through doorways (the patients' walking network finds the
+// way). A tap on a person walks over and starts talking; a tap on a machine or board walks over and uses it. The stick
+// and the keys take over at once. Only on the floor you are on.
+var walkTo = null, walkMark = null;
+function tapGround(sx, sy, w, h){
+  var v = new T.Vector3(sx/w*2 - 1, -(sy/h*2 - 1), 0.5).unproject(camera), d = v.sub(camera.position).normalize();
+  if(d.y > -0.03) return null;
+  var t = -camera.position.y/d.y; return {x: camera.position.x + d.x*t, z: camera.position.z + d.z*t};
+}
+function thingAt(sx, sy, w, h){                        // a machine, board, lift or patient's task under the tap
+  var best = null, bd = Infinity, v = new T.Vector3(), cf = floorOf(playerPos.x), g = tapGround(sx, sy, w, h);
+  interactables.forEach(function(it){
+    if(floorOf(it.x) !== cf) return;
+    v.set(it.x, 0.9, it.z - (it.task ? 0 : 0.3)).project(camera); if(v.z > 1) return;
+    var px = (v.x + 1)/2*w, py = (1 - v.y)/2*h, dist = camera.position.distanceTo(new T.Vector3(it.x, 0.9, it.z)), rad = Math.max(30, Math.min(80, 260/Math.max(1, dist)));
+    var near = Math.hypot(px - sx, py - sy) < rad || (g && Math.hypot(g.x - it.x, g.z - it.z) < 0.8);
+    if(near && dist < bd){ bd = dist; best = it; } });
+  return best;
+}
+function freeNear(x, z){                              // the nearest spot to (x, z) the player can stand on, looking back toward the player
+  if(!blockedStatic(x, z, 0.3)) return {x: x, z: z};
+  var dx = playerPos.x - x, dz = playerPos.z - z, L = Math.hypot(dx, dz); if(L < 0.01) return null;
+  for(var s = 0.15; s <= Math.min(L, 3); s += 0.15){ var qx = x + dx/L*s, qz = z + dz/L*s; if(!blockedStatic(qx, qz, 0.3)) return {x: qx, z: qz}; }
+  return null;
+}
+function planWalk(x, z, then, quiet){
+  if(floorOf(x) !== floorOf(playerPos.x)) return false;
+  var q = freeNear(x, z); if(!q) return false;
+  var path = LIFE.pathFor(playerPos.x, playerPos.z, q.x, q.z); if(!path) return false;
+  walkTo = {pts: path, then: then || null, stuck: 0};
+  if(walkMark && !quiet){ walkMark.position.set(q.x, 0.03, q.z); walkMark.visible = true; walkMark.userData.t = 0; }
+  if(!hintGone) hideHint();
+  return true;
+}
+function stopWalk(){ walkTo = null; if(walkMark) walkMark.visible = false; }
+function walkToPerson(hit){
+  var n = hit.n, dx = playerPos.x - hit.x, dz = playerPos.z - hit.z, L = Math.hypot(dx, dz) || 1;
+  var ok = planWalk(hit.x + dx/L*1.15, hit.z + dz/L*1.15, function(){ var c = LIFE.nearPerson(); if(c && c.n === n && !overlayOpen() && !LIFE.talking()) LIFE.talkOpen(n); }, true);
+  if(!ok) LIFE.hint("Walk up to " + LIFE.whoName(n) + " to talk.");
+}
+function walkToThing(it){
+  planWalk(it.x, it.z, function(){ if(nearTarget() === it && !overlayOpen()) tryInteract(); }, true);
+}
+function buildWalkMark(){
+  walkMark = new T.Mesh(new T.RingGeometry(0.2, 0.3, 28), new T.MeshBasicMaterial({color: "#ffc94a", transparent: true, opacity: 0.9, depthWrite: false}));
+  walkMark.rotation.x = -Math.PI/2; walkMark.renderOrder = 3; walkMark.visible = false; walkMark.userData.keep = true; scene.add(walkMark);
 }
 
 // ---------- collision / camera occlusion ----------
@@ -1572,16 +1848,31 @@ function update(dt){
     if(rot){ rotHold += dt; if(rotHold > 0.18) camYaw += rot*2.0*dt; } else rotHold = 0;
     var ix = (keys.KeyD?1:0)-(keys.KeyA?1:0)+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+joy.x;
     var iz = (keys.KeyS?1:0)-(keys.KeyW?1:0)+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+joy.y;
-    var len=Math.hypot(ix,iz);
-    speedNow += (Math.min(1, len) - speedNow) * ease(REDUCED ? 60 : 12, dt);   // v13: ease in and out of walking
+    var len=Math.hypot(ix,iz), mx = 0, mz = 0, go = false;
     if(len>0.01){
+      if(walkTo) stopWalk();                            // v18: the stick and the keys take over from a tapped walk
       if(!hintGone) hideHint();
       if(len>1){ ix/=len; iz/=len; }
       var fx=-Math.sin(camYaw), fz=-Math.cos(camYaw);   // camera forward on the ground
       var rx=-fz, rz=fx;
-      var mx = fx*-iz + rx*ix, mz = fz*-iz + rz*ix, ml = Math.hypot(mx, mz) || 1;
+      mx = fx*-iz + rx*ix; mz = fz*-iz + rz*ix; go = true;
+    } else if(walkTo){                                  // v18: walking to where the player tapped
+      var wp = walkTo.pts[0], wdx = wp.x - playerPos.x, wdz = wp.z - playerPos.z, wd = Math.hypot(wdx, wdz), last = walkTo.pts.length === 1;
+      if(wd < (last ? 0.1 : 0.3)){ walkTo.pts.shift(); if(!walkTo.pts.length){ var wthen = walkTo.then; stopWalk(); if(wthen) wthen(); } }
+      else { mx = wdx; mz = wdz; go = true; len = last ? Math.min(1, 0.35 + wd/0.9) : 1; }
+    }
+    speedNow += ((go ? Math.min(1, len) : 0) - speedNow) * ease(REDUCED ? 60 : 12, dt);   // v13: ease in and out of walking
+    if(go){
+      var ml = Math.hypot(mx, mz) || 1;
       var sp=3.2*dt*Math.max(speedNow, 0.25);
+      if(walkTo && walkTo.pts.length === 1) sp = Math.min(sp, Math.hypot(walkTo.pts[0].x - playerPos.x, walkTo.pts[0].z - playerPos.z));
       var moved = tryMove(mx/ml*sp, mz/ml*sp);         // speedNow already carries the joystick's tilt
+      if(walkTo && moved < sp*0.25){                    // someone is in the way: step round them, keeping to one side
+        var sd0 = walkTo.side || 1, ux0 = mx/ml, uz0 = mz/ml;
+        [sd0*0.9, -sd0*0.9, sd0*1.5, -sd0*1.5].some(function(a){ var ca = Math.cos(a), sa = Math.sin(a), m2 = tryMove((ux0*ca - uz0*sa)*sp, (ux0*sa + uz0*ca)*sp);
+          if(m2 > sp*0.5){ walkTo.side = a > 0 ? 1 : -1; moved = m2; return true; } return false; });
+      }
+      if(walkTo){ walkTo.stuck = moved < sp*0.25 ? walkTo.stuck + dt : 0; if(walkTo.stuck > 0.8) stopWalk(); }   // really blocked: stop politely
       targetYaw = Math.atan2(mx, mz);                   // H4: face (+z) toward travel
       var sBefore = Math.floor(stride / Math.PI);
       stride += moved * 3.1;                            // v13: legs keep step with the ground (no sliding feet)
@@ -1590,10 +1881,12 @@ function update(dt){
     playerYaw += angDiff(playerYaw, targetYaw) * (REDUCED ? 1 : ease(14, dt));   // v13: turn smoothly
     if(!REDUCED){ if(speedNow > 0.05) walkAnimPerson(player, stride, Math.min(1, speedNow*1.2)); else idleAnim(); }
   }
+  if(walkTo && overlayOpen()) stopWalk();
+  if(walkMark && walkMark.visible){ walkMark.userData.t += dt; var wms = 1 + (REDUCED ? 0 : Math.sin(walkMark.userData.t*7)*0.12); walkMark.scale.set(wms, wms, wms); }
   player.group.position.x = playerPos.x; player.group.position.z = playerPos.z;
   if(REDUCED) player.group.position.y = 0;
   player.group.rotation.y = playerYaw;
-  if(!LIFE.stepAda(dt)){   // v15: Dr. Ada patrols unless she is seeing a patient
+  if(!STAGE.isOn() && !LIFE.stepAda(dt)){   // v15: Dr. Ada patrols unless she is seeing a patient (v18: the day pauses during a staged lesson)
   // roamer patrol in the lobby (v13: walks round the counter, not through it; steps round the player and waves)
   var prevD = roamerD; roamerD += LIFE.talkingTo("ada") ? 0 : dt*1.3;   // v16: she stops to talk
   var base = patrolAt(roamerD), ahead = patrolAt(roamerD + 0.25);
@@ -1617,7 +1910,8 @@ function update(dt){
     roamer.armR.rotation.z += ((greet ? 0.9 + Math.max(0, Math.sin(clockT*6))*0.7 : 0) - roamer.armR.rotation.z) * ease(8, dt);   // a wave as she passes
   }
   }
-  LIFE.update(dt);
+  if(!STAGE.isOn()) LIFE.update(dt);
+  blinkAll(dt);
   hudTick(dt);
   // receptionist idle
   receptionist.head.rotation.y = REDUCED ? 0 : Math.sin(clockT*0.8)*0.35;
@@ -1639,10 +1933,10 @@ function update(dt){
   // sideways step is itself clear; then the tested line-of-sight placement (NESv10) from that anchor.
   var rx = Math.cos(camYawView), rz = -Math.sin(camYawView), side = viewP.side;
   var anchor = {x: head.x + rx*side, y: head.y, z: head.z + rz*side};
-  if(segBlock(head, anchor, CAM_CLR) !== Infinity) anchor = head;
+  if(!CUTAWAY && segBlock(head, anchor, CAM_CLR) !== Infinity) anchor = head;
   var ideal = camPoint(anchor, camYawView, pitch, dist);
   seeHead = anchor === head ? null : head;                        // v14: spots must see the real player too
-  var cp = placeCamera(anchor, camYawView, pitch, dist, camSnap ? null : camPos);
+  var cp = CUTAWAY ? ideal : placeCamera(anchor, camYawView, pitch, dist, camSnap ? null : camPos);   // v18: walls turn see-through instead
   seeHead = null;
   var free = Math.hypot(cp.x-ideal.x, cp.y-ideal.y, cp.z-ideal.z) < 1e-3;
   var fx2=-Math.sin(camYawView), fz2=-Math.cos(camYawView), ahead2 = {x: head.x + fx2*1.6 + rx*0.25, y: 1.15, z: head.z + fz2*1.6 + rz*0.25};
@@ -1651,6 +1945,11 @@ function update(dt){
   // v13 spring arm: ease toward the placed camera, but snap whenever the eased spot would not see the player
   // (so the view never passes behind a wall), and on the first frame / after a camera change.
   if(!camPos || camSnap || REDUCED){ camPos = new T.Vector3(cp.x, cp.y, cp.z); camLook = new T.Vector3(lk.x, lk.y, lk.z); }
+  else if(CUTAWAY){                                   // v18: a plain spring arm; no wall can come between
+    var kc = ease(9, dt), klc = ease(7, dt);
+    camPos.set(camPos.x + (cp.x-camPos.x)*kc, camPos.y + (cp.y-camPos.y)*kc, camPos.z + (cp.z-camPos.z)*kc);
+    camLook.set(camLook.x + (lk.x-camLook.x)*klc, camLook.y + (lk.y-camLook.y)*klc, camLook.z + (lk.z-camLook.z)*klc);
+  }
   else {
     var k = ease(9, dt), nx = camPos.x + (cp.x-camPos.x)*k, ny = camPos.y + (cp.y-camPos.y)*k, nz = camPos.z + (cp.z-camPos.z)*k;
     var tb = segBlock(head, {x:nx, y:ny, z:nz}, 0.05);
@@ -1666,9 +1965,15 @@ function update(dt){
   camSnap = false;
   camera.position.copy(camPos);
   camera.lookAt(camLook.x, camLook.y, camLook.z);
+  sizeTags();
+  // v18: the hole in the walls follows the line from the camera to the player's chest
+  CUT.a.value.copy(camera.position); CUT.b.value.set(playerPos.x, 0.95, playerPos.z);
+  CUT.end.value = Math.max(0, 1 - 0.24/Math.max(0.5, camera.position.distanceTo(CUT.b.value))); CUT.r.value = CUTAWAY ? 1.45 : 0; CUT.near.value = camera.position.distanceTo(CUT.b.value)*0.55;   // stops just short of the player, so a wall behind them stays
+  STAGE.update(dt);                                   // v18: a staged lesson takes the camera (and gives it back smoothly)
+  if(!started) startShot(dt);
   // interaction prompt
-  var tgt = nearUse();
-  var ptxt = tgt ? (tgt.person ? tgt.label + " — Space/Enter or tap" : tgt.id==="ecg" && activityDone ? tgt.replayLabel : tgt.label + " — Space/Enter or tap to use") : "";
+  var tgt = STAGE.isOn() ? null : nearUse();
+  var ptxt = tgt ? (tgt.person ? "\uD83D\uDCAC " + tgt.label : (tgt.task ? "\u2B50 " : tgt.id==="lift" ? "\u2195\uFE0F " : tgt.id==="dir" ? "\uD83D\uDCCD " : tgt.id==="board" ? "\uD83D\uDCCB " : "\u25B6\uFE0F ") + tgt.label) : "";
   interactables.forEach(function(it){
     if(!it.ring) return;
     var m = it.ring.material, on = it === tgt;
@@ -1677,10 +1982,20 @@ function update(dt){
     it.ring.scale.set(pul, pul, pul); it.ring.visible = m.opacity > 0.02;
   });
   if(ptxt !== lastPrompt){                              // v13: only touch the live region when the text changes
-    lastPrompt = ptxt; el.prompt.style.display = tgt ? "block" : "none"; el.prompt.textContent = ptxt;
+    lastPrompt = ptxt; el.prompt.style.display = tgt ? "block" : "none"; el.promptT.textContent = ptxt;
   }
   if(solidsAll && floorOf(playerPos.x) !== curFloor) showFloor(floorOf(playerPos.x));   // v17
   if(mapOn) drawMap();
+}
+var startRect = null, startRectT = 0;
+function startShot(dt){                               // v18: before Start, the camera looks at your doctor
+  var W = window.innerWidth, H = window.innerHeight, d = W/H < 0.8 ? 3.9 : 2.8;
+  player.group.rotation.y = REDUCED ? 0.25 : 0.25 + Math.sin(clockT*0.7)*0.55;
+  if(!REDUCED){ player.body.scale.y = 1 + Math.sin(clockT*2.2)*0.012; }
+  camera.position.set(playerPos.x + 0.5, 1.5, playerPos.z + d); camera.lookAt(playerPos.x, 0.98, playerPos.z);
+  if(!startRect || (startRectT -= dt) < 0){ startRectT = 0.3; startRect = el.start.querySelector(".panel").getBoundingClientRect(); }
+  if(startRect.width < W*0.7) camera.setViewOffset(W, H, (W - startRect.left)/2, 0, W, H); else camera.setViewOffset(W, H, 0, (H - startRect.top)/2, W, H);
+  CUT.a.value.copy(camera.position); CUT.near.value = 0.5;
 }
 var lastPrompt = null;
 // v13: Dr. Ada's loop runs in front of the reception counter (z 7.1) instead of through it; walked at a steady speed.
@@ -1715,17 +2030,18 @@ function idleAnim(){
   player.head.rotation.z*=0.8;
   player.body.scale.y = 1 + (REDUCED ? 0 : Math.sin(clockT*2.2)*0.012);   // breathing
 }
-function nearTarget(){
+function nearTarget(){                                // v18: a patient who needs help comes before a machine or board in reach
+  var hit = null;
   for(var i=0;i<interactables.length;i++){
     var t=interactables[i];
-    if(Math.hypot(playerPos.x-t.x, playerPos.z-t.z) < t.range) return t;
+    if(Math.hypot(playerPos.x-t.x, playerPos.z-t.z) < t.range){ if(t.task) return t; if(!hit) hit = t; }
   }
-  return null;
+  return hit;
 }
 function nearUse(){                                  // v16: a machine/task you stand at, else the nearest person you could talk to
   var t = nearTarget(); if(t) return t;
   if(LIFE.talking()) return null;
-  var p = LIFE.nearPerson(); return p ? {person: p.n, label: "Talk to " + LIFE.whoName(p.n) + " (" + LIFE.roleName(p.n) + ")"} : null;
+  var p = LIFE.nearPerson(); return p ? {person: p.n, label: "Talk to " + LIFE.whoName(p.n)} : null;
 }
 
 // ---------- activities ----------
@@ -1735,7 +2051,9 @@ function tryInteract(){
   if(t.person){ LIFE.talkOpen(t.person); return; }   // v16: talk to whoever you're next to
   if(t.task){ openTask(t.task); return; }
   lifeTask = null; LIFE.beginTask(null);
-  if(t.id==="board") openBoard();
+  if(t.lesson) LESSON.open(t.lesson);                    // v18: "Meet Zoe"
+  else if(t.id==="thanks" || t.id==="stickers") openWall(t.id);
+  else if(t.id==="board") openBoard();
   else if(t.id==="dir") openDirectory();
   else if(t.id==="lift") openLift();
   else if(t.dept) LESSON.chooser(t.dept);                // v17: every department's lesson station
@@ -2047,14 +2365,44 @@ var AUDIO = (function(){
       s.connect(lp); lp.connect(g); g.connect(sfxGain); s.start(t, Math.random()*0.5, dur + 0.05);
     }
   }
+  function heart(n, bpm){                              // v18: "lub-dub", n beats at bpm (it was a single beep)
+    if(!ctx || !st.sfx || ctx.state !== "running") return;
+    var t0 = ctx.currentTime + 0.06, beat = 60/(bpm || 76);
+    function thump(t, hz, vol){ var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(hz*1.5, t); o.frequency.exponentialRampToValueAtTime(hz, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17); o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + 0.2); }
+    for(var i = 0; i < (n || 4); i++){ thump(t0 + i*beat, 105, 0.5); thump(t0 + i*beat + Math.min(0.3, beat*0.36), 135, 0.34); }
+  }
   function murmur(level){ if(ctx && murmurGain) murmurGain.gain.setTargetAtTime(Math.min(0.06, level*0.012), ctx.currentTime, 1.5); }
   load();
-  return {start: start, sfx: sfx, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS,
+  return {start: start, sfx: sfx, heart: heart, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS,
     state: function(){ return {started: !!ctx, ctx: ctx ? ctx.state : "none", music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv,
       musicGain: ctx ? +musicGain.gain.value.toFixed(3) : 0, scheduled: step, track: track.title}; }};
 })();
 
-// ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------
+// ---------- v18: read-aloud (the original game reads its words out; the 3D hospital did not) ----------
+// Off until switched on ("Read to me" in Settings, or the speaking-head button in a lesson). The small speaker buttons
+// beside lesson text always read that one line. Uses the browser's own voice; nothing is sent anywhere.
+var SPEAK = (function(){
+  var can = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined", on = false, last = "", count = 0;
+  function clean(t){
+    var s = String(t || "");
+    try{ s = s.replace(new RegExp("[\\u{1F000}-\\u{1FFFF}\\u2190-\\u21FF\\u2600-\\u27BF\\u2B00-\\u2BFF\\uFE0F\\u200D]", "gu"), " "); }catch(e){}
+    return s.replace(/\s+/g, " ").trim();
+  }
+  function say(text, force){
+    if(!can || (!on && !force)) return false;
+    var t = clean(text); if(!t) return false;
+    last = t; count++;
+    try{ window.speechSynthesis.cancel(); var u = new window.SpeechSynthesisUtterance(t); u.rate = 0.95; u.lang = "en"; window.speechSynthesis.speak(u); }catch(e){ return false; }
+    return true;
+  }
+  function stop(){ if(can){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+  function set(v){ on = !!v && can; if(!on) stop(); var s = loadDemoSave(); s.readAloud = on; saveDemoSave(s); }
+  return {can: can, isOn: function(){ return on; }, say: say, stop: stop, set: set, load: function(){ on = can && !!loadDemoSave().readAloud; },
+    state: function(){ return {can: can, on: on, last: last, count: count}; }};
+})();
+
+// ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------// ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------
 var liteMat = null, MOBILE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 function buildLite(o){
   if(!liteMat) liteMat = toonMat();
@@ -2081,6 +2429,7 @@ function buildLite(o){
   else [-1,1].forEach(function(sd){ m.ball(headR*0.3, o.hair, sd*headR*0.8, headY+0.02, -headR*0.3, 0.6, 1, 1.1, 8); });
   if(hs === "long") m.ball(headR*0.8, o.hair, 0, headY-headR*0.45, -headR*0.55, 1.05, 1.3, 0.6, 12);
   if(hs === "bun") m.ball(headR*0.42, o.hair, 0, headY+headR*0.75, -headR*0.72, 1, 1, 1, 10);
+  if(hs === "puffs") [-1,1].forEach(function(sd){ m.ball(headR*0.5, o.hair, sd*headR*0.8, headY+headR*0.8, -0.03, 1, 1, 1, 10); });   // v18
   if(hs === "curly") for(var i=0;i<8;i++){ var a=i/8*Math.PI*2; m.ball(headR*0.3, o.hair, Math.cos(a)*headR*0.78, headY+headR*0.5, Math.sin(a)*headR*0.6-0.03, 1,1,1, 8); }
   if(hs !== "bald") [-0.5,-0.15,0.2,0.52].forEach(function(fx){ m.ball(headR*0.34, o.hair, fx*headR, headY+headR*0.62, headR*0.6, 1.15, 0.6, 0.7, 10); });
   var fz = headR*0.93;
@@ -2306,7 +2655,7 @@ var LIFE = (function(){
     if(N["F2_EW_IDLE"]) staff.beatriz.yaw = -Math.PI/2;
     [1, 2].forEach(function(f){ if(!N["F" + f + "_HUB"]) return; var nn = staff["nurse" + f] = addNpc("staff", f === 1 ? {age: 29, skin: "#f6c9a3", hair: "#8b4a2b", hairStyle: "long", shirt: "#ffb74d", pants: "#ef8f2a", shoes: "#ffffff", badge: true} : {age: 33, skin: "#5a3622", hair: "#1d1410", hairStyle: "curly", shirt: "#14b8a6", pants: "#0f8f83", shoes: "#ffffff", badge: true},
       [40*f + 4.6, 9.25], {name: f === 1 ? "Nurse Mo" : "Nurse Joy", label: f === 1 ? "Nurse Mo" : "Nurse Joy", home: null, talkR: 2.6}); nn.yaw = Math.PI; nn.key = "nurse" + f; nn.floorDesk = f; });
-    Object.keys(staff).filter(function(k){ return staff[k].p && k !== "noor" && k !== "lena" && k !== "sam" && k !== "ben"; }).concat(["sam", "ben", "noor", "lena"]).map(function(k){ return staff[k]; }).forEach(function(s){ var tg = nameTag(s.name); tg.scale.set(1.2, 0.225, 1); tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
+    Object.keys(staff).filter(function(k){ return staff[k].p && k !== "noor" && k !== "lena" && k !== "sam" && k !== "ben"; }).concat(["sam", "ben", "noor", "lena"]).map(function(k){ return staff[k]; }).forEach(function(s){ var tg = nameTag(s.name); tg.userData.tagW = 1.2; tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
     staff.ben.yaw = Math.PI*0.75; staff.ada = {name: "Dr. Ada", label: "Dr. Ada", group: roamer.group, busy: false, path: [], x: 0, z: 0, stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff"};
     staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group};
     staff.sam.key = "sam"; staff.ben.key = "ben"; staff.noor.key = "noor"; staff.lena.key = "lena"; staff.ada.key = "ada"; staff.kofi.key = "kofi";
@@ -2332,9 +2681,9 @@ var LIFE = (function(){
   function buildBoard(){
     var c = document.createElement("canvas"); c.width = 512; c.height = 320;
     var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
-    var mesh = new T.Mesh(new T.PlaneGeometry(1.5, 0.94), new T.MeshBasicMaterial({map: tex}));
-    mesh.position.set(0, 1.75, 0.15); scene.add(mesh);
-    var fm = new Mesher(); fm.rbox(1.62, 1.06, 0.05, 0.06, "#4aa3e6", 0, 1.75, 0.13, 0, 0.02); scene.add(fm.build());
+    var mesh = new T.Mesh(new T.PlaneGeometry(1.5, 0.94), cutPatch(new T.MeshBasicMaterial({map: tex})));
+    mesh.position.set(0, 1.75, 0.166); mesh.userData.cut = true; scene.add(mesh);   // v18: in front of its frame (the frame used to cover the text)
+    var fm = new Mesher(wallMat); fm.rbox(1.62, 1.06, 0.05, 0.06, "#4aa3e6", 0, 1.75, 0.13, 0, 0.02); var fr0 = fm.build(); fr0.userData.cut = true; scene.add(fr0);
     board = {c: c, g: c.getContext("2d"), tex: tex};
   }
   function drawBoard(){
@@ -2366,6 +2715,8 @@ var LIFE = (function(){
       else if(r < 0.2){ spec.age = 34 + Math.floor(rng()*20); spec.wheelchair = true; spec.with = "Partner"; spec.activity = null; spec.reason = ({cardio: "Follow-up visit with the heart doctor.", ortho: "Here to have a cast checked.", resp: "A follow-up with the lung doctor.", dental: "A dental checkup."})[dept] || GENERIC[dept][2].reason; }
       else if(spec.age < 13 && rng() < 0.6) spec.with = pick(["Mum", "Dad", "Grandma", "Grandpa", "Aunt", "Carer"]); }
     var o = look(spec.age, {wheelchair: !!spec.wheelchair}); if(spec.age < 65) o.cane = false;
+    var cl = spec.reason && spec.reason.charAt(0) === "\u201C" ? LESSON.lookFor(spec.name) : null;   // v18
+    if(cl) Object.assign(o, {skin: cl.skin, hair: cl.hair, hairStyle: cl.hairStyle || "short", shirt: cl.shirt, glasses: false}, cl.shoes ? {shoes: cl.shoes} : {});
     var pt = addNpc("patient", o, N.OUT, {name: spec.name, first: spec.name.split(" ")[0], label: spec.name, age: spec.age, dept: dept, reason: spec.reason,
       activity: spec.activity || null, part: spec.part || "", urgent: !!spec.urgent, arrived: now, state: "arriving", comps: []});
     if(spec.with){
@@ -2750,7 +3101,7 @@ var LIFE = (function(){
   function kofiTalk(){
     var reg = patients().filter(function(p){ return p.state === "registering"; })[0];
     var open = tasks.filter(function(t){ return !t.done; });
-    var line = reg ? "One moment, I'm just checking " + reg.first + " in. … There! How can I help, Doctor?" : (firstTime(staff.kofi, "hi") ? "Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way." : "Hello again! What can I do for you?");
+    var line = reg ? "One moment, I'm just checking " + reg.first + " in. … There! How can I help, " + doc() + "?" : (firstTime(staff.kofi, "hi") ? "Hello, " + doc() + "! I'm Nurse Kofi. I check patients in here and help everyone find their way." : "Hello again! What can I do for you?");
     return {line: line, opts: [
       {label: "How do appointments work?", run: function(){ return {line: "Patients check in with me, then sit in the waiting area. When a room and its doctor are free, I call their name, and Nurse Sam walks them to the room. After their visit they head home.", opts: null}; }},
       {label: "Who needs help?", run: function(){ return open.length ? {line: open.map(function(t){ return t.name + " (" + INFO[t.dept].task + ", " + INFO[t.dept].name + ")"; }).join("; ") + ".", opts: open.slice(0, 2).map(helpTaskOpt)}
@@ -2882,7 +3233,7 @@ var LIFE = (function(){
     el.talkWho.innerHTML = "";
     var b = document.createElement("b"); b.textContent = who(n); el.talkWho.appendChild(b);
     var r = document.createElement("span"); r.className = "talkrole"; r.textContent = roleOf(n); el.talkWho.appendChild(r);
-    el.talkLine.textContent = TALK.line;
+    el.talkLine.textContent = TALK.line; SPEAK.say(who(n) + " says: " + TALK.line);
     el.talkOpts.innerHTML = "";
     TALK.opts.slice(0, 4).forEach(function(o, i){ var btn = document.createElement("button"); btn.className = "btn talkopt"; btn.textContent = (i + 1) + ". " + o.label; btn.setAttribute("data-i", i); bindBtn(btn, function(){ talkPick(i); }); el.talkOpts.appendChild(btn); });
     var bye = document.createElement("button"); bye.className = "btn talkopt bye"; bye.textContent = "Bye!"; bindBtn(bye, talkClose); el.talkOpts.appendChild(bye);
@@ -2908,14 +3259,44 @@ var LIFE = (function(){
     guideMark.rotation.x = Math.PI; guideMark.visible = false; scene.add(guideMark); guideMark.userData.keep = true;
   }
 
+  // v18: a walking path for the player (tap to walk). A straight line if nothing is in the way; otherwise along the
+  // walking network on this floor (never the lift, never out of the entrance), with needless corners left out.
+  function clearLine(ax, az, bx, bz, r){
+    var L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L/0.15));
+    for(var i = 0; i <= n; i++){ var f = i/n; if(blockedStatic(ax + (bx - ax)*f, az + (bz - az)*f, r)) return false; }
+    return true;
+  }
+  function pathFor(ax, az, bx, bz){
+    var R = 0.29;
+    if(clearLine(ax, az, bx, bz, R)) return [{x: bx, z: bz}];
+    var f = floorOf(ax), keys = Object.keys(N).filter(function(k){ return floorOf(N[k][0]) === f && N[k][1] < 9.6; });
+    var near = function(x, z){ return keys.filter(function(k){ return clearLine(x, z, N[k][0], N[k][1], R) || clearLine(x, z, N[k][0], N[k][1], 0.22); })
+      .sort(function(a, b){ return Math.hypot(N[a][0] - x, N[a][1] - z) - Math.hypot(N[b][0] - x, N[b][1] - z); }).slice(0, 4); };
+    var S = near(ax, az), G = near(bx, bz), best = null, bc = Infinity;
+    S.forEach(function(s){ G.forEach(function(g){
+      var r = route(s, g); if(r[0] !== s) return;
+      var c = Math.hypot(N[s][0] - ax, N[s][1] - az) + Math.hypot(N[g][0] - bx, N[g][1] - bz), bad = false;
+      for(var i = 1; i < r.length; i++){ if(LIFTEDGE[r[i-1] + "|" + r[i]] || floorOf(N[r[i]][0]) !== f || N[r[i]][1] >= 9.6) bad = true; c += d2(r[i-1], r[i]); }
+      if(!bad && c < bc){ bc = c; best = r; } }); });
+    if(!best) return null;
+    var pts = [{x: ax, z: az}].concat(best.map(function(k){ return {x: N[k][0], z: N[k][1]}; }), [{x: bx, z: bz}]), out = [], i = 0;
+    while(i < pts.length - 1){ var j = pts.length - 1; while(j > i + 1 && !clearLine(pts[i].x, pts[i].z, pts[j].x, pts[j].z, R)) j--; out.push(pts[j]); i = j; }
+    return out;
+  }
   var api = {
-    init: init,
-    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf; }); },
+    init: init, pathFor: pathFor,
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; }); },
+    // v18: a lesson staged in a room: where the bed is, and hiding (not removing) whoever is in that room meanwhile
+    staffSay: function(key, text, secs){ var s2 = staff[key]; if(s2) say(s2, text, secs || 3.5); },
+    stageSpot: function(k){ var D = DEPT[k]; if(!D || !D.bed) return null; return {bed: D.bed, seatY: D.seatY, rect: D.rect, floor: D.floor || 0, busy: !!(D.current && (D.current.state === "care" || D.current.state === "called"))}; },
+    stageHide: function(rect, on){ var cf = floorOf(playerPos.x);
+      people.forEach(function(n){ n.stageHidden = !!(on && rect && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; });
+      if(on){ talkRing.visible = false; guideMark.visible = false; } },
     talking: function(){ return !!TALK.with; }, talkingTo: function(key){ return !!(TALK.with && TALK.with.key === key); },
     talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
     whoName: who, roleName: roleOf, guide: function(){ return TALK.guide; },
     setGuide: function(x, z, label){ TALK.guide = x === null ? null : {x: x, z: z, label: label}; },   // v17
-    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), door: {x: a[0], z: a[1]}, rect: D.rect, floor: D.floor || 0}; }, hint: function(t){ subtitle("💬 " + t); },
+    deptSpot: function(k){ var D = DEPT[k]; if(!D) return null; var a = N[D.door], b = N[D.inside]; return {x: b[0], z: b[1], yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), door: {x: a[0], z: a[1]}, rect: D.rect, floor: D.floor || 0}; }, hint: function(t){ subtitle("💬 " + t); SPEAK.say(t); },
     talkState: function(){ return {with: TALK.with ? who(TALK.with) : null, role: TALK.with ? roleOf(TALK.with) : null, line: TALK.line, opts: TALK.opts.map(function(o){ return o.label; }), guide: TALK.guide}; },
     talkTo: function(name){ var c = talkables().filter(function(x){ return who(x.n) === name || x.n.name === name; })[0]; if(c) talkOpen(c.n); return !!c; },
     whoCanTalk: function(){ return talkables().map(function(c){ return {name: who(c.n), role: roleOf(c.n), x: +c.x.toFixed(2), z: +c.z.toFixed(2), state: c.n.state || null}; }); },
@@ -3172,6 +3553,171 @@ function teeth4(){
   render();
 }
 
+// ==================== v18: a lesson played inside the room (LD NESv21, Claude Code) ====================
+// "Listening to Zoe's heart" (cardio-2) is staged in Cardiology: Zoe sits on the bed as a cartoon character, Dr. Ada
+// stands beside her, the camera moves in, the examine steps are done on Zoe herself, and the lesson's words sit in a
+// sheet beside (landscape) or below (portrait) the picture. The words, steps, order, answers and sources are the
+// game's own, unchanged. While a staged lesson is open the hospital's day is paused and anyone else in that room is
+// hidden; everything is put back when the lesson closes. Lessons without `stage` still use the full panel.
+var STAGE = (function(){
+  var on = false, k = 0, t = 0, S = null, zoe = null, layer = null, bubble = null, bubbleT = 0, spots = [], tool = null, kind = "group", linger = 0, adaSave = null;
+  var shotP = new T.Vector3(), shotL = new T.Vector3(), curP = new T.Vector3(), curL = new T.Vector3(), v = new T.Vector3(), off = {x: 0, y: 0}, sheet = null, sheetAt = 0;
+  var A = {hop: 0, wig: 0, wave: 0, nod: 0, lookAda: 0, nodA: 0, tiltA: 0, pointA: 0, clapA: 0, reach: 0, cheerP: 0};
+  function wpos(obj, x, y, z){ obj.updateWorldMatrix(true, false); return obj.localToWorld(new T.Vector3(x, y, z)); }
+  function anchorFor(label){                           // where on the patient a named spot is
+    var d = zoe.dims;
+    if(label === "head") return function(){ return wpos(zoe.head, 0, 0.03, d.headR*0.9); };
+    if(label === "chest") return function(){ return wpos(zoe.body, 0, d.shoulderY - 0.16, d.w*1.05); };
+    if(label === "tummy") return function(){ return wpos(zoe.body, 0, d.hipY + 0.1, d.w*1.08); };
+    if(label === "wrist") return function(){ return wpos(S.near > 0 ? zoe.armR : zoe.armL, S.near*0.02, -(d.armLen - 0.08), 0.03); };
+    if(label === "foot") return function(){ return wpos(S.near > 0 ? zoe.legR : zoe.legL, 0, -(d.hipY - 0.12), 0.1); };
+    return null;
+  }
+  function buildActor(c){
+    var lk = c.look || {}, p = buildPerson({shirt: lk.shirt || "#9bd6c9", pants: lk.shorts || "#4a6fa5", skin: lk.skin || "#f3c9a0", hair: lk.hair || "#6b4226",
+      style: ({puffs: "puffs", long: "long", curly: "curly"})[lk.hairStyle] || "short", shoes: lk.shoes || "#e85f41", child: true, shorts: true, sticker: true});
+    p.caseId = c.id; p.group.userData.keep = true; scene.add(p.group); return p;
+  }
+  function flash(){ var f = document.getElementById("fade"); if(!f || REDUCED) return; f.style.transition = "none"; f.style.opacity = "1"; void f.offsetWidth; f.style.transition = ""; f.style.opacity = "0"; }
+  function begin(L, layerEl){
+    var sp = LIFE.stageSpot(L.def.dept); if(!sp) return false;
+    var f = {x: Math.sin(sp.bed.yaw), z: Math.cos(sp.bed.yaw)}, sx = f.z, sz = -f.x;
+    if(((sp.rect.x1 + sp.rect.x2)/2 - sp.bed.x)*sx + ((sp.rect.z1 + sp.rect.z2)/2 - sp.bed.z)*sz < 0){ sx = -sx; sz = -sz; }   // the camera's side: toward the middle of the room
+    S = {L: L, sp: sp, f: f, s: {x: sx, z: sz}};
+    S.near = (Math.cos(sp.bed.yaw)*sx - Math.sin(sp.bed.yaw)*sz) > 0 ? 1 : -1;      // which of the patient's arms is nearer the camera
+    layer = layerEl; layer.innerHTML = ""; spots = []; tool = null; bubble = null; kind = "group"; linger = 0;
+    Object.keys(A).forEach(function(q){ A[q] = 0; });
+    if(zoe && zoe.caseId !== L.c.id){ scene.remove(zoe.group); zoe.gone = true; zoe = null; }
+    if(!zoe) zoe = buildActor(L.c);
+    zoe.group.visible = true; zoe.group.position.set(sp.bed.x, 0, sp.bed.z); zoe.group.rotation.set(0, sp.bed.yaw, 0); sitPerson(zoe, true, sp.seatY);
+    zoe.sticker.visible = false; zoe.head.rotation.set(0, 0, 0);
+    adaSave = null;
+    if(L.def.dept === "cardio"){                       // Dr. Ada is the detailed character: stand her by the bed (put back afterwards)
+      var g = roamer.group; adaSave = {x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y};
+      var ax = sp.bed.x + f.x*0.6 - sx*1.15, az = sp.bed.z + f.z*0.6 - sz*1.15;
+      g.position.set(ax, 0, az); g.rotation.y = Math.atan2(sp.bed.x - ax, sp.bed.z - az);
+      ["legL", "legR", "armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); });
+    }
+    var px = sp.bed.x + f.x*0.55 + sx*1.2, pz = sp.bed.z + f.z*0.55 + sz*1.2;
+    stopWalk(); LIFE.talkClose();
+    playerPos.x = px; playerPos.z = pz; playerYaw = targetYaw = Math.atan2(sp.bed.x - px, sp.bed.z - pz); speedNow = 0; camSnap = true;
+    ["legL", "legR", "armL", "armR"].forEach(function(q){ player[q].rotation.set(0, 0, 0); }); player.group.position.y = 0;
+    setFloor(sp.floor); LIFE.stageHide(sp.rect, true);
+    on = true; t = 0; sheet = null; sheetAt = 0; document.body.classList.add("staged");
+    shot(); curP.copy(shotP); curL.copy(shotL); flash();
+    return true;
+  }
+  function end(){
+    if(!on) return;
+    on = false; document.body.classList.remove("staged");
+    if(adaSave){ var g = roamer.group; g.position.set(adaSave.x, adaSave.y, adaSave.z); g.rotation.y = adaSave.ry; ["armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); }); adaSave = null; }
+    player.armR.rotation.set(0, 0, 0); player.group.position.y = 0;
+    LIFE.stageHide(null, false);
+    if(layer) layer.innerHTML = ""; spots = []; tool = null; bubble = null;
+    linger = (S.L.task || LIFE.stageSpot(S.L.def.dept).busy) ? 0 : 8;       // a practice patient waves goodbye for a moment; a real patient is back in the hospital's day
+    if(!linger) zoe.group.visible = false; else A.wave = 3;
+    camSnap = true;
+  }
+  function shot(){
+    var W = window.innerWidth, H = window.innerHeight, portrait = W/H < 0.8, f = S.f, s = S.s, b = S.sp.bed;
+    var d = kind === "close" ? (portrait ? 2.7 : 2.35) : (portrait ? 4.5 : 3.4), fy = kind === "close" ? 1.12 : 1.04, fo = kind === "close" ? 0.12 : 0.4;
+    shotL.set(b.x + f.x*fo, fy, b.z + f.z*fo);
+    shotP.set(shotL.x + (f.x*0.975 + s.x*0.22)*d, fy + d*0.2, shotL.z + (f.z*0.975 + s.z*0.22)*d);
+  }
+  function scr(w){ w.project(camera); return {x: (w.x + 1)/2*window.innerWidth, y: (1 - w.y)/2*window.innerHeight}; }
+  function place(){
+    spots.forEach(function(sp){ var q = scr(sp.at()); sp.x = q.x; sp.y = q.y; sp.el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)"; });
+    if(tool){ var q2 = scr(tool.at()); tool.el.style.transform = "translate(" + q2.x.toFixed(1) + "px," + q2.y.toFixed(1) + "px)"; }
+    if(bubble){ var q3 = scr(wpos(zoe.head, 0, zoe.dims.headR + 0.22, 0)), W = window.innerWidth, right = sheet && sheet.width < W*0.7 ? sheet.left : W;
+      var bx = Math.max(150, Math.min(right - 150, q3.x)), by = Math.max(bubble.offsetHeight + 14, q3.y);
+      bubble.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px) translate(-50%,-100%)"; }
+  }
+  function animate(dt){
+    Object.keys(A).forEach(function(q){ if(A[q] > 0) A[q] = Math.max(0, A[q] - dt); });
+    if(bubble && bubbleT > 0 && (bubbleT -= dt) <= 0){ if(bubble.parentNode) bubble.parentNode.removeChild(bubble); bubble = null; }
+    if(REDUCED) return;
+    var z = zoe, d = z.dims, e = ease(10, dt);
+    z.body.scale.y = 1 + Math.sin(t*2.2)*0.012;
+    z.legL.rotation.x = -1.4 + Math.sin(t*1.7)*0.1; z.legR.rotation.x = -1.4 + Math.sin(t*1.7 + 2.2)*0.1;      // her legs swing a little as she sits
+    z.group.rotation.z = A.wig > 0 ? Math.sin(t*34)*0.05*Math.min(1, A.wig*3) : 0;
+    z.group.position.y = (S.sp.seatY - d.hipY + 0.04) + (A.hop > 0 ? Math.abs(Math.sin(A.hop*Math.PI/0.45))*0.07 : 0);
+    z.armR.rotation.z += ((A.wave > 0 ? 2.4 + Math.sin(t*10)*0.35 : 0.18) - z.armR.rotation.z)*e; z.armR.rotation.x += ((A.wave > 0 ? 0 : -0.55) - z.armR.rotation.x)*e;
+    z.head.rotation.x += ((A.nod > 0 ? Math.sin(t*12)*0.16 : 0) - z.head.rotation.x)*e;
+    z.head.rotation.y += ((A.lookAda > 0 ? -S.near*0.55 : S.near*0.22) - z.head.rotation.y)*ease(5, dt);
+    if(adaSave && on){ var a = roamer;                 // Dr. Ada nods, tilts her head, points at the model, claps
+      a.body.scale.y = 1 + Math.sin(t*2 + 1)*0.01;
+      a.head.rotation.x += ((A.nodA > 0 ? Math.sin(t*11)*0.18 : 0) - a.head.rotation.x)*e;
+      a.head.rotation.z += ((A.tiltA > 0 ? 0.22 : 0) - a.head.rotation.z)*ease(6, dt);
+      var clap = A.clapA > 0 ? Math.abs(Math.sin(t*14)) : 0;
+      a.armR.rotation.x += ((A.pointA > 0 ? -1.15 : A.clapA > 0 ? -1.2 : 0) - a.armR.rotation.x)*e; a.armL.rotation.x += ((A.clapA > 0 ? -1.2 : 0) - a.armL.rotation.x)*e;
+      a.armR.rotation.z += ((A.clapA > 0 ? -0.35 - clap*0.25 : 0) - a.armR.rotation.z)*e; a.armL.rotation.z += ((A.clapA > 0 ? 0.35 + clap*0.25 : 0) - a.armL.rotation.z)*e; }
+    if(on){ player.armR.rotation.x += ((A.reach > 0 ? -1.2 : 0) - player.armR.rotation.x)*e;                  // the player reaches out to examine; hops at the end
+      player.group.position.y = A.cheerP > 0 ? Math.abs(Math.sin(A.cheerP*Math.PI/0.45))*0.1 : 0; player.body.scale.y = 1 + Math.sin(t*2.2 + 2)*0.012; }
+  }
+  function update(dt){
+    if(!on && k === 0 && linger <= 0) return;
+    t += dt;
+    if(zoe && zoe.group.visible) animate(dt);
+    if(!on && linger > 0){ linger -= dt;
+      if(linger <= 0 || LIFE.stageSpot(S.L.def.dept).busy || Math.hypot(playerPos.x - zoe.group.position.x, playerPos.z - zoe.group.position.z) > 7){ linger = 0; zoe.group.visible = false; } }
+    k += ((on ? 1 : 0) - k) * (REDUCED ? 1 : ease(4.5, dt)); if(!on && k < 0.004) k = 0; if(on && k > 0.996) k = 1;
+    if(on){ shot(); var kk = REDUCED ? 1 : ease(5, dt); curP.lerp(shotP, kk); curL.lerp(shotL, kk); }
+    if(k > 0){
+      camera.position.lerp(curP, k); v.copy(camLook).lerp(curL, k); camera.lookAt(v.x, v.y, v.z);
+      // the free part of the screen (beside or above the lesson sheet) becomes the middle of the picture
+      var W = window.innerWidth, H = window.innerHeight, tx = 0, ty = 0;
+      if(on){ if(!sheet || (sheetAt -= dt) < 0){ sheetAt = 0.2; var c = LESSON.card(); sheet = c ? c.getBoundingClientRect() : null; }
+        if(sheet){ if(sheet.width < W*0.7) tx = (W - sheet.left)/2; else ty = (H - sheet.top)/2; } }
+      var ko = REDUCED ? 1 : ease(6, dt); off.x += (tx - off.x)*ko; off.y += (ty - off.y)*ko;
+      if(Math.abs(off.x) > 0.5 || Math.abs(off.y) > 0.5) camera.setViewOffset(W, H, off.x, off.y, W, H); else if(camera.view) camera.clearViewOffset();
+      CUT.a.value.copy(camera.position); CUT.b.value.copy(curL); CUT.end.value = 0.92; CUT.near.value = 0.9*k + CUT.near.value*(1 - k);
+      camera.updateMatrixWorld();
+      if(on) place();
+    } else if(camera.view){ off.x = off.y = 0; camera.clearViewOffset(); }
+  }
+  // ----- what the lesson asks of the stage -----
+  function say(text, secs){
+    if(!on || !layer) return;
+    if(!bubble){ bubble = document.createElement("div"); bubble.className = "stg-bubble"; bubble.setAttribute("role", "status"); layer.appendChild(bubble); }
+    bubble.textContent = text; bubbleT = secs || 0; AUDIO.sfx("pop");
+  }
+  function hush(){ if(bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble); bubble = null; }
+  function clearSpots(){ spots.forEach(function(sp){ if(sp.el.parentNode) sp.el.parentNode.removeChild(sp.el); }); spots = []; if(tool && tool.el.parentNode) tool.el.parentNode.removeChild(tool.el); tool = null; }
+  function setSpots(hs, pick){
+    clearSpots();
+    hs.forEach(function(h, i){ var at = anchorFor(h.label), b = document.createElement("button"); b.type = "button"; b.className = "stg-spot"; b.setAttribute("aria-label", h.label);
+      b.addEventListener("click", function(){ pick(i, b); }); layer.appendChild(b); spots.push({el: b, at: at, label: h.label, x: 0, y: 0}); });
+    if(on && k > 0) place();
+    return spots.map(function(sp){ return sp.el; });
+  }
+  function canSpot(hs){ return !!zoe && hs.every(function(h){ return !!anchorFor(h.label); }); }
+  function lockSpots(){ spots.forEach(function(sp){ sp.el.classList.add("off"); sp.el.tabIndex = -1; }); }
+  function placeTool(icon, i){ if(!spots[i]) return; var e = document.createElement("div"); e.className = "stg-tool"; e.setAttribute("aria-hidden", "true"); e.textContent = icon; layer.appendChild(e); tool = {el: e, at: spots[i].at}; }
+  function confetti(){
+    if(REDUCED || !layer) return;
+    var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
+    for(var i = 0; i < 28; i++){ var s2 = document.createElement("span"); s2.textContent = ["\u2B50", "\u2764\uFE0F", "\u2728", "\uD83D\uDC9B"][i % 4]; s2.style.left = (Math.random()*100) + "%"; s2.style.animationDelay = (Math.random()*0.9) + "s"; c.appendChild(s2); }
+    layer.appendChild(c); setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 4200);
+  }
+  function cheerUp(){ zoe.setMood(zoe.mood === "worried" ? "ok" : "happy"); }
+  function react(what){
+    if(!on) return;
+    if(what === "found"){ cheerUp(); A.hop = 0.45; }
+    else if(what === "giggle"){ A.wig = 0.6; }
+    else if(what === "good"){ cheerUp(); A.nod = 0.7; A.nodA = 0.9; }
+    else if(what === "think"){ A.tiltA = 1.4; }
+    else if(what === "model"){ A.pointA = 600; A.lookAda = 600; }
+    else if(what === "cheer"){ zoe.setMood("happy"); zoe.sticker.visible = true; A.wave = 7; A.hop = 1.8; A.clapA = 4.5; A.cheerP = 1.35; A.pointA = A.lookAda = 0; confetti(); AUDIO.sfx("success"); }
+  }
+  function scene2(kd){ kind = kd; }
+  function step(st, moodAt){ clearSpots(); hush(); A.pointA = A.lookAda = A.reach = 0; kind = st && st.type === "examine" ? "close" : "group"; if(moodAt) zoe.setMood(moodAt); sheet = null; }
+  return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool,
+    react: react, scene: scene2, step: step, mood: function(m){ if(zoe) zoe.setMood(m); },
+    state: function(){ return {on: on, k: +k.toFixed(3), kind: kind, mood: zoe ? zoe.mood : null, visible: !!(zoe && zoe.group.visible), sticker: !!(zoe && zoe.sticker.visible), bubble: bubble ? bubble.textContent : null,
+      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint")}; }),
+      zoe: zoe ? {x: +zoe.group.position.x.toFixed(2), y: +zoe.group.position.y.toFixed(2), z: +zoe.group.position.z.toFixed(2)} : null, ada: {x: +roamer.group.position.x.toFixed(2), z: +roamer.group.position.z.toFixed(2)}, offset: {x: Math.round(off.x), y: Math.round(off.y)}}; }};
+})();
+
 // ==================== v17: the lesson engine (LD NESv17, Claude Code) ====================
 // Every department has two lessons. Lesson 1 of the four ground-floor departments is the cartoon activity built in
 // v15/v16 (ECG, X-ray, breathing check, tooth care). Every other lesson plays one of the original game's own cases
@@ -3181,14 +3727,16 @@ function teeth4(){
 // Wrong answers never punish: Help glows the right spot, "Think again" explains, and you can try again.
 var LESSON = (function(){
   // ---------- small stand-ins for the game's app shell (no credit ledger, no read-aloud: the cartoon demo keeps its own progress) ----------
-  var canSpeak = false, TEST_HOOKS = null, viewGeneration = 0, currentStepView = null, activeCase = null, flowIndex = 0, evN = 0;
+  var canSpeak = SPEAK.can, TEST_HOOKS = null, viewGeneration = 0, currentStepView = null, activeCase = null, flowIndex = 0, evN = 0;
   var Sound = {tap: function(){ AUDIO.sfx("pop"); }, good: function(){ AUDIO.sfx("success"); }, boing: function(){ AUDIO.sfx("beep"); }, giggle: function(){ AUDIO.sfx("pop"); },
-    heartbeat: function(){ AUDIO.sfx("beep"); }, gurgle: function(){ AUDIO.sfx("pop"); }, whoosh: function(){ AUDIO.sfx("door"); }, beep: function(){ AUDIO.sfx("beep"); }};
-  function narrate(){} function stopSpeech(){} function sayBtn(){ return ""; } function creditShownStep(){} function finishPractice(){}
+    heartbeat: function(n, bpm){ AUDIO.heart(n, bpm); }, gurgle: function(){ AUDIO.sfx("pop"); }, whoosh: function(){ AUDIO.sfx("door"); }, beep: function(){ AUDIO.sfx("beep"); }};
+  function narrate(t){ SPEAK.say(t); } function stopSpeech(){ SPEAK.stop(); }      // v18: read-aloud is back
+  function sayBtn(text){ return canSpeak ? '<button class="say" type="button" data-say="' + esc(text) + '" aria-label="Read this out loud">&#128266;</button>' : ""; }
+  function creditShownStep(){} function finishPractice(){}
   function viewToken(){ return viewGeneration; }
   function answerEventId(){ return ++evN; }
   function deliverAnswer(ev, q){ var o = q.options[ev.option]; return {good: isGoodOption(o, ev.option)}; }
-  function afterStepRender(){ var h = host.querySelector("h3"); if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll: true}); }catch(e){} } host.scrollTop = 0; box.scrollTop = 0; }
+  function afterStepRender(){ var h = host.querySelector("h3"); if(h){ h.setAttribute("tabindex", "-1"); try{ h.focus({preventScroll: true}); }catch(e){} } host.scrollTop = 0; box.scrollTop = 0; var cd = box.querySelector(".lsn-card"); if(cd) cd.scrollTop = 0; }
 
 var MENTORS = {
   Nurse:"Nurse Kofi", Doctor:"Dr. Ada", Radiographer:"Radiographer Jun", Physiotherapist:"Physio Maya",
@@ -6569,7 +7117,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   // ---------- the 24 lessons ----------
   // custom: the cartoon activity (v15/v16). Otherwise a case, with optional `steps` (indices into the case's flow).
   var DEPTS = {"cardio": {"name": "Cardiology", "sub": "Heart, blood & circulation", "icon": "❤️", "col": "#ff6b6b", "staff": "Dr. Ada", "floor": 0, "open": true}, "ortho": {"name": "Orthopedics", "sub": "Bones, joints, muscles & recovery", "icon": "🦴", "col": "#ffa62b", "staff": "Dr. Ben", "floor": 0, "open": true}, "resp": {"name": "Respiratory", "sub": "Lungs & breathing", "icon": "🫁", "col": "#3fa7dc", "staff": "Dr. Noor", "floor": 0, "open": true}, "dental": {"name": "Dentistry", "sub": "Teeth & gums", "icon": "🦷", "col": "#2fbf9b", "staff": "Dr. Lena", "floor": 0, "open": true}, "ent": {"name": "Ear, Nose & Throat", "sub": "Hearing, noses & throats", "icon": "👂", "col": "#9b7bea", "staff": "Dr. Iqbal", "floor": 1, "open": true}, "optic": {"name": "Optometry", "sub": "Eyes & vision", "icon": "👁️", "col": "#4f8ff7", "staff": "Optometrist Ines", "floor": 1, "open": true}, "derm": {"name": "Dermatology", "sub": "Skin, cuts & healing", "icon": "🩹", "col": "#f08aa0", "staff": "Dr. Femi", "floor": 1, "open": true}, "neuro": {"name": "Neurology", "sub": "Brain & nerves", "icon": "🧠", "col": "#b46ad8", "staff": "Dr. Haruto", "floor": 1, "open": true}, "gastro": {"name": "Gastroenterology", "sub": "Digestion & nutrition", "icon": "🍽️", "col": "#f0a33a", "staff": "Dr. Clara", "floor": 2, "open": true}, "kidney": {"name": "Nephrology & Urology", "sub": "Kidneys, bladder & water balance", "icon": "💧", "col": "#38b6c8", "staff": "Dr. Malik", "floor": 2, "open": true}, "immune": {"name": "Immunology", "sub": "Germ defenders", "icon": "🛡️", "col": "#5cb85c", "staff": "Dr. Wren", "floor": 2, "open": true}, "endo": {"name": "Endocrinology", "sub": "Hormones & growing up", "icon": "📏", "col": "#e57373", "staff": "Dr. Beatriz", "floor": 2, "open": true}};
-  var LESSONS = [{"id": "cardio-1", "dept": "cardio", "n": 1, "title": "The heart's electric signals (ECG)", "custom": "ecg", "blurb": "Stick on the sensors, record one heartbeat and read the QRS spike."}, {"id": "cardio-2", "dept": "cardio", "n": 2, "title": "Listening to Zoe's heart", "case": "zoe-heart", "blurb": "Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body."}, {"id": "ortho-1", "dept": "ortho", "n": 1, "title": "X-ray of a broken arm", "custom": "xray", "blurb": "Learn why bones look white, take a sharp X-ray with the shield on, and spot the break."}, {"id": "ortho-2", "dept": "ortho", "n": 2, "title": "Muscles and joints with Theo", "case": "theo-muscles", "blurb": "Learn how muscles pull on bones in pairs, what tendons, ligaments and cartilage do, and two kinds of joints."}, {"id": "resp-1", "dept": "resp", "n": 1, "title": "Breathing and peak flow", "custom": "breath", "blurb": "Move the lungs model, do three peak flow tries, pick the highest and read the zone."}, {"id": "resp-2", "dept": "resp", "n": 2, "title": "Asthma flare-up and the spacer", "case": "noah-asthma", "steps": [0, 1, 3, 4], "blurb": "Hear wheezing, see inside an airway during a flare-up, and coach Noah through his inhaler with a spacer."}, {"id": "dental-1", "dept": "dental", "n": 1, "title": "Inside a tooth and brushing", "custom": "teeth", "blurb": "Find the layers of a tooth, see how cavities happen, brush every surface and sort healthy habits."}, {"id": "dental-2", "dept": "dental", "n": 2, "title": "Finding and filling a cavity", "case": "tomas-cavity", "steps": [0, 1, 2, 4], "blurb": "Spot Tomás's cavity with the mirror and on an X-ray, help Dr. Lena fill it, and learn about sealants."}, {"id": "ent-1", "dept": "ent", "n": 1, "title": "Sam's sore ear", "case": "sam-ear", "blurb": "Use an otoscope finding to recognise a middle ear infection, and follow how sound travels through the ear."}, {"id": "ent-2", "dept": "ent", "n": 2, "title": "Nia's hearing test", "case": "nia-hearing", "blurb": "See how an audiologist tests hearing by pitch, read an audiogram, and learn how to protect hearing from loud noise."}, {"id": "optic-1", "dept": "optic", "n": 1, "title": "How eyes see (Mia)", "case": "mia-eyes", "blurb": "Learn how the cornea, lens and retina focus light, what nearsightedness is, and how glasses help."}, {"id": "optic-2", "dept": "optic", "n": 2, "title": "Pupils and light (Sofia)", "case": "sofia-pupils", "blurb": "See how the pupil changes size with light, learn how eyes protect themselves, and choose sunglasses that block UV."}, {"id": "derm-1", "dept": "derm", "n": 1, "title": "Stitches for Omar's cut", "case": "omar-stitches", "blurb": "Practise clean hands and gloves, learn when cuts need stitches, and follow a supervised stitching visit."}, {"id": "derm-2", "dept": "derm", "n": 2, "title": "Sun safety with Lucy", "case": "lucy-sun", "blurb": "Learn what causes sunburn, how melanin helps, how to soothe a mild burn, and how to cover every spot with sunscreen."}, {"id": "neuro-1", "dept": "neuro", "n": 1, "title": "Reflexes with Finn", "case": "finn-reflex", "blurb": "Test reflexes, follow the message from the tap to the spinal cord and back, and tell reflexes apart from choices."}, {"id": "neuro-2", "dept": "neuro", "n": 2, "title": "Kenji's EEG", "case": "kenji-eeg", "blurb": "Help with an EEG, learn what a seizure is, and teach seizure first aid to Kenji's friends."}, {"id": "gastro-1", "dept": "gastro", "n": 1, "title": "Leo's tummy ache", "case": "leo-tummy", "blurb": "Follow food through the digestive system, and learn when a tummy ache is mild and when to get help."}, {"id": "gastro-2", "dept": "gastro", "n": 2, "title": "A healthy plate with Hana", "case": "hana-plate", "blurb": "Sort foods into the MyPlate groups, learn what nutrients do, and meet the liver, gallbladder and pancreas."}, {"id": "kidney-1", "dept": "kidney", "n": 1, "title": "How kidneys work (Ivy)", "case": "ivy-kidneys", "blurb": "Find the kidneys, follow how they clean the blood and make urine, and see how water changes pee colour."}, {"id": "kidney-2", "dept": "kidney", "n": 2, "title": "Aisha's urine test", "case": "aisha-uti", "blurb": "Check Aisha's sore tummy, run a urine dipstick test, explain a urinary tract infection, and learn habits that help prevent one."}, {"id": "immune-1", "dept": "immune", "n": 1, "title": "Germ defenders (Jonah)", "case": "jonah-germs", "blurb": "Find Jonah's lymph nodes, meet the body's germ defenders, and follow how the immune system fights germs and remembers them."}, {"id": "immune-2", "dept": "immune", "n": 2, "title": "Isla's vaccine", "case": "isla-vaccine", "blurb": "Make a comfort plan, learn how a vaccine teaches the immune system, and help Nurse Kofi with a safe vaccine visit."}, {"id": "endo-1", "dept": "endo", "n": 1, "title": "Growth charts (Eli)", "case": "eli-growth", "blurb": "Measure Eli's height, read his growth chart, and learn how growth hormone and sleep help kids grow."}, {"id": "endo-2", "dept": "endo", "n": 2, "title": "Blood sugar with Zara", "case": "zara-diabetes", "blurb": "Learn how insulin works like a key, help check Zara's blood sugar, and know what to do if her sugar gets low."}];
+  var LESSONS = [{"id": "cardio-1", "dept": "cardio", "n": 1, "title": "The heart's electric signals (ECG)", "custom": "ecg", "blurb": "Stick on the sensors, record one heartbeat and read the QRS spike."}, {"id": "cardio-2", "dept": "cardio", "n": 2, "title": "Listening to Zoe's heart", "case": "zoe-heart", "stage": true, "blurb": "Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body."}, {"id": "ortho-1", "dept": "ortho", "n": 1, "title": "X-ray of a broken arm", "custom": "xray", "blurb": "Learn why bones look white, take a sharp X-ray with the shield on, and spot the break."}, {"id": "ortho-2", "dept": "ortho", "n": 2, "title": "Muscles and joints with Theo", "case": "theo-muscles", "blurb": "Learn how muscles pull on bones in pairs, what tendons, ligaments and cartilage do, and two kinds of joints."}, {"id": "resp-1", "dept": "resp", "n": 1, "title": "Breathing and peak flow", "custom": "breath", "blurb": "Move the lungs model, do three peak flow tries, pick the highest and read the zone."}, {"id": "resp-2", "dept": "resp", "n": 2, "title": "Asthma flare-up and the spacer", "case": "noah-asthma", "steps": [0, 1, 3, 4], "blurb": "Hear wheezing, see inside an airway during a flare-up, and coach Noah through his inhaler with a spacer."}, {"id": "dental-1", "dept": "dental", "n": 1, "title": "Inside a tooth and brushing", "custom": "teeth", "blurb": "Find the layers of a tooth, see how cavities happen, brush every surface and sort healthy habits."}, {"id": "dental-2", "dept": "dental", "n": 2, "title": "Finding and filling a cavity", "case": "tomas-cavity", "steps": [0, 1, 2, 4], "blurb": "Spot Tomás's cavity with the mirror and on an X-ray, help Dr. Lena fill it, and learn about sealants."}, {"id": "ent-1", "dept": "ent", "n": 1, "title": "Sam's sore ear", "case": "sam-ear", "blurb": "Use an otoscope finding to recognise a middle ear infection, and follow how sound travels through the ear."}, {"id": "ent-2", "dept": "ent", "n": 2, "title": "Nia's hearing test", "case": "nia-hearing", "blurb": "See how an audiologist tests hearing by pitch, read an audiogram, and learn how to protect hearing from loud noise."}, {"id": "optic-1", "dept": "optic", "n": 1, "title": "How eyes see (Mia)", "case": "mia-eyes", "blurb": "Learn how the cornea, lens and retina focus light, what nearsightedness is, and how glasses help."}, {"id": "optic-2", "dept": "optic", "n": 2, "title": "Pupils and light (Sofia)", "case": "sofia-pupils", "blurb": "See how the pupil changes size with light, learn how eyes protect themselves, and choose sunglasses that block UV."}, {"id": "derm-1", "dept": "derm", "n": 1, "title": "Stitches for Omar's cut", "case": "omar-stitches", "blurb": "Practise clean hands and gloves, learn when cuts need stitches, and follow a supervised stitching visit."}, {"id": "derm-2", "dept": "derm", "n": 2, "title": "Sun safety with Lucy", "case": "lucy-sun", "blurb": "Learn what causes sunburn, how melanin helps, how to soothe a mild burn, and how to cover every spot with sunscreen."}, {"id": "neuro-1", "dept": "neuro", "n": 1, "title": "Reflexes with Finn", "case": "finn-reflex", "blurb": "Test reflexes, follow the message from the tap to the spinal cord and back, and tell reflexes apart from choices."}, {"id": "neuro-2", "dept": "neuro", "n": 2, "title": "Kenji's EEG", "case": "kenji-eeg", "blurb": "Help with an EEG, learn what a seizure is, and teach seizure first aid to Kenji's friends."}, {"id": "gastro-1", "dept": "gastro", "n": 1, "title": "Leo's tummy ache", "case": "leo-tummy", "blurb": "Follow food through the digestive system, and learn when a tummy ache is mild and when to get help."}, {"id": "gastro-2", "dept": "gastro", "n": 2, "title": "A healthy plate with Hana", "case": "hana-plate", "blurb": "Sort foods into the MyPlate groups, learn what nutrients do, and meet the liver, gallbladder and pancreas."}, {"id": "kidney-1", "dept": "kidney", "n": 1, "title": "How kidneys work (Ivy)", "case": "ivy-kidneys", "blurb": "Find the kidneys, follow how they clean the blood and make urine, and see how water changes pee colour."}, {"id": "kidney-2", "dept": "kidney", "n": 2, "title": "Aisha's urine test", "case": "aisha-uti", "blurb": "Check Aisha's sore tummy, run a urine dipstick test, explain a urinary tract infection, and learn habits that help prevent one."}, {"id": "immune-1", "dept": "immune", "n": 1, "title": "Germ defenders (Jonah)", "case": "jonah-germs", "blurb": "Find Jonah's lymph nodes, meet the body's germ defenders, and follow how the immune system fights germs and remembers them."}, {"id": "immune-2", "dept": "immune", "n": 2, "title": "Isla's vaccine", "case": "isla-vaccine", "blurb": "Make a comfort plan, learn how a vaccine teaches the immune system, and help Nurse Kofi with a safe vaccine visit."}, {"id": "endo-1", "dept": "endo", "n": 1, "title": "Growth charts (Eli)", "case": "eli-growth", "blurb": "Measure Eli's height, read his growth chart, and learn how growth hormone and sleep help kids grow."}, {"id": "endo-2", "dept": "endo", "n": 2, "title": "Blood sugar with Zara", "case": "zara-diabetes", "blurb": "Learn how insulin works like a key, help check Zara's blood sugar, and know what to do if her sugar gets low."}];
   var BY = {}; LESSONS.forEach(function(l){ BY[l.id] = l; });
   function phaseOf(step, c, i){
     var t = step.type;
@@ -6578,7 +7126,43 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     if(t === "sort"){ var later = c.slice(i + 1).some(function(s){ return s.type === "decision" || s.type === "compare"; }); return later ? "Practice" : "Apply"; }
     return "Practice";
   }
-  // ---------- progress (the demo's own save; v15/v16 saves count what they already finished) ----------
+  // ---------- v18: steps played on the patient in the room (same data and rules as the pictures) ----------
+  var STAGED = {};
+  STAGED.examine = function(step, host){ var view = currentStepView;
+    if(!STAGE.canSpot(step.hotspots)){ STEP_RENDERERS.examine(step, host); return; }
+    var wrap = document.createElement("div"); wrap.className = "card stepcard";
+    var mentor = MENTORS[step.role] || "A colleague", nm = esc(activeCase.name);
+    wrap.innerHTML = '<h3>Examine ' + roleTag(step.role) + '</h3><p class="stepnote">' + step.instruction + ' ' + sayBtn(step.instruction) + '</p>' +
+      '<div class="stg-ex">' + (step.tool ? '<div class="toolrow"><div class="tool" aria-hidden="true" style="cursor:default;touch-action:auto">' + step.tool + '</div><span class="toolhint">Tap the right spot on ' + nm + '.</span></div>' : '') +
+      '<div class="examine-msg" data-live aria-live="polite">Tap ' + nm + ' to find the right spot.</div>' +
+      '<div class="row"><button class="btn secondary nextbtn" type="button" hidden>Next &#8594;</button><button class="btn ghost helpbtn" type="button">&#128161; Help me</button></div></div>';
+    host.appendChild(wrap);
+    var msg = wrap.querySelector(".examine-msg"), nextBtn = wrap.querySelector(".nextbtn"), helpBtn = wrap.querySelector(".helpbtn"), solved = false, correctEl = null, correctLabel = "";
+    narrate(step.instruction);
+    var els = STAGE.setSpots(step.hotspots, function(i, b){
+      if(solved) return;
+      var h = step.hotspots[i]; msg.textContent = h.say;
+      if(h.correct){
+        solved = true; creditShownStep(view); msg.className = "examine-msg good"; b.classList.remove("hint"); b.classList.add("done");
+        STAGE.say(step.found || "Yes, that's the spot!", 7); STAGE.react("found"); if(step.tool) STAGE.placeTool(step.tool, i);
+        if(step.sound === "heartFast") Sound.heartbeat(5, 120); else if(step.sound === "heart") Sound.heartbeat(4, 76); else if(step.sound === "gurgle") Sound.gurgle(); else Sound.good();
+        narrate((step.found || "") + " " + h.say); helpBtn.hidden = true; nextBtn.hidden = false; STAGE.lockSpots(); rescueFocus(nextBtn);
+      } else {
+        msg.className = "examine-msg bad"; STAGE.say(GIGGLES[Math.floor(Math.random()*GIGGLES.length)], 1.8); STAGE.react("giggle"); Sound.giggle(); narrate(h.say);
+      }
+    });
+    step.hotspots.forEach(function(h, i){ if(h.correct){ correctEl = els[i]; correctLabel = h.label; } });
+    helpBtn.addEventListener("click", function(){ if(solved) return; correctEl.classList.add("hint"); msg.className = "examine-msg"; msg.textContent = mentor + " points to the glowing spot: the " + correctLabel + ". Try there!"; Sound.tap(); narrate(msg.textContent); });
+    nextBtn.addEventListener("click", function(){ Sound.tap(); advanceFlow(); });
+  };
+  STAGED.decision = function(step, host){
+    STEP_RENDERERS.decision(step, host);
+    var cardEl = host.lastElementChild;
+    cardEl.addEventListener("click", function(e){ var b = e.target && e.target.closest ? e.target.closest(".choice") : null; if(b) STAGE.react(b.classList.contains("good") ? "good" : "think"); });
+  };
+  STAGED.journey = function(step, host){ STEP_RENDERERS.journey(step, host); STAGE.react("model"); };
+
+  // ---------- progress (the demo's own save; v15/v16 saves count what they already finished) ----------  // ---------- progress (the demo's own save; v15/v16 saves count what they already finished) ----------
   function save(){ return loadDemoSave(); }
   function doneMap(){
     var s = save(), d = Object.assign({}, s.lessons || {});
@@ -6595,18 +7179,22 @@ function SpacerHands(layer, bar, step, wrap, ctx){
 
   // ---------- the lesson panel ----------
   var box = null, host = null, L = null;
+  function syncRead(){ var rb = box && box.querySelector(".lsn-read"); if(rb) rb.setAttribute("aria-pressed", SPEAK.isOn()); if(typeof syncSound === "function" && el.bRead) syncSound(); }
   function build(){
     if(box) return;
     box = document.createElement("div"); box.id = "lesson"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Lesson");
-    box.innerHTML = '<div class="lsn-card"><div class="lsn-head"><div class="lsn-title"></div><div class="lsn-phases" aria-label="Lesson stages"></div></div><div class="lsn-host"></div>' +
+    box.innerHTML = '<div class="lsn-stage"></div><div class="lsn-card"><div class="lsn-head"><div class="lsn-toprow"><div class="lsn-title"></div>' + (canSpeak ? '<button type="button" class="iconbtn lsn-read" aria-pressed="false" aria-label="Read everything out loud" title="Read to me">&#128483;&#65039;</button>' : '') + '</div><div class="lsn-phases" aria-label="Lesson stages"></div></div><div class="lsn-host"></div>' +
       '<div class="lsn-foot"><button type="button" class="btn lsn-back">&#9664; Back to the hospital (keeps your place)</button></div></div>';
     document.body.appendChild(box);
     host = box.querySelector(".lsn-host");
     box.querySelector(".lsn-back").addEventListener("click", function(){ close(); });
+    var rb = box.querySelector(".lsn-read");
+    if(rb) rb.addEventListener("click", function(){ SPEAK.set(!SPEAK.isOn()); syncRead(); if(SPEAK.isOn()){ var hh = host.querySelector(".stepnote, .lsn-short, h3"); if(hh) SPEAK.say(hh.textContent); } });
+    box.addEventListener("click", function(e){ var sb = e.target && e.target.closest ? e.target.closest(".say") : null; if(sb && sb.getAttribute("data-say")){ SPEAK.say(sb.getAttribute("data-say"), true); } });
   }
   function isOpen(){ return !!(box && box.style.display === "flex"); }
   function header(phase, stepTxt){
-    var d = DEPTS[L.def.dept];
+    var d = DEPTS[L.def.dept]; box.querySelector(".lsn-card").classList.toggle("lsn-end", phase === "Feedback");
     box.querySelector(".lsn-title").innerHTML = '<span class="lsn-dept" style="background:' + d.col + '">' + d.icon + ' ' + esc(d.name) + ' · Lesson ' + L.def.n + '</span> <b>' + esc(L.def.title) + '</b>' +
       (L.task ? ' <span class="lsn-pt">with ' + esc(L.task.name) + '</span>' : ' <span class="lsn-pt">practice</span>') + (stepTxt ? ' <span class="lsn-pt">' + stepTxt + '</span>' : '');
     box.querySelector(".lsn-phases").innerHTML = ["Show", "Practice", "Apply", "Feedback"].map(function(p){ return '<span class="lsn-ph' + (p === phase ? ' on' : '') + '"' + (p === phase ? ' aria-current="step"' : '') + '>' + p + '</span>'; }).join('<span aria-hidden="true">&#8594;</span>');
@@ -6619,14 +7207,26 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     L = {def: def, c: c, flow: flow, task: task || null, i: placeOf(id)};
     if(task){ lifeTask = task; LIFE.beginTask(task); }
     activeCase = c;
-    box.style.display = "flex"; box.className = "";
+    L.stage = !!(def.stage && STAGE.begin(L, box.querySelector(".lsn-stage")));   // v18: played in the room
+    box.style.display = "flex"; box.className = L.stage ? "staged" : ""; syncRead();
     if(L.i > 0 && L.i <= flow.length) renderStep(); else { L.i = 0; renderIntro(); }
   }
-  function close(){ if(!box) return; box.style.display = "none"; host.innerHTML = ""; viewGeneration++; L = null; if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } canvas.focus(); }
+  function close(){ if(!box) return; SPEAK.stop(); if(L && L.stage) STAGE.end(); box.style.display = "none"; host.innerHTML = ""; viewGeneration++; L = null; if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } canvas.focus(); }
   function renderIntro(){
     viewGeneration++;
     var d = DEPTS[L.def.dept], c = L.c;
     header("Show", "");
+    if(L.stage){                                        // v18: the patient says it herself, in the room
+      STAGE.step(null, "worried"); STAGE.say(c.complaint, 0);
+      host.innerHTML = '<div class="card stepcard"><h3 tabindex="-1">Meet ' + esc(c.name) + ', age ' + c.age + '</h3>' +
+        '<p><b>' + esc(d.staff) + ':</b> ' + esc(L.def.hello || ("Hello " + c.name + "! I'm " + d.staff + ". Let's find out what's going on, together.")) + '</p><p class="stepnote"><b>In this lesson:</b> ' + esc(c.goal) + '</p>' +
+        '<p class="modelnote">Show &#8594; Practice &#8594; Apply &#8594; Feedback. Pictures and models are simplified to help you learn. Practice simulations are not treatment.</p>' +
+        '<div class="row"><button class="btn secondary lsn-go" type="button">Let&#8217;s start &#9654;</button></div></div>';
+      host.querySelector(".lsn-go").addEventListener("click", function(){ L.i = 1; setPlace(L.def.id, 1); renderStep(); });
+      narrate(c.name + " says: " + c.complaint + " In this lesson: " + c.goal);
+      afterStepRender(); return;
+    }
+    narrate("Meet " + c.name + ". " + c.complaint + " In this lesson: " + c.goal);
     host.innerHTML = '<div class="card stepcard"><h3 tabindex="-1">Meet ' + esc(c.name) + ', age ' + c.age + '</h3>' +
       '<div class="lsn-meet"><div class="lsn-pic">' + bodySvg(c.look, "worried") + '</div><div><p class="lsn-say">' + c.complaint + '</p>' +
       '<p><b>' + esc(d.staff) + ':</b> ' + esc(L.def.hello || ("Hello " + c.name + "! I'm " + d.staff + ". Let's find out what's going on, together.")) + '</p><p class="stepnote"><b>In this lesson:</b> ' + esc(c.goal) + '</p></div></div>' +
@@ -6640,7 +7240,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     var step = L.flow[L.i - 1];
     header(phaseOf(step, L.flow, L.i - 1), "· step " + L.i + " of " + L.flow.length);
     host.innerHTML = "";
-    STEP_RENDERERS[step.type](step, host);
+    if(L.stage){ STAGE.step(step, L.i >= 3 ? "happy" : L.i === 2 ? "ok" : "worried"); (STAGED[step.type] || STEP_RENDERERS[step.type])(step, host); }
+    else STEP_RENDERERS[step.type](step, host);
     afterStepRender();
   }
   function advanceFlow(){
@@ -6654,21 +7255,35 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     markDone(L.def.id);
     var t = L.task ? lifeActivityDone(L.def.id) : null;
     header("Feedback", "");
+    // v18: a short ending first; the fact, the why and what you learned are one tap away under "Tell me more"
     host.innerHTML = '<div class="card stepcard lsn-fb"><h3 tabindex="-1">' + (first ? "Lesson complete! " : "Lesson replayed! ") + '&#11088;</h3>' +
-      '<p><b>What happened:</b> ' + esc(c.ending) + '</p>' +
-      (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
-      (c.more ? '<p><b>Why it works:</b> ' + esc(c.more) + '</p>' : '') +
-      '<p><b>What you learned:</b> ' + esc(c.goal) + '</p>' +
-      (c.drawing ? '<p class="lsn-draw"><span class="lsn-art">' + c.drawing.art + '</span> ' + esc(c.drawing.caption) + ' ' + esc(c.drawing.fact) + '</p>' : '') +
+      '<p class="lsn-short">' + esc(c.ending) + ' ' + sayBtn(c.ending) + '</p>' +
       (t ? '<p><b>' + esc(t.name) + ' says thank you!</b> That counts as helping a patient.</p>' : '') +
-      '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b> (see the Directory&#8217;s sticker book). ' + d.name + ': ' + deptDone(L.def.dept) + '/2 lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
+      '<div class="row"><button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
+      (c.drawing ? '<div class="drawingcard"><div class="art" aria-hidden="true">' + c.drawing.art + '</div><div><h4>A drawing from ' + esc(c.name) + '</h4><p class="caption">' + esc(c.drawing.caption) + '</p></div></div>' : '') +
+      '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/2 lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
+      '<details class="more"><summary>Tell me more</summary>' +
+        (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
+        (c.more ? '<p><b>Why it works:</b> ' + esc(c.more) + '</p>' : '') +
+        '<p><b>What you learned:</b> ' + esc(c.goal) + '</p>' +
+        (c.drawing ? '<p>' + esc(c.drawing.fact) + '</p>' : '') + '</details>' +
       '<details><summary>Sources and simplifications</summary><ul>' + (c.sources || []).map(function(s){ return '<li>' + esc(s.url) + ' — ' + esc(s.supports) + '</li>'; }).join("") + '</ul>' +
-      (c.simplified ? '<p>' + c.simplified.map(esc).join(" ") + '</p>' : '') + (c.fiction ? '<p>' + esc(c.fiction) + '</p>' : '') + '</details>' +
-      '<div class="row"><button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div></div>';
+      (c.simplified ? '<p>' + c.simplified.map(esc).join(" ") + '</p>' : '') + (c.fiction ? '<p>' + esc(c.fiction) + '</p>' : '') + '</details></div>';
     var done = host.querySelector(".lsn-done");
     done.addEventListener("click", close);
     host.querySelector(".lsn-again").addEventListener("click", function(){ L.i = 0; L.task = null; renderIntro(); });
+    if(L.stage){ STAGE.step(null, "happy"); STAGE.react("cheer"); if(c.drawing) STAGE.say(c.drawing.caption, 8); }
+    else { celebrate(); }
+    narrate("Lesson complete! " + c.ending);
+    if(typeof lessonFinished === "function") lessonFinished(L.def.id, first);
     afterStepRender();
+  }
+  function celebrate(){                                // v18: a little shower of stars over the panel (not with reduced motion)
+    AUDIO.sfx("success");
+    if(REDUCED || !box) return;
+    var cf = document.createElement("div"); cf.className = "confetti"; cf.setAttribute("aria-hidden", "true");
+    for(var i = 0; i < 24; i++){ var s2 = document.createElement("span"); s2.textContent = ["\u2B50", "\u2728", "\uD83D\uDC9B"][i % 3]; s2.style.left = (Math.random()*100) + "%"; s2.style.animationDelay = (Math.random()*0.8) + "s"; cf.appendChild(s2); }
+    box.appendChild(cf); setTimeout(function(){ if(cf.parentNode) cf.parentNode.removeChild(cf); }, 4200);
   }
   function deptDone(k){ var d = doneMap(); return LESSONS.filter(function(l){ return l.dept === k && d[l.id]; }).length; }
   // the department's lesson chooser (stations, doctors, the directory)
@@ -6684,7 +7299,9 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   }
   return {open: open, close: close, isOpen: isOpen, chooser: chooser, list: function(){ return LESSONS; }, depts: function(){ return DEPTS; }, doneMap: doneMap, countDone: countDone, deptDone: deptDone,
     title: function(id){ return BY[id] ? BY[id].title : id; }, has: function(id){ return !!BY[id]; },
-    card: function(){ return box ? box.querySelector(".lsn-card") : null; },
+    drawingOf: function(id){ var l = BY[id], c = l && l.case ? CASE[l.case] : null; return c && c.drawing ? {art: c.drawing.art, caption: c.drawing.caption, name: c.name} : null; },   // v18
+    lookFor: function(name){ var c = CASES.filter(function(x){ return x.name === name; })[0]; return c ? c.look : null; },   // v18
+    card: function(){ return box ? box.querySelector(".lsn-card") : null; }, box: function(){ return box; }, syncRead: function(){ var rb = box && box.querySelector(".lsn-read"); if(rb) rb.setAttribute("aria-pressed", SPEAK.isOn()); },
     state: function(){ return L ? {id: L.def.id, i: L.i, of: L.flow.length, type: L.i > 0 && L.i <= L.flow.length ? L.flow[L.i - 1].type : (L.i === 0 ? "intro" : "feedback"), task: L.task ? L.task.name : null} : null; }};
 })();
 
@@ -6696,7 +7313,7 @@ function deptOpen(k){ return LESSON.depts()[k].open; }
 function travelTo(k){                                 // quick travel: straight to a department's doorway (or to reception)
   var p = k === "reception" ? {x: 4.6, z: 6.6, yaw: 0} : LIFE.deptSpot(k);
   if(!p) return;
-  hideCard(); LIFE.talkClose();
+  hideCard(); LIFE.talkClose(); stopWalk();
   playerPos.x = p.x; playerPos.z = p.z; if(typeof p.yaw === "number"){ camYaw = p.yaw + Math.PI; playerYaw = targetYaw = p.yaw; }
   camSnap = true; setFloor(floorOf(p.x));
   LIFE.setGuide(null); pendingGuide = null;
@@ -6724,9 +7341,7 @@ function openDirectory(){
     });
   });
   html += '<button class="btn stepbtn" id="dirHome">&#127968; Back to reception</button>';
-  html += '<h3 style="margin:12px 0 4px">My sticker book</h3><p style="font-size:12px;color:#5d7a8c;margin:0 0 6px">One sticker for every lesson you finish. Replaying a lesson never counts twice.</p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">' +
-    all.map(function(l){ var d = D[l.dept], got = dm[l.id]; return '<div style="border-radius:12px;padding:6px;font:700 12px system-ui;background:' + (got ? '#fff7d6' : '#eef2f4') + ';color:' + (got ? '#26445a' : '#9aaab5') + '">' +
-      '<span style="font-size:20px">' + (got ? d.icon : '&#10067;') + '</span><br>' + l.title + (got ? '<br><span style="color:#2f8f5b">&#10003; ' + (got === "earlier" ? "done" : got) + '</span>' : '') + '</div>'; }).join("") + '</div>';
+  html += '<h3 style="margin:12px 0 4px">My sticker book</h3><p style="font-size:12px;color:#5d7a8c;margin:0 0 6px">One sticker for every lesson you finish. Replaying a lesson never counts twice.</p>' + stickerBookHtml();
   html += '<button class="btn stepbtn" id="dirClose">Close</button>';
   showCard(html);
   el.card.querySelectorAll("[data-g]").forEach(function(b){ bindBtn(b, function(){ dirGuide(b.getAttribute("data-g")); }); });
@@ -6737,9 +7352,9 @@ function openDirectory(){
 function buildDirectoryBoard(x, z, ry){              // a wall board listing every department by floor (redrawn when progress changes)
   var c = document.createElement("canvas"); c.width = 384; c.height = 448;
   var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace;
-  var mesh = new T.Mesh(new T.PlaneGeometry(0.8, 0.93), new T.MeshBasicMaterial({map: tex}));
-  mesh.position.set(x, 1.7, z); mesh.rotation.y = ry; scene.add(mesh);
-  var fm = new Mesher(); fm.rbox(0.9, 1.03, 0.05, 0.06, "#14b8a6", 0, 0, -0.02, 0, 0.02); var fr = fm.build(); fr.position.copy(mesh.position); fr.rotation.y = ry; scene.add(fr);
+  var mesh = new T.Mesh(new T.PlaneGeometry(0.8, 0.93), cutPatch(new T.MeshBasicMaterial({map: tex})));
+  mesh.position.set(x, 1.7, z); mesh.rotation.y = ry; mesh.userData.cut = true; scene.add(mesh);
+  var fm = new Mesher(wallMat); fm.rbox(0.9, 1.03, 0.05, 0.06, "#14b8a6", 0, 0, -0.036, 0, 0.02); var fr = fm.build(); fr.position.copy(mesh.position); fr.rotation.y = ry; fr.userData.cut = true; scene.add(fr);   // v18: frame behind the picture
   var b = {c: c, tex: tex, last: -1}; dirBoards.push(b); drawDirectoryBoard(b); return mesh;
 }
 function drawDirectoryBoard(b){
@@ -6771,7 +7386,7 @@ function openLift(){                                  // the lift: pick a floor 
   bindBtn(el.card.querySelector("#lfClose"), hideCard);
 }
 function rideLift(f){
-  hideCard(); AUDIO.sfx("door");
+  hideCard(); AUDIO.sfx("door"); stopWalk();
   var p = liftSpot(f); playerPos.x = p.x - 0.9; playerPos.z = p.z; camYaw = -Math.PI/2 + Math.PI; playerYaw = targetYaw = -Math.PI/2; camSnap = true;
   setFloor(f); LIFE.hint("Ding! " + FLOOR_NAMES[f] + ".");
   if(pendingGuide && LESSON.depts()[pendingGuide].floor === f){ var k = pendingGuide, q = LIFE.deptSpot(k); LIFE.setGuide(q.x, q.z, LESSON.depts()[k].name); pendingGuide = null; LIFE.hint("Ding! " + FLOOR_NAMES[f] + ". Follow the arrow to " + LESSON.depts()[k].name + "."); }
@@ -6800,7 +7415,193 @@ function openBoard(){
   bindBtn(el.card.querySelector("#bdClose"), hideCard);
 }
 
-// ---------- boot ----------
+// ==================== v18: the first patient, and rewards you can walk up to (LD NESv21) ====================
+// A new player is sent straight to someone: Zoe, in Cardiology (the lesson played in the room). A star chip in the top
+// bar and a yellow arrow show the way; a ring by her bed offers "Meet Zoe". It ends when any lesson is finished.
+var GOAL = {on: false, it: null};
+function goalSpot(){ var sp = LIFE.stageSpot("cardio"); return {x: sp.bed.x + 0.85, z: sp.bed.z - 0.7}; }
+function beginGoal(){
+  var s = loadDemoSave();
+  if(GOAL.on || LESSON.countDone() > 0 || s.firstDone) return;
+  var g = goalSpot();
+  GOAL.on = true; GOAL.it = {id: "meet", x: g.x, z: g.z, range: 1.45, label: "Meet Zoe", col: "#ffc94a", lesson: "cardio-2"};
+  var ring = new T.Mesh(new T.RingGeometry(0.55, 0.72, 40), new T.MeshBasicMaterial({color: "#ffc94a", transparent: true, opacity: 0, depthWrite: false}));
+  ring.rotation.x = -Math.PI/2; ring.position.set(g.x, 0.022, g.z); ring.renderOrder = 2; ring.visible = false; (floorGroups[0] || scene).add(ring); GOAL.it.ring = ring;
+  interactables.push(GOAL.it);
+  el.goal.style.display = "";
+  goalHint(true);
+}
+function goalHint(first){
+  if(!GOAL.on) return;
+  var g = goalSpot();
+  if(floorOf(playerPos.x) === 0){ LIFE.setGuide(g.x, g.z, "Zoe"); pendingGuide = null; } else dirGuide("cardio");
+  var line = (first ? "Welcome" + (playerName ? ", Dr. " + playerName : "") + "! " : "") + "Zoe is waiting for you in Cardiology. Follow the yellow arrow through the red door.";
+  LIFE.hint(line); LIFE.staffSay("kofi", first ? "Welcome" + (playerName ? ", Dr. " + playerName : "") + "!" : "Zoe is in Cardiology!", 3.5);
+}
+function endGoal(){
+  if(!GOAL.on) return;
+  GOAL.on = false; el.goal.style.display = "none";
+  var i = interactables.indexOf(GOAL.it); if(i >= 0) interactables.splice(i, 1);
+  if(GOAL.it.ring && GOAL.it.ring.parent) GOAL.it.ring.parent.remove(GOAL.it.ring);
+  var g = LIFE.guide(); if(g && g.label === "Zoe") LIFE.setGuide(null);
+  var s = loadDemoSave(); s.firstDone = true; saveDemoSave(s);
+}
+function lessonFinished(id, first){                   // called when a lesson reaches its ending
+  starT = 0; drawRewardWalls();
+  if(id === "cardio-2") zoeDrawing();
+  endGoal();
+}
+
+// ---------- the thank-you wall and the sticker wall in the lobby; Zoe's drawing above her bed ----------
+var WALLS = {};
+function buildRewardWalls(){
+  [["thanks", -2.25, "#f48fb1", "Thank-you drawings"], ["stickers", 2.25, "#ffc94a", "My sticker wall"]].forEach(function(w){
+    var c = document.createElement("canvas"); c.width = 512; c.height = 300;
+    var tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    var mesh = new T.Mesh(new T.PlaneGeometry(2.2, 1.29), cutPatch(new T.MeshBasicMaterial({map: tex}))); mesh.position.set(w[1], 2.02, 0.166); mesh.userData.cut = true; scene.add(mesh);
+    wallM().rbox(2.32, 1.41, 0.05, 0.06, w[2], w[1], 2.02, 0.13, 0, 0.02);
+    WALLS[w[0]] = {c: c, tex: tex};
+    interactables.push({id: w[0], x: w[1], z: 1.3, range: 1.15, label: w[3], col: w[2]});
+  });
+  flushWalls();
+  drawRewardWalls();
+}
+function drawRewardWalls(){
+  if(!WALLS.stickers) return;
+  var D = LESSON.depts(), dm = LESSON.doneMap(), all = LESSON.list(), EM = "system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+  var g = WALLS.stickers.c.getContext("2d"), n = LESSON.countDone();
+  g.fillStyle = "#fffdf2"; g.fillRect(0, 0, 512, 300);
+  g.fillStyle = "#26445a"; g.font = "800 30px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("MY STICKERS", 18, 40);
+  g.fillStyle = "#a86a00"; g.font = "800 24px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(n + " / " + all.length, 494, 38);
+  all.forEach(function(l, i){ var cx = 48 + (i % 6)*83, cy = 86 + Math.floor(i/6)*56, got = dm[l.id];
+    g.beginPath(); g.arc(cx, cy, 24, 0, 7); g.fillStyle = got ? D[l.dept].col : "#e9eef1"; g.fill();
+    g.beginPath(); g.arc(cx, cy, 19, 0, 7); g.fillStyle = got ? "#ffffff" : "#f6f8f9"; g.fill();
+    g.textAlign = "center"; g.textBaseline = "middle";
+    if(got){ g.font = "24px " + EM; g.fillStyle = "#26445a"; g.fillText(D[l.dept].icon, cx, cy + 2); }
+    else { g.font = "800 22px system-ui, sans-serif"; g.fillStyle = "#c3ced6"; g.fillText("?", cx, cy + 1); } });
+  WALLS.stickers.tex.needsUpdate = true;
+  g = WALLS.thanks.c.getContext("2d"); var dr = all.filter(function(l){ return LESSON.drawingOf(l.id); });
+  g.fillStyle = "#fff6f8"; g.fillRect(0, 0, 512, 300);
+  g.fillStyle = "#26445a"; g.font = "800 30px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("THANK-YOU DRAWINGS", 18, 40);
+  dr.forEach(function(l, i){ var x = 14 + (i % 5)*99, y = 58 + Math.floor(i/5)*60, got = dm[l.id], d = LESSON.drawingOf(l.id);
+    g.save(); g.translate(x + 45, y + 26); g.rotate(got ? ((i*37) % 7 - 3)*0.012 : 0);
+    if(got){ g.fillStyle = "#ffffff"; g.strokeStyle = "#e7c9d2"; g.lineWidth = 2; rr(g, -44, -25, 88, 50, 6); g.fill(); g.stroke();
+      g.textAlign = "center"; g.textBaseline = "middle"; g.font = "22px " + EM; g.fillStyle = "#26445a"; g.fillText(d.art, 0, -5);
+      g.font = "700 12px system-ui, sans-serif"; g.fillStyle = "#8a5a6a"; g.fillText(d.name, 0, 16);
+      g.beginPath(); g.arc(0, -25, 4, 0, 7); g.fillStyle = "#ef5350"; g.fill(); }
+    else { g.setLineDash([5, 5]); g.strokeStyle = "#ecd3da"; g.lineWidth = 2; rr(g, -44, -25, 88, 50, 6); g.stroke(); }
+    g.restore(); });
+  WALLS.thanks.tex.needsUpdate = true;
+}
+function stickerBookHtml(){
+  var D = LESSON.depts(), dm = LESSON.doneMap(), all = LESSON.list();
+  return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">' +
+    all.map(function(l){ var d = D[l.dept], got = dm[l.id]; return '<div style="border-radius:12px;padding:6px;font:700 12px system-ui;background:' + (got ? '#fff7d6' : '#eef2f4') + ';color:' + (got ? '#26445a' : '#9aaab5') + '">' +
+      '<span style="font-size:20px">' + (got ? d.icon : '&#10067;') + '</span><br>' + l.title + (got ? '<br><span style="color:#2f8f5b">&#10003; ' + (got === "earlier" ? "done" : got) + '</span>' : '') + '</div>'; }).join("") + '</div>';
+}
+function openWall(kind){
+  var dm = LESSON.doneMap(), all = LESSON.list(), html;
+  if(kind === "stickers") html = '<h2>&#11088; My sticker wall</h2><p style="margin-top:-4px"><b>' + LESSON.countDone() + ' of ' + all.length + '</b> stickers. One for every lesson you finish.</p>' + stickerBookHtml();
+  else { var got = all.filter(function(l){ return dm[l.id] && LESSON.drawingOf(l.id); });
+    html = '<h2>&#128396;&#65039; Thank-you drawings</h2>' + (got.length ? '<p style="margin-top:-4px">Drawings from the patients you have looked after:</p>' +
+      got.map(function(l){ var d = LESSON.drawingOf(l.id); return '<div style="display:flex;gap:10px;align-items:center;background:#fff6f8;border:2px dashed #f0b7c6;border-radius:14px;padding:8px 10px;margin:6px 0"><span style="font-size:30px" aria-hidden="true">' + d.art + '</span><span><b>' + d.caption + '</b><br><span style="font-size:13px;color:#5d7a8c">from ' + d.name + '</span></span></div>'; }).join("")
+      : '<p>No drawings yet. When you finish a lesson with a patient, they draw you a picture and it goes up here.</p>'); }
+  showCard(html + '<button class="btn stepbtn" id="wlClose">Back to the hospital &#9654;</button>');
+  bindBtn(el.card.querySelector("#wlClose"), hideCard);
+}
+var zoeArt = null;
+function zoeDrawing(){                                 // Zoe's own crayon drawing goes up above her bed once her lesson is finished
+  if(zoeArt || !LESSON.doneMap()["cardio-2"]) return;
+  var tex = canvasTex(380, 288, function(g, w, h){
+    g.fillStyle = "#fffef6"; g.fillRect(0, 0, w, h); g.lineCap = "round"; g.lineJoin = "round";
+    function line(pts, col, lw){ g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); pts.forEach(function(q, i){ var x = q[0] + Math.sin(i*2.3 + q[1])*1.6, y = q[1] + Math.cos(i*1.7 + q[0])*1.6; if(i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); }
+    g.fillStyle = "#ffd54f"; g.beginPath(); g.arc(50, 48, 24, 0, 7); g.fill();
+    for(var i = 0; i < 8; i++){ var a = i/8*6.283; line([[50 + Math.cos(a)*32, 48 + Math.sin(a)*32], [50 + Math.cos(a)*44, 48 + Math.sin(a)*44]], "#ffb300", 4); }
+    line([[14, 232], [120, 228], [250, 234], [366, 229]], "#66bb6a", 7);                                       // grass
+    g.fillStyle = "#2b1b12"; g.beginPath(); g.arc(128, 78, 15, 0, 7); g.arc(182, 78, 15, 0, 7); g.fill();       // two hair puffs
+    g.fillStyle = "#a86b45"; g.beginPath(); g.arc(155, 100, 27, 0, 7); g.fill();                                // head
+    g.fillStyle = "#2b2b2b"; g.beginPath(); g.arc(146, 96, 3, 0, 7); g.arc(165, 96, 3, 0, 7); g.fill();
+    g.strokeStyle = "#7a2c2c"; g.lineWidth = 3; g.beginPath(); g.arc(155, 104, 12, 0.25, Math.PI - 0.25); g.stroke();   // a big grin
+    g.fillStyle = "#c9b6f2"; g.beginPath(); g.moveTo(155, 126); g.lineTo(120, 196); g.lineTo(190, 196); g.closePath(); g.fill();   // dress
+    line([[138, 196], [134, 230]], "#a86b45", 6); line([[172, 196], [176, 230]], "#a86b45", 6);
+    line([[138, 148], [112, 170]], "#a86b45", 6); line([[172, 148], [206, 132]], "#a86b45", 6);                 // arms: one holds the stethoscope up
+    line([[150, 128], [150, 150], [176, 158], [204, 140]], "#37474f", 3); g.fillStyle = "#90a4ae"; g.beginPath(); g.arc(208, 134, 9, 0, 7); g.fill(); g.strokeStyle = "#37474f"; g.lineWidth = 3; g.stroke();
+    g.fillStyle = "#ef5350"; heartPath(g, 290, 118, 30); g.fill();                                              // a big heart
+    line([[272, 196], [280, 170], [292, 196], [300, 150], [310, 196], [320, 176]], "#ef5350", 3);              // lub-dub
+    g.fillStyle = "#4a3b2a"; g.font = "italic 700 17px 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText("\u201CThe cold metal thing", 190, 256); g.fillText("wasn\u2019t scary!\u201D  \u2014 Zoe", 190, 277);
+  });
+  var x = ROOM_L.x1 + 0.142, mesh = new T.Mesh(new T.PlaneGeometry(0.98, 0.74), cutPatch(new T.MeshBasicMaterial({map: tex}))); mesh.position.set(x + 0.03, 2.0, -1.6); mesh.rotation.y = Math.PI/2; mesh.userData.cut = true;
+  var fm = new Mesher(wallMat); fm.rbox(0.05, 0.84, 1.08, 0.02, "#ffcf6b", x, 2.0, -1.6, 0, 0.02); var fr = fm.build(); fr.userData.cut = true;
+  var grp = floorGroups[0] || scene; grp.add(fr); grp.add(mesh); zoeArt = mesh;
+}
+
+// ==================== v18: a backup file for the 3D hospital's own progress (LD NESv21) ====================
+// Only the 3D hospital's save (littleDoctors.cartoonDemo.v1) is written or read here; the original game's save and its
+// own backup files are never touched. A file is checked completely before anything is replaced: a file that is not a
+// backup, is damaged, or comes from a newer version changes nothing. The save it replaces is kept once, under
+// littleDoctors.cartoonDemo.v1.previous.
+var BACKUP_APP = "little-doctors-3d-hospital", BACKUP_VERSION = 1;
+function backupText(){ return JSON.stringify({app: BACKUP_APP, version: BACKUP_VERSION, exported: new Date().toISOString(), save: loadDemoSave()}, null, 1); }
+function backupDownload(){
+  try{
+    var url = URL.createObjectURL(new Blob([backupText()], {type: "application/json"})), a = document.createElement("a");
+    a.href = url; a.download = "little-doctors-3d-hospital-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    el.bkMsg.textContent = "Backup file requested. Check that it is saved before you clear this browser's data.";
+  }catch(e){ el.bkMsg.textContent = "This browser could not make a backup file."; }
+}
+function backupCheck(text){                           // -> {ok, save, lessons, helped, exported} or {ok: false, error}
+  var NO = function(why){ return {ok: false, error: why}; }, o;
+  try{ o = JSON.parse(text); }catch(e){ return NO("That file is not a backup: it could not be read."); }
+  if(!o || typeof o !== "object" || Array.isArray(o) || o.app !== BACKUP_APP) return NO("That file is not a Little Doctors 3D hospital backup.");
+  if(o.version !== BACKUP_VERSION) return NO(typeof o.version === "number" && o.version > BACKUP_VERSION ? "That backup was made by a newer version of the game." : "That backup has a version this game does not know.");
+  var s = o.save, out = {}, bad = NO("That backup file is damaged."), col = /^#[0-9a-fA-F]{6}$/, isB = function(v){ return typeof v === "boolean"; }, isO = function(v){ return !!v && typeof v === "object" && !Array.isArray(v); };
+  if(!isO(s)) return bad;
+  if(s.shirt !== undefined){ if(typeof s.shirt !== "string" || !col.test(s.shirt)) return bad; out.shirt = s.shirt; }
+  if(s.look !== undefined){ if(!isO(s.look)) return bad; out.look = {};
+    if(s.look.skin !== undefined){ if(typeof s.look.skin !== "string" || !col.test(s.look.skin)) return bad; out.look.skin = s.look.skin; }
+    if(s.look.hair !== undefined){ if(typeof s.look.hair !== "string" || !col.test(s.look.hair)) return bad; out.look.hair = s.look.hair; }
+    if(s.look.style !== undefined){ if(["short", "curly", "bun", "puffs", "long"].indexOf(s.look.style) < 0) return bad; out.look.style = s.look.style; } }
+  if(s.name !== undefined){ if(typeof s.name !== "string" || s.name.length > 60) return bad; var nm = cleanName(s.name); if(nm) out.name = nm; }
+  if(s.helped !== undefined){ if(typeof s.helped !== "number" || s.helped !== Math.floor(s.helped) || s.helped < 0 || s.helped > 100000) return bad; out.helped = s.helped; }
+  if(s.lessons !== undefined){ if(!isO(s.lessons)) return bad; out.lessons = {};
+    for(var k1 in s.lessons){ var v1 = s.lessons[k1]; if(!LESSON.has(k1) || typeof v1 !== "string" || !/^[0-9A-Za-z:.\-]{1,30}$/.test(v1)) return bad; out.lessons[k1] = v1; } }
+  if(s.lessonAt !== undefined){ if(!isO(s.lessonAt)) return bad; out.lessonAt = {};
+    for(var k2 in s.lessonAt){ var v2 = s.lessonAt[k2]; if(!LESSON.has(k2) || typeof v2 !== "number" || v2 !== Math.floor(v2) || v2 < 0 || v2 > 40) return bad; out.lessonAt[k2] = v2; } }
+  var flags = ["ecg", "xray", "firstDone", "readAloud"];
+  for(var i = 0; i < flags.length; i++){ var fv = s[flags[i]]; if(fv !== undefined){ if(!isB(fv)) return bad; out[flags[i]] = fv; } }
+  if(s.learned !== undefined){ if(!isO(s.learned)) return bad; out.learned = {};
+    for(var k3 in s.learned){ if((k3 !== "breath" && k3 !== "teeth") || !isB(s.learned[k3])) return bad; out.learned[k3] = s.learned[k3]; } }
+  if(s.audio !== undefined){ var a = s.audio; if(!isO(a)) return bad; out.audio = {};
+    if(a.music !== undefined){ if(!isB(a.music)) return bad; out.audio.music = a.music; } if(a.sfx !== undefined){ if(!isB(a.sfx)) return bad; out.audio.sfx = a.sfx; }
+    if(a.mv !== undefined){ if(typeof a.mv !== "number" || !(a.mv >= 0 && a.mv <= 1)) return bad; out.audio.mv = a.mv; } if(a.sv !== undefined){ if(typeof a.sv !== "number" || !(a.sv >= 0 && a.sv <= 1)) return bad; out.audio.sv = a.sv; } }
+  var done = Object.assign({}, out.lessons || {}); if(out.ecg) done["cardio-1"] = 1; if(out.xray) done["ortho-1"] = 1; if(out.learned && out.learned.breath) done["resp-1"] = 1; if(out.learned && out.learned.teeth) done["dental-1"] = 1;
+  return {ok: true, save: out, lessons: Object.keys(done).length, helped: out.helped || 0, exported: typeof o.exported === "string" ? o.exported.slice(0, 10) : ""};
+}
+function backupOffer(text){                           // show what is in the file; nothing changes until the player confirms
+  var r = backupCheck(text);
+  if(!r.ok){ el.bkMsg.textContent = r.error + " Your progress has not been changed."; return r; }
+  el.bkMsg.textContent = "";
+  el.soundPanel.style.display = "none"; el.bSound.setAttribute("aria-expanded", "false");
+  var now = LESSON.countDone();
+  showCard('<h2>Restore this backup?</h2><p><b>In the backup file:</b> ' + r.lessons + ' of ' + LESSON.list().length + ' lessons finished, ' + r.helped + ' patients helped' + (r.save.name ? ', doctor\u2019s name ' + r.save.name.replace(/[<>&]/g, "") : '') + (/^\d{4}-\d\d-\d\d$/.test(r.exported) ? ' (saved on ' + r.exported + ')' : '') + '.</p>' +
+    '<p><b>On this device now:</b> ' + now + ' lessons finished, ' + LIFE.helped() + ' patients helped.</p>' +
+    '<p>Restoring replaces the progress on this device with the backup. The original Little Doctors game is not affected.</p>' +
+    '<button class="btn stepbtn" id="bkYes" style="background:#ffd76b">Replace my progress with this backup</button><button class="btn stepbtn" id="bkNo">Cancel: keep my progress as it is</button>');
+  bindBtn(el.card.querySelector("#bkYes"), function(){ if(backupApply(r.save)) location.reload(); else { hideCard(); el.bkMsg.textContent = "The backup could not be saved on this device. Your progress has not been changed."; } });
+  bindBtn(el.card.querySelector("#bkNo"), function(){ hideCard(); });
+  return r;
+}
+function backupApply(save){
+  try{
+    var old = localStorage.getItem(SAVE_KEY); if(old !== null) localStorage.setItem(SAVE_KEY + ".previous", old);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    return localStorage.getItem(SAVE_KEY) === JSON.stringify(save);
+  }catch(e){ return false; }
+}
+
+// ---------- boot ----------// ---------- boot ----------
 var el = {};
 function $(id){ return document.getElementById(id); }
 var resScale = 1, perfT = 0, perfN = 0;
@@ -6820,9 +7621,18 @@ function fitBuffer(){
   camera.fov = (w/h < 0.8) ? 70 : 55;
   camera.updateProjectionMatrix();
 }
-function makePlayer(shirt){
-  if(player) scene.remove(player.group);
-  player = buildPerson({shirt: shirt, pants: "#3c5a99", skin: PAL.skin, hair: PAL.hair, style: "short", shoes: "#ffffff", backpack: "#ff9f43", child: true});
+var LOOKS = {                                         // v18: make your own doctor
+  skins: [["#f6c9a3", "light"], ["#e8b48f", "light tan"], ["#c98e5f", "tan"], ["#a86b45", "brown"], ["#7a4a2e", "dark brown"], ["#5a3622", "deep brown"]],
+  styles: [["short", "Short"], ["curly", "Curly"], ["bun", "Bun"], ["puffs", "Puffs"], ["long", "Long"]],
+  hairs: [["#1d1410", "black"], ["#4a2f1c", "dark brown"], ["#6b4226", "brown"], ["#c8913c", "blond"], ["#b5462f", "red"], ["#8a8f98", "grey"]],
+  shirts: [["#2f80ed", "blue"], ["#14b8a6", "teal"], ["#ef5350", "red"], ["#2fbf4a", "green"], ["#8e6fe0", "purple"], ["#f48fb1", "pink"]]};
+var playerName = "";
+function cleanName(v){ var s = String(v || ""); try{ s = s.replace(new RegExp("[^\\p{L}\\p{N} .'-]", "gu"), ""); }catch(e){ s = s.replace(/[<>&"`\\\/{}\[\]()=;:@#$%^*+|~_]/g, ""); } return s.replace(/\s+/g, " ").trim().slice(0, 14); }
+function doc(){ return playerName ? "Dr. " + playerName : "Doctor"; }
+function makePlayer(look){
+  if(typeof look === "string") look = {shirt: look};
+  if(player){ scene.remove(player.group); player.gone = true; }
+  player = buildPerson({shirt: look.shirt || PAL.blue, pants: "#3c5a99", skin: look.skin || PAL.skin, hair: look.hair || PAL.hair, style: look.style || "short", shoes: "#ffffff", backpack: "#ff9f43", child: true});
   player.group.position.set(playerPos.x, 0, playerPos.z); player.group.rotation.y = playerYaw;
   player.group.add(playerShadow);
   scene.add(player.group);
@@ -6830,12 +7640,15 @@ function makePlayer(shirt){
 var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
-  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir"].forEach(function(id){ el[id]=$(id); });
+  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir","stars","promptT","setClose","skins","hairs","hairCols","pName","goal","bRead","readRow","bBackup","bRestore","fRestore","bkMsg"].forEach(function(id){ el[id]=$(id); });
+  SPEAK.load();
+  if(MOBILE){ document.body.classList.add("touch"); el.hint.textContent = "Tap where you want to go, or drag the stick. Tap people to talk to them."; }
   canvas = el.view;
   canvas.tabIndex = 0;
   var gd = new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 235, 235, 235, 255, 255, 255, 255, 255]);
   toonGrad = new T.DataTexture(gd, 4, 1); toonGrad.minFilter = toonGrad.magFilter = T.NearestFilter; toonGrad.needsUpdate = true;
   flatMat = toonMat();
+  wallMat = cutPatch(toonMat());                       // v18
   outlineMat = new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide});
   shadowTex = canvasTex(64, 64, function(g, w, h){ var gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,"rgba(40,70,90,0.55)"); gr.addColorStop(1,"rgba(40,70,90,0)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   aoTex = canvasTex(8, 64, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"rgba(40,70,90,0)"); gr.addColorStop(1,"rgba(40,70,90,0.22)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
@@ -6851,6 +7664,8 @@ function boot(){
   buildShell();
   buildEquipment();
   buildMonitor();
+  buildRewardWalls();                                  // v18
+  buildOutside(0, 0);                                  // v18: grass, a path and trees outside
   buildGroundLift(); FLOOR_PLAN.forEach(buildUpperFloor); WORLD.x2 = 14 + 40*FLOOR_PLAN.length;   // v17: the lift and the upper floors
   interactables.forEach(function(it){                 // v14 (from A): ring marking a usable machine
     var ring = new T.Mesh(new T.RingGeometry(0.55, 0.72, 40), new T.MeshBasicMaterial({color: it.col || ({ecg: PAL.cardio, xray: PAL.ortho, breath: ROOM_W.col, teeth: ROOM_E.col})[it.id] || PAL.teal, transparent:true, opacity:0, depthWrite:false}));
@@ -6869,29 +7684,46 @@ function boot(){
   var saved = loadDemoSave();
   activityDone = !!saved.ecg;
   LIFE.init(); LIFE.setHelped(saved.helped || 0);
+  buildWalkMark();
   batchStatic();                                      // v16
   partitionFloors();                                  // v17: only the floor you're on is drawn and collided with
+  zoeDrawing();                                       // v18: already earned? it hangs above her bed
   if(saved.audio) el.sndOn.checked = !!(saved.audio.music || saved.audio.sfx);
-  var shirt = saved.shirt || PAL.blue;
+  var lk0 = saved.look || {}, look = {shirt: saved.shirt || PAL.blue, skin: lk0.skin || PAL.skin, hair: lk0.hair || PAL.hair, style: lk0.style || "short"};
   playerShadow = blob(0, 0, 0.42, 0.45); scene.remove(playerShadow); playerShadow.position.set(0, 0.02, 0);
-  makePlayer(shirt);
-  [PAL.blue, PAL.teal, PAL.red, PAL.green].forEach(function(c){
-    var s=document.createElement("span"); s.className="swatch"+(c===shirt?" sel":""); s.style.background=c;
-    s.setAttribute("role","button"); s.setAttribute("aria-label","scrubs colour"); s.tabIndex=0;
-    s.addEventListener("pointerup", function(e){ e.preventDefault(); el.swatches.querySelectorAll(".swatch").forEach(function(x){x.classList.remove("sel");}); s.classList.add("sel"); shirt=c; });
-    s.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); s.dispatchEvent(new PointerEvent("pointerup",{pointerType:"mouse"})); } });
-    el.swatches.appendChild(s);
-  });
+  makePlayer(look);
+  // v18: make your doctor (skin, hair, hair colour, scrubs); every choice redraws the doctor standing in the lobby
+  function pickRow(host, items, key, label, text){
+    items.forEach(function(it){
+      var s = document.createElement("span"), on = it[0] === look[key];
+      s.className = "swatch" + (text ? " txt" : "") + (on ? " sel" : ""); if(text) s.textContent = it[1]; else s.style.background = it[0];
+      s.setAttribute("role", "button"); s.setAttribute("aria-label", label + ": " + it[1]); s.setAttribute("aria-pressed", on); s.setAttribute("data-v", it[0]); s.tabIndex = 0;
+      s.addEventListener("pointerup", function(e){ e.preventDefault(); host.querySelectorAll(".swatch").forEach(function(x){ x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); });
+        s.classList.add("sel"); s.setAttribute("aria-pressed", "true"); look[key] = it[0]; makePlayer(look); AUDIO.sfx("pop"); });
+      s.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); s.dispatchEvent(new PointerEvent("pointerup", {pointerType: "mouse"})); } });
+      host.appendChild(s);
+    });
+  }
+  pickRow(el.skins, LOOKS.skins, "skin", "Skin"); pickRow(el.hairs, LOOKS.styles, "style", "Hair", true); pickRow(el.hairCols, LOOKS.hairs, "hair", "Hair colour"); pickRow(el.swatches, LOOKS.shirts, "shirt", "Scrubs");
+  if(saved.name){ playerName = cleanName(saved.name); el.pName.value = playerName; }
+  document.body.classList.add("prestart");
   bindBtn(el.bStart, function(){
-    var s=loadDemoSave(); s.shirt=shirt; saveDemoSave(s);
-    makePlayer(shirt);
+    if(started) return;
+    var s=loadDemoSave(); s.shirt = look.shirt; s.look = {skin: look.skin, hair: look.hair, style: look.style};
+    playerName = cleanName(el.pName.value); if(playerName) s.name = playerName; else delete s.name;
+    saveDemoSave(s);
+    makePlayer(look);
     if(el.sndOn.checked){ if(!AUDIO.settings.music && !AUDIO.settings.sfx){ AUDIO.settings.music = AUDIO.settings.sfx = true; } AUDIO.start(); }
     else { AUDIO.settings.music = AUDIO.settings.sfx = false; }
     AUDIO.save(); syncSound();
-    el.start.style.display="none";
+    el.start.style.display="none"; document.body.classList.remove("prestart"); started = true;
+    playerYaw = targetYaw = Math.PI; camSnap = true; if(camera.view) camera.clearViewOffset();
     setTimeout(function(){ if(!hintGone) hideHint(); }, 8000);
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     canvas.focus();
+    beginGoal();
   });
+  bindBtn(el.goal, function(){ if(!overlayOpen()) goalHint(false); }, true);
   bindInput();
   requestAnimationFrame(loop);
 }
@@ -6930,9 +7762,25 @@ window.__NES_DEMO__ = {
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v15 (read-only)
   frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14
     var hd=P(1.45), ft=P(0.02), tp=P(1.78), c={x:camera.position.x, y:camera.position.y, z:camera.position.z};
-    return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:segBlock(c,{x:playerPos.x,y:1.45,z:playerPos.z},0)===Infinity, losBody:segBlock(c,{x:playerPos.x,y:0.9,z:playerPos.z},0)===Infinity}; },
+    if(!CUTAWAY) return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:segBlock(c,{x:playerPos.x,y:1.45,z:playerPos.z},0)===Infinity, losBody:segBlock(c,{x:playerPos.x,y:0.9,z:playerPos.z},0)===Infinity};
+    // v18: rays against the real meshes. Walls, signs and boards (userData.cut) are see-through on this line; anything else that is hit first hides the player.
+    var rc = new T.Raycaster(), solid = [];
+    scene.traverseVisible(function(o){ if(!o.isMesh || o.userData.cut || o.userData.floor || o.material.transparent || o.material === outlineMat) return; var q = o, mine = false; while(q){ if(q === player.group){ mine = true; break; } q = q.parent; } if(!mine) solid.push(o); });
+    var sees = function(y){ var to = new T.Vector3(playerPos.x, y, playerPos.z), from = camera.position.clone(), d = to.clone().sub(from), L = d.length(); rc.set(from, d.normalize()); rc.far = L - 0.05; return rc.intersectObjects(solid, false).length === 0; };
+    return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:sees(1.45), losBody:sees(0.9)}; },
   camState:function(){ return camPos ? {x:camPos.x, y:camPos.y, z:camPos.z, yawView:camYawView} : null; },   // v13
   roamer:function(){ return {x:roamer.group.position.x, z:roamer.group.position.z, off:roamerOff}; },  // v13
+  stage:function(){ return STAGE.state(); },                                   // v18 (read-only)
+  rewards:function(){ return {zoeArt: !!zoeArt, walls: Object.keys(WALLS), goal: GOAL.on, name: playerName, look: player.opts ? {skin: player.opts.skin, hair: player.opts.hair, style: player.opts.style, shirt: player.opts.shirt} : null, started: started}; },
+  pixels:function(x, y, w, h){                         // draws one frame and counts the pixels in a screen rectangle (CSS px): dark ones (writing) and how many different colours
+    renderer.render(scene, camera); var gl = renderer.getContext(), r = canvas.getBoundingClientRect(), sx = canvas.width/r.width, sy = canvas.height/r.height;
+    var bw = Math.max(1, Math.round(w*sx)), bh = Math.max(1, Math.round(h*sy)), buf = new Uint8Array(bw*bh*4), dark = 0, seen = {};
+    gl.readPixels(Math.round((x - r.left)*sx), canvas.height - Math.round((y - r.top + h)*sy), bw, bh, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    for(var i = 0; i < buf.length; i += 4){ if(buf[i] < 120 && buf[i+1] < 130 && buf[i+2] < 150) dark++; seen[(buf[i] >> 4) + "," + (buf[i+1] >> 4) + "," + (buf[i+2] >> 4)] = 1; }
+    return {n: bw*bh, dark: dark, colours: Object.keys(seen).length}; },
+  speak:function(){ return SPEAK.state(); }, backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
+  walk:function(){ return walkTo ? {left: walkTo.pts.length, to: walkTo.pts[walkTo.pts.length - 1]} : null; },   // v18 (read-only)
+  screenOfGround:function(x, z){ var v = new T.Vector3(x, 0, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x + 1)/2*r.width, y: r.top + (1 - v.y)/2*r.height}; },
   start:function(){ if(el.start.style.display!=="none") el.bStart.click(); },
   interact:function(){ tryInteract(); },
   near:function(){ var t=nearTarget(); return t?t.id:null; },
