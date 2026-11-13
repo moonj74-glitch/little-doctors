@@ -1,6 +1,6 @@
 # Little Doctors v18: real iPhone playtest
 
-**Build under test:** the v18 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v18`, commit `__COMMIT__` (SHA-256 `__SHA__`).
+**Build under test:** the v18 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v18`, commit `dd5a12f` (SHA-256 `9bad4a3ccb3a7feb9626e1dabd0bd4d463276d384360fe71452d76d94bd9dae9`).
 
 v18 is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
 
@@ -76,6 +76,6 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` covers everything new in v18, including the phone layouts.
 
-Results: __RESULTS__
+Results: on 2026-11-13 the pre-flight passed **29/29** and the v18 checks **74/74** on this exact file (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

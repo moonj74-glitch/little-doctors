@@ -1,0 +1,53 @@
+PASS  Walking west through the new doorway takes you into Respiratory  :: x -13.59 z 7.66
+PASS  Walking east through the new doorway takes you into Dentistry  :: x 11.72 z 3.00
+PASS  The lobby wall beside the doorway is still solid  :: x -6.47
+PASS  Walking routes in the new wings are clear of walls and furniture  :: []
+PASS  Standing next to Dr. Noor, the prompt offers to talk to her  :: 💬 Talk to Dr. NoorSpace
+PASS  Space opens a conversation panel with her name, role and choices  :: {"with":"Dr. Noor","role":"Doctor · Respiratory","line":"Welcome to Respiratory!","opts":["What do you do?","Show me your lessons","Any patients for me?"],"guide":{"x":-6.1000000000000005,"z":-2.3,"label":"Zoe"}}
+PASS  Number keys choose an answer; the doctor introduces her specialty and career  :: I'm Dr. Noor, a lung doctor. Respiratory looks after the lungs and breathing. A peak flow meter shows how fast air comes out during a hard, fast blow.
+PASS  You can still walk while the conversation is open
+PASS  Walking away ends the conversation (it never traps you)
+PASS  Dr. Ada stops her rounds to talk to you  :: moved 0.00 m
+PASS  Escape closes the conversation
+PASS  After the chat, Dr. Ada goes back to her rounds
+PASS  Every kind of person can be talked to: patients, families, nurses, doctors, reception  :: Nurse, Doctor, Patient, Family, Reception
+PASS  Conversations are not all the same (most opening lines differ)  :: 22 different of 22
+PASS  Reception helps you find departments  :: Cardiology|Orthopedics|Respiratory|Dentistry
+PASS  …and an arrow shows the way (to Dentistry)  :: {"x":9.2,"z":3,"label":"Dentistry"}
+PASS  The arrow goes away when you get there
+PASS  A waiting patient chats and offers topics  :: {"with":"Maya Singh","role":"Patient · Neurology","line":"Hello! I'm waiting to see Dr. Haruto.","opts":["Why are you here today?","Tell me about you","Any questions about your visit?"],"guide":null}
+PASS  They explain why they came  :: I'm here for a follow-up after a headache.
+PASS  They ask you a question about their examination, with two answers  :: Can I ask you something? Rosa asks: “What's a concussion?” How do you explain it? / A brain injury from a bump, blow or jolt to the head or body. You don't have to be knocked out to have one | It only counts if you get knocked out
+PASS  A wrong answer gets a gentle "try another", the right one a happy reply  :: Clear and true. Headache, dizziness and feeling foggy can all be signs.
+PASS  Talking never holds up the patient's visit (their day carries on)  :: waiting -> gone home
+PASS  Standing in front of the waiting chairs never stalls the hospital (people get past, politely)  :: 14 went home in 5 min; longest walk after being called 16 s
+PASS  …and nobody walks through the player while getting past  :: closest 0.57 m
+PASS  A Dentistry patient needs help with tooth care  :: Sami
+PASS  Dr. Lena asks for your help, by the patient's name  :: I'm with Sami. Could you help with the tooth care? / Help Sami now | What do you do? | Show me your lessons | Any patients for me?
+PASS  Choosing "Help" opens the patient's tooth care activity (step 1: show)  :: Sami's tooth care
+PASS  Show: tapping each layer explains it (enamel, dentin, pulp, root)
+PASS  Show: plaque + sugar → acid → cavity, one step at a time
+PASS  Practise: brushing starts with plaque on every part of the mouth
+PASS  Practise: brushing every surface (and the tongue) unlocks the last step
+PASS  Use it: a wrong sort gets "think again" with the reason
+PASS  Finishing thanks the patient and counts as help
+PASS  Dr. Lena thanks you afterwards  :: Thank you for helping Sami! You followed every step.
+PASS  At the peak flow station, the prompt offers the practice  :: breath
+PASS  Show: the breathing model opens (step 1)
+PASS  Show: moving the model to breathe out and in explains the diaphragm  :: Breathing in: the diaphragm moves down, the lungs get bigger, and air rushes in. You did both: down to breathe in, up to breathe out!
+PASS  Show: what a peak flow meter measures
+PASS  Practise: blowing without resetting the marker gets a reminder
+PASS  Practise: three good tries are recorded  :: Try 1: 72%Try 2: 78%Try 3: 75%
+PASS  Use it: picking a lower try is gently corrected
+PASS  Use it: the wrong zone says why
+PASS  Finishing the practice is saved in the demo's own save (practice is not counted as helping a patient)
+PASS  Leaving an activity and coming back picks up where you were (step 2 of 4)
+PASS  The main game save is untouched
+PASS  iPhone (emulated): tapping Nurse Sam opens a conversation  :: {"with":"Nurse Sam","role":"Nurse","line":"Hi! I'm Nurse Sam.","opts":["What does a nurse do?","Teach me something","Give me a job"],"guide":{"x":-6.10000000000 tap at 225,399
+PASS  iPhone portrait: the conversation panel fits and doesn't cover the joystick  :: {"l":0,"r":390,"t":300.75,"b":518} joy {"l":16,"r":142,"t":522,"b":648}
+PASS  iPhone (emulated): tapping an answer works  :: Nurses look after patients: we check how they're feeling, explain what will happen next and help the doctors. Today I'm walking patients from the waiting area to their rooms.
+PASS  iPhone portrait: no sideways scrolling
+PASS  iPhone landscape: the panel is on screen  :: {"l":138,"r":612,"t":148.6875,"b":326} in 750x342
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+52/52 v16 world checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.

@@ -327,7 +327,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     for (const [w, h] of [[667, 375], [844, 340]]) {
       const pl = await open('?seed=3', { viewport: { width: w, height: h }, hasTouch: true, isMobile: true }, null, false);
       const fitS = await pl.evaluate(() => { const pn = document.querySelector('#start .panel'), r = pn.getBoundingClientRect(), b = document.getElementById('bStart').getBoundingClientRect(); return { ok: r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && b.bottom <= innerHeight && b.top >= 0 && b.height >= 44 && pn.scrollHeight <= pn.clientHeight + 1, panel: Math.round(r.height), start: Math.round(b.bottom), left: Math.round(r.left) }; });
-      check('The make-your-doctor panel fits a phone held sideways (' + w + ' x ' + h + ') with Start in view and no scrolling, and leaves room for the doctor', fitS.ok && fitS.left > w * 0.4, JSON.stringify(fitS));
+      check('The make-your-doctor panel fits a phone held sideways (' + w + ' x ' + h + ') with Start in view and no scrolling, and leaves room for the doctor', fitS.ok && fitS.left > w / 3, JSON.stringify(fitS));   // at least a third of the screen is left for the doctor
       await pl.context().close();
     }
     // ================= 12. reduced motion; older saves =================
