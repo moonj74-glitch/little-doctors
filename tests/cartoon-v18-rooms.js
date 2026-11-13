@@ -304,6 +304,19 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const w2 = await H(ph, 'walk'); await pump(ph, 260);
     check('A tap on someone across the room walks over and starts talking to them', !!w2 && (await H(ph, 'talkState')).with === 'Nurse Sam', JSON.stringify((await H(ph, 'talkState')).with));
     await ph.evaluate(() => { const b = document.querySelector('#talk .bye'); if (b) b.click(); }); await pump(ph, 3);
+    // a finger on a card's closing button, right where the action button lies underneath: the browser's own follow-up click
+    // must not land on the action button and open the card again
+    await H(ph, 'teleport', [2.25, 2.0]); await pump(ph, 20); await ph.tap('#prompt'); await pump(ph, 30);
+    const gt = await ph.evaluate(() => { const pr = document.getElementById('prompt').getBoundingClientRect(); let hit = null;
+      document.querySelectorAll('#overlay button').forEach((e) => { const r = e.getBoundingClientRect(); const l = Math.max(r.left, pr.left), t = Math.max(r.top, pr.top), rr = Math.min(r.right, pr.right), bb = Math.min(r.bottom, pr.bottom);
+        if (!hit && rr - l > 6 && bb - t > 6 && /Back to the hospital/.test(e.textContent)) hit = { x: (l + rr) / 2, y: (t + bb) / 2 }; });
+      return { open: document.getElementById('overlay').style.display === 'flex', hit }; });
+    if (gt.hit) await ph.touchscreen.tap(gt.hit.x, gt.hit.y);
+    const shutNow = await ph.evaluate(() => document.getElementById('overlay').style.display !== 'flex'); await pump(ph, 40);
+    check('A finger on "Back to the hospital" where the action button lies underneath closes the card, and it stays closed', gt.open && !!gt.hit && shutNow && await ph.evaluate(() => document.getElementById('overlay').style.display !== 'flex'), JSON.stringify(gt));
+    await ph.tap('#prompt'); await pump(ph, 30);
+    check('A tap on the action button itself straight afterwards still opens the card', await ph.evaluate(() => document.getElementById('overlay').style.display === 'flex'));
+    await H(ph, 'closeOverlay'); await pump(ph, 5);
     const gp = (await H(ph, 'talkState')).guide || { x: -6.1, z: -2.3 };
     await H(ph, 'teleport', [gp.x, gp.z]); await pump(ph, 8);
     const pb = await ph.evaluate(() => { const r = document.getElementById('prompt').getBoundingClientRect(); return { h: r.height, right: innerWidth - r.right, bottom: innerHeight - r.bottom, left: r.left, text: document.getElementById('prompt').innerText }; });

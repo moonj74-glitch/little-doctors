@@ -1628,7 +1628,19 @@ function bindInput(){
   // HUD buttons
   bindBtn(el.bCam, function(){ toggleCam(); }, true);
   bindBtn(el.bDir, function(){ if(!overlayOpen()) openDirectory(); }, true);   // v17
-  el.prompt.addEventListener("click", function(){ if(!overlayOpen() && nearUse()) tryInteract(); });   // v16: the prompt itself is a button on touch screens
+  // v16: the prompt itself is a button on touch screens.
+  // v18: a touch that ends on another button (one that closes a card, say) is followed by the browser's own click at the
+  // same spot; if the action button is under the finger by then, that click would open the card straight back up.
+  // So a click on the action button is ignored when a touch has just ended on something else at that very spot.
+  var touchEnd = {t: 0, x: 0, y: 0};
+  document.addEventListener("pointerup", function(e){
+    if(e.pointerType !== "touch") return;
+    if(el.prompt.contains(e.target)) touchEnd.t = 0;      // a real tap on the action button itself always counts
+    else { touchEnd.t = Date.now(); touchEnd.x = e.clientX; touchEnd.y = e.clientY; }
+  }, true);
+  el.prompt.addEventListener("click", function(e){
+    if(Date.now() - touchEnd.t < 700 && Math.abs(e.clientX - touchEnd.x) < 24 && Math.abs(e.clientY - touchEnd.y) < 24) return;
+    if(!overlayOpen() && nearUse()) tryInteract(); });
   bindBtn(el.bRotL, function(){ camYaw += 0.35; }, true);
   bindBtn(el.bRotR, function(){ camYaw -= 0.35; }, true);
   bindBtn(el.bZoomIn, function(){ zoom=clamp(zoom*0.88,0.55,1.7); }, true);
