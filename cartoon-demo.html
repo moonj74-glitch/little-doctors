@@ -52,7 +52,11 @@
   @media (orientation:portrait){#start .panel{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-width:none;border-radius:24px 24px 0 0;max-height:64%;padding-bottom:max(14px, env(safe-area-inset-bottom));}
     #start .lead{display:none;}}
   @media (max-width:380px){#start .swatch{width:38px;height:38px;} #start .mkl{width:52px;}}
-  @media (orientation:landscape) and (max-height:470px){#start .lead, #start .fine{display:none;} #start .panel{padding:10px 14px;} #start .mk{margin:3px 0;}}
+  #start .snd{display:flex;align-items:center;gap:8px;margin:2px 0;min-height:44px;}
+  /* a phone held sideways is short: smaller swatches, name and sound on one line, so Start is always in view */
+  @media (orientation:landscape) and (max-height:470px){#start .lead, #start .fine, #start .sub, #start .nml{display:none;} #start .panel{padding:8px 12px;} #start h2{font-size:18px;} #start .mk{margin:2px 0;}
+    #start .swatch{width:34px;height:34px;} #start .swatch.txt{padding:0 8px;} #start .row2{display:flex;gap:8px;align-items:center;} #start .row2 .nm{flex:1;min-width:0;margin:3px 0;} #start .snd{font-size:12px;min-height:40px;} #pName{min-height:38px;}
+    #bStart{min-height:44px;margin-top:3px !important;padding:6px 16px;}}
   .swatch{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);box-sizing:border-box;}
   .swatch.txt{width:auto;border-radius:14px;padding:0 11px;font:800 13px system-ui,sans-serif;color:#26445a;background:#eaf3f8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);}
   #goal{border:none;cursor:pointer;background:#fff3c4;animation:goalpulse 1.6s ease-in-out infinite;} @keyframes goalpulse{0%,100%{box-shadow:0 3px 0 #e2c35a;}50%{box-shadow:0 3px 0 #e2c35a, 0 0 0 6px rgba(255,201,74,.35);}}
@@ -670,8 +674,8 @@ body.staged .hud, body.staged #hint{display:none !important;}
   <div class="mk"><span class="mkl" id="lHair">Hair</span><span id="hairs" role="group" aria-labelledby="lHair"></span></div>
   <div class="mk"><span class="mkl" id="lHairC">Hair colour</span><span id="hairCols" role="group" aria-labelledby="lHairC"></span></div>
   <div class="mk"><span class="mkl" id="lScrubs">Scrubs</span><span id="swatches" role="group" aria-labelledby="lScrubs"></span></div>
-  <label class="nm" for="pName">Your name <input type="text" id="pName" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="if you like"></label>
-  <label style="display:flex;align-items:center;gap:8px;margin:2px 0;min-height:44px"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px"> Play music and sounds</label>
+  <div class="row2"><label class="nm" for="pName"><span class="nml">Your name</span> <input type="text" id="pName" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name, if you like"></label>
+  <label class="snd"><input type="checkbox" id="sndOn" checked style="width:24px;height:24px;flex:none"> <span>Play music and sounds</span></label></div>
   <button class="btn big" id="bStart" style="width:100%;margin-top:6px;background:#ffd76b;box-shadow:0 4px 0 #d9a93a, 0 8px 18px rgba(40,90,120,.2)">START SHIFT &#9654;</button>
   <p class="fine">Your progress is kept on this device. This 3D hospital has its own progress, separate from the original Little Doctors game, which is unchanged.</p>
 </div></div>

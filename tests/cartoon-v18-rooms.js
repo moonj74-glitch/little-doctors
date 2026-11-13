@@ -45,6 +45,9 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
   }
   const H = (p, f, a) => p.evaluate(([f, a]) => __NES_DEMO__[f](...(a || [])), [f, a]);
   const pump = (p, n) => p.evaluate((n) => __pump(n), n);
+  // The fixed clock lets the page ask for frames faster than the software renderer draws them; reading one pixel back waits
+  // for the drawing to catch up, so a reload or a navigation is not held up by the backlog.
+  const drain = (p) => p.evaluate(() => __NES_DEMO__.pixels(0, 0, 2, 2));
   const save = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
   const mainSave = (p) => p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'));
   async function hold(p, code, frames) { await p.evaluate((c) => window.dispatchEvent(new KeyboardEvent('keydown', { code: c })), code); await pump(p, frames); await p.evaluate((c) => window.dispatchEvent(new KeyboardEvent('keyup', { code: c })), code); }
@@ -140,7 +143,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('Leaving in the middle puts the hospital back (Dr. Ada where she was, the day running again) and keeps your place', !st.on && (await H(p, 'lesson')) === null && Math.hypot(adaBack.x - ada0.x, adaBack.z - ada0.z) < 0.15 && s.lessonAt && s.lessonAt['cardio-2'] === 2 && await shown(p, '#topbar') && (await H(p, 'life')).t > lifeT0, JSON.stringify({ ada: adaBack, was: ada0, at: s.lessonAt }));
     q0 = await H(p, 'pos'); await hold(p, 'KeyD', 30); q1 = await H(p, 'pos');
     check('…and you can walk again', Math.hypot(q1.x - q0.x, q1.z - q0.z) > 0.5);
-    await p.reload({ timeout: 120000 }); await p.waitForFunction(() => window.__NES_DEMO__); await pump(p, 2); await p.uncheck('#sndOn'); await p.click('#bStart'); await pump(p, 20);
+    await drain(p); await p.reload({ timeout: 120000 }); await p.waitForFunction(() => window.__NES_DEMO__); await pump(p, 2); await p.uncheck('#sndOn'); await p.click('#bStart'); await pump(p, 20);
     rw = await H(p, 'rewards');
     check('After closing and reopening the page, the doctor still looks the same and Zoe is still waiting', rw.look.skin === '#a86b45' && rw.look.style === 'puffs' && rw.goal && rw.name === s.name);
     await H(p, 'teleport', [-4.5, -5.2]); await pump(p, 6); await p.keyboard.press('Space'); await pump(p, 4);
@@ -203,8 +206,12 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
       const f = await p.evaluate(([x, z, yaw]) => { __NES_DEMO__.teleport(x, z); __NES_DEMO__.setCam('high', yaw, 1); __pump(45); return __NES_DEMO__.frame(); }, [x, z, a * Math.PI / 4]);
       if (!(f.losHead && f.losBody) || f.h < 0.13 || Math.abs(f.hx) > 0.4 || Math.abs(f.hy) > 0.4) hid.push(x + ',' + z + '@' + a * 45 + ' h=' + f.h.toFixed(2)); }
     check('Against walls, in doorways and in corners the doctor is seen whole, centred and at the usual size from every side (32 views)', hid.length === 0, hid.join(' · '));
-    const cs = await p.evaluate(() => { __NES_DEMO__.teleport(-4.5, 0.6); __NES_DEMO__.setCam('high', Math.PI, 1); __pump(45); const a = __NES_DEMO__.camState(); __NES_DEMO__.teleport(-4.5, -0.6); __pump(1); const b = __NES_DEMO__.camState(); return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z); });
-    check('Walking through a doorway does not make the camera jump', cs < 0.6, cs.toFixed(2) + ' m in one frame for a 1.2 m step');
+    // walk (really walk, with the W key) from the lobby through the Cardiology doorway and watch the camera every frame
+    const cs = await p.evaluate(() => { __NES_DEMO__.teleport(-4.5, 1.3); __NES_DEMO__.setCam('high', 0, 1); __pump(45);
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); let prev = __NES_DEMO__.camState(), worst = 0;
+      for (let i = 0; i < 110; i++) { __pump(1); const c = __NES_DEMO__.camState(); worst = Math.max(worst, Math.hypot(c.x - prev.x, c.y - prev.y, c.z - prev.z)); prev = c; }
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); return { worst: worst, z: __NES_DEMO__.pos().z }; });
+    check('Walking through a doorway never makes the camera jump (largest move in one frame while walking 4 m through it)', cs.z < -1.5 && cs.worst < 0.12, cs.worst.toFixed(3) + ' m; ended at z ' + cs.z.toFixed(2));
     await H(p, 'teleport', [0, 1.9]); await H(p, 'setCam', ['close', 0, 1]); await pump(p, 60);
     const bs = await H(p, 'screenOf', [-0.35, 2.08, 0.17]), px = await H(p, 'pixels', [bs.x - 40, bs.y - 14, 80, 28]);
     check('The lobby task board shows its writing (its frame used to cover it)', px.dark > px.n * 0.03 && px.colours >= 3, JSON.stringify(px));
@@ -258,20 +265,23 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const kept = [];
     await act(p, '#bSound'); await p.click('#grownups summary'); await pump(p, 2);
     for (const [name, text] of Object.entries(bad)) {
-      const f2 = path.join(tmp, 'bad.json'); fs.writeFileSync(f2, text);
+      const f2 = path.join(tmp, 'bad-' + kept.length + '-' + name.replace(/[^a-z]/gi, '') + '.json'); fs.writeFileSync(f2, text);
+      await p.evaluate(() => { document.getElementById('fRestore').value = ''; });   // (the game's own Restore button does this before it opens the file chooser)
       await p.setInputFiles('#fRestore', f2); await p.waitForFunction(() => /not been changed/.test(document.getElementById('bkMsg').textContent), null, { timeout: 8000 }).catch(() => {});
       const msg = await p.textContent('#bkMsg');
       if (!/not been changed/.test(msg) || JSON.stringify(await save(p)) !== before || await shown(p, '#bkYes')) kept.push(name + ': ' + msg);
       await p.evaluate(() => { document.getElementById('bkMsg').textContent = ''; });
     }
     check('Files that are not a backup, are damaged, carry markup or come from a newer version change nothing and say so (7 kinds)', kept.length === 0, kept.join(' | '));
+    await p.evaluate(() => { document.getElementById('fRestore').value = ''; });
     await p.setInputFiles('#fRestore', file); await p.waitForSelector('#bkYes', { state: 'visible', timeout: 8000 });
     const offer = await p.textContent('#card');
     check('A good backup is shown before anything changes: what is in it and what is on this device now', /4 of 24 lessons/.test(offer) && /4 patients helped/.test(offer) && /Sam/.test(offer) && /0 lessons finished/.test(offer) && JSON.stringify(await save(p)) === before, offer.slice(0, 160));
     await act(p, '#bkNo'); await pump(p, 2);
     check('Cancel keeps the progress on this device exactly as it was', JSON.stringify(await save(p)) === before && !(await shown(p, '#bkYes')));
-    await act(p, '#bSound'); await p.setInputFiles('#fRestore', file); await p.waitForSelector('#bkYes', { state: 'visible', timeout: 8000 });
-    await Promise.all([p.waitForNavigation({ timeout: 120000 }), p.click('#bkYes')]);
+    await p.evaluate(() => { document.getElementById('fRestore').value = ''; });
+    await p.setInputFiles('#fRestore', file); await p.waitForSelector('#bkYes', { state: 'visible', timeout: 8000 });
+    await drain(p); await Promise.all([p.waitForNavigation({ timeout: 120000 }), p.click('#bkYes')]);
     await p.waitForFunction(() => window.__NES_DEMO__); await pump(p, 2); await p.uncheck('#sndOn'); await p.click('#bStart'); await pump(p, 20);
     s = await save(p);
     const prev = await p.evaluate((k) => localStorage.getItem(k + '.previous'), KEY);
@@ -313,12 +323,13 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const r4 = await playCase(ph);
     check('The lesson can be finished on the phone too', r4 === 'done');
     await ph.context().close();
-    // the start panel on a small landscape phone
-    const pl = await open('?seed=3', { viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true }, null, false);
-    const fitS = await pl.evaluate(() => { const r = document.querySelector('#start .panel').getBoundingClientRect(), b = document.getElementById('bStart').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && b.bottom <= r.bottom + 1 && b.height >= 44; });
-    check('The make-your-doctor panel fits a small phone held sideways, with Start in reach (scrolling inside it at most)', fitS);
-    await pl.context().close();
-
+    // the start panel on small phones held sideways (the second size is about what Safari leaves on an iPhone 13 with its bars showing)
+    for (const [w, h] of [[667, 375], [844, 340]]) {
+      const pl = await open('?seed=3', { viewport: { width: w, height: h }, hasTouch: true, isMobile: true }, null, false);
+      const fitS = await pl.evaluate(() => { const pn = document.querySelector('#start .panel'), r = pn.getBoundingClientRect(), b = document.getElementById('bStart').getBoundingClientRect(); return { ok: r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && b.bottom <= innerHeight && b.top >= 0 && b.height >= 44 && pn.scrollHeight <= pn.clientHeight + 1, panel: Math.round(r.height), start: Math.round(b.bottom), left: Math.round(r.left) }; });
+      check('The make-your-doctor panel fits a phone held sideways (' + w + ' x ' + h + ') with Start in view and no scrolling, and leaves room for the doctor', fitS.ok && fitS.left > w * 0.4, JSON.stringify(fitS));
+      await pl.context().close();
+    }
     // ================= 12. reduced motion; older saves =================
     const rm = await open('?seed=3', { viewport: { width: 1000, height: 720 }, reducedMotion: 'reduce' });
     await H(rm, 'teleport', [-4.5, -5.2]); await pump(rm, 6); await rm.keyboard.press('Space'); await pump(rm, 4); await act(rm, '#card [data-l="cardio-2"]'); await pump(rm, 10);
