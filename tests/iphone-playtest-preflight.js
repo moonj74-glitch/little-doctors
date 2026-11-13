@@ -53,8 +53,20 @@ const check = (name, ok, extra2) => { checks++; if (!ok) failed++; console.log((
     const watch = (p) => { p.on('pageerror', (e) => errors.push(String(e))); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); if (/Content Security Policy/i.test(m.text())) csp.push(m.text()); }); };
     const H = (p, f, a) => p.evaluate(([f, a]) => __NES_DEMO__[f](...(a || [])), [f, a]);
     const pump = (p, n) => p.evaluate((n) => __pump(n), n);
-    async function tapEl(p, handle) { await handle.scrollIntoViewIfNeeded(); const b = await handle.boundingBox(); if (!b) return false; await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await pump(p, 1); return true; }
-    async function tap(p, sel) { await p.waitForSelector(sel, { state: 'visible', timeout: 15000 }); return tapEl(p, await p.$(sel)); }
+    // An element can go away while the tool waits for it to hold still (a card that has just been sorted, a button of the step
+    // that has just ended). That tap is then skipped and said so, and the caller looks again, rather than the run hanging on it.
+    async function tapEl(p, handle) {
+      const there = () => handle.evaluate((x) => x.isConnected && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== 'hidden').catch(() => false);
+      for (let i = 0; ; i++) {                       // as patient as before (30 s) with an element that is still there
+        try { await handle.scrollIntoViewIfNeeded({ timeout: 5000 }); break; }
+        catch (e) {
+          if (!(await there())) { let what = '?'; try { what = await handle.evaluate((x) => (x.className || x.tagName) + ' "' + (x.textContent || '').trim().slice(0, 30) + '"'); } catch (e2) {}
+            console.log('  (a tap was skipped: ' + what + ' went away before it could be tapped)'); await pump(p, 1); return false; }
+          if (i >= 5) throw e;
+        }
+      }
+      const b = await handle.boundingBox(); if (!b) return false; await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await pump(p, 1); return true; }
+    async function tap(p, sel) { await p.waitForSelector(sel, { state: 'visible', timeout: 15000 }); if (!(await tapEl(p, await p.$(sel)))) throw new Error('could not tap ' + sel); return true; }
     async function joystick(p, dx, dy, frames) {   // a finger on the joystick (real touch events through Chrome DevTools)
       const c = await p.context().newCDPSession(p), b = await (await p.$('#joy')).boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
       await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });

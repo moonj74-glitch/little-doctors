@@ -960,7 +960,7 @@ function chair(m, x, z, ry, col){
   [[-0.24,-0.2],[0.24,-0.2],[-0.24,0.2],[0.24,0.2]].forEach(function(p){ var q=at(p[0],p[1]); m.cyl(0.025, 0.42, PAL.metal, q.x, 0.21, q.z, 8); });
 }
 function plantPot(m, x, z, s){
-  s = s || 1;
+  s = s || 1; m = wallM();                              // v18: see-through like the walls (a tall plant in a corner used to cover the player)
   m.lathe([[0,0],[0.22*s,0],[0.27*s,0.08*s],[0.25*s,0.42*s],[0.29*s,0.46*s],[0.26*s,0.5*s],[0,0.5*s]], PAL.pot, x, 0, z, 18);
   m.ball(0.21*s, "#6b4a32", x, 0.47*s, z, 1, 0.25, 1, 12);
   [[0,0.95,0,0.32],[0.18,0.78,0.08,0.24],[-0.17,0.8,-0.06,0.25],[0.05,0.72,-0.2,0.22],[-0.06,1.18,0.04,0.2]].forEach(function(l, i){
@@ -1323,7 +1323,7 @@ function buildEquipment(){
   machineCart(m, 4.5, -6.6, "#eef6ff");              // X-ray viewer in Orthopedics
   bed(m, 7.3, -1.6, PAL.blanketB); addSolid(6.85, -2.55, 7.75, -0.65, 1.85);
   bed(m, -7.3, -1.6, PAL.blanketA); addSolid(-7.75, -2.55, -6.85, -0.65, 1.85);
-  plantPot(m, -1.6, -7.3, 0.9); plantPot(m, 1.6, -7.3, 0.9);
+  plantPot(m, -1.6, -7.3, 0.9); plantPot(m, 1.6, -7.3, 0.9);   // (these two join the reward walls' mesh, which is flushed next)
   scene.add(m.build());
   var xr = canvasTex(256, 180, function(g, w, h){
     g.fillStyle="#1c2b3a"; g.fillRect(0,0,w,h); g.fillStyle="#e8f4ff";
@@ -1450,6 +1450,7 @@ function buildPerson(o){
   var P = {group: root, head: head, body: body, legL: legL, legR: legR, armL: armL, armR: armR, opts: o, faces: faces, lids: lids, sticker: sticker, mood: "happy", blinkT: 1 + Math.random()*3,
     dims: {hipY: hipY, shoulderY: shoulderY, headY: headY, headR: headR, w: child ? 0.21 : 0.22, armLen: child ? 0.42 : 0.5, armX: child ? 0.27 : 0.29}};
   P.setMood = function(m){ if(!faces[m]) return; Object.keys(faces).forEach(function(k2){ faces[k2].visible = k2 === m; }); P.mood = m; };
+  root.userData.person = true;                         // v18: frame() tells people from the building
   BLINKERS.push(P);
   return P;
 }
@@ -2472,6 +2473,7 @@ function buildLite(o){
       cm.ball(0.05, "#2b3440", sd*0.2, 0.05, 0.28, 1, 1, 1, 8); cm.cyl(0.015, 0.4, "#c9d6df", sd*0.25, 0.75, -0.3, 6); });
     var chair = cm.build(); cg.add(chair); root.add(cg); p.chair = cg;
   }
+  root.userData.person = true;                         // v18: frame() tells people from the building
   return p;
 }
 function disposeTree(o){ o.traverse(function(n){ if(n.geometry) n.geometry.dispose(); if(n.material && n.material.map) n.material.map.dispose(); if(n.material && n.material !== liteMat && n.material !== outlineMat && n.material.dispose) n.material.dispose(); }); }
@@ -7779,9 +7781,9 @@ window.__NES_DEMO__ = {
   frame:function(){ camera.updateMatrixWorld(); var P=function(y){ return new T.Vector3(playerPos.x, y, playerPos.z).project(camera); };   // v14
     var hd=P(1.45), ft=P(0.02), tp=P(1.78), c={x:camera.position.x, y:camera.position.y, z:camera.position.z};
     if(!CUTAWAY) return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:segBlock(c,{x:playerPos.x,y:1.45,z:playerPos.z},0)===Infinity, losBody:segBlock(c,{x:playerPos.x,y:0.9,z:playerPos.z},0)===Infinity};
-    // v18: rays against the real meshes. Walls, signs and boards (userData.cut) are see-through on this line; anything else that is hit first hides the player.
+    // v18: rays against the real meshes. Walls, signs, boards and pot plants (userData.cut) are see-through on this line; any other part of the building or its furniture that is hit first hides the player. Other people are not counted (as in v14-v17): someone standing in the way is not the camera's doing.
     var rc = new T.Raycaster(), solid = [];
-    scene.traverseVisible(function(o){ if(!o.isMesh || o.userData.cut || o.userData.floor || o.material.transparent || o.material === outlineMat) return; var q = o, mine = false; while(q){ if(q === player.group){ mine = true; break; } q = q.parent; } if(!mine) solid.push(o); });
+    scene.traverseVisible(function(o){ if(!o.isMesh || o.userData.cut || o.userData.floor || o.material.transparent || o.material === outlineMat) return; var q = o, mine = false; while(q){ if(q === player.group || q.userData.person){ mine = true; break; } q = q.parent; } if(!mine) solid.push(o); });
     var sees = function(y){ var to = new T.Vector3(playerPos.x, y, playerPos.z), from = camera.position.clone(), d = to.clone().sub(from), L = d.length(); rc.set(from, d.normalize()); rc.far = L - 0.05; return rc.intersectObjects(solid, false).length === 0; };
     return {hx:hd.x, hy:hd.y, h:Math.abs(tp.y-ft.y)/2, behind:hd.z>1, losHead:sees(1.45), losBody:sees(0.9)}; },
   camState:function(){ return camPos ? {x:camPos.x, y:camPos.y, z:camPos.z, yawView:camYawView} : null; },   // v13
