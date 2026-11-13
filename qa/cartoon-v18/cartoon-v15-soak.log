@@ -25,14 +25,14 @@
   min 25  inside 5  people 10  arrived  73  left  68  objects 426  geometries 139  textures 26  draw calls 119
   min 26  inside 5  people  7  arrived  77  left  72  objects 402  geometries 133  textures 28  draw calls 116
   min 27  inside 5  people  6  arrived  81  left  76  objects 392  geometries 123  textures 26  draw calls 109
-  min 28  inside 6  people  8  arrived  83  left  77  objects 409  geometries 119  textures 26  draw calls 100
-  min 29  inside 6  people  8  arrived  86  left  80  objects 409  geometries 118  textures 26  draw calls 109
-  min 30  inside 4  people  5  arrived  89  left  85  objects 389  geometries 120  textures 28  draw calls 108
+  min 28  inside 6  people  8  arrived  83  left  77  objects 409  geometries 118  textures 26  draw calls 99
+  min 29  inside 6  people  8  arrived  86  left  80  objects 409  geometries 117  textures 26  draw calls 108
+  min 30  inside 4  people  5  arrived  89  left  85  objects 389  geometries 119  textures 28  draw calls 107
 PASS  Never more than 6 patients inside, all day  :: peak 6
 PASS  Never more than 12 patients and family members about (v17: staff counted separately; 14 staff on three floors)  :: peak 11
 PASS  Patients keep going home every five minutes, all day (no backlog)  :: 85 went home in 30 min
 PASS  Everyone who arrived is either still inside or has gone home  :: 89 arrived, 85 left, 4 inside
-PASS  No geometry leak: GPU geometries stay level after the first minutes  :: minute 5: 119, end: 120, range 111-143
+PASS  No geometry leak: GPU geometries stay level after the first minutes  :: minute 5: 119, end: 119, range 111-143
 PASS  No texture leak (speech bubbles are freed)  :: minute 5: 26, max: 28, end: 28
 PASS  No scene object leak  :: minute 5: 418, max: 433, end: 389
 PASS  No page errors or CSP violations  :: 

@@ -1,0 +1,58 @@
+PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: dd33490c9e97d6d12b6ea4b9fec14c42fafde42a12c601d8391a35162322ad6a
+PASS  The launcher files are plain ASCII (Windows PowerShell 5.1 reads them correctly)
+PASS  Start-iPhone-Playtest.cmd has Windows line endings and runs the script for this window only (no system change)
+  serving the v18 build at http://<container address>:39153/ (a network address, not localhost)
+PASS  A. Safari-style page load at the PC's address: the start screen appears
+PASS  A. Plain http on the home network (not a secure context) is enough: the game needs no https-only features
+PASS  A. A fresh start: no lessons finished yet in this separate test address
+PASS  A. The hospital is drawn  :: draw calls 54
+PASS  A. Touch movement: the joystick walks the player  :: 2.26 m
+PASS  A. Camera controls (in Settings) respond to taps
+PASS  B. Talking to Nurse Kofi (tap the prompt)  :: person:Nurse Kofi
+PASS  B. The directory lists all 12 specialties
+PASS  B. The lift visits all three floors (by tapping)  :: 1,2,0
+PASS  B. Walking into a department with the joystick (Cardiology), without getting stuck  :: z -3.05
+PASS  C. Ground floor: "Listening to Zoe's heart" finished by touch (stethoscope, decisions, blood journey)  :: done
+PASS  C. …and the lesson panel fits the iPhone screen
+elementHandle.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.
+Call log:
+  - attempting scroll into view action
+    - waiting for element to be stable
+    - element is not stable
+  - retrying scroll into view action
+    - waiting for element to be stable
+    - element is not visible
+  - retrying scroll into view action
+    - waiting 20ms
+    2 × waiting for element to be stable
+      - element is not visible
+    - retrying scroll into view action
+      - waiting 100ms
+    58 × waiting for element to be stable
+       - element is not visible
+     - retrying scroll into view action
+       - waiting 500ms
+
+    at tapEl (<snapshot>/tests/iphone-playtest-preflight.js:56:52)
+    at playByTouch (<snapshot>/tests/iphone-playtest-preflight.js:78:23)
+    at async <snapshot>/tests/iphone-playtest-preflight.js:126:16 {
+  log: [
+    '  - attempting scroll into view action',
+    '    - waiting for element to be stable',
+    '    - element is not stable',
+    '  - retrying scroll into view action',
+    '    - waiting for element to be stable',
+    '    - element is not visible',
+    '  - retrying scroll into view action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be stable',
+    '      - element is not visible',
+    '    - retrying scroll into view action',
+    '      - waiting 100ms',
+    '    58 × waiting for element to be stable',
+    '       - element is not visible',
+    '     - retrying scroll into view action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}

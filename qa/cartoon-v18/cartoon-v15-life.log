@@ -23,7 +23,7 @@ PASS  Using the task opens that patient's ECG  :: Maya's ECG
 PASS  Finishing the ECG thanks the patient and counts as help  :: helped 2 | ECG done! ♥Maya says thank you! Dr. Ada will take it from here.You placed the sensors, recorded a heartbeat, and read the QRS spike.You are exactly where you le
 PASS  The task board is in the lobby and opens
 PASS  People are solid: walking into Nurse Sam stops you  :: closest 0.52 m
-PASS  Sound starts with the Start button (music scheduled)  :: {"started":true,"ctx":"running","music":true,"sfx":true,"mv":0.45,"sv":0.7,"musicGain":0.225,"scheduled":282,"track":"Morning Rounds (original, built in)"}
+PASS  Sound starts with the Start button (music scheduled)  :: {"started":true,"ctx":"running","music":true,"sfx":true,"mv":0.45,"sv":0.7,"musicGain":0.225,"scheduled":272,"track":"Morning Rounds (original, built in)"}
 PASS  Music can be switched off separately from sounds, and the choice is saved
 PASS  Progress is saved in the demo's own key; the main game save is untouched
 PASS  Sound off at the start: no audio is started, subtitles still work

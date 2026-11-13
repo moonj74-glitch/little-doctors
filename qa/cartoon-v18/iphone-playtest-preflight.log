@@ -1,7 +1,7 @@
-PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: 9bad4a3ccb3a7feb9626e1dabd0bd4d463276d384360fe71452d76d94bd9dae9
+PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: 843c9a8ea5c1ae7e2a00cf26e053e5d659a5ef97884ecbb2f5b0eee45ef88e78
 PASS  The launcher files are plain ASCII (Windows PowerShell 5.1 reads them correctly)
 PASS  Start-iPhone-Playtest.cmd has Windows line endings and runs the script for this window only (no system change)
-  serving the v18 build at http://<container address>:36763/ (a network address, not localhost)
+  serving the v18 build at http://<container address>:35477/ (a network address, not localhost)
 PASS  A. Safari-style page load at the PC's address: the start screen appears
 PASS  A. Plain http on the home network (not a secure context) is enough: the game needs no https-only features
 PASS  A. A fresh start: no lessons finished yet in this separate test address
@@ -25,7 +25,7 @@ PASS  D. The original game save on this address is untouched
 PASS  E. Landscape: no sideways scrolling
 PASS  E. Landscape: the lesson panel fits
 PASS  E. Top-bar buttons are at least 44 px (comfortable touch targets)  :: smallest 52 px
-PASS  E. Five minutes of patients arriving and leaving: the page keeps running  :: 13 arrived, 8 left
+PASS  E. Five minutes of patients arriving and leaving: the page keeps running  :: 12 arrived, 7 left
 PASS  No Content-Security-Policy violations (served with the site's headers)
 PASS  No page errors
 29/29 iPhone playtest pre-flight checks passed (Chromium iPhone 13 emulation over plain http on a network address; NOT Safari, NOT a real iPhone).
