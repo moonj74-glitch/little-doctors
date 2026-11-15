@@ -12,7 +12,7 @@
   .hud{position:fixed;z-index:5;}
   /* v18: a child's top bar: Go to, stars, patients helped ... settings. Camera, zoom, map, sound and the frame-rate counter live in Settings. */
   #topbar{top:max(8px, env(safe-area-inset-top));left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none;}
-  #topbar > *{pointer-events:auto;flex:none;} #topbar .grow{flex:1 1 0;min-width:0;pointer-events:none;} #topbar #goal{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  #topbar > *{pointer-events:auto;flex:none;} #topbar .grow{flex:1 1 0;min-width:0;pointer-events:none;} #topbar #goal, #topbar #next{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .btn.big{min-height:52px;font-size:17px;padding:8px 16px;border-radius:18px;}
   .chip{background:#fff;color:#26445a;border-radius:16px;font:800 16px system-ui,sans-serif;padding:0 12px;display:flex;align-items:center;min-height:44px;box-shadow:0 3px 0 #b9d7e8;white-space:nowrap;}
   .btn{background:#ffffff;border:none;color:#26445a;font:800 15px system-ui,-apple-system,sans-serif;min-height:44px;min-width:44px;
@@ -36,6 +36,8 @@
   #card{background:#ffffff;border-radius:22px;box-shadow:0 14px 40px rgba(20,50,70,.35);max-width:92%;width:440px;
     padding:18px;max-height:86%;overflow:auto;font:15px system-ui,-apple-system,sans-serif;color:#26445a;}
   #card h2{margin:0 0 8px;font-size:20px;}
+  #talk .talksay{float:right;min-width:40px;min-height:40px;margin:-6px -4px 0 6px;border:none;border-radius:12px;background:#eef6fb;font-size:18px;cursor:pointer;}
+  #card .cardsay{float:right;min-width:44px;min-height:44px;margin:-6px -6px 4px 8px;border:none;border-radius:14px;background:#eef6fb;font-size:20px;cursor:pointer;}
   #card .stepbtn{display:block;width:100%;margin:8px 0;text-align:left;}
   /* v18: the start screen: make your doctor, with the hospital and your doctor in view beside (landscape) or above (portrait) the panel */
   body.prestart .hud, body.prestart #hint{display:none !important;}
@@ -59,6 +61,7 @@
     #bStart{min-height:44px;margin-top:3px !important;padding:6px 16px;}}
   .swatch{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:pointer;vertical-align:middle;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);box-sizing:border-box;}
   .swatch.txt{width:auto;border-radius:14px;padding:0 11px;font:800 13px system-ui,sans-serif;color:#26445a;background:#eaf3f8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);}
+  #next{border:none;cursor:pointer;background:#fff3c4;box-shadow:0 3px 0 #e2c35a;}
   #goal{border:none;cursor:pointer;background:#fff3c4;animation:goalpulse 1.6s ease-in-out infinite;} @keyframes goalpulse{0%,100%{box-shadow:0 3px 0 #e2c35a;}50%{box-shadow:0 3px 0 #e2c35a, 0 0 0 6px rgba(255,201,74,.35);}}
   .chip.pop{animation:chippop .7s ease;} @keyframes chippop{0%{transform:scale(1);}35%{transform:scale(1.35);}100%{transform:scale(1);}}
   @media (prefers-reduced-motion: reduce){#goal, .chip.pop{animation:none;}}
@@ -87,7 +90,7 @@
     #hint{top:auto;bottom:150px;left:10px;transform:none;text-align:left;max-width:70%;font-size:12px;}
     #prompt{bottom:210px;}
     body.touch #prompt{bottom:max(40px, calc(env(safe-area-inset-bottom) + 24px));}
-    .btn.big .lbl, #goal .lbl{display:none;}
+    .btn.big .lbl, #goal .lbl, #next .lbl{display:none;}
   }
 /* v17: the original game's styles, scoped to the lesson panel (#lesson) */
 #lesson{--bg:#eef6f3;
@@ -630,6 +633,7 @@ body.staged .hud, body.staged #hint{display:none !important;}
   <span class="chip" id="stars" role="status" aria-label="Lessons finished">&#11088; 0</span>
   <span class="chip" id="helped" role="status" aria-label="Patients helped">&#127941; 0</span>
   <button class="chip" id="goal" style="display:none" aria-label="Your first patient: Zoe, in Cardiology. Show the way.">&#11088; <span class="lbl">First patient:&nbsp;</span>Zoe &#10140;</button>
+  <button class="chip" id="next" style="display:none" aria-label="Show me what to do next">&#11088; <span class="lbl">Next:&nbsp;</span><span id="nextT"></span> &#10140;</button>
   <span class="grow"></span>
   <button class="btn big" id="bSound" aria-expanded="false" aria-controls="soundPanel" aria-label="Settings: sound, view, little map">&#9881;&#65039;</button>
 </div>
@@ -793,7 +797,7 @@ function toonMat(extra){ return new T.MeshToonMaterial(Object.assign({vertexColo
 // camera can then simply stay where it is asked to be: it no longer has to come close or climb to see past a wall.
 // ?oldcam keeps the v14-v17 line-of-sight camera (walls solid) for comparison.
 var CUTAWAY = !/[?&]oldcam\b/.test(location.search);
-var CUT = {a: {value: new T.Vector3()}, b: {value: new T.Vector3(0, 1, 0)}, r: {value: 0}, end: {value: 0}, near: {value: 0}};
+var CUT = {a: {value: new T.Vector3()}, b: {value: new T.Vector3(0, 1, 0)}, r: {value: 0}, end: {value: 0}, near: {value: 0}, p: {value: 0}};   // v19: p = people open up too (off in staged lessons and the start screen)
 function cutCompile(sh){
   sh.uniforms.uCutA = CUT.a; sh.uniforms.uCutB = CUT.b; sh.uniforms.uCutR = CUT.r; sh.uniforms.uCutEnd = CUT.end; sh.uniforms.uCutNear = CUT.near;
   sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCutW;")
@@ -807,6 +811,21 @@ function cutCompile(sh){
       "    if(cD < 0.74 + 0.26*cN) discard; } }");
 }
 function cutPatch(mat){ mat.onBeforeCompile = cutCompile; return mat; }
+// v19: other people. Someone standing between the camera and the player gets a smaller hole (about an arm's width round the
+// line to the player's chest), never within half a metre of the player, and only while the hallway camera is in use.
+function cutCompilePeople(sh){
+  sh.uniforms.uCutA = CUT.a; sh.uniforms.uCutB = CUT.b; sh.uniforms.uCutP = CUT.p;
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vCutW;")
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vCutW;\nuniform vec3 uCutA;\nuniform vec3 uCutB;\nuniform float uCutP;")
+    .replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n" +
+      "if(uCutP > 0.0){ vec3 cAB = uCutB - uCutA; float cL = length(cAB); float cT = dot(vCutW - uCutA, cAB) / (cL*cL);\n" +
+      "  float cN = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));\n" +
+      "  if(length(vCutW - uCutA) < 0.7*(0.82 + 0.18*cN)) discard;\n" +
+      "  if(cT > 0.04 && cT < 1.0 - 0.5/max(cL, 0.8)){ float cD = length(vCutW - (uCutA + cAB*cT)) / (0.5*cT + 0.12);\n" +
+      "    if(cD < 0.74 + 0.26*cN) discard; } }");
+}
+function cutPatchPeople(mat){ mat.onBeforeCompile = cutCompilePeople; mat.customProgramCacheKey = function(){ return "cutPeople"; }; return mat; }
 var wallMat = null, WM = null;                        // the wall material, and the mesher collecting the walls being built
 function wallM(){ if(!WM) WM = new Mesher(wallMat); return WM; }
 function flushWalls(){ if(WM && WM.parts.length){ var w = WM.build(); w.userData.cut = true; scene.add(w); } WM = null; }
@@ -1370,7 +1389,7 @@ function buildPerson(o){
   var child = o.child !== false, root = new T.Group();
   var S = child ? 1 : 1.13;                       // grown-ups are a little taller with a smaller head
   var headR = child ? 0.27 : 0.235, hipY = (child ? 0.6 : 0.72), shoulderY = hipY + (child ? 0.48 : 0.56), headY = shoulderY + headR + 0.09;
-  var mat = toonMat(), parts = [];
+  var mat = cutPatchPeople(toonMat()), parts = [];   // v19: people open up when in the way
   function part(builder, pivot, outline){
     var m = new Mesher(mat); builder(m);
     var mesh = m.build(), g = new T.Group();
@@ -1986,6 +2005,9 @@ function update(dt){
   // v18: the hole in the walls follows the line from the camera to the player's chest
   CUT.a.value.copy(camera.position); CUT.b.value.set(playerPos.x, 0.95, playerPos.z);
   CUT.end.value = Math.max(0, 1 - 0.24/Math.max(0.5, camera.position.distanceTo(CUT.b.value))); CUT.r.value = CUTAWAY ? 1.45 : 0; CUT.near.value = camera.position.distanceTo(CUT.b.value)*0.55;   // stops just short of the player, so a wall behind them stays
+  SPEAK.tick(dt);                                     // v19
+  nextTick(dt);                                       // v19: the Next chip
+  CUT.p.value = CUTAWAY && started ? 1 : 0;          // v19 (a staged lesson turns it off below)
   STAGE.update(dt);                                   // v18: a staged lesson takes the camera (and gives it back smoothly)
   if(!started) startShot(dt);
   // interaction prompt
@@ -2079,16 +2101,53 @@ function tryInteract(){
   else if(t.id==="teeth") LESSON.chooser("dental");
   else LESSON.chooser("ortho");
 }
+// v19: read-aloud for the cards. When "Read to me" is on, a card's words are read when it opens (heading, text, then the
+// choices), and a message that changes inside it (role="status") is read once. The speaker button reads it at any time.
+var cardVoice = null;
+function cardText(){
+  var parts = [], seen = [];
+  el.card.querySelectorAll("h2, h3, p, li").forEach(function(e){
+    if(e.closest(".fine, .cardsay") || e.getClientRects().length === 0) return;
+    if(seen.some(function(q){ return q.contains(e); })) return; seen.push(e);
+    var t = e.textContent.trim(); if(t) parts.push(/[.!?:]$/.test(t) ? t : t + ".");
+  });
+  var ch = [];
+  el.card.querySelectorAll("button.btn").forEach(function(b){ var t = b.textContent.replace(/[\u25B6\u25C0\u2192\u2190\u279C]/g, "").trim();
+    if(t && b.getClientRects().length && !b.disabled && !/^(back to the hospital|close|done|cancel|not now)/i.test(t)) ch.push(t); });
+  if(ch.length && ch.length <= 6) parts.push("You can choose: " + ch.join("; ") + ".");
+  return parts.join(" ").slice(0, 1200);
+}
+function cardVoiceInit(){
+  if(cardVoice) return;
+  cardVoice = {seen: new WeakMap(), t: null, last: ""};
+  el.card.addEventListener("click", function(e){ var b = e.target && e.target.closest ? e.target.closest(".cardsay") : null; if(b){ e.stopPropagation(); SPEAK.say(cardText(), true); } });
+  if(typeof MutationObserver === "undefined") return;
+  new MutationObserver(function(){
+    if(!SPEAK.isOn() || el.overlay.style.display !== "flex") return;
+    clearTimeout(cardVoice.t);
+    cardVoice.t = setTimeout(function(){
+      var said = [];
+      el.card.querySelectorAll('[role="status"]').forEach(function(e){ var t = e.textContent.trim(); if(t && cardVoice.seen.get(e) !== t) said.push(t); cardVoice.seen.set(e, t); });
+      if(said.length) SPEAK.say(said.join(" "));
+    }, 150);
+  }).observe(el.card, {childList: true, subtree: true, characterData: true});
+}
+function cardStatusSeen(){ el.card.querySelectorAll('[role="status"]').forEach(function(e){ cardVoice.seen.set(e, e.textContent.trim()); }); }
 function showCard(html){
+  cardVoiceInit();
+  if(SPEAK.can) html = '<button class="cardsay" type="button" aria-label="Read this card out loud">&#128266;</button>' + html;   // v19
   el.card.innerHTML = html;
+  cardStatusSeen();
   el.overlay.setAttribute("role","dialog");          // L4: dialog semantics
   el.overlay.setAttribute("aria-modal","true");
   el.overlay.setAttribute("aria-label","Learning activity");
+  var wasOpen = el.overlay.style.display === "flex";
   el.overlay.style.display="flex";
-  var f = el.card.querySelector("button, .spotdot");
+  var f = el.card.querySelector("button:not(.cardsay), .spotdot");
   if(f) f.focus();
+  if(SPEAK.isOn()){ var ct = cardText(); if(!wasOpen || ct !== cardVoice.last) SPEAK.say(ct); cardVoice.last = ct; }   // v19
 }
-function hideCard(){ el.overlay.style.display="none"; canvas.focus(); if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } }
+function hideCard(){ if(el.overlay.style.display === "flex"){ SPEAK.stop(); if(cardVoice) cardVoice.last = ""; } el.overlay.style.display="none"; canvas.focus(); if(lifeTask){ lifeTask = null; LIFE.beginTask(null); } }
 
 var BODY_SVG =
   '<svg viewBox="0 0 120 150" width="260" style="border:3px solid #585858;background:#fff" role="img" aria-label="Body diagram with sensor spots">' +
@@ -2313,7 +2372,7 @@ function drawMapV15(){
 // ---------- audio: original synthesized music + effects; off until the player starts; never needed to play ----------
 var AUDIO = (function(){
   var ctx = null, master, musicGain, sfxGain, murmurGain, noiseBuf, schedT = 0, step = 0, timer = 0, fileEl = null;
-  var st = {music: true, sfx: true, mv: 0.45, sv: 0.7};
+  var st = {music: true, sfx: true, mv: 0.45, sv: 0.7}, ducked = false;   // v19: ducked = read-aloud is speaking
   // Music tracks. The built-in one is an original tune made here (no recordings). Jason can add his own files later:
   // {id:"my-song", title:"My song", src:"music/my-song.mp3"} (same-origin file; the CSP's default-src 'self' allows it).
   var TRACKS = [{id: "morning-rounds", title: "Morning Rounds (original, built in)", bpm: 96,
@@ -2325,7 +2384,7 @@ var AUDIO = (function(){
   function save(){ var s = loadDemoSave(); s.audio = {music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv}; saveDemoSave(s); }
   function apply(){
     if(!ctx) return;
-    musicGain.gain.setTargetAtTime(st.music ? st.mv*0.5 : 0, ctx.currentTime, 0.15);
+    musicGain.gain.setTargetAtTime(st.music ? st.mv*0.5*(ducked ? 0.3 : 1) : 0, ctx.currentTime, 0.15);
     sfxGain.gain.setTargetAtTime(st.sfx ? st.sv : 0, ctx.currentTime, 0.05);
     if(fileEl){ if(st.music) fileEl.play().catch(function(){}); else fileEl.pause(); }
   }
@@ -2392,7 +2451,8 @@ var AUDIO = (function(){
   function murmur(level){ if(ctx && murmurGain) murmurGain.gain.setTargetAtTime(Math.min(0.06, level*0.012), ctx.currentTime, 1.5); }
   load();
   return {start: start, sfx: sfx, heart: heart, murmur: murmur, settings: st, save: save, apply: apply, tracks: TRACKS,
-    state: function(){ return {started: !!ctx, ctx: ctx ? ctx.state : "none", music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv,
+    duck: function(b){ if(ducked === !!b) return; ducked = !!b; apply(); },
+    state: function(){ return {started: !!ctx, ctx: ctx ? ctx.state : "none", music: st.music, sfx: st.sfx, mv: st.mv, sv: st.sv, ducked: ducked,
       musicGain: ctx ? +musicGain.gain.value.toFixed(3) : 0, scheduled: step, track: track.title}; }};
 })();
 
@@ -2400,29 +2460,54 @@ var AUDIO = (function(){
 // Off until switched on ("Read to me" in Settings, or the speaking-head button in a lesson). The small speaker buttons
 // beside lesson text always read that one line. Uses the browser's own voice; nothing is sent anywhere.
 var SPEAK = (function(){
+  // v19: long text is spoken in short pieces (some phone browsers stop a long utterance part-way), the newest words win,
+  // and the music is turned down while it speaks. A voice that never says it has finished cannot keep the music down.
   var can = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined", on = false, last = "", count = 0;
+  var token = 0, busy = false, busyT = 0, pieces = 0;
   function clean(t){
     var s = String(t || "");
     try{ s = s.replace(new RegExp("[\\u{1F000}-\\u{1FFFF}\\u2190-\\u21FF\\u2600-\\u27BF\\u2B00-\\u2BFF\\uFE0F\\u200D]", "gu"), " "); }catch(e){}
     return s.replace(/\s+/g, " ").trim();
   }
+  function chunks(t){
+    var parts = t.match(/[^.!?;:]+[.!?;:]*\s*/g) || [t], out = [], cur = "";
+    parts.forEach(function(p){
+      while(p.length > 180){ var cut = p.lastIndexOf(" ", 180); if(cut < 60) cut = 180; if(cur){ out.push(cur.trim()); cur = ""; } out.push(p.slice(0, cut).trim()); p = p.slice(cut); }
+      if((cur + p).length > 180){ out.push(cur.trim()); cur = ""; }
+      cur += p;
+    });
+    if(cur.trim()) out.push(cur.trim());
+    return out.filter(function(x){ return x; });
+  }
+  function setBusy(b){ busyT = 0; if(busy === b) return; busy = b; if(typeof AUDIO !== "undefined" && AUDIO.duck) AUDIO.duck(b); }
   function say(text, force){
     if(!can || (!on && !force)) return false;
     var t = clean(text); if(!t) return false;
     last = t; count++;
-    try{ window.speechSynthesis.cancel(); var u = new window.SpeechSynthesisUtterance(t); u.rate = 0.95; u.lang = "en"; window.speechSynthesis.speak(u); }catch(e){ return false; }
+    var my = ++token, list = chunks(t), i = 0;
+    try{ window.speechSynthesis.cancel(); }catch(e){ return false; }
+    function next(){
+      if(my !== token) return;
+      if(i >= list.length){ setBusy(false); return; }
+      var u; try{ u = new window.SpeechSynthesisUtterance(list[i++]); }catch(e){ setBusy(false); return; }
+      u.rate = 0.95; u.lang = "en"; u.onend = next; u.onerror = function(){ if(my === token) setBusy(false); };
+      pieces++; setBusy(true);
+      try{ window.speechSynthesis.speak(u); }catch(e){ setBusy(false); }
+    }
+    next();
     return true;
   }
-  function stop(){ if(can){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+  function stop(){ token++; if(can){ try{ window.speechSynthesis.cancel(); }catch(e){} } setBusy(false); }
+  function tick(dt){ if(busy && (busyT += dt) > 14) setBusy(false); }
   function set(v){ on = !!v && can; if(!on) stop(); var s = loadDemoSave(); s.readAloud = on; saveDemoSave(s); }
-  return {can: can, isOn: function(){ return on; }, say: say, stop: stop, set: set, load: function(){ on = can && !!loadDemoSave().readAloud; },
-    state: function(){ return {can: can, on: on, last: last, count: count}; }};
+  return {can: can, isOn: function(){ return on; }, say: say, stop: stop, set: set, tick: tick, chunks: chunks, load: function(){ on = can && !!loadDemoSave().readAloud; },
+    state: function(){ return {can: can, on: on, last: last, count: count, pieces: pieces, busy: busy}; }};
 })();
 
 // ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------// ---------- light cartoon people for the crowd (body + head + arms merged; legs swing; one outline) ----------
 var liteMat = null, MOBILE = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 function buildLite(o){
-  if(!liteMat) liteMat = toonMat();
+  if(!liteMat) liteMat = cutPatchPeople(toonMat());   // v19
   var root = new T.Group(), child = o.age < 13, teen = o.age >= 13 && o.age < 18;
   var headR = child ? 0.25 : teen ? 0.235 : 0.22, hipY = child ? 0.55 : teen ? 0.7 : 0.78;
   var shY = hipY + (child ? 0.45 : teen ? 0.52 : 0.58), headY = shY + headR + 0.08, w = child ? 0.19 : 0.22;
@@ -3244,14 +3329,16 @@ var LIFE = (function(){
     renderTalk();
     if(TALK.pending){ var pend = TALK.pending; TALK.pending = null; setTimeout(function(){ talkClose(); if(pend.task) openTask(pend.task); else if(pend.chooser) LESSON.chooser(pend.chooser); else openPractice(pend.practice); }, 450); }
   }
-  function talkClose(){ TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; }
+  function talkClose(){ if(TALK.with) SPEAK.stop(); TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; }
   function renderTalk(){
     var n = TALK.with; if(!n){ el.talk.style.display = "none"; return; }
     el.talk.style.display = "block";
     el.talkWho.innerHTML = "";
     var b = document.createElement("b"); b.textContent = who(n); el.talkWho.appendChild(b);
     var r = document.createElement("span"); r.className = "talkrole"; r.textContent = roleOf(n); el.talkWho.appendChild(r);
-    el.talkLine.textContent = TALK.line; SPEAK.say(who(n) + " says: " + TALK.line);
+    var sayIt = who(n) + " says: " + TALK.line + (TALK.opts.length ? " You can say: " + TALK.opts.slice(0, 4).map(function(o){ return o.label; }).join("; ").replace(/([^.?!\u2026])$/, "$1.") : "");   // v19
+    if(SPEAK.can){ var sp = document.createElement("button"); sp.className = "talksay"; sp.type = "button"; sp.setAttribute("aria-label", "Read this out loud"); sp.innerHTML = "&#128266;"; bindBtn(sp, function(){ SPEAK.say(sayIt, true); }); el.talkWho.appendChild(sp); }
+    el.talkLine.textContent = TALK.line; SPEAK.say(sayIt);
     el.talkOpts.innerHTML = "";
     TALK.opts.slice(0, 4).forEach(function(o, i){ var btn = document.createElement("button"); btn.className = "btn talkopt"; btn.textContent = (i + 1) + ". " + o.label; btn.setAttribute("data-i", i); bindBtn(btn, function(){ talkPick(i); }); el.talkOpts.appendChild(btn); });
     var bye = document.createElement("button"); bye.className = "btn talkopt bye"; bye.textContent = "Bye!"; bindBtn(bye, talkClose); el.talkOpts.appendChild(bye);
@@ -3323,6 +3410,7 @@ var LIFE = (function(){
     activityDone: activityDone,
     beginTask: function(t){ tasks.forEach(function(x){ x.active = false; }); if(t) t.active = true; },
     tasks: function(){ return tasks; },
+    guideTask: guideTask,                             // v19 (the Next chip)
     helped: function(){ return helped; },
     setHelped: function(h){ helped = h || 0; boardDirty = true; },
     edgeReport: function(r){                          // tests: every walking route clear of walls and furniture
@@ -3688,7 +3776,7 @@ var STAGE = (function(){
         if(sheet){ if(sheet.width < W*0.7) tx = (W - sheet.left)/2; else ty = (H - sheet.top)/2; } }
       var ko = REDUCED ? 1 : ease(6, dt); off.x += (tx - off.x)*ko; off.y += (ty - off.y)*ko;
       if(Math.abs(off.x) > 0.5 || Math.abs(off.y) > 0.5) camera.setViewOffset(W, H, off.x, off.y, W, H); else if(camera.view) camera.clearViewOffset();
-      CUT.a.value.copy(camera.position); CUT.b.value.copy(curL); CUT.end.value = 0.92; CUT.near.value = 0.9*k + CUT.near.value*(1 - k);
+      CUT.a.value.copy(camera.position); CUT.b.value.copy(curL); CUT.end.value = 0.92; CUT.p.value = 0; CUT.near.value = 0.9*k + CUT.near.value*(1 - k);
       camera.updateMatrixWorld();
       if(on) place();
     } else if(camera.view){ off.x = off.y = 0; camera.clearViewOffset(); }
@@ -7214,7 +7302,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   function header(phase, stepTxt){
     var d = DEPTS[L.def.dept]; box.querySelector(".lsn-card").classList.toggle("lsn-end", phase === "Feedback");
     box.querySelector(".lsn-title").innerHTML = '<span class="lsn-dept" style="background:' + d.col + '">' + d.icon + ' ' + esc(d.name) + ' · Lesson ' + L.def.n + '</span> <b>' + esc(L.def.title) + '</b>' +
-      (L.task ? ' <span class="lsn-pt">with ' + esc(L.task.name) + '</span>' : ' <span class="lsn-pt">practice</span>') + (stepTxt ? ' <span class="lsn-pt">' + stepTxt + '</span>' : '');
+      (L.task ? ' <span class="lsn-pt">with ' + esc(L.task.name) + '</span>' : '')   /* v19: no stray "practice" beside the Practice step */ + (stepTxt ? ' <span class="lsn-pt">' + stepTxt + '</span>' : '');
     box.querySelector(".lsn-phases").innerHTML = ["Show", "Practice", "Apply", "Feedback"].map(function(p){ return '<span class="lsn-ph' + (p === phase ? ' on' : '') + '"' + (p === phase ? ' aria-current="step"' : '') + '>' + p + '</span>'; }).join('<span aria-hidden="true">&#8594;</span>');
   }
   function open(id, task){
@@ -7256,7 +7344,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   function renderStep(){
     viewGeneration++; currentStepView = {gen: viewGeneration, idx: L.i - 1, caseId: L.c.id}; flowIndex = L.i - 1;
     var step = L.flow[L.i - 1];
-    header(phaseOf(step, L.flow, L.i - 1), "· step " + L.i + " of " + L.flow.length);
+    header(phaseOf(step, L.flow, L.i - 1), "Step " + L.i + " of " + L.flow.length);   // v19
     host.innerHTML = "";
     if(L.stage){ STAGE.step(step, L.i >= 3 ? "happy" : L.i === 2 ? "ok" : "worried"); (STAGED[step.type] || STEP_RENDERERS[step.type])(step, host); }
     else STEP_RENDERERS[step.type](step, host);
@@ -7464,6 +7552,36 @@ function endGoal(){
   var g = LIFE.guide(); if(g && g.label === "Zoe") LIFE.setGuide(null);
   var s = loadDemoSave(); s.firstDone = true; saveDemoSave(s);
 }
+// v19: what to do next. After the first patient, the top bar keeps one suggestion: a patient waiting for help (on this
+// floor first), or else the next lesson not finished yet (this floor first). Tapping it shows the way with the yellow arrow.
+var NEXT = {t: 0, cur: null, key: ""};
+function nextPick(){
+  if(GOAL.on || !started) return null;
+  if(!loadDemoSave().firstDone && LESSON.countDone() === 0) return null;
+  var D = LESSON.depts(), here = floorOf(playerPos.x);
+  var open = LIFE.tasks().filter(function(t){ return !t.done && D[t.dept] && interactables.some(function(i){ return i.task === t; }); });
+  var t = open.filter(function(t){ return D[t.dept].floor === here; })[0] || open[0];
+  if(t) return {kind: "task", t: t, dept: t.dept, text: "Help " + t.name, key: "t" + t.id};
+  var dm = LESSON.doneMap(), left = LESSON.list().filter(function(l){ return !dm[l.id]; });
+  if(!left.length) return null;
+  var l = left.filter(function(l){ return D[l.dept].floor === here; })[0] || left[0];
+  return {kind: "lesson", lesson: l.id, dept: l.dept, text: D[l.dept].name, key: "l" + l.id};
+}
+function nextTick(dt){
+  if((NEXT.t -= dt) > 0) return; NEXT.t = 1;
+  var n = nextPick(); NEXT.cur = n;
+  var key = n ? n.key + "|" + n.text : "";
+  if(key === NEXT.key) return; NEXT.key = key;
+  if(!n){ el.next.style.display = "none"; return; }
+  el.nextT.textContent = n.text; el.next.style.display = "";
+  el.next.setAttribute("aria-label", (n.kind === "task" ? n.t.name + " needs your help in " : "Next lesson: ") + LESSON.depts()[n.dept].name + ". Show the way.");
+}
+function nextGo(){
+  var n = NEXT.cur || nextPick(); if(!n) return;
+  var D = LESSON.depts();
+  if(n.kind === "task" && D[n.dept].floor === floorOf(playerPos.x)){ hideCard(); LIFE.guideTask(n.t); pendingGuide = null; LIFE.hint(n.t.name + " needs your help in " + D[n.dept].name + ". Follow the yellow arrow."); }
+  else dirGuide(n.dept);
+}
 function lessonFinished(id, first){                   // called when a lesson reaches its ending
   starT = 0; drawRewardWalls();
   if(id === "cardio-2") zoeDrawing();
@@ -7658,6 +7776,7 @@ function makePlayer(look){
 var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
+  ["next","nextT"].forEach(function(id){ el[id] = document.getElementById(id); });   // v19
   ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir","stars","promptT","setClose","skins","hairs","hairCols","pName","goal","bRead","readRow","bBackup","bRestore","fRestore","bkMsg"].forEach(function(id){ el[id]=$(id); });
   SPEAK.load();
   if(MOBILE){ document.body.classList.add("touch"); el.hint.textContent = "Tap where you want to go, or drag the stick. Tap people to talk to them."; }
@@ -7667,7 +7786,7 @@ function boot(){
   toonGrad = new T.DataTexture(gd, 4, 1); toonGrad.minFilter = toonGrad.magFilter = T.NearestFilter; toonGrad.needsUpdate = true;
   flatMat = toonMat();
   wallMat = cutPatch(toonMat());                       // v18
-  outlineMat = new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide});
+  outlineMat = cutPatchPeople(new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide}));   // characters only; v19: opens with them
   shadowTex = canvasTex(64, 64, function(g, w, h){ var gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,"rgba(40,70,90,0.55)"); gr.addColorStop(1,"rgba(40,70,90,0)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   aoTex = canvasTex(8, 64, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"rgba(40,70,90,0)"); gr.addColorStop(1,"rgba(40,70,90,0.22)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   renderer = new T.WebGLRenderer({canvas:canvas, antialias:(window.devicePixelRatio||1) < 2, powerPreference:"high-performance"});   // v14 (from A)
@@ -7742,6 +7861,7 @@ function boot(){
     beginGoal();
   });
   bindBtn(el.goal, function(){ if(!overlayOpen()) goalHint(false); }, true);
+  bindBtn(el.next, function(){ if(!overlayOpen()) nextGo(); }, true);   // v19
   bindInput();
   requestAnimationFrame(loop);
 }
@@ -7796,7 +7916,9 @@ window.__NES_DEMO__ = {
     gl.readPixels(Math.round((x - r.left)*sx), canvas.height - Math.round((y - r.top + h)*sy), bw, bh, gl.RGBA, gl.UNSIGNED_BYTE, buf);
     for(var i = 0; i < buf.length; i += 4){ if(buf[i] < 120 && buf[i+1] < 130 && buf[i+2] < 150) dark++; seen[(buf[i] >> 4) + "," + (buf[i+1] >> 4) + "," + (buf[i+2] >> 4)] = 1; }
     return {n: bw*bh, dark: dark, colours: Object.keys(seen).length}; },
-  speak:function(){ return SPEAK.state(); }, backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
+  speak:function(){ return SPEAK.state(); }, speakChunks:function(t){ return SPEAK.chunks(t); },   // v19 (read-only)
+  people:function(){ return {open: CUT.p.value, lite: !!liteMat && liteMat.onBeforeCompile === cutCompilePeople, outline: outlineMat.onBeforeCompile === cutCompilePeople, player: player.body.children[0] ? player.body.children[0].material.onBeforeCompile === cutCompilePeople : null, music: AUDIO.state().ducked}; },   // v19 (read-only)
+  next:function(){ return {shown: el.next.style.display !== "none", text: el.nextT.textContent, kind: NEXT.cur ? NEXT.cur.kind : null, dept: NEXT.cur ? NEXT.cur.dept : null}; },   // v19 (read-only) backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
   walk:function(){ return walkTo ? {left: walkTo.pts.length, to: walkTo.pts[walkTo.pts.length - 1]} : null; },   // v18 (read-only)
   screenOfGround:function(x, z){ var v = new T.Vector3(x, 0, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x + 1)/2*r.width, y: r.top + (1 - v.y)/2*r.height}; },
   start:function(){ if(el.start.style.display!=="none") el.bStart.click(); },
