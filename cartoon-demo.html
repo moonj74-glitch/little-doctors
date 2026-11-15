@@ -91,6 +91,7 @@
     #prompt{bottom:210px;}
     body.touch #prompt{bottom:max(40px, calc(env(safe-area-inset-bottom) + 24px));}
     .btn.big .lbl, #goal .lbl, #next .lbl{display:none;}
+    #next{font-size:14px;padding:0 9px;}   /* v19: long department names fit beside the gear */
   }
 /* v17: the original game's styles, scoped to the lesson panel (#lesson) */
 #lesson{--bg:#eef6f3;
@@ -780,11 +781,12 @@ Mesher.prototype.build = function(mat){
 };
 // A dark "inverted hull" copy pushed out along the normals: the cartoon outline (characters only).
 var outlineMat;
-function outlineOf(mesh, w){
+var outlineMatMe = null;                              // v19: the player's own outline never opens up
+function outlineOf(mesh, w, mat){
   var g = mesh.geometry.clone(), p = g.attributes.position.array, n = g.attributes.normal.array;
   for(var i=0;i<p.length;i++) p[i] += n[i]*w;
   g.attributes.position.needsUpdate = true; g.computeBoundingSphere();
-  var o = new T.Mesh(g, outlineMat); o.renderOrder = -1;
+  var o = new T.Mesh(g, mat || outlineMat); o.renderOrder = -1;
   return o;
 }
 
@@ -1389,12 +1391,12 @@ function buildPerson(o){
   var child = o.child !== false, root = new T.Group();
   var S = child ? 1 : 1.13;                       // grown-ups are a little taller with a smaller head
   var headR = child ? 0.27 : 0.235, hipY = (child ? 0.6 : 0.72), shoulderY = hipY + (child ? 0.48 : 0.56), headY = shoulderY + headR + 0.09;
-  var mat = cutPatchPeople(toonMat()), parts = [];   // v19: people open up when in the way
+  var mat = o.me ? toonMat() : cutPatchPeople(toonMat()), parts = [];   // v19: other people open up when in the way; the player never does
   function part(builder, pivot, outline){
     var m = new Mesher(mat); builder(m);
     var mesh = m.build(), g = new T.Group();
     g.position.copy(pivot); mesh.position.sub(pivot); g.add(mesh);
-    if(outline !== false){ var ol = outlineOf(mesh, 0.012); ol.position.copy(mesh.position); g.add(ol); }
+    if(outline !== false){ var ol = outlineOf(mesh, 0.012, o.me ? outlineMatMe : null); ol.position.copy(mesh.position); g.add(ol); }
     root.add(g); return g;
   }
   // torso (scrub top as a smooth lathe), neck, V-neck, pocket, badge, optional coat and backpack
@@ -7768,7 +7770,7 @@ function doc(){ return playerName ? "Dr. " + playerName : "Doctor"; }
 function makePlayer(look){
   if(typeof look === "string") look = {shirt: look};
   if(player){ scene.remove(player.group); player.gone = true; }
-  player = buildPerson({shirt: look.shirt || PAL.blue, pants: "#3c5a99", skin: look.skin || PAL.skin, hair: look.hair || PAL.hair, style: look.style || "short", shoes: "#ffffff", backpack: "#ff9f43", child: true});
+  player = buildPerson({me: true, shirt: look.shirt || PAL.blue, pants: "#3c5a99", skin: look.skin || PAL.skin, hair: look.hair || PAL.hair, style: look.style || "short", shoes: "#ffffff", backpack: "#ff9f43", child: true});
   player.group.position.set(playerPos.x, 0, playerPos.z); player.group.rotation.y = playerYaw;
   player.group.add(playerShadow);
   scene.add(player.group);
@@ -7786,7 +7788,7 @@ function boot(){
   toonGrad = new T.DataTexture(gd, 4, 1); toonGrad.minFilter = toonGrad.magFilter = T.NearestFilter; toonGrad.needsUpdate = true;
   flatMat = toonMat();
   wallMat = cutPatch(toonMat());                       // v18
-  outlineMat = cutPatchPeople(new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide}));   // characters only; v19: opens with them
+  outlineMat = cutPatchPeople(new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide})); outlineMatMe = new T.MeshBasicMaterial({color: "#2b3440", side: T.BackSide});   // characters only; v19: opens with them
   shadowTex = canvasTex(64, 64, function(g, w, h){ var gr=g.createRadialGradient(32,32,2,32,32,31); gr.addColorStop(0,"rgba(40,70,90,0.55)"); gr.addColorStop(1,"rgba(40,70,90,0)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   aoTex = canvasTex(8, 64, function(g, w, h){ var gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,"rgba(40,70,90,0)"); gr.addColorStop(1,"rgba(40,70,90,0.22)"); g.fillStyle=gr; g.fillRect(0,0,w,h); });
   renderer = new T.WebGLRenderer({canvas:canvas, antialias:(window.devicePixelRatio||1) < 2, powerPreference:"high-performance"});   // v14 (from A)
@@ -7917,7 +7919,7 @@ window.__NES_DEMO__ = {
     for(var i = 0; i < buf.length; i += 4){ if(buf[i] < 120 && buf[i+1] < 130 && buf[i+2] < 150) dark++; seen[(buf[i] >> 4) + "," + (buf[i+1] >> 4) + "," + (buf[i+2] >> 4)] = 1; }
     return {n: bw*bh, dark: dark, colours: Object.keys(seen).length}; },
   speak:function(){ return SPEAK.state(); }, speakChunks:function(t){ return SPEAK.chunks(t); },   // v19 (read-only)
-  people:function(){ return {open: CUT.p.value, lite: !!liteMat && liteMat.onBeforeCompile === cutCompilePeople, outline: outlineMat.onBeforeCompile === cutCompilePeople, player: player.body.children[0] ? player.body.children[0].material.onBeforeCompile === cutCompilePeople : null, music: AUDIO.state().ducked}; },   // v19 (read-only)
+  people:function(){ return {open: CUT.p.value, lite: !!liteMat && liteMat.onBeforeCompile === cutCompilePeople, outline: outlineMat.onBeforeCompile === cutCompilePeople, player: (function(){ var any = false; player.group.traverse(function(o){ if(o.isMesh && (o.material.onBeforeCompile === cutCompilePeople)) any = true; }); return any; })(), music: AUDIO.state().ducked}; },   // v19 (read-only)
   next:function(){ return {shown: el.next.style.display !== "none", text: el.nextT.textContent, kind: NEXT.cur ? NEXT.cur.kind : null, dept: NEXT.cur ? NEXT.cur.dept : null}; },   // v19 (read-only) backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
   walk:function(){ return walkTo ? {left: walkTo.pts.length, to: walkTo.pts[walkTo.pts.length - 1]} : null; },   // v18 (read-only)
   screenOfGround:function(x, z){ var v = new T.Vector3(x, 0, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x + 1)/2*r.width, y: r.top + (1 - v.y)/2*r.height}; },

@@ -87,7 +87,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     // ================= 1. people who stand in the way =================
     let p = await open('?seed=3', null, null, false);
     let pe = await H(p, 'people');
-    check('People (the crowd, the detailed characters and their outlines) are drawn with the open-up material', pe.lite && pe.outline && pe.player === true, JSON.stringify(pe));
+    check('Other people (the crowd, the detailed characters and their outlines) are drawn with the open-up material; your doctor is not', pe.lite && pe.outline && pe.player === false, JSON.stringify(pe));
     check('On the start screen nobody opens up (the camera is looking at your doctor)', pe.open === 0);
     await p.uncheck('#sndOn'); await p.click('#bStart'); await pump(p, 20);
     check('In the hospital, people standing between the camera and your doctor open up', (await H(p, 'people')).open === 1);
@@ -126,6 +126,9 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await pump(ph, 70);
     const bar = await ph.evaluate(() => { const g = document.getElementById('bSound').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect(); return { gear: g.right <= innerWidth && g.left > innerWidth / 2, next: n.width > 40 && n.right <= g.left + 1 }; });
     check('On an upright phone the Next chip fits beside the settings button', bar.gear && bar.next, JSON.stringify(bar));
+    await ph.setViewportSize({ width: 844, height: 390 }); await pump(ph, 70);
+    const barL = await ph.evaluate(() => { const g = document.getElementById('bSound').getBoundingClientRect(), n = document.getElementById('next'), r = n.getBoundingClientRect(); return { gear: g.right <= innerWidth, next: r.width > 40 && r.right <= g.left + 1, whole: n.scrollWidth <= n.clientWidth + 1, text: n.textContent }; });
+    check('Held sideways, the Next chip shows its whole label ("Next: ...") and the settings button stays on screen', barL.gear && barL.next && barL.whole && /Next/.test(barL.text), JSON.stringify(barL));
     await ph.context().close();
 
     // ================= 3. read-aloud: cards, conversations, short pieces, music =================
