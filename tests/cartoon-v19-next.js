@@ -114,6 +114,11 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await act(p, '#next'); await pump(p, 5);
     let g = await H(p, 'talkState');
     check('Tapping it shows the way: the yellow arrow points at that department', !!g.guide, JSON.stringify(g.guide));
+    // a department's lesson card: the highlight is on the lesson not finished yet, so Enter starts that one, not a replay
+    await H(p, 'teleport', [-4.5, -5.3]); await pump(p, 20); await H(p, 'interact'); await pump(p, 10);
+    const foc = await p.evaluate(() => ({ id: document.activeElement.getAttribute('data-l'), text: document.activeElement.textContent }));
+    check('In Cardiology\'s lesson card (Lesson 2 done) the highlight is on Lesson 1\'s Start, not on Play again', foc.id === 'cardio-1' && /Start|Continue/.test(foc.text), JSON.stringify(foc));
+    await H(p, 'closeOverlay'); await pump(p, 3);
     // later in the day patients come in; the chip then sends you to someone who needs help
     await H(p, 'lifeAdvance', [240]); await pump(p, 70);
     nx = await H(p, 'next');
@@ -126,6 +131,13 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await pump(ph, 70);
     const bar = await ph.evaluate(() => { const g = document.getElementById('bSound').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect(); return { gear: g.right <= innerWidth && g.left > innerWidth / 2, next: n.width > 40 && n.right <= g.left + 1 }; });
     check('On an upright phone the Next chip fits beside the settings button', bar.gear && bar.next, JSON.stringify(bar));
+    // the directory on an upright phone: in every row the two buttons sit side by side, under the words, without covering them
+    await act(ph, '#bDir', 'tap'); await pump(ph, 10);
+    const rows = await ph.evaluate(() => [...document.querySelectorAll('#card .drow')].map((r) => { const g = r.querySelector('[data-g]'), t = r.querySelector('[data-t]'); if (!g) return { soon: true };
+      const a = g.getBoundingClientRect(), b = t.getBoundingClientRect(), words = r.querySelector('div').getBoundingClientRect();
+      return { side: Math.abs(a.top - b.top) < 2 && a.right <= b.left, under: a.top >= words.bottom - 1 && b.top >= words.bottom - 1, tall: a.height >= 44 && b.height >= 44, inside: b.right <= r.getBoundingClientRect().right + 1 }; }));
+    check('Directory on an upright phone: in all 12 rows "Show the way" and "Take me there" sit side by side under the words, finger-sized', rows.length === 12 && rows.every((r) => r.soon || (r.side && r.under && r.tall && r.inside)), JSON.stringify(rows.filter((r) => !(r.soon || (r.side && r.under && r.tall && r.inside)))).slice(0, 300));
+    await H(ph, 'closeOverlay'); await pump(ph, 3);
     await ph.setViewportSize({ width: 844, height: 390 }); await pump(ph, 70);
     const barL = await ph.evaluate(() => { const g = document.getElementById('bSound').getBoundingClientRect(), n = document.getElementById('next'), r = n.getBoundingClientRect(); return { gear: g.right <= innerWidth, next: r.width > 40 && r.right <= g.left + 1, whole: n.scrollWidth <= n.clientWidth + 1, text: n.textContent }; });
     check('Held sideways, the Next chip shows its whole label ("Next: ...") and the settings button stays on screen', barL.gear && barL.next && barL.whole && /Next/.test(barL.text), JSON.stringify(barL));

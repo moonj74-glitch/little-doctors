@@ -37,6 +37,7 @@
     padding:18px;max-height:86%;overflow:auto;font:15px system-ui,-apple-system,sans-serif;color:#26445a;}
   #card h2{margin:0 0 8px;font-size:20px;}
   #talk .talksay{float:right;min-width:40px;min-height:40px;margin:-6px -4px 0 6px;border:none;border-radius:12px;background:#eef6fb;font-size:18px;cursor:pointer;}
+  #card .drow{background:#f6fbff;border-radius:12px;padding:6px 8px;margin:6px 0;} #card .dbtns{display:flex;gap:8px;margin-top:6px;} #card .dbtns .btn{flex:1 1 0;min-width:0;margin:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:normal;}   /* v19 */
   #card .cardsay{float:right;min-width:44px;min-height:44px;margin:-6px -6px 4px 8px;border:none;border-radius:14px;background:#eef6fb;font-size:20px;cursor:pointer;}
   #card .stepbtn{display:block;width:100%;margin:8px 0;text-align:left;}
   /* v18: the start screen: make your doctor, with the hospital and your doctor in view beside (landscape) or above (portrait) the panel */
@@ -2145,7 +2146,7 @@ function showCard(html){
   el.overlay.setAttribute("aria-label","Learning activity");
   var wasOpen = el.overlay.style.display === "flex";
   el.overlay.style.display="flex";
-  var f = el.card.querySelector("button:not(.cardsay), .spotdot");
+  var f = el.card.querySelector(".autofocus") || el.card.querySelector("button:not(.cardsay), .spotdot");   // v19: a card can say which button comes first
   if(f) f.focus();
   if(SPEAK.isOn()){ var ct = cardText(); if(!wasOpen || ct !== cardVoice.last) SPEAK.say(ct); cardVoice.last = ct; }   // v19
 }
@@ -7396,11 +7397,11 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   function deptDone(k){ var d = doneMap(); return LESSONS.filter(function(l){ return l.dept === k && d[l.id]; }).length; }
   // the department's lesson chooser (stations, doctors, the directory)
   function chooser(k){
-    var d = DEPTS[k], dm = doneMap(), ls = LESSONS.filter(function(l){ return l.dept === k; });
+    var d = DEPTS[k], dm = doneMap(), ls = LESSONS.filter(function(l){ return l.dept === k; }), firstNew = ls.filter(function(l){ return !dm[l.id]; })[0];   // v19
     showCard('<h2>' + d.icon + ' ' + esc(d.name) + ' lessons</h2><p style="color:#5d7a8c;margin-top:-4px">' + esc(d.sub) + ' · ' + deptDone(k) + '/2 done</p>' +
       ls.map(function(l){ var at = l.custom ? 0 : placeOf(l.id);
         return '<div style="background:#f6fbff;border-radius:14px;padding:8px 10px;margin:8px 0"><b>Lesson ' + l.n + ': ' + esc(l.title) + '</b>' + (dm[l.id] ? ' <span style="color:#2f8f5b">&#10003; done</span>' : '') +
-          '<br><span style="font-size:13px;color:#5d7a8c">' + esc(l.blurb) + '</span><br><button class="btn stepbtn" data-l="' + l.id + '">' + (at ? "&#9654; Continue (step " + at + ")" : dm[l.id] ? "&#8635; Play again" : "&#9654; Start") + '</button></div>'; }).join("") +
+          '<br><span style="font-size:13px;color:#5d7a8c">' + esc(l.blurb) + '</span><br><button class="btn stepbtn' + (l === firstNew ? ' autofocus' : '') + '" data-l="' + l.id + '">' + (at ? "&#9654; Continue (step " + at + ")" : dm[l.id] ? "&#8635; Play again" : "&#9654; Start") + '</button></div>'; }).join("") +
       '<button class="btn stepbtn" id="chClose">Back to the hospital</button>');
     el.card.querySelectorAll("[data-l]").forEach(function(b){ bindBtn(b, function(){ open(b.getAttribute("data-l")); }); });
     bindBtn(el.card.querySelector("#chClose"), hideCard);
@@ -7443,9 +7444,9 @@ function openDirectory(){
     html += '<h3 style="margin:10px 0 4px">' + FLOOR_NAMES[f] + (f ? ' <span style="font:600 12px system-ui;color:#5d7a8c">(take the lift beside reception)</span>' : '') + '</h3>';
     keys.filter(function(k){ return D[k].floor === f; }).forEach(function(k){
       var d = D[k], n = LESSON.deptDone(k);
-      html += '<div style="border-left:8px solid ' + d.col + ';background:#f6fbff;border-radius:12px;padding:6px 8px;margin:6px 0"><b>' + d.icon + ' ' + d.name + '</b> <span style="font-size:12px;color:#5d7a8c">' + d.sub + ' · ' + d.staff + '</span><br>' +
-        '<span style="font:700 13px system-ui;color:' + (n === 2 ? '#2f8f5b' : '#26445a') + '">' + n + '/2 lessons' + (n === 2 ? ' &#10003;' : '') + '</span>' +
-        (d.open ? ' <button class="btn" data-g="' + k + '">&#10140; Show the way</button> <button class="btn" data-t="' + k + '">Take me there</button>' : ' <span style="font-size:12px;color:#a05a00">Opening soon</span>') + '</div>';
+      html += '<div class="drow" style="border-left:8px solid ' + d.col + '"><div><b>' + d.icon + ' ' + d.name + '</b> <span style="font-size:12px;color:#5d7a8c">' + d.sub + ' · ' + d.staff + '</span></div>' +
+        '<div style="font:700 13px system-ui;margin-top:2px;color:' + (n === 2 ? '#2f8f5b' : '#26445a') + '">' + n + '/2 lessons' + (n === 2 ? ' &#10003;' : '') + '</div>' +
+        (d.open ? '<div class="dbtns"><button class="btn" data-g="' + k + '">&#10140; Show the way</button><button class="btn" data-t="' + k + '">Take me there</button></div>' : '<div style="font-size:12px;color:#a05a00">Opening soon</div>') + '</div>';   // v19: buttons side by side, under the words
     });
   });
   html += '<button class="btn stepbtn" id="dirHome">&#127968; Back to reception</button>';
