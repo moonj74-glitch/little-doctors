@@ -299,8 +299,15 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('A tap on the floor walks the doctor there', !!w1 && Math.hypot(q.x - 0.5, q.z - 2.6) < 0.35, q.x.toFixed(2) + ',' + q.z.toFixed(2));
     // tap a person who is some way off: the doctor walks over and the conversation opens
     const who = (await H(ph, 'whoCanTalk')).filter((c) => c.name === 'Nurse Sam')[0];
-    await H(ph, 'teleport', [who.x + 3.2, who.z + 1.2]); await H(ph, 'setCam', ['high', 0, 1]); await pump(ph, 30);
-    const ps = await H(ph, 'screenOf', [who.x, 1.0, who.z]); await ph.touchscreen.tap(ps.x, ps.y); await pump(ph, 3);
+    // stand about 3.4 m away, at a spot from which she is on the screen (from her right she can be just off the left edge of an
+    // upright phone, and then the tap lands outside the screen: that made this check depend on where she happened to stand)
+    let ps = null;
+    for (const [dx, dz] of [[3.2, 1.2], [0, 3.4], [-3.2, 1.2], [2.4, 2.4], [-2.4, 2.4]]) {
+      await H(ph, 'teleport', [who.x + dx, who.z + dz]); await H(ph, 'setCam', ['high', 0, 1]); await pump(ph, 30);
+      ps = await H(ph, 'screenOf', [who.x, 1.0, who.z]); const vp0 = ph.viewportSize();
+      if (ps.x > 30 && ps.x < vp0.width - 30 && ps.y > 90 && ps.y < vp0.height - 160) break;
+    }
+    await ph.touchscreen.tap(ps.x, ps.y); await pump(ph, 3);
     const w2 = await H(ph, 'walk'); await pump(ph, 260);
     check('A tap on someone across the room walks over and starts talking to them', !!w2 && (await H(ph, 'talkState')).with === 'Nurse Sam', JSON.stringify((await H(ph, 'talkState')).with));
     await ph.evaluate(() => { const b = document.querySelector('#talk .bye'); if (b) b.click(); }); await pump(ph, 3);

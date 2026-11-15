@@ -1,8 +1,10 @@
-# Little Doctors v18: real iPhone playtest
+# Little Doctors v19: real iPhone playtest
 
-**Build under test:** the v18 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v18`, commit `d9752cc` (SHA-256 `843c9a8ea5c1ae7e2a00cf26e053e5d659a5ef97884ecbb2f5b0eee45ef88e78`).
+**Build under test:** the v19 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v19`, commit `COMMIT` (SHA-256 `SHA`).
 
-v18 is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
+v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
+
+**New in v19:** a **Next** chip in the top bar after your first patient (a patient who needs help, or else the next lesson; tap it for the arrow); people who stand between the camera and your doctor turn see-through like the walls; **Read to me** now also reads the pop-up cards and the conversations, in short pieces, with the music turned down while it talks, and cards and conversations have their own speaker button; the directory's buttons sit side by side on a phone; a department's lesson card highlights the lesson you haven't done.
 
 Your Windows computer serves the game to your iPhone over your home Wi-Fi. This has never been run on a real iPhone; your playtest is the first.
 
@@ -10,12 +12,12 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v18** from the branch menu, then press **Code**, then **Download ZIP**.
+1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v19** from the branch menu, then press **Code**, then **Download ZIP**.
 2. **Unzip.** Right-click the downloaded ZIP and choose **Extract All…**, then pick any folder you like (for example Desktop).
 3. **Start.** In the extracted folder, open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
-   - A black window opens. It should say **Build check: OK (v18)** and show an address like `http://192.168.1.23:8765/`.
+   - A black window opens. It should say **Build check: OK (v19)** and show an address like `http://192.168.1.23:8765/`.
 4. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
 5. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
 
@@ -47,6 +49,12 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
 - [ ] **Does this feel better than a lesson in a panel?** (Do one upstairs to compare, for example Optometry on Floor 2.)
 
+**B2. After Zoe (new in v19)**
+- [ ] A **Next** chip appears in the top bar. Tap it: a yellow arrow shows the way. Later in the day it should say **Help** and a patient's name.
+- [ ] Gear → **Read to me** on, then open the directory or the sticker wall: the card is read out, and the music goes quieter while it talks. Talk to Nurse Kofi: you hear what he says, then what you can say back.
+- [ ] Does the voice ever stop halfway through? (Tell me which card or conversation.)
+- [ ] Walk behind a group of people: anyone between the camera and your doctor should turn see-through.
+
 **C. Moving around**
 - [ ] Walls: stand against a wall or in a doorway and turn the view (drag). You should always see your doctor through a soft hole in the wall (pot plants open up the same way), and the camera should never jump up close.
 - [ ] "Go to" (top left): "Take me there" to a department, and the lift to Floors 2 and 3.
@@ -75,8 +83,8 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 ## Automated pre-flight (not a real iPhone)
 
-`node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` covers everything new in v18, including the phone layouts.
+`node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` and `node tests/cartoon-v19-next.js` cover everything new in v18 and v19, including the phone layouts.
 
-Results: on 2026-11-13 the pre-flight passed **29/29** and the v18 checks **76/76** on this exact file (details and every other suite in `CURRENT_WORK.md`).
+Results: on 2026-11-15 the pre-flight passed **PREFLIGHT** and the v19 checks **V19** on this exact file (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.
