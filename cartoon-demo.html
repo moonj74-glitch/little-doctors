@@ -2763,7 +2763,7 @@ var LIFE = (function(){
       [40*f + 4.6, 9.25], {name: f === 1 ? "Nurse Mo" : "Nurse Joy", label: f === 1 ? "Nurse Mo" : "Nurse Joy", home: null, talkR: 2.6}); nn.yaw = Math.PI; nn.key = "nurse" + f; nn.floorDesk = f; });
     Object.keys(staff).filter(function(k){ return staff[k].p && k !== "noor" && k !== "lena" && k !== "sam" && k !== "ben"; }).concat(["sam", "ben", "noor", "lena"]).map(function(k){ return staff[k]; }).forEach(function(s){ var tg = nameTag(s.name); tg.userData.tagW = 1.2; tg.position.set(0, s.p.top + 0.05, 0); s.p.group.add(tg); s.tag = tg; });
     staff.ben.yaw = Math.PI*0.75; staff.ada = {name: "Dr. Ada", label: "Dr. Ada", group: roamer.group, busy: false, path: [], x: 0, z: 0, stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff"};
-    staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group};
+    staff.kofi = {name: "Nurse Kofi", label: "Nurse Kofi", group: receptionist.group, x: KHOME.x, z: KHOME.z, yaw: Math.PI, path: [], stride: 0, wait: 0, ghost: 0, side: 1, said: {}, kind: "staff", away: false};   // v20: he can walk
     staff.sam.key = "sam"; staff.ben.key = "ben"; staff.noor.key = "noor"; staff.lena.key = "lena"; staff.ada.key = "ada"; staff.kofi.key = "kofi";
     if(staff.iqbal) staff.iqbal.key = "iqbal"; if(staff.ines) staff.ines.key = "ines"; if(staff.femi) staff.femi.key = "femi"; if(staff.haruto) staff.haruto.key = "haruto"; if(staff.clara) staff.clara.key = "clara"; if(staff.malik) staff.malik.key = "malik"; if(staff.wren) staff.wren.key = "wren"; if(staff.beatriz) staff.beatriz.key = "beatriz";
     buildEntrance(); buildBoard(); buildTalkMarks(); buildDirectoryBoard(-0.1, 9.86, Math.PI);
@@ -2855,7 +2855,7 @@ var LIFE = (function(){
     refreshQueue();
     people.slice().forEach(function(n){ stepNpc(n, dt); });
     // reception: register the first in line
-    var first = patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0];
+    var first = staff.kofi.away ? null : patients().filter(function(p){ return p.inQueue && p.qSlot === 0 && !p.path.length && p.state === "arriving"; })[0];   // v20: check-ins wait while Kofi is away
     if(first){ first.state = "registering"; first.t = 0; say(staff.kofi, "Welcome, " + first.first + "! " + (first.urgent ? "We'll get you seen soon." : "Please take a seat."), 3); first.yaw = 0; }
     patients().forEach(function(p){
       if(p.state === "registering"){ p.t += dt;
@@ -2934,7 +2934,7 @@ var LIFE = (function(){
     Object.keys(staff).map(function(k){ return staff[k]; }).filter(function(s){ return s.p && s.key !== "nurse1" && s.key !== "nurse2"; }).forEach(function(s){ s.greetT = (s.greetT || 0) - dt;
       if(s.greetT < 0 && !s.busy && Math.hypot(playerPos.x - s.x, playerPos.z - s.z) < 2.2){ s.greetT = 30; say(s, helped >= 3 ? "Our star helper! Thank you!" : pick(["Hi there!", "Good to see you!", "Ready to help today?"]), 3); } });
     staff.kofi.greetT = (staff.kofi.greetT || 0) - dt;
-    if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
+    if(staff.kofi.greetT < 0 && Math.hypot(playerPos.x - 4.6, playerPos.z - 8.0) < 2.4 && !first && !staff.kofi.away && WALK.state === "off"){ staff.kofi.greetT = 40; say(staff.kofi, helped ? "Thanks for helping, " + (helped === 1 ? "that's one patient so far!" : helped + " patients so far!") : "Hello! The task board shows who needs help.", 3.5); }
     // announcements, one at a time, with subtitles
     announceT -= dt;
     if(announceQ.length && announceT <= 0){ var a = announceQ.shift(); announceT = 3.8; subtitle("📢 " + a.text); if(a.who) say(a.who, "📢 " + a.text, 3.6); AUDIO.sfx("chime"); }
@@ -3208,11 +3208,12 @@ var LIFE = (function(){
     var reg = patients().filter(function(p){ return p.state === "registering"; })[0];
     var open = tasks.filter(function(t){ return !t.done; });
     var line = reg ? "One moment, I'm just checking " + reg.first + " in. … There! How can I help, " + doc() + "?" : (firstTime(staff.kofi, "hi") ? "Hello, " + doc() + "! I'm Nurse Kofi. I check patients in here and help everyone find their way." : "Hello again! What can I do for you?");
-    return {line: line, opts: [
+    var walk = GOAL.on && floorOf(playerPos.x) === 0 ? [{label: "Walk me to Zoe", run: function(){ TALK.pending = {fn: kofiLead}; return {line: "Of course! Follow me.", opts: []}; }}] : [];   // v20
+    return {line: line, opts: walk.concat([
       {label: "How do appointments work?", run: function(){ return {line: "Patients check in with me, then sit in the waiting area. When a room and its doctor are free, I call their name, and Nurse Sam walks them to the room. After their visit they head home.", opts: null}; }},
       {label: "Who needs help?", run: function(){ return open.length ? {line: open.map(function(t){ return t.name + " (" + INFO[t.dept].task + ", " + INFO[t.dept].name + ")"; }).join("; ") + ".", opts: open.slice(0, 2).map(helpTaskOpt)}
         : {line: "Nobody needs a hand right now. Every department has a practice station: the ECG machine, the X-ray viewer, the peak flow station and the tooth model.", opts: null}; }},
-      {label: "Where is…?", run: function(){ return {line: "Which department are you looking for? (There are 12: the directory by the entrance lists them all.)", opts: [0, 1, 2].map(function(f){ return {label: FLOOR_NAMES[f], run: function(){ return {line: "On the " + FLOOR_NAMES[f] + ":", opts: Object.keys(INFO).filter(function(dk){ return DEPT[dk] && DEPT[dk].floor === f; }).map(function(dk){ return {label: INFO[dk].name, run: function(){ dirGuide(dk); return {line: INFO[dk].where + " Follow the arrow!", opts: []}; }}; })}; }}; })}; }}]};
+      {label: "Where is…?", run: function(){ return {line: "Which department are you looking for? (There are 12: the directory by the entrance lists them all.)", opts: [0, 1, 2].map(function(f){ return {label: FLOOR_NAMES[f], run: function(){ return {line: "On the " + FLOOR_NAMES[f] + ":", opts: Object.keys(INFO).filter(function(dk){ return DEPT[dk] && DEPT[dk].floor === f; }).map(function(dk){ return {label: INFO[dk].name, run: function(){ dirGuide(dk); return {line: INFO[dk].where + " Follow the arrow!", opts: []}; }}; })}; }}; })}; }}])};
   }
   function nurseTalk(n){                              // v17: the nurse at an upper floor's station
     var f = n.floorDesk, here = Object.keys(DEPT).filter(function(k){ return DEPT[k].floor === f; }), open = tasks.filter(function(t){ return !t.done && DEPT[t.dept].floor === f; });
@@ -3301,7 +3302,7 @@ var LIFE = (function(){
   // which person is close enough to talk to (the nearest one in front of you wins)
   function talkables(){
     var list = people.filter(function(n){ return n.state !== "gone"; }).map(function(n){ return {n: n, x: n.x, z: n.z, r: n.talkR || 1.9}; });
-    list.push({n: staff.kofi, x: 4.6, z: 9.25, r: 2.6});
+    if(!staff.kofi.away) list.push({n: staff.kofi, x: 4.6, z: 9.25, r: 2.6});   // v20: not while he is out walking
     list.push({n: staff.ada, x: roamer.group.position.x, z: roamer.group.position.z, r: 1.9});
     return list;
   }
@@ -3319,8 +3320,8 @@ var LIFE = (function(){
   }
   function who(n){ return n.label === "Mum" || n.label === "Dad" || n.kind === "companion" ? n.name.charAt(0).toUpperCase() + n.name.slice(1) : n.name; }
   function roleOf(n){ return n.key === "kofi" ? "Reception" : n.key === "sam" || n.key === "nurse1" || n.key === "nurse2" ? "Nurse" : n.kind === "staff" || n.key === "ada" ? "Doctor · " + INFO[deptOfStaff(n.key)].name : n.kind === "companion" ? "Family" : "Patient · " + INFO[n.dept].name; }
-  function talkOpen(n){
-    var c = convo(n); TALK.with = n; TALK.line = c.line; TALK.opts = c.opts || []; TALK.base = c; TALK.hist = 0;
+  function talkOpen(n, c0, anchor){                   // v20: c0 = a set conversation (Kofi's welcome); anchor = it ends when you walk 6 m from there
+    var c = c0 || convo(n); TALK.with = n; TALK.line = c.line; TALK.opts = c.opts || []; TALK.base = c; TALK.hist = 0; TALK.anchor = anchor || null;
     if(n.p && !n.path.length && n.state !== "care" && !n.seated){ n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
     say(n, c.line.length > 44 ? "💬" : c.line, 3);
     AUDIO.sfx("pop"); renderTalk();
@@ -3330,9 +3331,9 @@ var LIFE = (function(){
     var r = o.run(); TALK.line = r.line; TALK.opts = r.opts === null ? (TALK.base.opts || []).filter(function(x){ return x !== o; }) : r.opts; TALK.hist++;
     log.push({t: +now.toFixed(1), who: TALK.with.label || TALK.with.name, text: r.line});
     renderTalk();
-    if(TALK.pending){ var pend = TALK.pending; TALK.pending = null; setTimeout(function(){ talkClose(); if(pend.task) openTask(pend.task); else if(pend.chooser) LESSON.chooser(pend.chooser); else openPractice(pend.practice); }, 450); }
+    if(TALK.pending){ var pend = TALK.pending; TALK.pending = null; setTimeout(function(){ talkClose(); if(pend.fn) pend.fn(); else if(pend.task) openTask(pend.task); else if(pend.chooser) LESSON.chooser(pend.chooser); else openPractice(pend.practice); }, 450); }
   }
-  function talkClose(){ if(TALK.with) SPEAK.stop(); TALK.with = null; TALK.opts = []; el.talk.style.display = "none"; }
+  function talkClose(){ if(TALK.with) SPEAK.stop(); TALK.with = null; TALK.opts = []; TALK.anchor = null; el.talk.style.display = "none"; }
   function renderTalk(){
     var n = TALK.with; if(!n){ el.talk.style.display = "none"; return; }
     el.talk.style.display = "block";
@@ -3349,7 +3350,8 @@ var LIFE = (function(){
   function talkStep(dt){
     var n = TALK.with;
     if(n){ var p = n.key === "ada" ? roamer.group.position : n.key === "kofi" ? {x: 4.6, z: 9.25} : n;
-      if(Math.hypot(playerPos.x - p.x, playerPos.z - p.z) > (n.key === "kofi" ? 3.4 : 3.2) || n.state === "gone"){ talkClose(); subtitle("💬 Chat ended — you walked away."); }
+      if(TALK.anchor){ if(Math.hypot(playerPos.x - TALK.anchor.x, playerPos.z - TALK.anchor.z) > 6 || floorOf(playerPos.x) !== 0){ talkClose(); subtitle("💬 Off you go! Follow the yellow arrow to Zoe."); } }   // v20: walking off = "by myself"
+      else if(Math.hypot(playerPos.x - p.x, playerPos.z - p.z) > (n.key === "kofi" ? 3.4 : 3.2) || n.state === "gone"){ talkClose(); subtitle("💬 Chat ended — you walked away."); }
       else if(n.p && !n.path.length && n.state !== "care" && !n.seated) n.yaw = Math.atan2(playerPos.x - n.x, playerPos.z - n.z); }
     if(TALK.guide && Math.hypot(playerPos.x - TALK.guide.x, playerPos.z - TALK.guide.z) < 1.6){ subtitle("📍 You found " + TALK.guide.label + "!"); TALK.guide = null; }
     // the ring under whoever you could talk to
@@ -3358,6 +3360,7 @@ var LIFE = (function(){
     if(pos){ talkRing.position.set(pos.x, 0.025, pos.z); }
     m.opacity += ((pos && !nearTarget() ? 0.8 : 0) - m.opacity) * Math.min(1, dt*8); talkRing.visible = m.opacity > 0.03;
     guideMark.visible = !!TALK.guide; if(TALK.guide){ guideMark.position.set(TALK.guide.x, 1.6 + (REDUCED ? 0 : Math.sin(now*4)*0.12), TALK.guide.z); guideMark.rotation.y += REDUCED ? 0 : dt*2; }
+    if(WALK.state === "lead"){ guideMark.visible = true; guideMark.position.set(staff.kofi.x, 2.5 + (REDUCED ? 0 : Math.sin(now*4)*0.1), staff.kofi.z); }   // v20: follow Kofi
   }
   var talkRing = null, guideMark = null;
   function buildTalkMarks(){
@@ -3391,9 +3394,73 @@ var LIFE = (function(){
     while(i < pts.length - 1){ var j = pts.length - 1; while(j > i + 1 && !clearLine(pts[i].x, pts[i].z, pts[j].x, pts[j].z, R)) j--; out.push(pts[j]); i = j; }
     return out;
   }
+  // ==================== v20: Nurse Kofi walks a new player to Zoe (LD NESv27) ====================
+  // Brought over from claude/cartoon-kid-phone-v18 (there he walked you to the day's first X-ray patient) and fitted to this
+  // line's first patient, Zoe. A brand-new player is greeted when they press START and offered a walk. "Yes" = Kofi leaves
+  // the desk with a yellow marker over him, waits ("This way!") when you are more than 4.5 m behind, stops by Cardiology's
+  // door, says what to do, and walks back. "By myself", Bye, Escape or walking 6 m away = the yellow arrow as before. It never
+  // comes back by itself; while you still haven't met Zoe, Kofi's chat offers "Walk me to Zoe". Check-ins wait while he is out.
+  var KHOME = {x: 4.6, z: 9.25}, WALK = {state: "off", t: 0, nag: 0, pts: null};
+  function welcome(name){                             // from the first-patient goal: true if Kofi took over the greeting
+    var k = staff.kofi; if(k.away || WALK.state !== "off" || TALK.with) return false;
+    talkOpen(k, {line: "Hello" + (name ? ", Dr. " + name : "") + "! I'm Nurse Kofi. Welcome to Riverbend Kids' Hospital! Your first patient, Zoe, is waiting for you in Cardiology. Shall I walk you there?",
+      opts: [{label: "Yes please, walk with me!", run: function(){ TALK.pending = {fn: kofiLead}; return {line: "Great! Follow me.", opts: []}; }},
+             {label: "I'll find Zoe by myself", run: function(){ return {line: "Okay! Follow the yellow arrow through the red door. Come and see me if you need help.", opts: []}; }}]},
+      {x: playerPos.x, z: playerPos.z});
+    return true;
+  }
+  function kofiLead(){
+    var k = staff.kofi; if(k.away || WALK.state !== "off" || typeof GOAL === "undefined" || !GOAL.on) return;
+    if(floorOf(playerPos.x) !== 0){ subtitle("💬 Nurse Kofi: Zoe is on the ground floor. Follow the yellow arrow!"); return; }
+    var w = N[DEPT.cardio.wait], via = pathFor(2.45, 7.35, w[0], w[1]) || route("FRONT", DEPT.cardio.wait).map(function(q){ return {x: N[q][0], z: N[q][1]}; });
+    var pts = [{x: 2.45, z: 9.25}, {x: 2.45, z: 7.35}].concat(via);   // out from behind the counter, then the way to Cardiology's door
+    var gs = goalSpot(); TALK.guide = {x: gs.x, z: gs.z, label: "Zoe"};   // the arrow at Zoe again (it may point elsewhere by now)
+    WALK.state = "lead"; WALK.t = 0; WALK.nag = 0; WALK.pts = pts; WALK.met = false;
+    k.away = true; k.path = pts.slice(); k.then = kofiArrive; k.wait = 0; k.stuck = 0;
+    say(k, "❤️ To Cardiology!", 3); subtitle("💬 Nurse Kofi: Follow me to Cardiology, the heart room!"); SPEAK.say("Follow me to Cardiology, the heart room!");
+  }
+  function kofiArrive(){
+    var k = staff.kofi; WALK.state = "arrive"; WALK.t = 0;
+    k.yaw = Math.atan2(playerPos.x - k.x, playerPos.z - k.z);
+    var line = "Here we are! See the yellow circle by Zoe? Go stand there! Then " + (MOBILE ? "tap the circle" : "press Space") + " to meet her.";   // GPT (LD NESv28): simpler words
+    say(k, "In you go!", 3.5); subtitle("💬 Nurse Kofi: " + line); SPEAK.say(line);
+  }
+  function kofiHomeward(line, bubble){                // back to the desk the way he came; bubble = a few words over his head (Vibe, LD NESv30)
+    var k = staff.kofi, pts = WALK.pts || [], passed = Math.max(0, pts.length - k.path.length - (WALK.state === "lead" ? 0 : 1));
+    WALK.state = "return";
+    k.path = pts.slice(0, Math.min(pts.length - 1, passed)).reverse().concat([{x: KHOME.x, z: KHOME.z}]);
+    k.then = function(){ k.away = false; k.yaw = Math.PI; k.x = KHOME.x; k.z = KHOME.z; WALK.state = "off"; WALK.pts = null; };
+    if(line){ say(k, bubble || line, 3.5); subtitle("💬 Nurse Kofi: " + line); SPEAK.say(line); }
+  }
+  function kofiStep(dt){
+    var k = staff.kofi, g = WALK; if(!k.away) return;
+    var lead = g.state === "lead", pd = Math.hypot(playerPos.x - k.x, playerPos.z - k.z), moved = 0;
+    if(pd < 3.5) g.met = true;                         // you start ~6 m from his desk: he comes your way first, then keeps you within 4.5 m
+    var far = lead && (pd > (g.met ? 4.5 : 7.5) || floorOf(playerPos.x) !== 0);
+    if(lead && !GOAL.on) kofiHomeward(null);
+    else if(far){ k.yaw = Math.atan2(playerPos.x - k.x, playerPos.z - k.z);   // he turns to you and waits; said once each time he has to wait
+      if(!g.nag){ g.nag = 1; say(k, "I'm right here! Come on over!", 3); subtitle("💬 Nurse Kofi: I'm right here! Come on over!"); }
+      g.t += dt;
+      if(g.t > 15 && g.nag === 1){ g.nag = 2; var ck = "I'm waiting for you! Come back to me, or follow the yellow arrow to Zoe."; subtitle("💬 Nurse Kofi: " + ck); SPEAK.say(ck); }   // one gentle check-in
+      if(g.t > 45) kofiHomeward("I must get back to my desk. Follow the yellow arrow to Zoe!", "Back to my desk!"); }
+    else { if(lead){ g.t = 0; if(pd < 3) g.nag = 0; } moved = walkPath(k, dt, lead ? 1.9 : 1.6); if(moved > 0 && k.path.length) k.yaw = Math.atan2(k.path[0].x - k.x, k.path[0].z - k.z); }
+    if(g.state === "arrive"){ g.t += dt;
+      if(!GOAL.on || !TALK.guide || TALK.guide.label !== "Zoe") kofiHomeward("You found Zoe! Great job, " + (playerName ? "Dr. " + playerName : "Doctor") + "! I'll be at the front desk if you need me.", "Great job!");   // you found Zoe (or the goal is over)
+      else if(g.t > 25 || pd > 9) kofiHomeward("I must get back to my desk. You can do it!", "You can do it!"); }
+    var grp = k.group; grp.position.x = k.x; grp.position.z = k.z; grp.rotation.y += angDiff(grp.rotation.y, k.yaw) * (REDUCED ? 1 : ease(8, dt));
+    if(!REDUCED){ if(moved > 0){ k.stride += moved*3.1; walkAnimPerson(receptionist, k.stride, 1); }
+      else { ["legL", "legR", "armL", "armR"].forEach(function(q){ receptionist[q].rotation.x *= 0.8; }); grp.position.y *= 0.8; } }
+    if(!k.away){ grp.position.set(KHOME.x, 0, KHOME.z); grp.rotation.y = Math.PI; ["legL", "legR", "armL", "armR"].forEach(function(q){ receptionist[q].rotation.x = 0; }); }
+    receptionist.tag.position.set(grp.position.x, 2.12, grp.position.z - 0.25); receptionist.blob.position.set(grp.position.x, 0.02, grp.position.z);
+  }
+
   var api = {
     init: init, pathFor: pathFor,
-    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; }); },
+    welcome: welcome, kofiLead: kofiLead,              // v20
+    kofiState: function(){ var k = staff.kofi; return {state: WALK.state, away: !!k.away, x: +k.x.toFixed(2), z: +k.z.toFixed(2), path: k.path.length, solid: !!k.away && blockedStatic(k.x, k.z, 0.12),
+      said: log.filter(function(e){ return e.who === "Nurse Kofi"; }).map(function(e){ return e.text; }).slice(-12),
+      wait: N[DEPT.cardio.wait], registering: patients().filter(function(p){ return p.state === "registering"; }).length, marker: guideMark.visible ? {x: +guideMark.position.x.toFixed(2), z: +guideMark.position.z.toFixed(2)} : null}; },
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); kofiStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; }); },
     // v18: a lesson staged in a room: where the bed is, and hiding (not removing) whoever is in that room meanwhile
     staffSay: function(key, text, secs){ var s2 = staff[key]; if(s2) say(s2, text, secs || 3.5); },
     stageSpot: function(k){ var D = DEPT[k]; if(!D || !D.bed) return null; return {bed: D.bed, seatY: D.seatY, rect: D.rect, floor: D.floor || 0, busy: !!(D.current && (D.current.state === "care" || D.current.state === "called"))}; },
@@ -3426,7 +3493,7 @@ var LIFE = (function(){
     },
     inSolid: function(r){ return people.filter(function(n){ return !n.seated && !n.leaving && n.z < 9.8 && !(n.z > 9.55 && n.x > 0.3 && n.x < 2.1) && n.state !== "care" && (solidsAll || solids).some(function(q){ return n.x > q.x1 - r && n.x < q.x2 + r && n.z > q.z1 - r && n.z < q.z2 + r; }); }).map(function(n){ return n.name + "@" + n.x.toFixed(2) + "," + n.z.toFixed(2); }); },
     blocks: function(x, z, r){ return people.some(function(n){ var dn = Math.hypot(x - n.x, z - n.z); return dn < r + 0.24 && dn < Math.hypot(playerPos.x - n.x, playerPos.z - n.z) - 1e-6; }); },
-    advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); } },
+    advance: function(sec){ var n = Math.round(sec*30); for(var i=0;i<n;i++){ stepAda(1/30); step(1/30); kofiStep(1/30); } },
     snapshot: function(){ return {t: +now.toFixed(1), seed: seed, cap: cap(), inside: insideCount(), arrivals: arrivals, departures: departures, helped: helped,
       queue: patients().filter(function(p){ return p.inQueue; }).length,
       people: people.map(function(n){ return {id: n.id, kind: n.kind, name: n.name, dept: n.dept || null, state: n.state, x: +n.x.toFixed(2), z: +n.z.toFixed(2), seated: !!n.seated, walking: n.path.length > 0, wheelchair: !!n.o.wheelchair, wait: +(n.wait || 0).toFixed(1), plen: n.path.length, next: n.path[0] ? [+n.path[0].x.toFixed(2), +n.path[0].z.toFixed(2)] : null, ghost: +(n.ghost || 0).toFixed(1)}; }),
@@ -7544,6 +7611,7 @@ function goalHint(first){
   if(!GOAL.on) return;
   var g = goalSpot();
   if(floorOf(playerPos.x) === 0){ LIFE.setGuide(g.x, g.z, "Zoe"); pendingGuide = null; } else dirGuide("cardio");
+  if(first && LIFE.welcome(playerName)){ playerYaw = targetYaw = Math.atan2(4.6 - playerPos.x, 9.25 - playerPos.z); camYaw = playerYaw + Math.PI; camSnap = true; return; }   // v20: Nurse Kofi says hello and offers to walk you there
   var line = (first ? "Welcome" + (playerName ? ", Dr. " + playerName : "") + "! " : "") + "Zoe is waiting for you in Cardiology. Follow the yellow arrow through the red door.";
   LIFE.hint(line); LIFE.staffSay("kofi", first ? "Welcome" + (playerName ? ", Dr. " + playerName : "") + "!" : "Zoe is in Cardiology!", 3.5);
 }
@@ -7815,7 +7883,7 @@ function boot(){
   receptionist = buildPerson({shirt: PAL.scrub2, pants: "#0f8f83", skin: PAL.skin2, hair: "#1d1410", style: "curly", shoes: "#ffffff", child: false, badge: true});
   receptionist.group.position.set(4.6, 0, 9.25); receptionist.group.rotation.y = Math.PI;
   var tag1 = nameTag("Nurse Kofi · Reception"); tag1.position.set(4.6, 2.12, 9.0); scene.add(tag1);
-  scene.add(receptionist.group); blob(4.6, 9.25, 0.45, 0.4);
+  scene.add(receptionist.group); receptionist.tag = tag1; receptionist.blob = blob(4.6, 9.25, 0.45, 0.4);   // v20: both move with him when he walks
   roamer = buildPerson({shirt: "#7cc4ff", pants: "#3c5a99", skin: "#f1c7a3", hair: "#6b4226", style: "bun", shoes: "#5d6d7e", coat: true, child: false, badge: true});
   roamer.group.position.set(-6, 0, 2);
   var tag2 = nameTag("Dr. Ada"); roamer.group.add(tag2); tag2.position.set(0, 2.2, 0);
@@ -7893,6 +7961,7 @@ window.__NES_DEMO__ = {
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v16 (read-only)
   lesson:function(){ return LESSON.state(); }, lessonsList:function(){ return LESSON.list().filter(function(l){ return !l.custom; }).map(function(l){ return l.id; }); }, closeLesson:function(){ LESSON.close(); return true; }, lessonOpen:function(id){ LESSON.open(id); return LESSON.state(); }, lessonsDone:function(){ return LESSON.doneMap(); }, lessonCount:function(){ return LESSON.countDone(); },
   travel:function(k){ travelTo(k); return {x: playerPos.x, z: playerPos.z}; }, dept:function(k){ return LIFE.deptSpot(k); }, interactAt:function(id){ var t = interactables.filter(function(i){ return i.id === id || i.dept === id; }); return t.map(function(i){ return {id: i.id, x: i.x, z: i.z}; }); }, floor:function(){ return floorOf(playerPos.x); },
+  kofi:function(){ return LIFE.kofiState(); },                                  // v20 (read-only)
   talkState:function(){ return LIFE.talkState(); }, talkTo:function(n){ return LIFE.talkTo(n); }, talkPick:function(i){ LIFE.talkPick(i); return LIFE.talkState(); },
   whoCanTalk:function(){ return LIFE.whoCanTalk(); }, nearUse:function(){ var t = nearUse(); return t ? (t.person ? "person:" + LIFE.whoName(t.person) : t.id) : null; },
   drawn:function(){ camera.updateMatrixWorld(); var f = new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), out = [];   // v16 (read-only): what the camera can see
