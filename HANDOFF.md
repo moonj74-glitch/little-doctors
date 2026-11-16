@@ -49,7 +49,7 @@ The 12 third cases of each specialty (36 cases, 24 used) are deliberately unused
 | --- | --- | --- |
 | `claude/cartoon-rooms-v19` | `0f0e3de` + this handoff | **Latest and recommended.** v19 = v18 + Next chip, see-through people, read-aloud for cards and conversations, phone directory layout. Fully tested (see 4). |
 | `claude/cartoon-rooms-v18` | `9a707bb` | v18: Zoe's lesson in the room, see-through walls, tap-to-walk, start screen, rewards, read-aloud, backup. v19 is built on it. |
-| `claude/cartoon-kid-phone-v18` | `0a2f680` | **A second, parallel "v18"** made by another Claude session from the same v17. It overlaps (top bar, read-aloud, welcome). Not merged with ours. Its one feature we do not have: **Nurse Kofi walks the player to the first patient**. Jason has not yet chosen which line is the base; the recommendation is `cartoon-rooms-v19`. |
+| `claude/cartoon-kid-phone-v18` | `0a2f680` | **A second, parallel "v18"** made by another Claude session from the same v17. It overlaps (top bar, read-aloud, welcome). Not merged with ours. Its one feature we do not have: **Nurse Kofi walks the player to the first patient**. **Jason chose `cartoon-rooms-v19` as the base on 2026-11-16**; keep this branch, do not merge it. |
 | `claude/cartoon-hospital-v17` / `claude/cartoon-v17-iphone-playtest` | `e227bc1` / `519e849` | v17 (three floors, 24 lessons) and its playtest helpers. |
 | `main` | `e53df87` | The original game v1.6. **Do not merge anything into main** unless Jason says so. |
 | `claude/optimistic-brown-1hwjm5` | same as v19 | Only the cloud session's own branch; ignore it. |
@@ -80,8 +80,8 @@ Older branches (`cartoon-lobby-v12`, `cartoon-polish-v13`, `cartoon-reconcile-v1
   1. **The real iPhone playtest** with `PLAYTEST-IPHONE-V19.md`. Nothing has ever been run on a real iPhone, in Safari/WebKit,
      on a real graphics chip, or with a real speech voice. The key questions: is Zoe's lesson-in-the-room better than the panel?
      Does Safari's voice read smoothly? Is it fast enough? Does it make sense to a child?
-  2. **Which v18 line is the base:** `cartoon-rooms-v19` (recommended) or `cartoon-kid-phone-v18`. If v19, the one thing worth
-     bringing over from the other branch is Nurse Kofi walking the player to the first patient.
+  2. ~~Which v18 line is the base~~ **Decided 2026-11-16: `cartoon-rooms-v19`.** The one thing worth bringing over from
+     `cartoon-kid-phone-v18` is Nurse Kofi walking the player to the first patient (only when Jason asks).
 - **Held until Jason judges Zoe's staged lesson:** do not stage the other 23 lessons in the room yet.
 - **Deployment** is GPT's job (a private ChatGPT Sites link). Claude does not deploy, publish, or change the hosted version.
 

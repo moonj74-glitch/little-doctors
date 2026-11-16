@@ -1,5 +1,9 @@
 # CURRENT_WORK.md — Little Doctors
 
+DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v19 is the base for all further 3D work.
+claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
+walking the player to the first patient (not started; waits for Jason to ask).
+
 LATEST: LD NESv22 "v19: SOMETHING TO DO NEXT, AND A VOICE FOR EVERY CARD" (Claude Code), 2026-11-15
 BRANCH: claude/cartoon-rooms-v19 (from claude/cartoon-rooms-v18 @ 9a707bb; v18 and every earlier branch, and main, unchanged).
 STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed. Jason (2026-11-15): "if you can
