@@ -1700,7 +1700,7 @@ function hudTick(dt){
   if((starT -= dt) < 0){ starT = 1;
     var st = LESSON.countDone();
     if(st !== lastStars){ if(lastStars >= 0 && st > lastStars){ el.stars.classList.remove("pop"); void el.stars.offsetWidth; el.stars.classList.add("pop"); drawRewardWalls(); endGoal(); }
-      lastStars = st; el.stars.textContent = "\u2B50 " + st; el.stars.setAttribute("aria-label", st + " of 24 lessons finished"); } }
+      lastStars = st; el.stars.textContent = "\u2B50 " + st; el.stars.setAttribute("aria-label", st + " of " + LESSON.list().length + " lessons finished"); } }
   if(playerPos.x < -0.9 && playerPos.z < 0 && (beepT -= dt) < 0){ beepT = 0.85; AUDIO.sfx("beep"); }   // the heart monitor in Cardiology
 }
 function toggleCam(){
@@ -3218,7 +3218,7 @@ var LIFE = (function(){
   function nurseTalk(n){                              // v17: the nurse at an upper floor's station
     var f = n.floorDesk, here = Object.keys(DEPT).filter(function(k){ return DEPT[k].floor === f; }), open = tasks.filter(function(t){ return !t.done && DEPT[t.dept].floor === f; });
     return {line: firstTime(n, "hi") ? "Welcome to " + FLOOR_NAMES[f] + "! I'm " + n.name + ". I look after this floor's patients and call them when their doctor is ready." : "Hello again! How can I help?", opts: [
-      {label: "What's on this floor?", run: function(){ return {line: here.map(function(k){ return INFO[k].name + " (" + INFO[k].sub + ")"; }).join("; ") + ". Each one has two lessons.", opts: here.map(function(k){ return {label: "Show me " + INFO[k].name, run: function(){ dirGuide(k); return {line: "Follow the arrow!", opts: []}; }}; })}; }},
+      {label: "What's on this floor?", run: function(){ return {line: here.map(function(k){ return INFO[k].name + " (" + INFO[k].sub + ")"; }).join("; ") + ". Each one has three lessons.", opts: here.map(function(k){ return {label: "Show me " + INFO[k].name, run: function(){ dirGuide(k); return {line: "Follow the arrow!", opts: []}; }}; })}; }},
       {label: "Who needs help up here?", run: function(){ return open.length ? {line: open.map(function(t){ return t.name + " (" + INFO[t.dept].name + ")"; }).join("; ") + ".", opts: open.slice(0, 2).map(helpTaskOpt)} : {line: "Nobody right now. Every room has a lesson station you can practise at.", opts: null}; }},
       {label: "How do I get around?", run: function(){ return {line: "The lift is just behind me, on the right wall. The directory board and the hospital button at the top of the screen show all 12 departments.", opts: null}; }}]};
   }
@@ -3242,7 +3242,7 @@ var LIFE = (function(){
     line = (thanks + line).trim();
     var opts = [
       {label: "What do you do?", run: function(){ return {line: I.doc, opts: null}; }},
-      {label: "Show me your lessons", run: function(){ TALK.pending = {chooser: k}; return {line: "We have two lessons here. Pick one!", opts: []}; }},
+      {label: "Show me your lessons", run: function(){ TALK.pending = {chooser: k}; return {line: "We have three lessons here. Pick one!", opts: []}; }},
       {label: "Any patients for me?", run: function(){ return t ? {line: "Yes! " + t.name + " needs a hand with their " + I.task + ".", opts: [helpTaskOpt(t)]} : {line: "Not right now. The practice station is a great way to get ready for the next one.", opts: null}; }}];
     if(t && cur && cur.state === "care") opts.unshift({label: "Help " + t.name + " now", run: function(){ TALK.pending = {task: t}; return {line: "Wonderful. Let's begin!", opts: []}; }});
     return {line: line, opts: opts};
@@ -7287,13 +7287,775 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     ],
     simplified:["The meter screen shows zones without numbers; each child's diabetes team sets their own targets.","The insulin path shows five stops."],
     fiction:"Zara and her readings are made up."
+  }, {
+    id:"ella-blood", specialty:"cardio",
+    name:"Ella", age:9, complaint:"“I've been so tired lately, even after sleeping. My mum says I look pale.”",
+    look:{skin:"#f1d7c3", shade:"#e2c2aa", hair:"#4a2c1a", hairStyle:"long", shirt:"#9bd6c9", shorts:"#c9b6f2"},
+    goal:"Meet the parts of blood, read a simple blood test report, and learn how iron helps red blood cells.",
+    ending:"Ella has a plan to rebuild her iron, and her energy should slowly come back over the next few months.",
+    flow:[
+      {type:"decision", role:"Nurse",
+        question:"Ella needs a blood test and she's nervous about the needle. How do you help?",
+        options:[
+          {text:"Explain it honestly: a quick pinch, and it's over in a few minutes. She can squeeze your hand or look away", note:"Honest and kind. Blood tests feel like a quick pinprick, and having a plan helps."},
+          {text:"Tell her it won't feel like anything at all", note:"She'll probably feel a quick pinch. If you say “nothing,” she may not trust you next time."},
+          {text:"Do it fast before she notices", note:"Surprises make kids more scared. Explaining first works better."}
+        ]},
+      {type:"sort", role:"Lab scientist", art:"bloodSmear",
+        instruction:"Lab scientist Bea looks at Ella's blood under a microscope. Match each part of blood to its job.",
+        bins:[{id:"red", label:"Red blood cells"},{id:"white", label:"White blood cells"},{id:"plt", label:"Platelets"},{id:"plasma", label:"Plasma"}],
+        items:[
+          {label:"Carry oxygen using hemoglobin", bin:"red", why:"Red blood cells carry oxygen around your body using hemoglobin.", hint:"Which cells are red because of what they carry?"},
+          {label:"Fight germs", bin:"white", why:"White blood cells are a key part of your immune system.", hint:"Which cells are the germ fighters?"},
+          {label:"Help seal a cut", bin:"plt", why:"Platelets stick together to plug leaks when you get a cut.", hint:"These are the tiny bits that help a cut stop bleeding."},
+          {label:"The yellowish liquid everything floats in", bin:"plasma", why:"Plasma is the liquid part of blood.", hint:"This isn't a cell at all — it's the liquid."}
+        ],
+        doneText:"Most blood cells are made in bone marrow, the soft middle of your bones."},
+      {type:"lab", role:"Doctor", title:"Read the blood test",
+        instruction:"Here is part of Ella's complete blood count (CBC). Read the report.",
+        result:{draw:"labReport", args:{rows:[{label:"Red blood cells", level:0.2},{label:"Hemoglobin", level:0.15},{label:"White blood cells", level:0.5},{label:"Platelets", level:0.52}]}},
+        ask:"What does the report show?",
+        options:[
+          {label:"Red blood cells and hemoglobin are low", correct:true, say:"Right. Fewer red cells and less hemoglobin means less oxygen is being carried — that's called anemia, and it can make you tired and pale. Another part of Ella's test showed low iron, so Dr. Ada thinks it's iron-deficiency anemia."},
+          {label:"White blood cells are high", correct:false, say:"Look at the white blood cell row — its dot is in the typical zone."},
+          {label:"Everything is typical", correct:false, say:"Look at the top two rows — their dots are in the low zone."}
+        ]},
+      {type:"sort", role:"Dietitian",
+        instruction:"Dietitian Omari helps plan Ella's meals. Sort each food.",
+        bins:[{id:"iron", label:"Rich in iron"},{id:"vitc", label:"Has vitamin C (helps the body absorb iron)"}],
+        items:[
+          {label:"Beans", bin:"iron", why:"Beans are a good source of iron."},
+          {label:"Iron-fortified cereal", bin:"iron", why:"Fortified cereals have iron added."},
+          {label:"Lean meat or fish", bin:"iron", why:"Meat, poultry and fish have iron."},
+          {label:"Tofu", bin:"iron", why:"Tofu has iron too."},
+          {label:"Oranges", bin:"vitc", why:"Vitamin C foods like oranges help the body absorb iron."},
+          {label:"Strawberries", bin:"vitc", why:"Strawberries have vitamin C, which helps the body absorb iron."}
+        ],
+        doneText:"Eating iron-rich foods with vitamin C foods helps Ella's body build hemoglobin."},
+      {type:"decision", role:"Doctor",
+        question:"Dr. Ada's plan includes iron medicine. How do you explain it to Ella?",
+        options:[
+          {text:"The doctor chooses the iron medicine, a grown-up gives it, and with iron-rich food it usually takes a few months to build back up", note:"Clear and accurate. Iron supplements, usually for a few months, are the main treatment, chosen by the doctor."},
+          {text:"Take extra so it works faster", note:"Never! Medicine is only for the amount the doctor chooses, and a grown-up gives it."},
+          {text:"Just eat spinach forever and skip the medicine", note:"Food helps, but the doctor's plan with iron medicine is what rebuilds iron for most kids."}
+        ]}
+    ],
+    drawing:{art:"🖍️🩸", caption:"“My red blood cells are getting their iron back!”",
+      fact:"Ella drew red blood cells carrying oxygen. She can explain what red cells, white cells, platelets and plasma do."},
+    fact:{title:"Blood fact", text:"Red blood cells carry oxygen using hemoglobin, and your body needs iron to make hemoglobin. Most blood cells are made in bone marrow, the soft middle of your bones."},
+    more:"A complete blood count (CBC) counts the red cells, white cells and platelets in a blood sample, usually taken from a vein and sometimes from a finger prick. Iron-deficiency anemia is usually treated with iron supplements chosen by a doctor, often for at least 3 months, plus iron-rich foods. Iron medicine is stored where little kids can't reach it, because too much iron is dangerous for young children.",
+    followup:{title:"A few months later, Ella races you down the hallway!", text:"“I'm not so tired anymore. And I actually like the iron cereal now!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/blood.html", supports:"Red cells carry oxygen using hemoglobin; white cells fight germs; platelets seal leaks; plasma is the liquid part."},
+      {url:"https://kidshealth.org/en/parents/blood.html", supports:"Blood cells are made in bone marrow."},
+      {url:"https://kidshealth.org/en/kids/word-cbc.html", supports:"A CBC counts the different blood cells."},
+      {url:"https://kidshealth.org/en/parents/blood-tests.html", supports:"Blood is usually taken from a vein (a quick pinprick feeling), sometimes by fingerstick."},
+      {url:"https://kidshealth.org/en/parents/ida.html", supports:"Iron-deficiency anemia: tiredness, paleness; diagnosed by blood test; treated with iron supplements for at least 3 months."},
+      {url:"https://kidshealth.org/en/parents/iron.html", supports:"Iron-rich foods (fortified cereals, meat, fish, tofu, beans); vitamin C helps the body absorb iron."},
+      {url:"https://medlineplus.gov/druginfo/meds/a682778.html", supports:"Accidental iron overdose is dangerous for young children; keep iron out of reach."}
+    ],
+    simplified:["The report shows only low, typical and high zones; real reports list numbers and ranges.","The microscope picture is a drawing."],
+    fiction:"Ella, her symptoms and her test results are made up."
+  }, {
+    id:"kai-ankle", specialty:"ortho",
+    name:"Kai", age:11, complaint:"“I landed funny at basketball and twisted my ankle. It's puffy and it hurts to walk.”",
+    look:{skin:"#e8b98f", shade:"#d9a77c", hair:"#1b120c", hairStyle:"short", shirt:"#e85f41", shorts:"#1f3b36", shoes:"#ffd166"}, after:"ankleWrap",
+    goal:"Use an X-ray to check for a broken bone, learn what a sprain is, and plan recovery with a physiotherapist.",
+    ending:"Kai's ankle is wrapped and resting, and he has a plan with Physio Maya to get back on the court.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Find the part of Kai that's hurt.",
+        tool:"🖐️", toolName:"your gentle hand", found:"Ow — yes, right there.",
+        hotspots:[
+          {x:42,y:81,label:"ankle", correct:true, say:"Kai's ankle — puffy, starting to bruise, and sore to stand on. He can still wiggle his toes."},
+          {x:58,y:68,label:"knee", correct:false, say:"That's his knee. It feels fine."},
+          {x:76,y:49,label:"wrist", correct:false, say:"That's his wrist — no problems there."}
+        ]},
+      {type:"decision", role:"Nurse",
+        question:"While Kai waits for the doctor, how do you help his ankle?",
+        options:[
+          {text:"Rest it up on a pillow with an ice pack wrapped in a towel", note:"Spot on. Rest, ice wrapped in a towel for about 15–20 minutes, and raising the ankle all help with swelling."},
+          {text:"Ask him to walk it off around the waiting room", note:"Walking on a hurt ankle can make it worse. Resting it comes first."},
+          {text:"Put ice straight onto his bare skin for an hour", note:"Too cold for too long! Ice should be wrapped in a towel and used for about 15–20 minutes at a time."}
+        ]},
+      {type:"compare", role:"Doctor",
+        instruction:"Here's Kai's ankle X-ray next to a healthy ankle. Check each bone, then decide.",
+        startMsg:"Tap the bones to check them, then choose your answer below.",
+        images:{left:{label:"Healthy ankle", draw:"ankleXray", args:{swollen:false}}, right:{label:"Kai's ankle", draw:"ankleXray", args:{swollen:true}}},
+        zones:[
+          {x:37,y:40,label:"shin bone (tibia)", correct:false, say:"The tibia looks smooth and whole."},
+          {x:65,y:45,label:"thin bone (fibula)", correct:false, say:"The fibula looks whole too — no break line."},
+          {x:47,y:77,label:"ankle bone", correct:false, say:"The ankle bones look normal. The grey cloud around them is swelling in the soft parts."}
+        ],
+        answer:{label:"I don't see a broken bone", say:"Right — the bones look whole on this X-ray. Ligaments don't show up well on a regular X-ray, so with all that swelling, this looks like a sprain: a stretched ligament."},
+        helpText:"Check each bone. If none of them has a break, choose the button."},
+      {type:"decision", role:"Doctor",
+        question:"How do you explain a sprain to Kai?",
+        options:[
+          {text:"Ligaments are stretchy straps holding your bones together. One got overstretched, and it will heal with rest and the right exercises", note:"Clear and accurate. A sprain is an injury to a ligament."},
+          {text:"Tell him his bone is broken", note:"The X-ray showed the bones are whole. A sprain hurts a ligament, not a bone."},
+          {text:"Tell him nothing really happened", note:"Something did happen — a ligament got stretched. Naming it helps Kai understand his recovery plan."}
+        ]},
+      {type:"sort", role:"Physiotherapist",
+        instruction:"Physio Maya makes Kai's recovery plan. Sort each activity into the right stage.",
+        bins:[{id:"early", label:"First few days"},{id:"mid", label:"As it heals"},{id:"late", label:"When the doctor says OK"}],
+        items:[
+          {label:"Rest, ice, wrap, and raise it up", bin:"early", why:"Rest, Ice, Compression and Elevation — called RICE — help in the first days.", hint:"What does a fresh, puffy sprain need first?"},
+          {label:"Gentle ankle circles", bin:"mid", why:"Gentle movement helps the ankle bend and turn again as it heals.", hint:"This is gentle — but not for the very first sore days."},
+          {label:"Balance on one foot", bin:"mid", why:"Balance exercises help the ankle get steady and strong again.", hint:"This builds strength — what stage is that?"},
+          {label:"Back to basketball, slowly", bin:"late", why:"Kai goes back to sport slowly, when the doctor says it's safe.", hint:"Who decides when it's safe to play again?"}
+        ],
+        doneText:"Kai has a plan — and a brace to protect his ankle while it heals."}
+    ],
+    drawing:{art:"🖍️🏀", caption:"“My ankle wrap is basketball orange!”",
+      fact:"Kai drew himself balancing on one foot. He can explain that a sprain is a stretched ligament, and that ligaments hold bones together at joints."},
+    fact:{title:"Sprain fact", text:"A sprain hurts a ligament (a bone-to-bone strap). A strain hurts a muscle or tendon. Both usually get better with rest and the right exercises."},
+    more:"RICE stands for Rest, Ice, Compression and Elevation. Ice is wrapped in a towel and used for about 15–20 minutes at a time. A regular X-ray shows bones well but not ligaments, so if doctors need to see a ligament they can use other scans, like an MRI or an ultrasound.",
+    followup:{title:"Kai shoots a hoop in the hospital garden!", text:"“Physio Maya says my balance is awesome now. I'm back at practice — slowly, like the doctor said.”"},
+    sources:[
+      {url:"https://kidshealth.org/en/parents/strains-sprains.html", supports:"A sprain is a stretched or torn ligament; a strain is a muscle or tendon injury."},
+      {url:"https://kidshealth.org/en/teens/ankle-sprains.html", supports:"Ankle sprain symptoms; X-ray to check for a broken bone; support with a brace."},
+      {url:"https://medlineplus.gov/ency/patientinstructions/000574.htm", supports:"X-ray looks for fractures; MRI for ligament injury."},
+      {url:"https://kidshealth.org/en/parents/strains-sprains-sheet.html", supports:"RICE; ice wrapped in a towel for 15–20 minutes."},
+      {url:"https://kidshealth.org/en/kids/physical-therapy.html", supports:"Physical therapists teach exercises for strength, movement and balance."},
+      {url:"https://kidshealth.org/en/parents/phys-therapy.html", supports:"Return to activities with the doctor's OK."}
+    ],
+    simplified:["The recovery stages are a simplified plan; a real physiotherapist tailors exercises to each person.","The X-ray pictures are drawings."],
+    fiction:"Kai and his basketball fall are made up."
+  }, {
+    id:"grace-pneumonia", specialty:"resp",
+    name:"Grace", age:10, complaint:"“I've had a bad cough and a fever for days, and I'm sooo tired.”",
+    look:{skin:"#8d5a3b", shade:"#7a4c31", hair:"#1b120c", hairStyle:"long", shirt:"#f6a6c1", shorts:"#5a4a8a", shoes:"#4a6fa5"},
+    goal:"Listen for crackles, check oxygen, find pneumonia on a chest X-ray, and make a recovery plan.",
+    ending:"Grace is heading home to rest and drink plenty, with her family keeping an eye on her breathing. Getting better can take a week or two — sometimes longer — and Dr. Ada will check on her.",
+    flow:[
+      {type:"examine", role:"Doctor",
+        instruction:"Use the stethoscope to listen all around Grace's lungs.",
+        tool:"🩺", toolName:"the stethoscope", found:"*cough cough*",
+        hotspots:[
+          {x:61,y:36,label:"lower left side of the chest", correct:true, say:"Low down on her left side you hear a crackling sound, like tiny bubbles popping. That's a clue something's going on in that part of the lung."},
+          {x:40,y:29,label:"upper right side of the chest", correct:false, say:"Air sounds clear here. Listen lower down, on her other side."},
+          {x:50,y:46,label:"tummy", correct:false, say:"That's her tummy. Lungs are higher up."}
+        ]},
+      {type:"lab", role:"Nurse", title:"Check her oxygen",
+        instruction:"Clip the oximeter on Grace's finger and read the screen.",
+        result:{draw:"oximeter", args:{spo2:96, pulse:96}},
+        ask:"What does the oxygen number tell you?",
+        options:[
+          {label:"Oxygen 96% is in the healthy range", correct:true, say:"Right. Healthy oxygen is usually about 95–100%, so her body is getting enough oxygen right now."},
+          {label:"Oxygen 96% is far too low", correct:false, say:"Look again — 96% is inside the healthy range of about 95 to 100%."}
+        ],
+        helpText:"Healthy oxygen is usually about 95 to 100%.",
+        doneText:"That's one thing Dr. Ada thinks about when deciding whether Grace can get better at home."},
+      {type:"compare", role:"Doctor", title:"Chest X-ray",
+        instruction:"Compare healthy lungs with Grace's chest X-ray. Tap where her X-ray looks different.",
+        images:{left:{label:"Healthy lungs", draw:"chestXray", args:{patch:false}}, right:{label:"Grace's X-ray", draw:"chestXray", args:{patch:true}}},
+        zones:[
+          {x:71,y:67,label:"lower part of a lung", correct:true, say:"That white, cloudy patch is where some tiny air sacs are filled with fluid instead of air. That's pneumonia — an infection in the lung."},
+          {x:50,y:30,label:"windpipe", correct:false, say:"The windpipe looks normal. Look lower down, in the lungs."},
+          {x:30,y:49,label:"other lung", correct:false, say:"This lung looks clear. Compare the other side."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Grace's dad asks: “Does she need antibiotics?” How do you explain?",
+        options:[
+          {text:"It depends on the germ. Viruses cause most pneumonia in kids, and antibiotics don't work on viruses. If bacteria are the cause, I'll prescribe antibiotics", note:"Clear and honest. The doctor decides based on the likely germ."},
+          {text:"Everyone with pneumonia needs antibiotics", note:"Antibiotics only work on bacteria. Viral pneumonia doesn't need them."},
+          {text:"Pneumonia is caused by going out with wet hair", note:"That's a myth. Pneumonia is caused by germs like viruses and bacteria."}
+        ]},
+      {type:"sort", role:"Nurse",
+        instruction:"Help Grace's family plan her recovery at home. Sort each idea.",
+        bins:[{id:"help", label:"Helps Grace get better"},{id:"no", label:"Not a good idea right now"}],
+        items:[
+          {label:"Lots of rest", bin:"help", why:"Rest gives her body energy to fight the infection."},
+          {label:"Drinking plenty of liquids", bin:"help", why:"Lots of liquids help while her body works to fight the infection."},
+          {label:"Taking her medicine on schedule, if the doctor prescribes it", bin:"help", why:"Taking it on schedule for as long as the doctor says helps her recover and stops the infection spreading."},
+          {label:"Going to football practice tomorrow", bin:"no", why:"Not yet — rest comes first while her body fights the infection."},
+          {label:"Staying up late playing games", bin:"no", why:"Her body needs lots of sleep and rest right now."}
+        ],
+        doneText:"If her breathing gets harder, her family will get help from a doctor straight away."}
+    ],
+    drawing:{art:"🖍️🛌", caption:"“Me and my teddy, resting up.”",
+      fact:"Grace drew herself tucked up in bed with a big glass of water. She can explain that pneumonia is an infection where some air sacs fill with fluid."},
+    fact:{title:"Pneumonia fact", text:"Pneumonia is an infection in the lungs. Some of the tiny air sacs fill with fluid, which can show up as a white patch on a chest X-ray."},
+    more:"Viruses cause most pneumonia in kids, and antibiotics don't work on viruses. Many kids with pneumonia get better at home with lots of rest and liquids. Some kids need care in hospital, for example if they need extra oxygen. Vaccines help protect against some kinds of pneumonia.",
+    followup:{title:"Grace is back at school!", text:"“It took a while, but I'm not tired anymore. I even beat my brother at tag!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/parents/pneumonia.html", supports:"Air sacs fill with fluid; viruses cause most pneumonia in kids; rest and plenty of liquids; antibiotics only for bacteria and taken on schedule; recovery times; when hospital care is needed; vaccines."},
+      {url:"https://medlineplus.gov/ency/article/007690.htm", supports:"Crackles heard with a stethoscope; chest X-ray; oxygen measured with a pulse oximeter; many children treated at home."}
+    ],
+    simplified:["The chest X-ray is a drawing.","Grace's left side is on the right of the pictures, as when you face someone."],
+    fiction:"Grace and her illness are made up."
+  }, {
+    id:"maisie-teeth", specialty:"dental",
+    name:"Maisie", age:7, complaint:"“My wobbly tooth fell out! When will the new one come in?”",
+    look:{skin:"#f6d5c0", shade:"#ebc1a8", hair:"#e0b25a", hairStyle:"long", shirt:"#9bd6c9", shorts:"#ff8fab", shoes:"#4a6fa5"},
+    goal:"Look at Maisie's gap, explore the baby-teeth to adult-teeth timeline, and learn what to do if an adult tooth is knocked out.",
+    ending:"Maisie's gap is healthy, and her new adult tooth will grow in. She knows exactly what to do if an adult tooth ever gets knocked out.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Have a look at Maisie's gap.",
+        found:"Look! A gap!",
+        hotspots:[
+          {x:50,y:17,label:"mouth", correct:true, say:"A healthy gap where her baby tooth was. An adult tooth will grow in there."},
+          {x:33,y:14,label:"ear", correct:false, say:"That's her ear. The gap is in her mouth!"},
+          {x:50,y:46,label:"tummy", correct:false, say:"Her tummy is fine. Try her mouth."}
+        ]},
+      {type:"slider", role:"Doctor", modelNote:true, model:"teethAge",
+        instruction:"Slide through the years and watch baby teeth make way for adult teeth.",
+        sliderLabel:"How old?", ends:["Age 4","Age 13"],
+        stops:[
+          {upTo:22, text:"Around age 4 to 6: a full set of 20 baby teeth. Around 5 or 6, the first ones start to wobble."},
+          {upTo:55, text:"Around age 6 to 9: front baby teeth fall out and adult teeth grow in."},
+          {upTo:88, text:"Around age 9 to 12: more baby teeth fall out, including back ones."},
+          {upTo:100, text:"By about 12 or 13, most baby teeth are gone."}
+        ],
+        doneText:"Adults usually have 32 teeth, counting wisdom teeth. Every mouth has its own timing."},
+      {type:"sort", role:"Nurse",
+        instruction:"Baby teeth or adult teeth? Sort each fact.",
+        bins:[{id:"baby", label:"Baby teeth"},{id:"adult", label:"Adult teeth"}],
+        items:[
+          {label:"There are 20 of them", bin:"baby", why:"Kids have 20 baby teeth."},
+          {label:"Usually 32, counting wisdom teeth", bin:"adult", why:"Most adults have 32 teeth."},
+          {label:"Start falling out around age 5 or 6", bin:"baby", why:"That's when the first wobbly teeth usually appear."},
+          {label:"They're meant to last the rest of your life", bin:"adult", why:"Adult teeth don't get replaced — so look after them!"}
+        ],
+        doneText:"Look after both kinds — brushing twice a day keeps every tooth strong."},
+      {type:"decision", role:"Doctor",
+        question:"Maisie's big brother had an ADULT tooth knocked out playing hockey. What should a grown-up do?",
+        options:[
+          {text:"Pick it up by the top (the crown), keep it in milk, and get to a dentist right away", note:"Exactly. Speed matters. A dentist may be able to put an adult tooth back."},
+          {text:"Pick it up by the root and wrap it in a tissue", note:"Hold it by the crown, not the root, and keep it in milk, not a tissue."},
+          {text:"Put it under the pillow for the tooth fairy", note:"Ha! Not an adult tooth. Keep it in milk and get to a dentist right away."}
+        ]}
+    ],
+    drawing:{art:"🖍️🧚", caption:"“The tooth fairy left me a note!”",
+      fact:"Maisie drew her gappy smile. She can explain that baby teeth start falling out around age 5 or 6, and what to do if an adult tooth gets knocked out."},
+    fact:{title:"Teeth fact", text:"Kids have 20 baby teeth. They usually start falling out around age 5 or 6, and most are gone by about 12 or 13."},
+    more:"Most adults have 32 teeth, counting wisdom teeth. If an adult tooth is knocked out, a grown-up holds it by the crown, keeps it in milk, and gets to a dentist right away. Knocked-out baby teeth aren't put back in. Mouthguards help protect teeth during sports.",
+    followup:{title:"Maisie's new tooth is coming in!", text:"“I can feel it poking through! And my brother wears a mouthguard now.”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/teeth.html", supports:"20 baby teeth; they start falling out around 5–6; most are gone by about 12–13; about 32 adult teeth including wisdom teeth."},
+      {url:"https://kidshealth.org/en/parents/tooth-sheet.html", supports:"Knocked-out adult tooth: hold by the crown, keep in milk, see a dentist right away; baby teeth are not put back."},
+      {url:"https://kidshealth.org/en/teens/sport-safety.html", supports:"Mouthguards protect teeth during sports."}
+    ],
+    simplified:["The timeline shows 10 teeth to stand for the whole mouth.","Ages are approximate; every child has their own timing."],
+    fiction:"Maisie and her brother are made up."
+  }, {
+    id:"ben-strep", specialty:"ent",
+    name:"Ben", age:10, complaint:"“My throat really hurts when I swallow, and I feel hot.”",
+    look:{skin:"#f3c9a0", shade:"#e9b88c", hair:"#e0a43c", hairStyle:"curly", shirt:"#c9b6f2", shorts:"#4a6fa5"},
+    goal:"Learn why a sore throat needs a test before anyone can say it's strep, read a rapid antigen test for strep, and learn why following the whole prescription matters.",
+    ending:"Ben is heading home with medicine from Dr. Ada. He'll keep taking it for the full course she prescribed, and he should feel better soon.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Find where Ben's sore spot is.",
+        tool:"🔦", toolName:"the little flashlight", found:"Aaah — yep, right there.",
+        hotspots:[
+          {x:50,y:22,label:"throat and neck", correct:true, say:"His throat hurts, and the glands in his neck are a bit swollen. The thermometer shows a fever. He doesn't have a cough or a runny nose."},
+          {x:32,y:14,label:"ear", correct:false, say:"That's his ear. It feels okay."},
+          {x:50,y:46,label:"tummy", correct:false, say:"That's his tummy. No trouble there."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Ben's tonsils are red and swollen with white patches. Can you tell if it's strep just by looking?",
+        options:[
+          {text:"No — we need a throat swab test, because most sore throats are caused by viruses", note:"Exactly. A health care provider has to do a test to diagnose strep throat."},
+          {text:"Yes — white patches always mean strep", note:"Not always. Only a test can show whether strep germs are there."},
+          {text:"Give him strep medicine first, then test later", note:"Testing comes first, so Ben only gets the medicine that will actually help."}
+        ]},
+      {type:"lab", role:"Lab scientist", title:"Rapid antigen test for strep",
+        instruction:"Help Lab scientist Bea run a rapid antigen test — a quick test that looks for tiny bits of strep germs on a throat swab.",
+        prep:[
+          {icon:"🧤", label:"Clean hands & gloves", say:"Clean hands and gloves first."},
+          {icon:"🧪", label:"Quick throat swab", say:"A soft swab gently touches the back of Ben's throat — just a quick tickle."},
+          {icon:"⏩", label:"Skip the wait", say:"In real life the rapid test takes about 15 minutes. In the game we skip ahead!"}
+        ],
+        result:{draw:"strepTest", args:{positive:true}},
+        ask:"Here's Ben's test. Which picture matches it?",
+        options:[
+          {label:"1 line (C only)", draw:"strepTest", args:{positive:false}, correct:false, say:"Look again — Ben's test has a second line at T."},
+          {label:"2 lines (C and T)", draw:"strepTest", args:{positive:true}, correct:true, say:"Two lines! The C line shows the test worked, and the T line means the test found strep germs (group A strep bacteria)."}
+        ],
+        helpText:"Count the lines on Ben's test, then find the picture with the same number.",
+        doneText:"Ben’s rapid antigen test is positive. Dr. Ada prescribes antibiotics for the strep bacteria. If this test had been negative, she would arrange a throat culture to check again."},
+      {type:"decision", role:"Nurse",
+        question:"Two days later Ben feels better and wants to stop his medicine. What do you tell him?",
+        options:[
+          {text:"Keep taking it for the full course Dr. Ada prescribed, even after you feel better, unless she changes the instructions", note:"Yes! Following the full course Dr. Ada prescribed helps make sure the strep germs are really gone."},
+          {text:"Stop now — you feel fine", note:"Feeling better doesn't mean all the germs are gone. Keep following Dr. Ada's instructions for the full course."},
+          {text:"Share the leftovers with a friend who has a cough", note:"Never share medicine. It's only for the person it was prescribed for — and Ben keeps following his own prescription."}
+        ]}
+    ],
+    drawing:{art:"🖍️🧪", caption:"“I saw the two lines myself!”",
+      fact:"Ben drew his test with its two lines. He can explain that a throat swab test checks for strep germs, and that most sore throats are caused by viruses."},
+    fact:{title:"Throat fact", text:"Most sore throats are caused by viruses. Only a test can show if it's strep. Antibiotics fight strep bacteria. They do not work on viruses."},
+    more:"Tonsils sit at the back of your throat and help catch germs coming in through your mouth and nose. They're part of the lymphatic system, which is part of your immune system. Appropriate antibiotics reduce the chance of spreading strep. Ben stays home until he has no fever and his care team says enough time has passed after starting treatment. He keeps taking his medicine for the full course Dr. Ada prescribed.",
+    followup:{title:"Ben gives you a big wave!", text:"“I took my medicine for the whole course, just like Dr. Ada said. My throat feels totally normal now!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/strep.html", supports:"Strep throat is caused by group A strep bacteria; sore throat, fever, swollen glands, red tonsils with white patches."},
+      {url:"https://kidshealth.org/en/parents/strep-throat.html", supports:"Most sore throats are viral; strep is treated with antibiotics; take the full course."},
+      {url:"https://www.cdc.gov/group-a-strep/testing/index.html", supports:"Antibiotics shorten illness and help stop strep spreading to others; stay home until the fever is gone and enough time has passed after starting antibiotics — ask the healthcare provider how long."},
+      {url:"https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html", supports:"Rapid antigen detection tests for strep; in children 3 and older with symptoms, a negative rapid test should be followed by a throat culture."},
+      {url:"https://www.cdc.gov/antibiotic-use/about/index.html", supports:"Antibiotics do not work on viruses; take antibiotics exactly as prescribed; don't stop early unless your doctor says so; don't share antibiotics or take someone else's."},
+      {url:"https://medlineplus.gov/lab-tests/strep-a-test/", supports:"A test is needed to diagnose strep throat; throat swab."},
+      {url:"https://kidshealth.org/en/parents/test-rapid-strep.html", supports:"Rapid strep test results in about 15 minutes."},
+      {url:"https://kidshealth.org/en/kids/tonsillitis.html", supports:"Tonsils help fight germs from the mouth and nose."}
+    ],
+    simplified:["The test strip is a drawing of a typical rapid antigen test; real tests look different by brand.","The 15-minute wait is skipped in the game.","For grown-ups: CDC advises that when a child aged 3 or older with sore-throat symptoms has a negative rapid antigen test, it is followed by a throat culture. Ben's test was positive, so in the story no culture was needed."],
+    fiction:"Ben, his symptoms (a sore throat and fever, with no cough or runny nose) and his test result are made up."
+  }, {
+    id:"jada-pinkeye", specialty:"optic",
+    name:"Jada", age:9, complaint:"“My eye is pink and itchy, and this morning my eyelashes were stuck together!”",
+    look:{skin:"#6b4a35", shade:"#5a3d2b", hair:"#1b120c", hairStyle:"puffs", shirt:"#9bd6c9", shorts:"#c9b6f2", shoes:"#ffd166"},
+    goal:"Recognise pinkeye, learn the difference between germ and allergy pinkeye, and practise ways to stop germs spreading.",
+    ending:"Jada's heading home with a plan: wash hands often, use her own towel, and cool cloths for comfort. Dr. Ada will decide whether she needs drops.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Use the penlight to look at Jada's sore eye.",
+        tool:"🔦", toolName:"the penlight", found:"It's so itchy!",
+        hotspots:[
+          {x:50,y:12,label:"eyes", correct:true, say:"One eye is pink and watery, with some crust along the lashes. The other eye looks clear."},
+          {x:24,y:50,label:"hand", correct:false, say:"That's her hand — though clean hands will matter a lot today!"},
+          {x:50,y:46,label:"tummy", correct:false, say:"Her tummy is fine."}
+        ]},
+      {type:"decision", role:"Nurse",
+        question:"You've just looked at Jada's eye. What do you do next?",
+        options:[
+          {text:"Wash your hands, and give Jada her own tissues and towel", note:"Perfect. Germ pinkeye spreads easily, so handwashing and not sharing towels really help."},
+          {text:"Dry your hands on the clinic's shared towel", note:"Shared towels can spread germ pinkeye. Use a clean paper towel or her own."},
+          {text:"Rub your own eye if it starts to itch", note:"Touching and rubbing eyes can spread germs. Wash your hands instead."}
+        ]},
+      {type:"compare", role:"Doctor", title:"Look closely",
+        instruction:"Compare a healthy eye with Jada's sore eye. Tap the part that shows the problem.",
+        images:{left:{label:"Healthy eye", draw:"eyeRed", args:{pink:false}}, right:{label:"Jada's eye", draw:"eyeRed", args:{pink:true}}},
+        zones:[
+          {x:24,y:48,label:"white of the eye", correct:true, say:"The conjunctiva — the thin, clear layer over the white of the eye — is pink and swollen. That's pinkeye (conjunctivitis)."},
+          {x:50,y:50,label:"pupil", correct:false, say:"The pupil looks normal. Look at the white part of the eye."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Jada asks if she needs medicine. How do you explain pinkeye?",
+        options:[
+          {text:"Pinkeye can come from germs or from allergies. Germ pinkeye spreads easily; allergy pinkeye doesn't. If bacteria cause it, a doctor may give special eye drops", note:"Clear and accurate. The doctor decides whether drops will help."},
+          {text:"All pinkeye needs antibiotic drops", note:"Antibiotics don't help pinkeye caused by viruses, and mild cases can clear up on their own."},
+          {text:"Pinkeye happens because you didn't wash your face", note:"Pinkeye can come from germs or allergies — it isn't anyone's fault."}
+        ]},
+      {type:"sort", role:"Nurse",
+        instruction:"Help Jada's family stop pinkeye spreading. Sort each habit.",
+        bins:[{id:"stop", label:"Stops germs spreading"},{id:"spread", label:"Spreads germs"}],
+        items:[
+          {label:"Washing hands often", bin:"stop", why:"Handwashing is one of the best ways to stop germs."},
+          {label:"Using your own towel and pillowcase", bin:"stop", why:"Not sharing towels or pillowcases keeps germs from passing on."},
+          {label:"Not touching or rubbing your eyes", bin:"stop", why:"Hands off eyes helps stop germs spreading."},
+          {label:"Sharing a towel with your sister", bin:"spread", why:"Shared towels can carry pinkeye germs."},
+          {label:"Rubbing an itchy eye, then touching a doorknob", bin:"spread", why:"That can carry germs to the next person who touches the doorknob."}
+        ],
+        doneText:"Cool or warm cloths can help Jada's eye feel better while it heals."}
+    ],
+    drawing:{art:"🖍️👁️", caption:"“My towel has my name on it now!”",
+      fact:"Jada drew herself washing her hands. She can explain that germ pinkeye spreads easily, and how to stop it."},
+    fact:{title:"Pinkeye fact", text:"Pinkeye is when the conjunctiva — the thin, clear layer over the white of the eye — gets red and swollen. It can come from germs or allergies."},
+    more:"Germ pinkeye spreads easily, so wash hands often, don't rub your eyes, and don't share towels or pillowcases. Allergy pinkeye doesn't spread. Cool or warm cloths can help it feel better, and a doctor decides whether medicine drops are needed.",
+    followup:{title:"Jada's eyes are bright and clear!", text:"“Both eyes are back to normal — and nobody else in my class caught it!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/parents/conjunctivitis.html", supports:"Pinkeye symptoms; causes (viruses, bacteria, allergies); germ pinkeye is contagious, allergy pinkeye is not."},
+      {url:"https://medlineplus.gov/ency/article/002326.htm", supports:"The conjunctiva is a thin, clear membrane over the white of the eye and inside the eyelids."},
+      {url:"https://www.cdc.gov/conjunctivitis/prevention/index.html", supports:"Wash hands, don't touch or rub eyes, don't share towels or pillowcases."},
+      {url:"https://www.cdc.gov/conjunctivitis/treatment/index.html", supports:"Antibiotic drops may be prescribed for bacterial pinkeye; antibiotics don't help viral pinkeye; compresses ease symptoms."},
+      {url:"https://kidshealth.org/en/parents/pinkeye-sheet.html", supports:"Cool or warm compresses for comfort."}
+    ],
+    simplified:["The eye pictures are drawings."],
+    fiction:"Jada and her symptoms are made up."
+  }, {
+    id:"priya-knee", specialty:"derm",
+    name:"Priya", age:6, complaint:"“I scraped my knee on the playground and it's bleeding a little.”",
+    look:{skin:"#c98e5f", shade:"#b97d50", hair:"#2a1a12", hairStyle:"long", shirt:"#f6a6c1"}, after:"kneeBandage",
+    goal:"Explore the three layers of skin, and learn simple care for a scrape.",
+    ending:"Priya's knee is clean and covered, and she's off to play (gently).",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Find the spot Priya told you about.",
+        tool:"🔍", toolName:"the magnifying glass", found:"That's the one. Be gentle, okay?",
+        hotspots:[
+          {x:50,y:12,label:"face", correct:false, say:"That's Priya's face — no scrapes up there."},
+          {x:42,y:73,label:"knee", correct:true, say:"There it is — Priya's knee. It's a scrape, not a deep cut, which is good news."},
+          {x:76,y:29,label:"shoulder", correct:false, say:"That's her shoulder. It's just fine."}
+        ]},
+      {type:"decision", role:"Nurse",
+        question:"Priya flinches every time the water gets close to her knee. What helps?",
+        options:[
+          {text:"Tell her exactly what you're about to do, right before you do it", note:"Good — no surprises usually means less flinching. First you wash your own hands, then rinse the scrape with clean water."},
+          {text:"Let her hold the bandage and help pick where it goes", good:true, note:"Clever — giving her a job turns this into something she's doing with you, not something happening to her."},
+          {text:"Just rinse it quickly before she notices", note:"It might be quicker, but a surprise rinse usually backfires with more flinching, not less."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Cleaning a scrape can sting for a few seconds. How much do you tell Priya?",
+        options:[
+          {text:"Say it might sting for a few seconds, then feel better", note:"Honest and reassuring — she knows what to expect, and that it ends."},
+          {text:"Explain that tiny nerve endings in her skin send the sting message to her brain", good:true, note:"A nice extra — turning the sting into a body-science fact can make it feel less scary."},
+          {text:"Don't mention it at all", note:"Meant kindly, but an unexpected sting is often scarier than an expected one."}
+        ]},
+      {type:"journey", role:"Doctor", loop:false,
+        instruction:"This model shows Priya how her skin works and heals. Tap through its layers.",
+        closingMessage:"New skin cells are made at the bottom of the top layer and slowly move up. Under the scab, the scrape fills in — most small scrapes heal in about a week.",
+        nodes:[
+          {key:"epi", n:"1", label:"Epidermis", say:"The top layer, where Priya's scrape happened. It's thin and protects everything underneath."},
+          {key:"derm", n:"2", label:"Dermis", say:"The middle layer has nerve endings, tiny blood vessels, sweat glands and hair roots. That's why a scrape stings a little and bleeds a little."},
+          {key:"fat", n:"3", label:"Fat layer", say:"The bottom layer is mostly fat. It cushions you and helps keep you warm."}
+        ]}
+    ],
+    drawing:{art:"🖍️🩹", caption:"“My bandage has sparkles now!”",
+      fact:"Priya drew her sparkly bandage. She can now explain that skin has three layers, and that new skin cells grow from below to heal a scrape."},
+    fact:{title:"Skin fact", text:"Skin is your body's biggest organ! It has three layers: the epidermis on top, the dermis in the middle, and a layer of fat underneath."},
+    more:"Caring for a scrape: wash your hands, rinse the scrape with clean water, wash around it gently with mild soap, and cover it with a bandage. Don't pick the scab — it protects the new skin growing underneath.",
+    followup:{title:"Priya shows off her knee!", text:"“Look, no more bandage — it healed! Thanks for not rushing the icky rinsing part.”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/skin.html", supports:"Skin is the biggest organ; three layers; the dermis holds nerve endings, blood vessels, sweat glands and hair follicles; new cells form at the bottom of the epidermis and move up."},
+      {url:"https://kidshealth.org/en/parents/cuts-sheet.html", supports:"Wash hands, rinse with water, gentle soap around the wound, cover with a bandage."},
+      {url:"https://www.healthychildren.org/English/tips-tools/symptom-checker/Pages/symptomviewer.aspx?symptom=Scrape", supports:"Small scrapes usually heal in under a week."}
+    ],
+    simplified:["The skin model shows three layers as three stops; real skin layers are mixed with blood vessels, nerves and glands."],
+    fiction:"Priya and her playground fall are made up."
+  }, {
+    id:"rosa-concussion", specialty:"neuro",
+    name:"Rosa", age:11, complaint:"“I fell off my scooter and bumped my head. Now it aches and I feel a bit dizzy and foggy.”",
+    look:{skin:"#c98e5f", shade:"#b57d52", hair:"#2a1a12", hairStyle:"long", shirt:"#ff8fab", shorts:"#2e4f7a", shoes:"#5fb8e0"}, after:"helmet",
+    goal:"Check a head bump, learn what different parts of the brain do, and make a safe rest-and-return plan for a concussion.",
+    ending:"Rosa's going home to rest, with her family watching over her. She'll go back to school and play step by step, when her doctor says it's OK.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Gently check where Rosa bumped her head.",
+        found:"Ow… it's tender there.",
+        hotspots:[
+          {x:50,y:8,label:"forehead", correct:true, say:"There's a small bump on her forehead. Nurse Kofi asks some questions: Rosa remembers falling, but she says she feels foggy and has a headache."},
+          {x:24,y:36,label:"elbow", correct:false, say:"Her elbow has a little scrape, but her head is the bigger worry today."},
+          {x:42,y:82,label:"ankle", correct:false, say:"Her ankle is fine."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Rosa asks: “What's a concussion?” How do you explain it?",
+        options:[
+          {text:"A brain injury from a bump, blow or jolt to the head or body. You don't have to be knocked out to have one", note:"Clear and true. Headache, dizziness and feeling foggy can all be signs."},
+          {text:"It only counts if you get knocked out", note:"Most people with a concussion are NOT knocked out."},
+          {text:"It's just a bump on the outside of your head", note:"A concussion affects how the brain works for a while, even if the bump outside is small."}
+        ]},
+      {type:"sort", role:"Doctor", art:"brainMap",
+        instruction:"Rosa wants to know what her brain does. Match each job to the part of the brain in charge.",
+        bins:[{id:"cerebrum", label:"Cerebrum"},{id:"cerebellum", label:"Cerebellum"},{id:"stem", label:"Brain stem"}],
+        items:[
+          {label:"Thinking and remembering", bin:"cerebrum", why:"The cerebrum is the biggest part — it handles thinking and memory."},
+          {label:"Moving the muscles you choose to move", bin:"cerebrum", why:"The cerebrum also controls the muscles you move on purpose."},
+          {label:"Balance and coordination", bin:"cerebellum", why:"The cerebellum, at the back, helps you balance and move smoothly."},
+          {label:"Breathing and heartbeat", bin:"stem", why:"The brain stem handles automatic jobs like breathing and heartbeat."}
+        ],
+        doneText:"Your brain is protected by your skull and cushioned by a special fluid — but a hard bump or jolt can still shake it."},
+      {type:"sort", role:"Nurse",
+        instruction:"Help Rosa's family with her rest plan. Sort each idea.",
+        bins:[{id:"now", label:"Good for the first day or two"},{id:"later", label:"Not yet — only when the doctor says OK"}],
+        items:[
+          {label:"Resting quietly", bin:"now", why:"Rest helps the brain heal."},
+          {label:"Cutting back on screens", bin:"now", why:"Less screen time for the first day or two helps too."},
+          {label:"Going back to the game the same day", bin:"later", why:"Never the same day. After a possible concussion, rest comes first."},
+          {label:"Scooter tricks at the skate park", bin:"later", why:"That waits until her doctor says it's OK."}
+        ],
+        doneText:"After a day or two of rest, Rosa will go back to school and activities step by step. Sports come back only when her doctor says it's OK."},
+      {type:"decision", role:"Doctor",
+        question:"Rosa says: “I was wearing my helmet and I still got a concussion. Was it useless?”",
+        options:[
+          {text:"Helmets protect from serious head injuries, so keep wearing one. No helmet can stop every concussion", note:"That's right. Her helmet may have saved her from a much worse injury."},
+          {text:"Yes, helmets don't do anything", note:"Not true. Helmets greatly lower the chance of a serious head injury."},
+          {text:"A helmet means you can never get a concussion", note:"No helmet can prevent every concussion — but it does protect from serious injuries."}
+        ]}
+    ],
+    drawing:{art:"🖍️🛴", caption:"“Helmet on, every single ride.”",
+      fact:"Rosa drew herself on her scooter in a shiny new helmet. She can explain that a concussion needs rest first, then a step-by-step return."},
+    fact:{title:"Brain fact", text:"Your brain has three main parts: the cerebrum for thinking and moving, the cerebellum for balance, and the brain stem for automatic jobs like breathing."},
+    more:"A concussion is a brain injury caused by a bump, blow or jolt. You don't have to be knocked out to have one. After a concussion: no going back to play the same day, cut back on activities and screens for the first day or two, then return step by step. Sports start again only when a doctor says it's OK.",
+    followup:{title:"Rosa is back on her scooter!", text:"“I took it slow, and the doctor said I'm OK now. New rule: helmet on, every ride!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/brain.html", supports:"Cerebrum (thinking, memory, voluntary muscles), cerebellum (balance, coordination), brain stem (breathing, heartbeat)."},
+      {url:"https://kidshealth.org/en/teens/brain-nervous-system.html", supports:"The skull and cerebrospinal fluid protect and cushion the brain."},
+      {url:"https://www.cdc.gov/heads-up/about/index.html", supports:"A concussion is caused by a bump, blow or jolt; signs include headache, dizziness and feeling foggy."},
+      {url:"https://kidshealth.org/en/parents/concussions.html", supports:"You don't need to be knocked out to have a concussion."},
+      {url:"https://kidshealth.org/en/teens/concussions.html", supports:"Cut back activity and screens for the first day or two; return gradually; sports only with a doctor's OK."},
+      {url:"https://www.cdc.gov/heads-up/response/index.html", supports:"No return to play on the same day."},
+      {url:"https://kidshealth.org/en/teens/helmets-concussion.html", supports:"Helmets lower the risk of serious head injury; no helmet can prevent every concussion."}
+    ],
+    simplified:["The brain map shows three main parts; the real brain has many more areas.","Each child's return plan is set by their own doctor."],
+    fiction:"Rosa and her scooter fall are made up."
+  }, {
+    id:"raj-appendix", specialty:"gastro",
+    name:"Raj", age:11, complaint:"“My tummy started hurting near my belly button this morning. Now it hurts low on the right, and I threw up.”",
+    look:{skin:"#a86b45", shade:"#955d3a", hair:"#1b120c", hairStyle:"short", shirt:"#ffb347", shorts:"#2e4f7a", shoes:"#e85f41"}, after:"tummyPlasters",
+    goal:"Recognise warning signs of appendicitis, see how an ultrasound helps, and follow a supervised operation and recovery.",
+    ending:"Raj's appendix is out and he's resting with his family. He'll feel more like himself over the next few weeks.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Find where Raj's pain is now. (His right side is on your left as you face him.)",
+        tool:"🖐️", toolName:"your gentle hand", found:"Ow — that's it. It really hurts there.",
+        hotspots:[
+          {x:41,y:48,label:"lower right side of the belly", correct:true, say:"Low on the right side of his belly — he winces when you press gently. He also has a slight fever and doesn't feel hungry."},
+          {x:50,y:36,label:"chest", correct:false, say:"That's his chest. It doesn't hurt there."},
+          {x:58,y:73,label:"knee", correct:false, say:"That's his knee. It feels fine."}
+        ]},
+      {type:"decision", role:"Nurse",
+        question:"Raj's pain moved from his belly button to his lower right side, and he threw up. What do you do?",
+        options:[
+          {text:"Tell the doctor right away — that pattern needs checking quickly", note:"Right. Pain that moves to the lower right side, with throwing up or fever, is a reason to see a doctor straight away."},
+          {text:"Give him a snack to settle his tummy", note:"Better to wait until the doctor has checked him."},
+          {text:"Tell him to sleep it off", note:"Pain that moves to the lower right side needs a doctor's check, not a nap."}
+        ]},
+      {type:"compare", role:"Doctor", title:"Look with ultrasound",
+        instruction:"An ultrasound uses sound waves and a little cool gel — it doesn't hurt. Compare a typical appendix with Raj's.",
+        images:{left:{label:"Typical appendix", draw:"ultrasound", args:{swollen:false}}, right:{label:"Raj's scan", draw:"ultrasound", args:{swollen:true}}},
+        zones:[
+          {x:55,y:56,label:"the appendix", correct:true, say:"Raj's appendix looks swollen. Together with his pain, fever and blood and urine tests, Dr. Ada thinks it's appendicitis."},
+          {x:28,y:36,label:"other parts of the belly", correct:false, say:"That's other belly stuff. Look for the tube-shaped appendix."}
+        ]},
+      {type:"procedure", role:"Surgeon", supervisor:"Dr. Ada", simNote:true, title:"Operation (practice simulation)",
+        instruction:"Most kids with appendicitis have an operation to take the appendix out. You're on Dr. Ada's surgical team — hand her the right thing each time.",
+        draw:"surgeryStages",
+        stages:[
+          {say:"Before an operation, the team scrubs their hands and puts on sterile gowns, gloves and masks.", correct:"scrub",
+            tools:[{id:"scrub", icon:"🧼", label:"Scrub & gown up"},{id:"gloves", icon:"🧤", label:"Just grab gloves"},{id:"pizza", icon:"🍕", label:"Pizza break"}],
+            done:"Scrubbed, gowned, gloved and masked.",
+            wrong:{gloves:"Gloves don't replace a proper scrub — and we need gowns and masks too.", pizza:"Ha! Later. Clean hands first."}},
+          {say:"The anesthesia team gives Raj special sleep medicine, so he's asleep and feels no pain.", correct:"sleep",
+            tools:[{id:"sleep", icon:"😴", label:"Sleep medicine (anesthesia team)"},{id:"lullaby", icon:"🎵", label:"Sing a lullaby"},{id:"loud", icon:"📢", label:"Loud music"}],
+            done:"Raj is safely asleep. The anesthesia team keeps a careful eye on him.",
+            wrong:{lullaby:"Sweet, but he needs real anesthesia so he won't feel anything.", loud:"Definitely not!"}},
+          {say:"I'll make a few tiny cuts — one at the belly button for the camera.", correct:"small",
+            tools:[{id:"small", icon:"🔬", label:"Tiny cuts for the camera"},{id:"saw", icon:"🪚", label:"Big saw"},{id:"paper", icon:"✂️", label:"Paper scissors"}],
+            done:"Three tiny openings.",
+            wrong:{saw:"No saws needed! Just tiny, careful cuts.", paper:"Those are for paper, not people!"}},
+          {say:"The camera shows the inside on a screen, so I can find the appendix.", correct:"camera",
+            tools:[{id:"camera", icon:"📹", label:"Camera"},{id:"torch", icon:"🔦", label:"Just a flashlight"}],
+            done:"There's the swollen appendix on the screen. Dr. Ada carefully removes it.",
+            wrong:{torch:"The camera lets the whole team see on the screen."}},
+          {say:"Last: close the tiny cuts and cover them.", correct:"cover",
+            tools:[{id:"cover", icon:"🩹", label:"Small dressings"},{id:"cap", icon:"🧢", label:"A cap"}],
+            done:"All closed and covered. The stitches will dissolve on their own.",
+            wrong:{cap:"Nice cap, wrong place!"}}
+        ],
+        doneLine:"Wonderful teamwork. Raj is waking up in the recovery room.",
+        doneText:"People live healthy lives without an appendix."},
+      {type:"decision", role:"Nurse",
+        question:"After the operation, Raj asks when he'll feel normal again. What do you tell him?",
+        options:[
+          {text:"It takes a few weeks to feel like yourself. Rest, and follow the surgeon's activity instructions", note:"Right. Most kids go home soon after a simple operation, and feel normal again in a few weeks."},
+          {text:"You'll run a race tomorrow!", note:"Too soon! His body needs rest while it heals."},
+          {text:"You'll never feel normal again", note:"Not true — kids recover well from this operation."}
+        ]}
+    ],
+    drawing:{art:"🖍️🩺", caption:"“Three tiny plasters and zero appendix!”",
+      fact:"Raj drew the camera screen from his operation. He can explain where the appendix is, and why pain that moves to the lower right side needs a doctor quickly."},
+    fact:{title:"Appendix fact", text:"Your appendix is a small pouch attached to your large intestine, low on the right side of your belly. People live healthy lives without one."},
+    more:"Appendicitis is an emergency. Doctors use a belly exam, blood and urine tests, and often an ultrasound. Most kids have an operation to remove the appendix, often through tiny cuts with a camera; some mild cases are treated with antibiotics alone. Most kids stay in hospital less than a day after a simple operation, and feel normal again in a few weeks.",
+    followup:{title:"Raj gives you a thumbs-up from the hallway!", text:"“I'm back at school. My tummy feels great, and my scars are tiny!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/word-appendix.html", supports:"The appendix is a small pouch attached to the large intestine, lower right of the belly."},
+      {url:"https://kidshealth.org/en/parents/appendicitis.html", supports:"Pain starting near the belly button and moving to the lower right; fever, not hungry, vomiting; emergency; exam, blood and urine tests, imaging."},
+      {url:"https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/diagnosis", supports:"For children, ultrasound is tried before CT."},
+      {url:"https://kidshealth.org/en/parents/ultrasounds.html", supports:"Ultrasound is safe and painless, using gel and sound waves."},
+      {url:"https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/treatment", supports:"Appendectomy under general anesthesia, often laparoscopic; some mild cases treated with antibiotics alone."},
+      {url:"https://kidshealth.org/en/parents/emmi-appendectomy.html", supports:"Camera through the belly button plus small cuts; dissolvable stitches."},
+      {url:"https://kidshealth.org/en/parents/anesthesia-basics.html", supports:"An anesthesia care team gives anesthesia."},
+      {url:"https://kidshealth.org/en/parents/post-appendectomy.html", supports:"Most kids stay in hospital less than a day after a simple operation; a few weeks to feel normal."},
+      {url:"https://medlineplus.gov/ency/presentations/100001_5.htm", supports:"Living without an appendix causes no known health problems."},
+      {url:"https://kidshealth.org/en/teens/having-sugery.html", supports:"Masks, caps and gowns keep the operating room clean."}
+    ],
+    simplified:["The ultrasound pictures are drawings.","The operation is shown as choosing tools; only trained surgical teams operate.","Raj's right side is on the left of the picture, as when you face someone."],
+    fiction:"Raj and his symptoms are made up."
+  }, {
+    id:"mateo-dehydration", specialty:"kidney",
+    name:"Mateo", age:9, complaint:"“I played football all afternoon in the heat. Now I'm dizzy, my head hurts and I'm really thirsty.”",
+    look:{skin:"#c68a5c", shade:"#b47a4e", hair:"#1b120c", hairStyle:"curly", shirt:"#e85f41", shorts:"#2e4f7a", shoes:"#ffd166"}, after:"waterBottle",
+    goal:"Spot the signs of dehydration, read a pee colour clue, and help Mateo top up his water safely.",
+    ending:"Mateo is resting in the shade and taking small sips. Dr. Ada says to keep sipping and take it easy today.",
+    flow:[
+      {type:"decision", role:"Nurse",
+        question:"Mateo is hot, thirsty and dizzy after playing in the heat. What do you do first?",
+        options:[
+          {text:"Help him sit somewhere cool and shady, and bring him water", note:"Great first step. Cooling down and resting help his body recover."},
+          {text:"Tell him to run one more lap to “shake it off”", note:"More running in the heat makes him lose even more water. Rest comes first."},
+          {text:"Give him a fizzy drink to gulp down fast", note:"Water is best, and small sips work better than gulping."}
+        ]},
+      {type:"examine", role:"Nurse",
+        instruction:"Look for clues that Mateo's body is low on water.",
+        found:"My mouth feels like sandpaper.",
+        hotspots:[
+          {x:50,y:17,label:"lips and mouth", correct:true, say:"His lips and mouth are dry. That's a clue his body needs more water."},
+          {x:42,y:72,label:"knee", correct:false, say:"His knees are fine. Look for dryness around his mouth."},
+          {x:76,y:36,label:"arm", correct:false, say:"His arm looks fine. Try his mouth."}
+        ]},
+      {type:"lab", role:"Doctor", title:"Pee colour check",
+        instruction:"Mateo gives a pee sample. Compare it with the colour chart.",
+        prep:[
+          {icon:"🥤", label:"Sample cup", say:"Mateo pees into a clean cup."}
+        ],
+        result:{draw:"urineCup", args:{shade:0, wide:true, label:"Mateo’s sample"}},
+        ask:"Which colour on the chart matches Mateo's sample?",
+        options:[
+          {label:"Dark", draw:"urineCup", args:{shade:0}, correct:true, say:"Dark — another clue that Mateo's body is low on water."},
+          {label:"Dark yellow", draw:"urineCup", args:{shade:1}, correct:false, say:"Close! Mateo's sample is even darker than that."},
+          {label:"Light yellow", draw:"urineCup", args:{shade:2}, correct:false, say:"Look again — Mateo's sample is much darker."},
+          {label:"Pale yellow", draw:"urineCup", args:{shade:3}, correct:false, say:"Pale yellow is what we're aiming for. Mateo's is much darker."}
+        ],
+        helpText:"Hold the colours side by side and find the darkest one.",
+        doneText:"Thirst, a dry mouth, dark pee, peeing less, feeling dizzy or tired — and sometimes a headache — are all clues of dehydration."},
+      {type:"decision", role:"Doctor",
+        question:"How should Mateo drink to top up his water?",
+        options:[
+          {text:"Small sips, often, while he rests", note:"Yes. Small, frequent sips are easiest for the body to take in."},
+          {text:"Gulp a whole big bottle in one go", note:"Small, frequent sips are easier for the body to handle than lots at once."},
+          {text:"Wait until he feels really thirsty again", note:"Thirst is an early clue — it's best to sip before you get really thirsty."}
+        ]},
+      {type:"sort", role:"Nurse",
+        instruction:"Help Mateo's team stay topped up. Sort each one.",
+        bins:[{id:"lose", label:"Makes you lose water"},{id:"keep", label:"Helps keep water topped up"}],
+        items:[
+          {label:"Lots of sweating on a hot day", bin:"lose", why:"Sweat is mostly water."},
+          {label:"Vomiting or diarrhoea", bin:"lose", why:"Being sick and runny poo can make the body lose lots of water."},
+          {label:"Having a fever", bin:"lose", why:"A fever can make you lose extra water too."},
+          {label:"Bringing a water bottle and drinking often", bin:"keep", why:"Regular drinks keep water topped up."},
+          {label:"Taking breaks in the shade", bin:"keep", why:"Shade breaks help you cool down and sweat less."}
+        ],
+        doneText:"If Mateo started feeling worse instead of better, a grown-up would get medical help."}
+    ],
+    drawing:{art:"🖍️🌳", caption:"“Shade breaks for the whole team!”",
+      fact:"Mateo drew his team sitting under a big tree with water bottles. He can explain that dark pee, thirst and dizziness are clues of dehydration."},
+    fact:{title:"Water fact", text:"Dehydration means your body doesn't have as much water as it needs. Thirst is the first clue — and pee colour is another."},
+    more:"You can lose lots of water through sweating, being sick, diarrhoea or a fever. Clues include thirst, a dry mouth, dark pee, peeing less, and feeling dizzy or tired. Rest somewhere cool and take small, frequent sips. When kids are sick with vomiting or diarrhoea, a doctor may suggest a special drink called an oral rehydration solution.",
+    followup:{title:"Mateo's team won!", text:"“We took shade breaks every quarter. Nobody got dizzy!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/dehydration.html", supports:"Thirst is the first sign; dry mouth and lips, peeing less, dark pee, feeling dizzy, lightheaded or tired; causes include sweating in heat, exercise, vomiting, diarrhoea and fever."},
+      {url:"https://kidshealth.org/en/parents/dehydration.html", supports:"Small, frequent sips; oral rehydration solution; when to get medical help."},
+      {url:"https://kidshealth.org/en/kids/pee.html", supports:"Dark pee means your body needs more water."}
+    ],
+    simplified:["The sample is compared with a four-colour chart.","Headache is listed as a possible clue; kids may feel different combinations of signs."],
+    fiction:"Mateo and his football team are made up."
+  }, {
+    id:"olu-allergy", specialty:"immune",
+    name:"Olu", age:10, complaint:"“Every spring my eyes itch and I sneeze ALL day!”",
+    look:{skin:"#5c3a26", shade:"#4d3020", hair:"#1b120c", hairStyle:"short", shirt:"#ffd166", shorts:"#2e4f7a", shoes:"#7ed3a1"},
+    goal:"Recognise hay fever, run a skin prick test, and make a plan for pollen season.",
+    ending:"Olu has a plan for pollen season. Allergies don't go away overnight, but his plan can help him feel more comfortable.",
+    flow:[
+      {type:"examine", role:"Nurse",
+        instruction:"Look for clues about why Olu feels so sniffly.",
+        found:"Aaaa-CHOO!",
+        hotspots:[
+          {x:50,y:14,label:"eyes and nose", correct:true, say:"Itchy, watery eyes and a runny, sneezy nose — classic signs of hay fever."},
+          {x:24,y:36,label:"elbow", correct:false, say:"His elbow is fine. Look at his face."},
+          {x:42,y:82,label:"ankle", correct:false, say:"His ankle is fine. Try his eyes and nose."}
+        ]},
+      {type:"decision", role:"Doctor",
+        question:"Olu asks: “Why do I sneeze every spring?” How do you explain hay fever?",
+        options:[
+          {text:"Your immune system overreacts to pollen, which is usually harmless. That causes the sneezing and itching", note:"Exactly. An allergy is the immune system treating something harmless as if it were a germ."},
+          {text:"You catch a new cold every spring", note:"Colds come from viruses. Spring sneezing every year is more likely an allergy to pollen."},
+          {text:"Your nose is just weak", note:"It isn't weakness — it's the immune system overreacting."}
+        ]},
+      {type:"lab", role:"Doctor", title:"Skin prick test",
+        instruction:"An allergy doctor (an allergist) can do a skin prick test. Help Dr. Ada run one on Olu's forearm.",
+        prep:[
+          {icon:"🖊️", label:"Mark the spots", say:"Dr. Ada marks little labels on Olu's forearm."},
+          {icon:"💧", label:"Tiny drops", say:"A tiny drop of each possible allergen goes next to a label."},
+          {icon:"📍", label:"Quick prick", say:"Each spot gets a quick, light prick, so a tiny bit goes just under the skin. It feels like a little scratch."},
+          {icon:"⏩", label:"Skip the wait", say:"In real life you wait about 15–20 minutes. In the game we skip ahead!"}
+        ],
+        result:{draw:"skinPrick", args:{spots:[{label:"grass pollen", bump:9},{label:"tree pollen", bump:7},{label:"cat", bump:0},{label:"dust mites", bump:0}]}},
+        ask:"Which spots have a raised bump?",
+        options:[
+          {label:"Grass pollen and tree pollen", correct:true, say:"Bumps like mosquito bites at the pollen spots MAY mean Olu is allergic to pollen. Dr. Ada puts this together with his spring sneezing to decide."},
+          {label:"Cat and dust mites", correct:false, say:"Look again — those spots are flat."},
+          {label:"No bumps at all", correct:false, say:"Look again — two spots have red bumps."}
+        ],
+        helpText:"Look for the spots with a red, raised circle.",
+        doneText:"A bump alone doesn't prove an allergy. Doctors look at the test and the person's symptoms together."},
+      {type:"sort", role:"Nurse",
+        instruction:"Help Olu plan for high-pollen days. Sort each idea.",
+        bins:[{id:"help", label:"Helps on high-pollen days"},{id:"no", label:"Lets more pollen in"}],
+        items:[
+          {label:"Keeping windows closed on high-pollen days", bin:"help", why:"Closed windows keep more pollen outside."},
+          {label:"Washing up after playing outside", bin:"help", why:"Washing rinses pollen off skin and hair."},
+          {label:"Medicines that his doctor suggests", bin:"help", why:"A doctor can suggest allergy medicines that help."},
+          {label:"Leaving the windows wide open on a high-pollen day", bin:"no", why:"Open windows let pollen blow inside."},
+          {label:"Going to bed without washing after playing in the grass", bin:"no", why:"Pollen on hair and skin ends up on the pillow."}
+        ],
+        doneText:"Small habits like these can add up to fewer sneezes."}
+    ],
+    drawing:{art:"🖍️🌼", caption:"“Pollen, you can't get me now!”",
+      fact:"Olu drew himself waving at the flowers through a closed window. He can explain that hay fever is the immune system overreacting to pollen."},
+    fact:{title:"Allergy fact", text:"An allergy happens when the immune system overreacts to something that is usually harmless, like pollen."},
+    more:"Hay fever can cause sneezing, a runny or stuffy nose, and itchy, watery eyes. In a skin prick test, a bump like a mosquito bite after about 15–20 minutes may mean an allergy — doctors look at the test together with symptoms. On high-pollen days, keep windows closed and wash up after playing outside.",
+    followup:{title:"Olu's spring is going better!", text:"“Windows closed and a wash after football. Way fewer sneezes!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/parents/seasonal-allergies.html", supports:"Allergies are an immune overreaction; hay fever symptoms; medicines a doctor may suggest."},
+      {url:"https://kidshealth.org/en/parents/skin-test.html", supports:"Tiny drops and a light prick; a raised bump after about 15–20 minutes may mean an allergy; allergists do the test."},
+      {url:"https://medlineplus.gov/lab-tests/allergy-skin-test/", supports:"Skin test results are considered together with symptoms."},
+      {url:"https://kidshealth.org/en/parents/triggers-pollen.html", supports:"Keep windows closed on high-pollen days; wash after being outside."}
+    ],
+    simplified:["The forearm is a drawing; real tests often check more allergens.","The wait is skipped in the game."],
+    fiction:"Olu and his test results are made up."
+  }, {
+    id:"tess-growing", specialty:"endo",
+    name:"Tess", age:11, complaint:"“My body's starting to change, and my armpits get smelly after PE! Is that normal?”",
+    look:{skin:"#ecc7a5", shade:"#ddb38f", hair:"#3b2a1e", hairStyle:"long", shirt:"#7ed3a1", shorts:"#5a4a8a", shoes:"#e85f41"},
+    goal:"Learn what puberty is, why it happens, and how to build a fresh, everyday washing routine.",
+    ending:"Tess has a fresh routine and knows her body is changing on its own timetable. She knows she can always ask questions.",
+    flow:[
+      {type:"decision", role:"Nurse",
+        question:"Tess asks: “When does puberty start?” What do you tell her?",
+        options:[
+          {text:"Everyone has their own timing — usually somewhere between 8 and 13 for girls and 9 and 15 for boys", note:"That's right. There's a wide range, and every body has its own timing."},
+          {text:"Everyone starts on their 12th birthday", note:"There's no set birthday. Puberty starts at different times for different people."},
+          {text:"If you haven't started by 9, something is wrong", note:"Starting later is very common. Everyone has their own timing."}
+        ]},
+      {type:"sort", role:"Doctor",
+        instruction:"Which changes can be part of puberty? Sort each one.",
+        bins:[{id:"puberty", label:"Can be part of puberty"},{id:"other", label:"Not caused by puberty"}],
+        items:[
+          {label:"A growth spurt", bin:"puberty", why:"Many kids grow quickly during puberty."},
+          {label:"Sweat glands getting busier", bin:"puberty", why:"Sweat glands get more active during puberty."},
+          {label:"Stronger body odour", bin:"puberty", why:"Busier sweat glands can make body odour stronger."},
+          {label:"Catching a cold", bin:"other", why:"Colds come from germs, not puberty."},
+          {label:"A scraped knee", bin:"other", why:"That's from a fall!"}
+        ],
+        doneText:"Puberty starts when the pituitary gland — a pea-sized gland in your brain — sends out hormones that tell the body to begin changing."},
+      {type:"coverage", role:"Nurse", drawing:"patient", zoneSize:13, title:"Fresh routine",
+        instruction:"Help Tess plan her everyday wash. Tap each spot.",
+        zones:[
+          {x:50,y:12, label:"face", say:"Face — a gentle wash."},
+          {x:32,y:27, label:"left armpit", say:"Armpits — sweat glands are busier now, so wash here every day."},
+          {x:68,y:27, label:"right armpit", say:"Both armpits!"},
+          {x:40,y:86, label:"feet", say:"Feet — and clean socks every day."}
+        ],
+        doneText:"Wash every day, wear clean clothes, and use deodorant if you need it."},
+      {type:"decision", role:"Doctor",
+        question:"Tess says: “I'm suddenly taller than all my friends. Is something wrong with me?”",
+        options:[
+          {text:"Nothing's wrong — bodies change at different times. You can ask a doctor or a trusted grown-up any question, any time", note:"Kind and true. Growth spurts happen at different times for everyone."},
+          {text:"You'd better stop growing", note:"Nobody can stop a growth spurt — and there's no need. It's normal."},
+          {text:"Don't talk about it", note:"Questions are always OK. Talking to a trusted grown-up helps."}
+        ]}
+    ],
+    drawing:{art:"🖍️🧴", caption:"“Fresh after PE!”",
+      fact:"Tess drew her new wash-bag with soap and deodorant. She can explain that puberty starts when the pituitary gland sends out hormones, and everyone has their own timing."},
+    fact:{title:"Growing-up fact", text:"Puberty is when your body starts changing from a child's body to a grown-up's body. It usually starts somewhere between 8 and 13 for girls and 9 and 15 for boys."},
+    more:"During puberty, the pituitary gland sends out hormones that tell the body to change. Many kids have a growth spurt, and sweat glands get busier, which can make body odour stronger. Washing every day, wearing clean clothes, and using deodorant if needed all help. Everyone's timing is different.",
+    followup:{title:"Tess checks in!", text:"“My PE bag has a spare T-shirt now. And I asked my mum lots of questions!”"},
+    sources:[
+      {url:"https://kidshealth.org/en/kids/puberty.html", supports:"Puberty usually starts between 8 and 13 for girls and 9 and 15 for boys; the pituitary gland releases hormones; growth spurts; busier sweat glands and body odour; washing daily."},
+      {url:"https://kidshealth.org/en/parents/deodorant.html", supports:"Wash daily, wear clean clothes, and use deodorant if needed."},
+      {url:"https://kidshealth.org/en/kids/endocrine.html", supports:"The pituitary is a pea-sized gland in the brain."}
+    ],
+    simplified:["The game covers only a few changes of puberty; families and doctors can share more.","The washing routine is a simple example."],
+    fiction:"Tess and her questions are made up."
   }];
   var CASE = {}; CASES.forEach(function(c){ CASE[c.id] = c; });
 
-  // ---------- the 24 lessons ----------
+  // ---------- the lessons (24 until v20; v21: a third in every department, 36) ----------
   // custom: the cartoon activity (v15/v16). Otherwise a case, with optional `steps` (indices into the case's flow).
   var DEPTS = {"cardio": {"name": "Cardiology", "sub": "Heart, blood & circulation", "icon": "❤️", "col": "#ff6b6b", "staff": "Dr. Ada", "floor": 0, "open": true}, "ortho": {"name": "Orthopedics", "sub": "Bones, joints, muscles & recovery", "icon": "🦴", "col": "#ffa62b", "staff": "Dr. Ben", "floor": 0, "open": true}, "resp": {"name": "Respiratory", "sub": "Lungs & breathing", "icon": "🫁", "col": "#3fa7dc", "staff": "Dr. Noor", "floor": 0, "open": true}, "dental": {"name": "Dentistry", "sub": "Teeth & gums", "icon": "🦷", "col": "#2fbf9b", "staff": "Dr. Lena", "floor": 0, "open": true}, "ent": {"name": "Ear, Nose & Throat", "sub": "Hearing, noses & throats", "icon": "👂", "col": "#9b7bea", "staff": "Dr. Iqbal", "floor": 1, "open": true}, "optic": {"name": "Optometry", "sub": "Eyes & vision", "icon": "👁️", "col": "#4f8ff7", "staff": "Optometrist Ines", "floor": 1, "open": true}, "derm": {"name": "Dermatology", "sub": "Skin, cuts & healing", "icon": "🩹", "col": "#f08aa0", "staff": "Dr. Femi", "floor": 1, "open": true}, "neuro": {"name": "Neurology", "sub": "Brain & nerves", "icon": "🧠", "col": "#b46ad8", "staff": "Dr. Haruto", "floor": 1, "open": true}, "gastro": {"name": "Gastroenterology", "sub": "Digestion & nutrition", "icon": "🍽️", "col": "#f0a33a", "staff": "Dr. Clara", "floor": 2, "open": true}, "kidney": {"name": "Nephrology & Urology", "sub": "Kidneys, bladder & water balance", "icon": "💧", "col": "#38b6c8", "staff": "Dr. Malik", "floor": 2, "open": true}, "immune": {"name": "Immunology", "sub": "Germ defenders", "icon": "🛡️", "col": "#5cb85c", "staff": "Dr. Wren", "floor": 2, "open": true}, "endo": {"name": "Endocrinology", "sub": "Hormones & growing up", "icon": "📏", "col": "#e57373", "staff": "Dr. Beatriz", "floor": 2, "open": true}};
-  var LESSONS = [{"id": "cardio-1", "dept": "cardio", "n": 1, "title": "The heart's electric signals (ECG)", "custom": "ecg", "blurb": "Stick on the sensors, record one heartbeat and read the QRS spike."}, {"id": "cardio-2", "dept": "cardio", "n": 2, "title": "Listening to Zoe's heart", "case": "zoe-heart", "stage": true, "blurb": "Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body."}, {"id": "ortho-1", "dept": "ortho", "n": 1, "title": "X-ray of a broken arm", "custom": "xray", "blurb": "Learn why bones look white, take a sharp X-ray with the shield on, and spot the break."}, {"id": "ortho-2", "dept": "ortho", "n": 2, "title": "Muscles and joints with Theo", "case": "theo-muscles", "blurb": "Learn how muscles pull on bones in pairs, what tendons, ligaments and cartilage do, and two kinds of joints."}, {"id": "resp-1", "dept": "resp", "n": 1, "title": "Breathing and peak flow", "custom": "breath", "blurb": "Move the lungs model, do three peak flow tries, pick the highest and read the zone."}, {"id": "resp-2", "dept": "resp", "n": 2, "title": "Asthma flare-up and the spacer", "case": "noah-asthma", "steps": [0, 1, 3, 4], "blurb": "Hear wheezing, see inside an airway during a flare-up, and coach Noah through his inhaler with a spacer."}, {"id": "dental-1", "dept": "dental", "n": 1, "title": "Inside a tooth and brushing", "custom": "teeth", "blurb": "Find the layers of a tooth, see how cavities happen, brush every surface and sort healthy habits."}, {"id": "dental-2", "dept": "dental", "n": 2, "title": "Finding and filling a cavity", "case": "tomas-cavity", "steps": [0, 1, 2, 4], "blurb": "Spot Tomás's cavity with the mirror and on an X-ray, help Dr. Lena fill it, and learn about sealants."}, {"id": "ent-1", "dept": "ent", "n": 1, "title": "Sam's sore ear", "case": "sam-ear", "blurb": "Use an otoscope finding to recognise a middle ear infection, and follow how sound travels through the ear."}, {"id": "ent-2", "dept": "ent", "n": 2, "title": "Nia's hearing test", "case": "nia-hearing", "blurb": "See how an audiologist tests hearing by pitch, read an audiogram, and learn how to protect hearing from loud noise."}, {"id": "optic-1", "dept": "optic", "n": 1, "title": "How eyes see (Mia)", "case": "mia-eyes", "blurb": "Learn how the cornea, lens and retina focus light, what nearsightedness is, and how glasses help."}, {"id": "optic-2", "dept": "optic", "n": 2, "title": "Pupils and light (Sofia)", "case": "sofia-pupils", "blurb": "See how the pupil changes size with light, learn how eyes protect themselves, and choose sunglasses that block UV."}, {"id": "derm-1", "dept": "derm", "n": 1, "title": "Stitches for Omar's cut", "case": "omar-stitches", "blurb": "Practise clean hands and gloves, learn when cuts need stitches, and follow a supervised stitching visit."}, {"id": "derm-2", "dept": "derm", "n": 2, "title": "Sun safety with Lucy", "case": "lucy-sun", "blurb": "Learn what causes sunburn, how melanin helps, how to soothe a mild burn, and how to cover every spot with sunscreen."}, {"id": "neuro-1", "dept": "neuro", "n": 1, "title": "Reflexes with Finn", "case": "finn-reflex", "blurb": "Test reflexes, follow the message from the tap to the spinal cord and back, and tell reflexes apart from choices."}, {"id": "neuro-2", "dept": "neuro", "n": 2, "title": "Kenji's EEG", "case": "kenji-eeg", "blurb": "Help with an EEG, learn what a seizure is, and teach seizure first aid to Kenji's friends."}, {"id": "gastro-1", "dept": "gastro", "n": 1, "title": "Leo's tummy ache", "case": "leo-tummy", "blurb": "Follow food through the digestive system, and learn when a tummy ache is mild and when to get help."}, {"id": "gastro-2", "dept": "gastro", "n": 2, "title": "A healthy plate with Hana", "case": "hana-plate", "blurb": "Sort foods into the MyPlate groups, learn what nutrients do, and meet the liver, gallbladder and pancreas."}, {"id": "kidney-1", "dept": "kidney", "n": 1, "title": "How kidneys work (Ivy)", "case": "ivy-kidneys", "blurb": "Find the kidneys, follow how they clean the blood and make urine, and see how water changes pee colour."}, {"id": "kidney-2", "dept": "kidney", "n": 2, "title": "Aisha's urine test", "case": "aisha-uti", "blurb": "Check Aisha's sore tummy, run a urine dipstick test, explain a urinary tract infection, and learn habits that help prevent one."}, {"id": "immune-1", "dept": "immune", "n": 1, "title": "Germ defenders (Jonah)", "case": "jonah-germs", "blurb": "Find Jonah's lymph nodes, meet the body's germ defenders, and follow how the immune system fights germs and remembers them."}, {"id": "immune-2", "dept": "immune", "n": 2, "title": "Isla's vaccine", "case": "isla-vaccine", "blurb": "Make a comfort plan, learn how a vaccine teaches the immune system, and help Nurse Kofi with a safe vaccine visit."}, {"id": "endo-1", "dept": "endo", "n": 1, "title": "Growth charts (Eli)", "case": "eli-growth", "blurb": "Measure Eli's height, read his growth chart, and learn how growth hormone and sleep help kids grow."}, {"id": "endo-2", "dept": "endo", "n": 2, "title": "Blood sugar with Zara", "case": "zara-diabetes", "blurb": "Learn how insulin works like a key, help check Zara's blood sugar, and know what to do if her sugar gets low."}];
+  var LESSONS = [{"id": "cardio-1", "dept": "cardio", "n": 1, "title": "The heart's electric signals (ECG)", "custom": "ecg", "blurb": "Stick on the sensors, record one heartbeat and read the QRS spike."}, {"id": "cardio-2", "dept": "cardio", "n": 2, "title": "Listening to Zoe's heart", "case": "zoe-heart", "stage": true, "blurb": "Take a pulse, listen with a stethoscope, and follow one drop of blood around the heart, lungs and body."}, {"id": "cardio-3", "dept": "cardio", "n": 3, "title": "Ella's blood test", "case": "ella-blood", "blurb": "Meet the parts of blood, read a simple blood test report, and learn how iron helps red blood cells."}, {"id": "ortho-1", "dept": "ortho", "n": 1, "title": "X-ray of a broken arm", "custom": "xray", "blurb": "Learn why bones look white, take a sharp X-ray with the shield on, and spot the break."}, {"id": "ortho-2", "dept": "ortho", "n": 2, "title": "Muscles and joints with Theo", "case": "theo-muscles", "blurb": "Learn how muscles pull on bones in pairs, what tendons, ligaments and cartilage do, and two kinds of joints."}, {"id": "ortho-3", "dept": "ortho", "n": 3, "title": "Kai's twisted ankle", "case": "kai-ankle", "blurb": "Use an X-ray to check for a broken bone, learn what a sprain is, and plan recovery with a physiotherapist."}, {"id": "resp-1", "dept": "resp", "n": 1, "title": "Breathing and peak flow", "custom": "breath", "blurb": "Move the lungs model, do three peak flow tries, pick the highest and read the zone."}, {"id": "resp-2", "dept": "resp", "n": 2, "title": "Asthma flare-up and the spacer", "case": "noah-asthma", "steps": [0, 1, 3, 4], "blurb": "Hear wheezing, see inside an airway during a flare-up, and coach Noah through his inhaler with a spacer."}, {"id": "resp-3", "dept": "resp", "n": 3, "title": "Grace's cough and fever", "case": "grace-pneumonia", "blurb": "Listen for crackles, check oxygen, find pneumonia on a chest X-ray, and make a recovery plan."}, {"id": "dental-1", "dept": "dental", "n": 1, "title": "Inside a tooth and brushing", "custom": "teeth", "blurb": "Find the layers of a tooth, see how cavities happen, brush every surface and sort healthy habits."}, {"id": "dental-2", "dept": "dental", "n": 2, "title": "Finding and filling a cavity", "case": "tomas-cavity", "steps": [0, 1, 2, 4], "blurb": "Spot Tomás's cavity with the mirror and on an X-ray, help Dr. Lena fill it, and learn about sealants."}, {"id": "dental-3", "dept": "dental", "n": 3, "title": "Maisie's wobbly tooth", "case": "maisie-teeth", "blurb": "Look at Maisie's gap, explore the baby-teeth to adult-teeth timeline, and learn what to do if an adult tooth is knocked out."}, {"id": "ent-1", "dept": "ent", "n": 1, "title": "Sam's sore ear", "case": "sam-ear", "blurb": "Use an otoscope finding to recognise a middle ear infection, and follow how sound travels through the ear."}, {"id": "ent-2", "dept": "ent", "n": 2, "title": "Nia's hearing test", "case": "nia-hearing", "blurb": "See how an audiologist tests hearing by pitch, read an audiogram, and learn how to protect hearing from loud noise."}, {"id": "ent-3", "dept": "ent", "n": 3, "title": "Ben's sore throat", "case": "ben-strep", "blurb": "Learn why a sore throat needs a test before anyone can say it's strep, read a rapid antigen test for strep, and learn why following the whole prescription matters."}, {"id": "optic-1", "dept": "optic", "n": 1, "title": "How eyes see (Mia)", "case": "mia-eyes", "blurb": "Learn how the cornea, lens and retina focus light, what nearsightedness is, and how glasses help."}, {"id": "optic-2", "dept": "optic", "n": 2, "title": "Pupils and light (Sofia)", "case": "sofia-pupils", "blurb": "See how the pupil changes size with light, learn how eyes protect themselves, and choose sunglasses that block UV."}, {"id": "optic-3", "dept": "optic", "n": 3, "title": "Jada's pinkeye", "case": "jada-pinkeye", "blurb": "Recognise pinkeye, learn the difference between germ and allergy pinkeye, and practise ways to stop germs spreading."}, {"id": "derm-1", "dept": "derm", "n": 1, "title": "Stitches for Omar's cut", "case": "omar-stitches", "blurb": "Practise clean hands and gloves, learn when cuts need stitches, and follow a supervised stitching visit."}, {"id": "derm-2", "dept": "derm", "n": 2, "title": "Sun safety with Lucy", "case": "lucy-sun", "blurb": "Learn what causes sunburn, how melanin helps, how to soothe a mild burn, and how to cover every spot with sunscreen."}, {"id": "derm-3", "dept": "derm", "n": 3, "title": "Priya's scraped knee", "case": "priya-knee", "blurb": "Explore the three layers of skin, and learn simple care for a scrape."}, {"id": "neuro-1", "dept": "neuro", "n": 1, "title": "Reflexes with Finn", "case": "finn-reflex", "blurb": "Test reflexes, follow the message from the tap to the spinal cord and back, and tell reflexes apart from choices."}, {"id": "neuro-2", "dept": "neuro", "n": 2, "title": "Kenji's EEG", "case": "kenji-eeg", "blurb": "Help with an EEG, learn what a seizure is, and teach seizure first aid to Kenji's friends."}, {"id": "neuro-3", "dept": "neuro", "n": 3, "title": "Rosa's bumped head", "case": "rosa-concussion", "blurb": "Check a head bump, learn what different parts of the brain do, and make a safe rest-and-return plan for a concussion."}, {"id": "gastro-1", "dept": "gastro", "n": 1, "title": "Leo's tummy ache", "case": "leo-tummy", "blurb": "Follow food through the digestive system, and learn when a tummy ache is mild and when to get help."}, {"id": "gastro-2", "dept": "gastro", "n": 2, "title": "A healthy plate with Hana", "case": "hana-plate", "blurb": "Sort foods into the MyPlate groups, learn what nutrients do, and meet the liver, gallbladder and pancreas."}, {"id": "gastro-3", "dept": "gastro", "n": 3, "title": "Raj's tummy pain", "case": "raj-appendix", "blurb": "Recognise warning signs of appendicitis, see how an ultrasound helps, and follow a supervised operation and recovery."}, {"id": "kidney-1", "dept": "kidney", "n": 1, "title": "How kidneys work (Ivy)", "case": "ivy-kidneys", "blurb": "Find the kidneys, follow how they clean the blood and make urine, and see how water changes pee colour."}, {"id": "kidney-2", "dept": "kidney", "n": 2, "title": "Aisha's urine test", "case": "aisha-uti", "blurb": "Check Aisha's sore tummy, run a urine dipstick test, explain a urinary tract infection, and learn habits that help prevent one."}, {"id": "kidney-3", "dept": "kidney", "n": 3, "title": "Mateo's thirsty day", "case": "mateo-dehydration", "blurb": "Spot the signs of dehydration, read a pee colour clue, and help Mateo top up his water safely."}, {"id": "immune-1", "dept": "immune", "n": 1, "title": "Germ defenders (Jonah)", "case": "jonah-germs", "blurb": "Find Jonah's lymph nodes, meet the body's germ defenders, and follow how the immune system fights germs and remembers them."}, {"id": "immune-2", "dept": "immune", "n": 2, "title": "Isla's vaccine", "case": "isla-vaccine", "blurb": "Make a comfort plan, learn how a vaccine teaches the immune system, and help Nurse Kofi with a safe vaccine visit."}, {"id": "immune-3", "dept": "immune", "n": 3, "title": "Olu's hay fever", "case": "olu-allergy", "blurb": "Recognise hay fever, run a skin prick test, and make a plan for pollen season."}, {"id": "endo-1", "dept": "endo", "n": 1, "title": "Growth charts (Eli)", "case": "eli-growth", "blurb": "Measure Eli's height, read his growth chart, and learn how growth hormone and sleep help kids grow."}, {"id": "endo-2", "dept": "endo", "n": 2, "title": "Blood sugar with Zara", "case": "zara-diabetes", "blurb": "Learn how insulin works like a key, help check Zara's blood sugar, and know what to do if her sugar gets low."}, {"id": "endo-3", "dept": "endo", "n": 3, "title": "Growing up with Tess", "case": "tess-growing", "blurb": "Learn what puberty is, why it happens, and how to build a fresh, everyday washing routine."}];
   var BY = {}; LESSONS.forEach(function(l){ BY[l.id] = l; });
   function phaseOf(step, c, i){
     var t = step.type;
@@ -7437,7 +8199,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
       (t ? '<p><b>' + esc(t.name) + ' says thank you!</b> That counts as helping a patient.</p>' : '') +
       '<div class="row"><button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
       (c.drawing ? '<div class="drawingcard"><div class="art" aria-hidden="true">' + c.drawing.art + '</div><div><h4>A drawing from ' + esc(c.name) + '</h4><p class="caption">' + esc(c.drawing.caption) + '</p></div></div>' : '') +
-      '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/2 lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
+      '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/' + deptCount(L.def.dept) + ' lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
       '<details class="more"><summary>Tell me more</summary>' +
         (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
         (c.more ? '<p><b>Why it works:</b> ' + esc(c.more) + '</p>' : '') +
@@ -7461,11 +8223,12 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     for(var i = 0; i < 24; i++){ var s2 = document.createElement("span"); s2.textContent = ["\u2B50", "\u2728", "\uD83D\uDC9B"][i % 3]; s2.style.left = (Math.random()*100) + "%"; s2.style.animationDelay = (Math.random()*0.8) + "s"; cf.appendChild(s2); }
     box.appendChild(cf); setTimeout(function(){ if(cf.parentNode) cf.parentNode.removeChild(cf); }, 4200);
   }
+  function deptCount(k){ return LESSONS.filter(function(l){ return l.dept === k; }).length; }   // v21: three per department
   function deptDone(k){ var d = doneMap(); return LESSONS.filter(function(l){ return l.dept === k && d[l.id]; }).length; }
   // the department's lesson chooser (stations, doctors, the directory)
   function chooser(k){
     var d = DEPTS[k], dm = doneMap(), ls = LESSONS.filter(function(l){ return l.dept === k; }), firstNew = ls.filter(function(l){ return !dm[l.id]; })[0];   // v19
-    showCard('<h2>' + d.icon + ' ' + esc(d.name) + ' lessons</h2><p style="color:#5d7a8c;margin-top:-4px">' + esc(d.sub) + ' · ' + deptDone(k) + '/2 done</p>' +
+    showCard('<h2>' + d.icon + ' ' + esc(d.name) + ' lessons</h2><p style="color:#5d7a8c;margin-top:-4px">' + esc(d.sub) + ' · ' + deptDone(k) + '/' + deptCount(k) + ' done</p>' +
       ls.map(function(l){ var at = l.custom ? 0 : placeOf(l.id);
         return '<div style="background:#f6fbff;border-radius:14px;padding:8px 10px;margin:8px 0"><b>Lesson ' + l.n + ': ' + esc(l.title) + '</b>' + (dm[l.id] ? ' <span style="color:#2f8f5b">&#10003; done</span>' : '') +
           '<br><span style="font-size:13px;color:#5d7a8c">' + esc(l.blurb) + '</span><br><button class="btn stepbtn' + (l === firstNew ? ' autofocus' : '') + '" data-l="' + l.id + '">' + (at ? "&#9654; Continue (step " + at + ")" : dm[l.id] ? "&#8635; Play again" : "&#9654; Start") + '</button></div>'; }).join("") +
@@ -7473,7 +8236,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     el.card.querySelectorAll("[data-l]").forEach(function(b){ bindBtn(b, function(){ open(b.getAttribute("data-l")); }); });
     bindBtn(el.card.querySelector("#chClose"), hideCard);
   }
-  return {open: open, close: close, isOpen: isOpen, chooser: chooser, list: function(){ return LESSONS; }, depts: function(){ return DEPTS; }, doneMap: doneMap, countDone: countDone, deptDone: deptDone,
+  return {open: open, close: close, isOpen: isOpen, chooser: chooser, list: function(){ return LESSONS; }, depts: function(){ return DEPTS; }, doneMap: doneMap, countDone: countDone, deptDone: deptDone, deptCount: deptCount,
     title: function(id){ return BY[id] ? BY[id].title : id; }, has: function(id){ return !!BY[id]; },
     drawingOf: function(id){ var l = BY[id], c = l && l.case ? CASE[l.case] : null; return c && c.drawing ? {art: c.drawing.art, caption: c.drawing.caption, name: c.name} : null; },   // v18
     lookFor: function(name){ var c = CASES.filter(function(x){ return x.name === name; })[0]; return c ? c.look : null; },   // v18
@@ -7505,14 +8268,14 @@ function liftSpot(f){ return typeof LIFTS !== "undefined" ? LIFTS[f] : {x: 7.2, 
 function setFloor(f){ if(typeof showFloor === "function") showFloor(f); }
 function openDirectory(){
   var D = LESSON.depts(), dm = LESSON.doneMap(), all = LESSON.list(), here = floorOf(playerPos.x), done = LESSON.countDone();
-  var keys = Object.keys(D), full = keys.filter(function(k){ return LESSON.deptDone(k) === 2; }).length;
+  var keys = Object.keys(D), full = keys.filter(function(k){ return LESSON.deptDone(k) === LESSON.deptCount(k); }).length;
   var html = '<h2>&#127973; Hospital directory</h2><p style="margin-top:-4px"><b>Lessons: ' + done + '/' + all.length + '</b> · Departments complete: ' + full + '/12 · You are on the <b>' + FLOOR_NAMES[here] + '</b></p>';
   [0, 1, 2].forEach(function(f){
     html += '<h3 style="margin:10px 0 4px">' + FLOOR_NAMES[f] + (f ? ' <span style="font:600 12px system-ui;color:#5d7a8c">(take the lift beside reception)</span>' : '') + '</h3>';
     keys.filter(function(k){ return D[k].floor === f; }).forEach(function(k){
-      var d = D[k], n = LESSON.deptDone(k);
+      var d = D[k], n = LESSON.deptDone(k), of = LESSON.deptCount(k);
       html += '<div class="drow" style="border-left:8px solid ' + d.col + '"><div><b>' + d.icon + ' ' + d.name + '</b> <span style="font-size:12px;color:#5d7a8c">' + d.sub + ' · ' + d.staff + '</span></div>' +
-        '<div style="font:700 13px system-ui;margin-top:2px;color:' + (n === 2 ? '#2f8f5b' : '#26445a') + '">' + n + '/2 lessons' + (n === 2 ? ' &#10003;' : '') + '</div>' +
+        '<div style="font:700 13px system-ui;margin-top:2px;color:' + (n === of ? '#2f8f5b' : '#26445a') + '">' + n + '/' + of + ' lessons' + (n === of ? ' &#10003;' : '') + '</div>' +
         (d.open ? '<div class="dbtns"><button class="btn" data-g="' + k + '">&#10140; Show the way</button><button class="btn" data-t="' + k + '">Take me there</button></div>' : '<div style="font-size:12px;color:#a05a00">Opening soon</div>') + '</div>';   // v19: buttons side by side, under the words
     });
   });
@@ -7538,14 +8301,14 @@ function drawDirectoryBoard(b){
   if(b.last === n) return; b.last = n;
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 384, 448);
   g.fillStyle = "#26445a"; g.font = "800 34px system-ui, sans-serif"; g.textAlign = "left"; g.fillText("DIRECTORY", 18, 42);
-  g.font = "700 18px system-ui, sans-serif"; g.fillStyle = "#2f8f5b"; g.fillText("Lessons " + n + "/24", 230, 40);
+  g.font = "700 18px system-ui, sans-serif"; g.fillStyle = "#2f8f5b"; g.fillText("Lessons " + n + "/" + LESSON.list().length, 230, 40);
   var y = 74;
   [0, 1, 2].forEach(function(f){
     g.fillStyle = "#5d7a8c"; g.font = "800 18px system-ui, sans-serif"; g.fillText(FLOOR_NAMES[f].toUpperCase() + (f ? "  (lift)" : ""), 18, y); y += 24;
     Object.keys(D).filter(function(k){ return D[k].floor === f; }).forEach(function(k){
       g.fillStyle = D[k].col; g.fillRect(18, y - 16, 10, 20);
       g.fillStyle = "#26445a"; g.font = "700 19px system-ui, sans-serif"; g.fillText(D[k].name, 36, y);
-      g.fillStyle = "#2f8f5b"; g.font = "700 16px system-ui, sans-serif"; g.fillText(LESSON.deptDone(k) + "/2", 330, y); y += 24; });
+      g.fillStyle = "#2f8f5b"; g.font = "700 16px system-ui, sans-serif"; g.fillText(LESSON.deptDone(k) + "/" + LESSON.deptCount(k), 330, y); y += 24; });
     y += 6;
   });
   b.tex.needsUpdate = true;
@@ -7680,7 +8443,7 @@ function drawRewardWalls(){
   g.fillStyle = "#fffdf2"; g.fillRect(0, 0, 512, 300);
   g.fillStyle = "#26445a"; g.font = "800 30px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("MY STICKERS", 18, 40);
   g.fillStyle = "#a86a00"; g.font = "800 24px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(n + " / " + all.length, 494, 38);
-  all.forEach(function(l, i){ var cx = 48 + (i % 6)*83, cy = 86 + Math.floor(i/6)*56, got = dm[l.id];
+  all.forEach(function(l, i){ var cx = 32 + (i % 9)*56, cy = 86 + Math.floor(i/9)*56, got = dm[l.id];   // v21: 9 a row (36 stickers in 4 rows)
     g.beginPath(); g.arc(cx, cy, 24, 0, 7); g.fillStyle = got ? D[l.dept].col : "#e9eef1"; g.fill();
     g.beginPath(); g.arc(cx, cy, 19, 0, 7); g.fillStyle = got ? "#ffffff" : "#f6f8f9"; g.fill();
     g.textAlign = "center"; g.textBaseline = "middle";
@@ -7690,8 +8453,8 @@ function drawRewardWalls(){
   g = WALLS.thanks.c.getContext("2d"); var dr = all.filter(function(l){ return LESSON.drawingOf(l.id); });
   g.fillStyle = "#fff6f8"; g.fillRect(0, 0, 512, 300);
   g.fillStyle = "#26445a"; g.font = "800 30px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("THANK-YOU DRAWINGS", 18, 40);
-  dr.forEach(function(l, i){ var x = 14 + (i % 5)*99, y = 58 + Math.floor(i/5)*60, got = dm[l.id], d = LESSON.drawingOf(l.id);
-    g.save(); g.translate(x + 45, y + 26); g.rotate(got ? ((i*37) % 7 - 3)*0.012 : 0);
+  dr.forEach(function(l, i){ var x = 8 + (i % 8)*62, y = 58 + Math.floor(i/8)*56, got = dm[l.id], d = LESSON.drawingOf(l.id);   // v21: 8 a row, a little smaller (32 drawings in 4 rows)
+    g.save(); g.translate(x + 31, y + 26); g.scale(0.68, 0.68); g.rotate(got ? ((i*37) % 7 - 3)*0.012 : 0);
     if(got){ g.fillStyle = "#ffffff"; g.strokeStyle = "#e7c9d2"; g.lineWidth = 2; rr(g, -44, -25, 88, 50, 6); g.fill(); g.stroke();
       g.textAlign = "center"; g.textBaseline = "middle"; g.font = "22px " + EM; g.fillStyle = "#26445a"; g.fillText(d.art, 0, -5);
       g.font = "700 12px system-ui, sans-serif"; g.fillStyle = "#8a5a6a"; g.fillText(d.name, 0, 16);
@@ -7990,7 +8753,8 @@ window.__NES_DEMO__ = {
     return {n: bw*bh, dark: dark, colours: Object.keys(seen).length}; },
   speak:function(){ return SPEAK.state(); }, speakChunks:function(t){ return SPEAK.chunks(t); },   // v19 (read-only)
   people:function(){ return {open: CUT.p.value, lite: !!liteMat && liteMat.onBeforeCompile === cutCompilePeople, outline: outlineMat.onBeforeCompile === cutCompilePeople, player: (function(){ var any = false; player.group.traverse(function(o){ if(o.isMesh && (o.material.onBeforeCompile === cutCompilePeople)) any = true; }); return any; })(), music: AUDIO.state().ducked}; },   // v19 (read-only)
-  next:function(){ return {shown: el.next.style.display !== "none", text: el.nextT.textContent, kind: NEXT.cur ? NEXT.cur.kind : null, dept: NEXT.cur ? NEXT.cur.dept : null}; },   // v19 (read-only) backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
+  next:function(){ return {shown: el.next.style.display !== "none", text: el.nextT.textContent, kind: NEXT.cur ? NEXT.cur.kind : null, dept: NEXT.cur ? NEXT.cur.dept : null}; },   // v19 (read-only)
+  backupText:function(){ return backupText(); }, backupCheck:function(t){ var r = backupCheck(t); return r.ok ? {ok: true, lessons: r.lessons, helped: r.helped, keys: Object.keys(r.save).sort()} : r; },
   walk:function(){ return walkTo ? {left: walkTo.pts.length, to: walkTo.pts[walkTo.pts.length - 1]} : null; },   // v18 (read-only)
   screenOfGround:function(x, z){ var v = new T.Vector3(x, 0, z).project(camera), r = canvas.getBoundingClientRect(); return {x: r.left + (v.x + 1)/2*r.width, y: r.top + (1 - v.y)/2*r.height}; },
   start:function(){ if(el.start.style.display!=="none") el.bStart.click(); },

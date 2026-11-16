@@ -1,10 +1,12 @@
-# Little Doctors v20: real iPhone playtest
+# Little Doctors v21: real iPhone playtest
 
-**Build under test:** the v20 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v20` (SHA-256 `732c59fa51d540f55256f79ecd782274912448843572b4cac5f48e5545745e90`; the commit is in `CURRENT_WORK.md`).
+**Build under test:** the v21 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v21` (SHA-256 `8bfa15588bcc20e1138f6a8239d603700c7c6f2580ebeec654395110b6556763`; the commit is in `CURRENT_WORK.md`).
 
-v20 is v19 with Nurse Kofi's walk (below). v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
+v21 is v20 with a third lesson in every department (36 in all). v20 is v19 with Nurse Kofi's walk (below). v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
 
 **New in v19:** a **Next** chip in the top bar after your first patient (a patient who needs help, or else the next lesson; tap it for the arrow); people who stand between the camera and your doctor turn see-through like the walls; **Read to me** now also reads the pop-up cards and the conversations, in short pieces, with the music turned down while it talks, and cards and conversations have their own speaker button; the directory's buttons sit side by side on a phone; a department's lesson card highlights the lesson you haven't done.
+
+**New in v21:** every department now has **three** lessons. The new Lesson 3s are the original game's remaining cases (Ella's blood test, Kai's twisted ankle, Grace's cough and fever, Maisie's wobbly tooth, Ben's sore throat, Jada's pinkeye, Priya's scraped knee, Rosa's bumped head, Raj's tummy pain, Mateo's thirsty day, Olu's hay fever, Growing up with Tess), with the same words, answers and sources, played in the panel.
 
 **New in v20:** when you start a new game, **Nurse Kofi says hello and offers to walk you to Zoe**. Say yes and he leaves his desk (a yellow marker floats over him), waits for you if you fall behind, stops at Cardiology's door, tells you what to do, then walks back to his desk. Say no (or walk off) and the yellow arrow shows the way as before. Until you have met Zoe, talking to Kofi offers "Walk me to Zoe".
 
@@ -14,12 +16,12 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v20** from the branch menu, then press **Code**, then **Download ZIP**.
+1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v21** from the branch menu, then press **Code**, then **Download ZIP**.
 2. **Unzip.** Right-click the downloaded ZIP and choose **Extract All…**, then pick any folder you like (for example Desktop).
 3. **Start.** In the extracted folder, open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
-   - A black window opens. It should say **Build check: OK (v20)** and show an address like `http://192.168.1.23:8765/`.
+   - A black window opens. It should say **Build check: OK (v21)** and show an address like `http://192.168.1.23:8765/`.
 4. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
 5. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
 
@@ -49,6 +51,7 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The lesson happens in the room: Zoe on the bed, Dr. Ada beside her, the words in a sheet below (portrait) or beside (landscape).
 - [ ] The spots on Zoe are easy to hit with a finger. A wrong spot makes her giggle; the right one moves on.
 - [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
+- [ ] Try one of the new **Lesson 3**s (new in v21), for example Dermatology on Floor 2: does it make sense, and is it too long?
 - [ ] **Does this feel better than a lesson in a panel?** (Do one upstairs to compare, for example Optometry on Floor 2.)
 
 **B2. After Zoe (new in v19)**
