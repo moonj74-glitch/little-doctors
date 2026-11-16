@@ -1,0 +1,18 @@
+PASS  The game starts under the _headers CSP and shows the hospital map
+PASS  The version tag says v1.6
+PASS  The returning player's name is shown
+PASS  The 3D hospital opens (three.js runs under the CSP)
+PASS  "Download game save" gives a Little Doctors save file
+PASS  A file that is not a valid save is refused and nothing changes
+PASS  A valid file is checked first: its summary shows and Cancel has focus
+PASS  "Replace with this save" restores the file and returns to the map
+PASS  A v1.1.2 save file restores in v1.6
+PASS  A save changed in another tab is not overwritten
+PASS  The grown-ups' note explains it and offers "Try saving again"
+PASS  After a reload this tab carries on from the other tab's progress and saves again
+PASS  The compare pictures carry hidden descriptions
+PASS  "Bigger picture" shows both pictures sized by the script, and Escape closes it
+PASS  No requests to other sites (no Google Fonts)
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+17 v1.6 browser checks passed (Chromium, served with the _headers CSP). Real devices and Safari are separate.

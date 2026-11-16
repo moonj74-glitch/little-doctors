@@ -1,6 +1,6 @@
 # Little Doctors v19: real iPhone playtest
 
-**Build under test:** the v19 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v19`, commit `COMMIT` (SHA-256 `SHA`).
+**Build under test:** the v19 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v19`, commit `346ef38` (SHA-256 `cdb54a605d3c5f25b656d545ead81c7f2ac4121817b1faf0134bb3958beff0d3`).
 
 v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
 
@@ -85,6 +85,6 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` and `node tests/cartoon-v19-next.js` cover everything new in v18 and v19, including the phone layouts.
 
-Results: on 2026-11-15 the pre-flight passed **PREFLIGHT** and the v19 checks **V19** on this exact file (details and every other suite in `CURRENT_WORK.md`).
+Results: on 2026-11-15 the pre-flight passed **29/29** and the v19 checks **32/32** on this exact file (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

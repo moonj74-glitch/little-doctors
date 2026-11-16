@@ -1,5 +1,62 @@
 # CURRENT_WORK.md — Little Doctors
 
+LATEST: LD NESv22 "v19: SOMETHING TO DO NEXT, AND A VOICE FOR EVERY CARD" (Claude Code), 2026-11-15
+BRANCH: claude/cartoon-rooms-v19 (from claude/cartoon-rooms-v18 @ 9a707bb; v18 and every earlier branch, and main, unchanged).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed. Jason (2026-11-15): "if you can
+improve this in any way, please do now" (ChatGPT was down; he wanted the usage spent before the Sunday reset).
+The rooms-v18 note below still applies in full; v19 adds to it. The second "v18" branch (claude/cartoon-kid-phone-v18, another
+session) is still there and still unmerged; JASON DECIDES which line is the base. v19 brings across, in its own way, three things
+that branch had and this one did not: read-aloud for cards and conversations (in short pieces, music turned down), directory buttons
+side by side, and "Step 1 of 5" wording. Not brought across: Nurse Kofi walking you to the first patient.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash only), NEW tests/cartoon-v19-next.js, tests/cartoon-v18-rooms.js (the
+tap on Nurse Sam aims where she is on screen), PLAYTEST-IPHONE-V18.md -> PLAYTEST-IPHONE-V19.md, tools/iphone-playtest/* (v19 build
+fingerprint), tests/iphone-playtest-preflight.js (labels). index.html untouched (MD5 34077cf6...). Saves: no new fields.
+
+WHAT'S NEW
+1. A Next chip. After the first patient, the top bar always has one suggestion: a patient who is waiting for help (this floor first),
+   or else the next lesson not finished yet (this floor first). Tapping it shows the way with the yellow arrow (to the lift if it is
+   upstairs) and says so. It disappears when all 24 lessons are done and nobody is waiting.
+2. People who stand between the camera and the player turn see-through (a small round hole, like the walls'). Never the player, never
+   within half a metre of the player, never in Zoe's staged lesson or on the start screen. (Found on the way: the first version also
+   opened the back of the player's own head in the high view; fixed before any test run counted.)
+3. Read to me reaches everything: a pop-up card is read as it opens (heading, words, then "You can choose: ..."); a message that
+   changes inside a card is read once; a conversation is read (who says what, then "You can say: ..."). Long text is spoken in pieces
+   of at most 180 characters at sentence ends (some phone browsers stop a long utterance part-way). The music drops to 30% while it
+   speaks, and comes back up when it finishes, or after 14 s if the voice never says it has finished. Closing a card or a conversation
+   stops the voice. Every card and every conversation has a speaker button that reads it even when Read to me is off.
+4. The directory on a phone: name and description, then progress, then "Show the way" and "Take me there" side by side.
+5. A department's lesson card puts the highlight (and Enter) on the first lesson not finished yet, not on "Play again".
+6. Lesson header: "Step 1 of 5", without the stray word "practice" beside the Practice step.
+
+TESTS: all on the final cartoon-demo.html (commit 346ef38, SHA-256 cdb54a60..., MD5 2a01b7d1...), headless Chromium +
+SwiftShader, fixed seed and 60 fps clock, served with the _headers CSP; logs in qa/cartoon-v19/.
+- tests/cartoon-v19-next.js (NEW) 32/32: people open up in the hallway but not on the start screen or in Zoe's staged lesson, and
+  never the player; "Step 1 of 5"; no Next chip for a new player; after Zoe a Next chip suggesting a lesson on this floor, tapping
+  it sets the arrow; later "Help <name>" and the arrow to that patient; the chip fits upright and sideways on an iPhone 13 with the
+  gear on screen; the directory's 12 rows with side-by-side finger-sized buttons under the words; Cardiology's card highlights
+  Lesson 1's Start; read-aloud with a stand-in voice: nothing said when off, the card's speaker button reads it anyway, a card read
+  as it opens, pieces of at most 180 characters, closing stops the voice, long text split at sentence ends with nothing lost, a
+  conversation read with "You can say", the music turned down while speaking and back up after, a voice that never finishes lets go
+  after 14 s; no CSP violations, no page errors.
+- Camera sweep 896/896. tests/cartoon-v18-rooms.js 76/76, cartoon-v17-hospital 37/37, cartoon-v16-world 52/52, cartoon-v15-life
+  32/32, cartoon-v15-soak 8/8, cartoon-v13-checks 19/19, iphone-playtest-preflight 29/29 (launcher fingerprint = this file),
+  cartoon-demo-smoke 19/19, nes-demo-smoke 24/24, browser-v151 17/17, backup-unit 77/77, progress-unit 1055/1055.
+- Found on the way: on the first v19 checkpoint (653ccdf) one v18 check failed once (a tap on Nurse Sam across the room). The test
+  aimed its tap just off the left edge of an upright phone, so it depended on where she stood; reran 76/76; the test now aims
+  where she is on screen. The game was not changed for it.
+- Draw calls and triangles: the same as v18 at every measured spot (qa/cartoon-v19/perf-v18-v19.txt).
+
+NOT DONE / NOT TESTED
+- Real iPhone/iPad, Safari/WebKit, real touch, real GPU, a real voice: NOT tested (the voice tests use a stand-in that records what
+  would be spoken). Whether Safari's voice reads the pieces smoothly is for the playtest (PLAYTEST-IPHONE-V19.md, part B2).
+- Only Zoe's lesson is staged in the room (as in v18); not rolled out before Jason has judged it.
+- Not clinician-reviewed; no medical content added or changed. New words are interface only ("Next", "Help <name>", "You can say",
+  "You can choose", "Step 1 of 5").
+NEXT STEP: Jason plays claude/cartoon-rooms-v19 on his iPhone (PLAYTEST-IPHONE-V19.md) and decides which v18 line is the base.
+
+---
+
+
 LATEST: LD NESv21 "v18: THE LESSON IN THE ROOM, AND A GAME A CHILD CAN START" (Claude Code), 2026-11-13
 BRANCH: claude/cartoon-rooms-v18 (from claude/cartoon-v17-iphone-playtest @ 519e849 = the v17 build e227bc1 + playtest helpers; v14-v17
 branches and main are unchanged).

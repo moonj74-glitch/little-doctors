@@ -1,0 +1,31 @@
+PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: cdb54a605d3c5f25b656d545ead81c7f2ac4121817b1faf0134bb3958beff0d3
+PASS  The launcher files are plain ASCII (Windows PowerShell 5.1 reads them correctly)
+PASS  Start-iPhone-Playtest.cmd has Windows line endings and runs the script for this window only (no system change)
+  serving the v19 build at http://<container address>:40357/ (a network address, not localhost)
+PASS  A. Safari-style page load at the PC's address: the start screen appears
+PASS  A. Plain http on the home network (not a secure context) is enough: the game needs no https-only features
+PASS  A. A fresh start: no lessons finished yet in this separate test address
+PASS  A. The hospital is drawn  :: draw calls 54
+PASS  A. Touch movement: the joystick walks the player  :: 2.26 m
+PASS  A. Camera controls (in Settings) respond to taps
+PASS  B. Talking to Nurse Kofi (tap the prompt)  :: person:Nurse Kofi
+PASS  B. The directory lists all 12 specialties
+PASS  B. The lift visits all three floors (by tapping)  :: 1,2,0
+PASS  B. Walking into a department with the joystick (Cardiology), without getting stuck  :: z -3.05
+PASS  C. Ground floor: "Listening to Zoe's heart" finished by touch (stethoscope, decisions, blood journey)  :: done
+PASS  C. …and the lesson panel fits the iPhone screen
+PASS  C. Floor 2: "Pupils and light (Sofia)" finished by touch (examine, pupil model, sorting, a decision)  :: done
+PASS  C. …the panel fits, and its smallest text is at least 11 px  :: smallest 12 px
+PASS  C. Both lessons are recorded
+PASS  D. After closing and reopening, finished lessons are still recorded (2)
+PASS  D. The unfinished lesson offers to continue
+PASS  D. …and continues at that step
+PASS  D. "Back to reception" brings you home
+PASS  D. The original game save on this address is untouched
+PASS  E. Landscape: no sideways scrolling
+PASS  E. Landscape: the lesson panel fits
+PASS  E. Top-bar buttons are at least 44 px (comfortable touch targets)  :: smallest 52 px
+PASS  E. Five minutes of patients arriving and leaving: the page keeps running  :: 13 arrived, 8 left
+PASS  No Content-Security-Policy violations (served with the site's headers)
+PASS  No page errors
+29/29 iPhone playtest pre-flight checks passed (Chromium iPhone 13 emulation over plain http on a network address; NOT Safari, NOT a real iPhone).

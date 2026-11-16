@@ -1,0 +1,33 @@
+PASS  The day starts calm: at most 2 patients inside in the first 20 s  :: 1 inside
+PASS  It gets busier but never crowded: at most 6 patients inside at once  :: peak 6, cap now 6
+PASS  Patients keep coming and going (no backlog)  :: 28 arrived, 23 went home
+PASS  The reception queue stays short (at most 4)  :: longest 1
+PASS  Every patient follows arrive → register → sit/stand → wait → called → care → leave, in order
+PASS  Patients finish their visits (at least 8 seen and on their way home)  :: 23 patients
+PASS  Nobody gets stuck (no state other than waiting lasts more than 90 s)
+PASS  Nobody waits more than 4 minutes  :: longest wait 38 s
+PASS  Walking routes are clear of walls and furniture
+PASS  Nobody walks through walls or furniture (sampled every 5 s)
+PASS  People do not walk through each other (walking pairs closer than 0.3 m)  :: 4 sample-pairs in 600 s
+PASS  Reception calls patients by name to both departments  :: Take the lift beside me to Floor 3. There's a waiting area up there! | 📢 Dr. Lena could use a hand with Tomás's lesson (Finding and filling a cavity). | Hi Noa
+PASS  Subtitles show the announcements (no sound needed)
+PASS  A player standing on the busiest crossroads: people walk round them, never through them  :: closest walker 0.56 m
+PASS  A player standing on the busiest crossroads: nobody gets stuck walking
+PASS  An X-ray task appears for an Orthopedics patient  :: Yuki
+PASS  Using the task opens that patient's X-ray  :: Yuki's wrist X-ray
+PASS  Show → practise → test: finishing the X-ray thanks the patient and counts as help
+PASS  The patient thanks the player and heads home
+PASS  The helped counter on screen shows 1
+PASS  An ECG task appears for a Cardiology patient  :: Maya
+PASS  Using the task opens that patient's ECG  :: Maya's ECG
+PASS  Finishing the ECG thanks the patient and counts as help  :: helped 2 | 🔊ECG done! ♥Maya says thank you! Dr. Ada will take it from here.You placed the sensors, recorded a heartbeat, and read the QRS spike.You are exactly where you 
+PASS  The task board is in the lobby and opens
+PASS  People are solid: walking into Nurse Sam stops you  :: closest 0.52 m
+PASS  Sound starts with the Start button (music scheduled)  :: {"started":true,"ctx":"running","music":true,"sfx":true,"mv":0.45,"sv":0.7,"ducked":false,"musicGain":0.225,"scheduled":287,"track":"Morning Rounds (original, built in)"}
+PASS  Music can be switched off separately from sounds, and the choice is saved
+PASS  Progress is saved in the demo's own key; the main game save is untouched
+PASS  Sound off at the start: no audio is started, subtitles still work
+PASS  Phone portrait: no sideways scrolling with the new controls
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+32/32 living-hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
