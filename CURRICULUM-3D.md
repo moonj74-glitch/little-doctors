@@ -242,7 +242,7 @@ Original cases: eli-growth (Eli), zara-diabetes (Zara), tess-growing (Tess).
   - Mechanics: Show: follow a path through the body; Practice: run a test and read the result; Apply: make the call (explained, retry); Apply: make the call (explained, retry).
   - Sources (6, from the game): kidshealth.org/en/kids/type1.html, kidshealth.org/en/parents/type1.html, kidshealth.org/en/kids/treating-type1.html, kidshealth.org/en/kids/low-blood-sugar.html, medlineplus.gov/ency/patientinstructions/000964.htm, cdc.gov/diabetes/about/about-type-1-diabetes.html.
   - Needs medical review: the case content is the game's (checked as recorded in NOTES.md, not clinician-reviewed); the 3D hospital dialogue around it is new.
-- **Lesson 3: Growing up with Tess** — case `tess-growing` (v21, LD NESv31).
+- **Lesson 3: Washing and growing with Tess** — case `tess-growing` (v21, LD NESv31).
   - Teaches: Learn what puberty is, why it happens, and how to build a fresh, everyday washing routine.
   - Mechanics: Apply: make the call (explained, retry); Practice: sort into groups; Practice: cover every spot; Apply: make the call (explained, retry).
   - Sources (3, from the game): kidshealth.org/en/kids/puberty.html, kidshealth.org/en/parents/deodorant.html, kidshealth.org/en/kids/endocrine.html.

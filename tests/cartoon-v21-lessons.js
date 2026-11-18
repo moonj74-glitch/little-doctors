@@ -115,7 +115,7 @@ const OLD24 = {}; LESSONS.filter((l) => l.n < 3).forEach((l) => { OLD24[l.id] = 
     check('All 12 new lessons open from their department\'s station as "Lesson 3" and play to the end, through every step of the case', bad.length === 0, bad.join(' | '));
     check('13 lessons now count (Zoe + 12)', (await H(p, 'lessonCount')) === 13, String(await H(p, 'lessonCount')));
     const sv = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
-    check('Each finished lesson is saved under its own id (lessons {id: date}); no other new save fields', l3.every((l) => sv.lessons && sv.lessons[l.id]) && Object.keys(sv).every((f) => ['firstDone', 'lessons', 'lessonAt', 'shirt', 'look', 'name', 'audio', 'readAloud', 'helped'].includes(f)), Object.keys(sv).join(','));
+    check('Each finished lesson is saved under its own id (lessons {id: date}); no other new save fields', l3.every((l) => sv.lessons && sv.lessons[l.id]) && Object.keys(sv).every((f) => ['firstDone', 'lessons', 'lessonAt', 'shirt', 'look', 'name', 'audio', 'readAloud', 'helped', 'welcomed'].includes(f)), Object.keys(sv).join(','));
     check('The original game\'s save is untouched', (await p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'))) === MAIN);
     await H(p, 'travel', ['reception']); await pump(p, 3);
     const rw = await H(p, 'rewards');

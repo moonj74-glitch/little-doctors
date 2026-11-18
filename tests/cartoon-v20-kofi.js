@@ -98,7 +98,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('Check-ins start again once he is back', await (async () => { for (let i = 0; i < 60; i++) { if ((await H(p, 'kofi')).registering > 0 || (await H(p, 'life')).queue === 0) return true; await H(p, 'lifeAdvance', [1]); } return false; })());
     check('"Meet Zoe" is still there to start the lesson in the room', (await H(p, 'rewards')).goal === true);
     const s1 = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
-    check('No new save fields (look, name and audio only so far)', Object.keys(s1).every((f) => ['shirt', 'look', 'name', 'audio', 'readAloud'].includes(f)), Object.keys(s1).join(','));
+    check('No new save fields apart from "welcomed" (v22)', Object.keys(s1).every((f) => ['shirt', 'look', 'name', 'audio', 'readAloud', 'welcomed'].includes(f)), Object.keys(s1).join(','));
     check('The original game\'s save is untouched', (await p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'))) === MAIN);
     await p.context().close();
 
