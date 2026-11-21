@@ -40,10 +40,15 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await page.goto(base + (q || ''), { timeout: 90000 });
     await page.waitForFunction(() => window.__NES_DEMO__);
     await page.evaluate(() => __pump(2));
-    if (start !== false) { await page.uncheck('#sndOn'); await page.click('#bStart'); await page.evaluate(() => __pump(20)); }
+    if (start !== false) { await page.uncheck('#sndOn'); await page.click('#bStart'); await page.evaluate(() => __pump(20)); await byMyself(page); }
     return page;
   }
   const H = (p, f, a) => p.evaluate(([f, a]) => __NES_DEMO__[f](...(a || [])), [f, a]);
+  async function byMyself(p) {                       // v20+: a new player is greeted by Nurse Kofi; answer "I'll find Zoe by myself"
+    if ((await H(p, 'talkState')).with !== 'Nurse Kofi') return;
+    await H(p, 'talkPick', [1]); await p.waitForTimeout(600); await pump(p, 4);   // a chosen answer acts after 0.45 s (real time)
+    await p.evaluate(() => { const b = document.querySelector('#talk .bye'); if (b) b.click(); }); await pump(p, 4);   // his reply stays up until Bye
+  }
   const pump = (p, n) => p.evaluate((n) => __pump(n), n);
   // The fixed clock lets the page ask for frames faster than the software renderer draws them; reading one pixel back waits
   // for the drawing to catch up, so a reload or a navigation is not held up by the backlog.
@@ -91,8 +96,9 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('After Start the top bar is back and the start panel is gone', await shown(p, '#topbar') && !(await shown(p, '#start .panel')) && (await H(p, 'rewards')).started);
 
     // ================= 2. the first patient =================
-    let ts = await H(p, 'talkState'), subs = await p.textContent('#subs');
+    let ts = await H(p, 'talkState'), subs = ts.line || '';   // v20: the welcome by name is Nurse Kofi's, in the talk box
     check('A new player is sent to Zoe: a star chip in the top bar, a yellow arrow to her bed, a welcome by name', await shown(p, '#goal') && ts.guide && ts.guide.label === 'Zoe' && ts.guide.x < -5 && ts.guide.z < 0 && subs.includes(s.name) && /Zoe/.test(subs), subs);
+    await byMyself(p);
     // ================= 3. tap (click) where you want to go =================
     await H(p, 'teleport', [-4.5, 3.2]); await H(p, 'setCam', ['high', 0, 1]); await pump(p, 30);
     const tgt = { x: -4.6, z: -3.6 }, sc = await H(p, 'screenOfGround', [tgt.x, tgt.z]);
@@ -238,7 +244,8 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('A speaker button beside the words reads that line, even with read-aloud off', sk.count === c0 + 1 && sk.last.length > 10, sk.last.slice(0, 60));
     await act(p, '#lesson .lsn-read'); await pump(p, 2);
     const c1 = (await H(p, 'speak')).count;
-    await p.evaluate(() => { const b = [...document.querySelectorAll('#lesson .hotspot, #lesson .choice')][0]; if (b) b.click(); }); await pump(p, 4);
+    // v23: ortho-2 is played in the room, so its spots are .stg-spot
+    await p.evaluate(() => { const b = [...document.querySelectorAll('#lesson .hotspot, #lesson .stg-spot, #lesson .choice')][0]; if (b) b.click(); }); await pump(p, 4);
     sk = await H(p, 'speak'); s = await save(p);
     check('"Read to me" in the lesson switches it on, reads what happens next, and is remembered', sk.on && sk.count > c1 && s.readAloud === true && (await p.getAttribute('#lesson .lsn-read', 'aria-pressed')) === 'true');
     await act(p, '#lesson .lsn-read'); await act(p, '#lesson .lsn-back'); await pump(p, 4);

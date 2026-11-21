@@ -649,6 +649,7 @@ body.staged .hud, body.staged #hint{display:none !important;}
   <div class="row"><label for="sVol">Sounds volume</label><input type="range" id="sVol" min="0" max="100" value="70"></div>
   <div style="font:600 12px system-ui,sans-serif;color:#5d7a8c">Sound is optional: announcements always show as subtitles.</div>
   <div class="row" id="readRow"><button class="btn" id="bRead" aria-pressed="false">&#128483;&#65039; Read to me: off</button></div>
+  <div class="row"><button class="btn" id="bRoom" aria-pressed="true">&#128719; Lessons in the room: on</button></div>
   <div class="sect">View</div>
   <div class="row"><button class="btn" id="bRotL" aria-label="Turn the view left">&#9664; Turn</button><button class="btn" id="bRotR" aria-label="Turn the view right">Turn &#9654;</button></div>
   <div class="row"><button class="btn" id="bZoomOut" aria-label="Zoom out">&#8722; Zoom</button><button class="btn" id="bZoomIn" aria-label="Zoom in">Zoom +</button></div>
@@ -1671,6 +1672,7 @@ function bindInput(){
   bindBtn(el.bMap, toggleMap, true);
   bindBtn(el.bFps, toggleFps, true);
   bindBtn(el.bSound, function(){ var open = el.soundPanel.style.display !== "flex"; el.soundPanel.style.display = open ? "flex" : "none"; el.bSound.setAttribute("aria-expanded", open); if(open) AUDIO.start(); syncSound(); });
+  bindBtn(el.bRoom, function(){ var s = loadDemoSave(); s.roomLessons = s.roomLessons === false; saveDemoSave(s); syncSound(); });   // v23: off = every lesson in the panel
   bindBtn(el.bRead, function(){ SPEAK.set(!SPEAK.isOn()); syncSound(); LESSON.syncRead(); if(SPEAK.isOn()) SPEAK.say("I will read the words out loud."); });
   bindBtn(el.bBackup, function(){ backupDownload(); });
   bindBtn(el.bRestore, function(){ el.fRestore.value = ""; el.fRestore.click(); });
@@ -1689,6 +1691,7 @@ function syncSound(){
   el.bMusic.textContent = "\uD83C\uDFB5 Music: " + (a.music ? "on" : "off"); el.bMusic.setAttribute("aria-pressed", a.music);
   el.bSfx.textContent = "\uD83D\uDD14 Sounds: " + (a.sfx ? "on" : "off"); el.bSfx.setAttribute("aria-pressed", a.sfx);
   el.mVol.value = Math.round(a.mv*100); el.sVol.value = Math.round(a.sv*100);
+  var rl = loadDemoSave().roomLessons !== false; el.bRoom.textContent = "🛏️ Lessons in the room: " + (rl ? "on" : "off"); el.bRoom.setAttribute("aria-pressed", rl); el.bRoom.classList.toggle("on", rl);   // v23
   if(el.bRead){ el.bRead.textContent = "\uD83D\uDDE3\uFE0F Read to me: " + (SPEAK.isOn() ? "on" : "off"); el.bRead.setAttribute("aria-pressed", SPEAK.isOn()); el.bRead.classList.toggle("on", SPEAK.isOn()); el.readRow.style.display = SPEAK.can ? "" : "none"; }
 }
 var lastHelped = -1, lastStars = -1, starT = 0, beepT = 0;
@@ -3465,8 +3468,14 @@ var LIFE = (function(){
     // v18: a lesson staged in a room: where the bed is, and hiding (not removing) whoever is in that room meanwhile
     staffSay: function(key, text, secs){ var s2 = staff[key]; if(s2) say(s2, text, secs || 3.5); },
     stageSpot: function(k){ var D = DEPT[k]; if(!D || !D.bed) return null; return {bed: D.bed, seatY: D.seatY, rect: D.rect, floor: D.floor || 0, busy: !!(D.current && (D.current.state === "care" || D.current.state === "called"))}; },
+    stageDoc: function(k, x, z, ry){                   // v23: the department's doctor stands by the bed for a lesson in the room; returns "put back"
+      var dr = DEPT[k] && staff[DEPT[k].doctor]; if(!dr || !dr.p) return null;
+      var g = dr.p.group, was = {x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y};
+      dr.stageKeep = true; g.position.set(x, 0, z); g.rotation.y = ry; g.visible = true;
+      return function(){ dr.stageKeep = false; g.position.set(was.x, was.y, was.z); g.rotation.y = was.ry; };
+    },
     stageHide: function(rect, on){ var cf = floorOf(playerPos.x);
-      people.forEach(function(n){ n.stageHidden = !!(on && rect && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; });
+      people.forEach(function(n){ n.stageHidden = !!(on && rect && !n.stageKeep && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = (floorOf(n.x) === cf || n.stageKeep) && !n.stageHidden; });
       if(on){ talkRing.visible = false; guideMark.visible = false; } },
     talking: function(){ return !!TALK.with; }, talkingTo: function(key){ return !!(TALK.with && TALK.with.key === key); },
     talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
@@ -3737,17 +3746,44 @@ function teeth4(){
 // game's own, unchanged. While a staged lesson is open the hospital's day is paused and anyone else in that room is
 // hidden; everything is put back when the lesson closes. Lessons without `stage` still use the full panel.
 var STAGE = (function(){
-  var on = false, k = 0, t = 0, S = null, zoe = null, layer = null, bubble = null, bubbleT = 0, spots = [], tool = null, kind = "group", linger = 0, adaSave = null;
+  var on = false, k = 0, t = 0, S = null, zoe = null, layer = null, bubble = null, bubbleT = 0, spots = [], tool = null, kind = "group", linger = 0, adaSave = null, docBack = null;
   var shotP = new T.Vector3(), shotL = new T.Vector3(), curP = new T.Vector3(), curL = new T.Vector3(), v = new T.Vector3(), off = {x: 0, y: 0}, sheet = null, sheetAt = 0;
   var A = {hop: 0, wig: 0, wave: 0, nod: 0, lookAda: 0, nodA: 0, tiltA: 0, pointA: 0, clapA: 0, reach: 0, cheerP: 0};
   function wpos(obj, x, y, z){ obj.updateWorldMatrix(true, false); return obj.localToWorld(new T.Vector3(x, y, z)); }
-  function anchorFor(label){                           // where on the patient a named spot is
-    var d = zoe.dims;
-    if(label === "head") return function(){ return wpos(zoe.head, 0, 0.03, d.headR*0.9); };
-    if(label === "chest") return function(){ return wpos(zoe.body, 0, d.shoulderY - 0.16, d.w*1.05); };
-    if(label === "tummy") return function(){ return wpos(zoe.body, 0, d.hipY + 0.1, d.w*1.08); };
-    if(label === "wrist") return function(){ return wpos(S.near > 0 ? zoe.armR : zoe.armL, S.near*0.02, -(d.armLen - 0.08), 0.03); };
-    if(label === "foot") return function(){ return wpos(S.near > 0 ? zoe.legR : zoe.legL, 0, -(d.hipY - 0.12), 0.1); };
+  function anchorFor(label){                           // where on the patient a named spot is (the case's own label words)
+    var d = zoe.dims, r = d.headR, n = S.near, t = String(label).toLowerCase(), legLen = d.hipY - 0.05;
+    var arm = n > 0 ? zoe.armR : zoe.armL, leg = n > 0 ? zoe.legR : zoe.legL;
+    var H = function(x, y, z){ return function(){ return wpos(zoe.head, x, y, z); }; }, B = function(x, y, z){ return function(){ return wpos(zoe.body, x, y, z); }; };
+    var A = function(y, z){ return function(){ return wpos(arm, n*0.02, y, z); }; }, G = function(y, z){ return function(){ return wpos(leg, 0, y, z); }; };
+    // v23: the patient faces +z, so THEIR right side is -x (appendix: lower right; pneumonia: lower left / upper right)
+    if(/top of the head/.test(t)) return H(0, r*0.92, 0.06);
+    if(/forehead/.test(t)) return H(0, r*0.5, r*0.84);
+    if(/eyes/.test(t)) return H(0, /nose/.test(t) ? -0.02 : r*0.12, r*0.95);
+    if(/\bears?\b/.test(t)) return H(n*r*1.02, -0.02, 0);
+    if(/lips|mouth/.test(t)) return H(0, -r*0.42, r*0.88);
+    if(/under the jaw/.test(t)) return H(0, -r*0.92, r*0.5);
+    if(/chin/.test(t)) return H(0, -r*0.72, r*0.72);
+    if(/throat|neck/.test(t)) return B(0, d.shoulderY + 0.05, 0.075);
+    if(/face/.test(t)) return H(n*r*0.4, -r*0.18, r*0.88);
+    if(/head/.test(t)) return H(0, 0.03, r*0.9);
+    if(/shoulder/.test(t)) return B(n*d.w*0.95, d.shoulderY - 0.03, d.w*0.35);
+    if(/upper right side of the chest/.test(t)) return B(-d.w*0.55, d.shoulderY - 0.13, d.w*1.0);
+    if(/lower left side of the chest/.test(t)) return B(d.w*0.55, d.shoulderY - 0.3, d.w*1.05);
+    if(/ribs/.test(t)) return B(n*d.w*1.02, d.hipY + 0.28, -0.02);
+    if(/chest/.test(t)) return B(0, d.shoulderY - 0.16, d.w*1.05);
+    if(/lower right side of the belly/.test(t)) return B(-d.w*0.55, d.hipY + 0.08, d.w*1.06);
+    if(/lower tummy/.test(t)) return B(0, d.hipY + 0.03, d.w*1.08);
+    if(/tummy|belly/.test(t)) return B(0, d.hipY + 0.1, d.w*1.08);
+    if(/upper arm/.test(t)) return A(-0.14, 0.06);
+    if(/elbow/.test(t)) return A(-d.armLen*0.48, -0.03);
+    if(/wrist/.test(t)) return A(-(d.armLen - 0.08), 0.03);
+    if(/hand/.test(t)) return A(-(d.armLen + 0.01), 0.04);
+    if(/\barm\b/.test(t)) return A(-d.armLen*0.32, 0.06);
+    if(/below the kneecap/.test(t)) return G(-(legLen*0.5 + 0.07), 0.075);
+    if(/knee/.test(t)) return G(-legLen*0.48, 0.08);
+    if(/ankle/.test(t)) return G(-(legLen - 0.13), 0.07);
+    if(/foot|feet/.test(t)) return G(-(d.hipY - 0.12), 0.1);
+    if(/\blegs?\b/.test(t)) return G(-legLen*0.25, 0.08);
     return null;
   }
   function buildActor(c){
@@ -3774,6 +3810,9 @@ var STAGE = (function(){
       var ax = sp.bed.x + f.x*0.6 - sx*1.15, az = sp.bed.z + f.z*0.6 - sz*1.15;
       g.position.set(ax, 0, az); g.rotation.y = Math.atan2(sp.bed.x - ax, sp.bed.z - az);
       ["legL", "legR", "armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); });
+    } else {                                           // v23: every other room's own doctor
+      var dx = sp.bed.x + f.x*0.6 - sx*1.15, dz = sp.bed.z + f.z*0.6 - sz*1.15;
+      docBack = LIFE.stageDoc(L.def.dept, dx, dz, Math.atan2(sp.bed.x - dx, sp.bed.z - dz));
     }
     var px = sp.bed.x + f.x*0.55 + sx*1.2, pz = sp.bed.z + f.z*0.55 + sz*1.2;
     stopWalk(); LIFE.talkClose();
@@ -3788,6 +3827,7 @@ var STAGE = (function(){
     if(!on) return;
     on = false; document.body.classList.remove("staged");
     if(adaSave){ var g = roamer.group; g.position.set(adaSave.x, adaSave.y, adaSave.z); g.rotation.y = adaSave.ry; ["armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); }); adaSave = null; }
+    if(docBack){ docBack(); docBack = null; }
     player.armR.rotation.set(0, 0, 0); player.group.position.y = 0;
     LIFE.stageHide(null, false);
     if(layer) layer.innerHTML = ""; spots = []; tool = null; bubble = null;
@@ -3803,7 +3843,12 @@ var STAGE = (function(){
   }
   function scr(w){ w.project(camera); return {x: (w.x + 1)/2*window.innerWidth, y: (1 - w.y)/2*window.innerHeight}; }
   function place(){
-    spots.forEach(function(sp){ var q = scr(sp.at()); sp.x = q.x; sp.y = q.y; sp.el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)"; });
+    spots.forEach(function(sp){ var q = scr(sp.at()); sp.x = q.x; sp.y = q.y; });
+    for(var it = 0; it < 6; it++) for(var i = 0; i < spots.length; i++) for(var j = i + 1; j < spots.length; j++){   // v23: close body spots (knee/ankle, tummy/leg) are pushed apart so each is a finger's width
+      var a = spots[i], c = spots[j], dx = c.x - a.x, dy = c.y - a.y, dd = Math.hypot(dx, dy) || 0.01, push = (50 - dd)/2;
+      if(push > 0){ dx /= dd; dy /= dd; if(dd < 0.02){ dx = 0; dy = 1; } a.x -= dx*push; a.y -= dy*push; c.x += dx*push; c.y += dy*push; }
+    }
+    spots.forEach(function(sp){ sp.el.style.transform = "translate(" + sp.x.toFixed(1) + "px," + sp.y.toFixed(1) + "px)"; });
     if(tool){ var q2 = scr(tool.at()); tool.el.style.transform = "translate(" + q2.x.toFixed(1) + "px," + q2.y.toFixed(1) + "px)"; }
     if(bubble){ var q3 = scr(wpos(zoe.head, 0, zoe.dims.headR + 0.22, 0)), W = window.innerWidth, right = sheet && sheet.width < W*0.7 ? sheet.left : W;
       var bx = Math.max(150, Math.min(right - 150, q3.x)), by = Math.max(bubble.offsetHeight + 14, q3.y);
@@ -3891,7 +3936,7 @@ var STAGE = (function(){
   return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool,
     react: react, scene: scene2, step: step, mood: function(m){ if(zoe) zoe.setMood(m); },
     state: function(){ return {on: on, k: +k.toFixed(3), kind: kind, mood: zoe ? zoe.mood : null, visible: !!(zoe && zoe.group.visible), sticker: !!(zoe && zoe.sticker.visible), bubble: bubble ? bubble.textContent : null,
-      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint")}; }),
+      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint"), lx: +zoe.group.worldToLocal(sp.at().clone()).x.toFixed(3)}; }), doc: !!docBack,   // v23: lx < 0 = the patient's own right side
       zoe: zoe ? {x: +zoe.group.position.x.toFixed(2), y: +zoe.group.position.y.toFixed(2), z: +zoe.group.position.z.toFixed(2)} : null, ada: {x: +roamer.group.position.x.toFixed(2), z: +roamer.group.position.z.toFixed(2)}, offset: {x: Math.round(off.x), y: Math.round(off.y)}}; }};
 })();
 
@@ -8146,7 +8191,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     L = {def: def, c: c, flow: flow, task: task || null, i: placeOf(id)};
     if(task){ lifeTask = task; LIFE.beginTask(task); }
     activeCase = c;
-    L.stage = !!(def.stage && STAGE.begin(L, box.querySelector(".lsn-stage")));   // v18: played in the room
+    L.stage = !!(def.case && loadDemoSave().roomLessons !== false && STAGE.begin(L, box.querySelector(".lsn-stage")));   // v18: played in the room; v23: every case lesson, unless "Lessons in the room" is off
     box.style.display = "flex"; box.className = L.stage ? "staged" : ""; syncRead();
     if(L.i > 0 && L.i <= flow.length) renderStep(); else { L.i = 0; renderIntro(); }
   }
@@ -8548,7 +8593,7 @@ function backupCheck(text){                           // -> {ok, save, lessons, 
     for(var k1 in s.lessons){ var v1 = s.lessons[k1]; if(!LESSON.has(k1) || typeof v1 !== "string" || !/^[0-9A-Za-z:.\-]{1,30}$/.test(v1)) return bad; out.lessons[k1] = v1; } }
   if(s.lessonAt !== undefined){ if(!isO(s.lessonAt)) return bad; out.lessonAt = {};
     for(var k2 in s.lessonAt){ var v2 = s.lessonAt[k2]; if(!LESSON.has(k2) || typeof v2 !== "number" || v2 !== Math.floor(v2) || v2 < 0 || v2 > 40) return bad; out.lessonAt[k2] = v2; } }
-  var flags = ["ecg", "xray", "firstDone", "readAloud", "welcomed"];   // v22: welcomed (Kofi said hello)
+  var flags = ["ecg", "xray", "firstDone", "readAloud", "welcomed", "roomLessons"];   // v23: roomLessons (the setting)   // v22: welcomed (Kofi said hello)
   for(var i = 0; i < flags.length; i++){ var fv = s[flags[i]]; if(fv !== undefined){ if(!isB(fv)) return bad; out[flags[i]] = fv; } }
   if(s.learned !== undefined){ if(!isO(s.learned)) return bad; out.learned = {};
     for(var k3 in s.learned){ if((k3 !== "breath" && k3 !== "teeth") || !isB(s.learned[k3])) return bad; out.learned[k3] = s.learned[k3]; } }
@@ -8620,7 +8665,7 @@ var playerShadow, hintGone = false;
 function hideHint(){ hintGone = true; if(el.hint){ el.hint.style.transition = "opacity .6s"; el.hint.style.opacity = "0"; setTimeout(function(){ el.hint.style.display = "none"; }, 700); } }
 function boot(){
   ["next","nextT"].forEach(function(id){ el[id] = document.getElementById(id); });   // v19
-  ["view","topbar","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir","stars","promptT","setClose","skins","hairs","hairCols","pName","goal","bRead","readRow","bBackup","bRestore","fRestore","bkMsg"].forEach(function(id){ el[id]=$(id); });
+  ["view","topbar","bRoom","bCam","bRotL","bRotR","bZoomIn","bZoomOut","bMap","bFps","map","fps","prompt","joy","stick","overlay","card","start","swatches","bStart","hint","subs","soundPanel","bSound","bMusic","bSfx","mVol","sVol","helped","sndOn","talk","talkWho","talkLine","talkOpts","bDir","stars","promptT","setClose","skins","hairs","hairCols","pName","goal","bRead","readRow","bBackup","bRestore","fRestore","bkMsg"].forEach(function(id){ el[id]=$(id); });
   SPEAK.load();
   if(MOBILE){ document.body.classList.add("touch"); el.hint.textContent = "Tap where you want to go, or drag the stick. Tap people to talk to them."; }
   canvas = el.view;

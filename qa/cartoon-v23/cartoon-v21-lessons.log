@@ -1,0 +1,22 @@
+﻿PASS  All 32 cases in the 3D hospital are exact copies of the original game's cases (words, answers, sources)
+PASS  Each new case is the case of its specialty that no lesson used before (ground floor: the third; the first case's topic is the cartoon activity)
+PASS  36 lessons, three in every department
+PASS  Every Lesson 3 plays its department's third case, whole (no steps left out)
+PASS  Each new lesson's description is the original case's own goal, word for word
+PASS  The original game is unchanged (MD5 34077cf6…)
+PASS  The directory counts 36 lessons and shows every department out of 3  :: Lessons: 1/36
+PASS  The sticker book has 36 stickers, one for every lesson  :: 35
+PASS  All 12 new lessons open from their department's station as "Lesson 3" and play to the end, through every step of the case
+PASS  13 lessons now count (Zoe + 12)  :: 13
+PASS  Each finished lesson is saved under its own id (lessons {id: date}); no other new save fields  :: firstDone,lessons,shirt,look,audio,lessonAt
+PASS  The original game's save is untouched
+PASS  The lobby sticker wall and drawing wall are drawn with the new lessons  :: ["thanks","stickers"]
+PASS  A v19 save with all 24 lessons loads: 24 of 36 now, nothing lost
+PASS  ...the directory shows 24/36 and every department 2/3 (no department marked complete yet)
+PASS  The Next chip suggests one of the new lessons on this floor (only Lesson 3s are left)  :: {"shown":true,"text":"Cardiology","kind":"lesson","dept":"cardio"}
+PASS  A backup made now carries the 24 lessons, and checks as valid  :: {"ok":true,"lessons":24,"helped":4,"keys":["audio","firstDone","helped","lessons","look","shirt"]}
+PASS  On an iPhone-sized screen a new lesson's panel fits the screen width
+PASS  Its buttons answer real taps (Show screens moved on by touch)  :: 1 taps
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 21 v21 lesson checks

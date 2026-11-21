@@ -1,0 +1,39 @@
+﻿PASS  A new player is greeted by Nurse Kofi in the talk box when they press START  :: Hello, Dr. Robin! I'm Nurse Kofi. Welcome to Riverbend Kids' Hospital! Your first patient, Zoe, is waiting for you in Cardiology. Shall I walk you there?
+PASS  Two answers: a walk, or by myself (plus Bye)  :: ["Yes please, walk with me!","I'll find Zoe by myself"]
+PASS  The yellow arrow already points at Zoe; Kofi is at his desk  :: {"state":"off","away":false,"x":4.6,"z":9.25,"path":0,"solid":false,"said":["💬"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":-6.1,"z":-2.3}}
+PASS  The view turns to Kofi  :: {"x":0,"z":5.2,"yaw":0.8488964979830518}
+PASS  The welcome buttons are on screen and finger-sized
+PASS  Key 1 picks the walk: "Great! Follow me."  :: Great! Follow me.
+PASS  The talk box closes and Kofi leaves his desk with a yellow marker over him  :: {"state":"lead","away":true,"x":4.47,"z":9.25,"path":3,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":4.5,"z":9.25}}
+PASS  He says "Follow me to Cardiology, the heart room!" with a heart over him  :: 💬 Nurse Kofi: Follow me to Cardiology, the heart room!
+PASS  If you stay behind, he waits about 4.5 m ahead (he does not go on alone)  :: gap 4.56
+PASS  ...and stays put while waiting
+PASS  ...saying "I'm right here! Come on over!" once, not again and again  :: ["💬","Great! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!"]
+PASS  Walked with, he reaches Cardiology's door  :: {"state":"arrive","away":true,"x":-3.29,"z":1.7,"path":0,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!","In you go!"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":-3.09,"z":1.85}} after 2 steps
+PASS  He never walks inside a wall or furniture  :: 0 frames inside
+PASS  Check-ins waited while he was away (nobody new at the desk)  :: before 0, now 0
+PASS  He tells you what to do in simple words (keyboard: Space)  :: 💬 Nurse Kofi: Here we are! See the yellow circle by Zoe? Go stand there! Then press Space to meet her.
+PASS  When you reach Zoe: "You found Zoe! Great job, Dr. Robin! I'll be at the front desk if you need me." and he heads back  :: {"state":"return","away":true,"x":-3.12,"z":1.87,"path":3,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!","In you go!","Great job!"],"wait":[-3.3,1.7],"registering":0,"marker":null} 💬 Nurse Kofi: You found Zoe! Great job, Dr. Robin! I'll be at the front desk if you need me.
+PASS  His speech bubbles always have words (never a lone 💬): "Great job!"  :: ["💬","Great! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!","In you go!","Great job!"]
+PASS  He gets back to his desk  :: {"state":"off","away":false,"x":4.6,"z":9.25,"path":0,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!","In you go!","Great job!","Welcome, Milo! Please take a seat."],"wait":[-3.3,1.7],"registering":1,"marker":null}
+PASS  Check-ins start again once he is back
+PASS  "Meet Zoe" is still there to start the lesson in the room
+PASS  No new save fields apart from "welcomed" (v22)  :: shirt,look,name,audio,welcomed
+PASS  The original game's save is untouched
+PASS  Without a name: "Hello! I'm Nurse Kofi"  :: Hello! I'm Nurse Kofi. Welcome to Riverbend Kids' Hospital! Your first patient, Zoe, is waiting for you in Cardiology. Shall I walk you there?
+PASS  "By myself": he points you to the arrow and stays at his desk  :: Okay! Follow the yellow arrow through the red door. Come and see me if you need help.
+PASS  Escape closes the chat
+PASS  Until you meet Zoe, his chat offers "Walk me to Zoe" first  :: ["Walk me to Zoe","How do appointments work?","Who needs help?","Where is…?"]
+PASS  ...and that starts the walk  :: {"state":"lead","away":true,"x":4.47,"z":9.25,"path":3,"solid":false,"said":["💬","Okay! Follow the yellow arrow through the red door. Come and see me if you need help.","Hello! The task board shows who needs help.","💬","Of course! Follow me.","❤️ To Cardiology!"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":4.5,"z":9.25}}
+PASS  Left behind, he waits and checks in once after 15 s  :: 💬 Nurse Kofi: I'm waiting for you! Come back to me, or follow the yellow arrow to Zoe.
+PASS  Left behind for 45 s, he gives up kindly and goes back to his desk  :: {"state":"off","away":false,"x":4.6,"z":9.25,"path":0,"solid":false,"said":["💬","Okay! Follow the yellow arrow through the red door. Come and see me if you need help.","Hello! The task board shows who needs help.","💬","Of course! Follow me.","❤️ To Cardiology!","I'm right here! Come on over!","The waiting room's filling up!","Back to my desk!","Welcome, Milo! Please take a seat."],"wait":[-3.3,1.7],"registering":1,"marker":{"x":-6.1,"z":-2.3}}
+PASS  ...pointing you to the yellow arrow  :: 💬 Nurse Kofi: I must get back to my desk. Follow the yellow arrow to Zoe!
+PASS  Walking 6 m away from the greeting closes it ("Off you go!") and keeps the arrow  :: 💬 Off you go! Follow the yellow arrow to Zoe.
+PASS  A player who has met Zoe is not greeted again
+PASS  ...and Kofi's chat has no "Walk me to Zoe"
+PASS  On an iPhone-sized screen the greeting's buttons fit and can be tapped
+PASS  A tap on "Yes please" starts the walk
+PASS  On a touch screen he says "tap the circle"  :: 💬 Nurse Kofi: Here we are! See the yellow circle by Zoe? Go stand there! Then tap the circle to meet her.
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 38 v20 Kofi checks

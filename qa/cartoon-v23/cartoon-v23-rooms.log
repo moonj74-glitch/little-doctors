@@ -1,0 +1,20 @@
+﻿PASS  32 case lessons to play in their rooms
+PASS  Every case lesson opens in its room: the patient on the bed
+PASS  In every room but Cardiology the department's own doctor stands by the bed (Dr. Ada does in Cardiology)
+PASS  All 32 play to their ending in the room, with Help and the glowing spots alone
+PASS  Every examine step's spots are on the patient: on screen and at least 44 px apart
+PASS  Every examine step is done on the patient (no spot set falls back to the picture)
+PASS  "Right" and "left" spots are on the patient's own right and left (appendix lower right; pneumonia sides)
+PASS  After each lesson the room is put back: scene off, doctor back at work
+PASS  All 32 case lessons count once (none twice)  :: 32
+PASS  Settings shows "Lessons in the room: on"
+PASS  A click turns it off (and it is saved)
+PASS  Off: a lesson opens in the panel, not in the room
+PASS  Off: it still plays to the end
+PASS  A backup keeps the setting  :: ["audio","firstDone","lessonAt","lessons","look","roomLessons","shirt","welcomed"]
+PASS  Phone: Raj's lesson is in the room and its first step has spots on him  :: [{"label":"lower right side of the belly","x":167,"y":173,"done":false,"hint":false,"lx":-0.116},{"label":"chest","x":192,"y":129,"done":false,"hint":false,"lx":0},{"label":"knee","x":209,"y":200,"done":false,"hint":false,"lx":0.095}]
+PASS  Phone: a finger on the lower right side of Raj's belly is the right spot
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 18 v23 room checks
+EXIT 0

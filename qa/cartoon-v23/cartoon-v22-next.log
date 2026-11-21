@@ -1,0 +1,36 @@
+﻿PASS  A department's lesson list shows three different states: done, "Try this next", and not yet (Cardiology after Zoe)  :: next:Lesson 1: The heart's electric signals (ECG) ⭐ Try this next | done:Lesson 2: Listening to Zoe's heart ✓ doneTake a pulse, liste | todo:Lesson 3: Ella's blood testMeet the parts of blood, read a s
+PASS  Optometry Lesson 1 plays to its ending
+PASS  The ending offers "Start Lesson 2: Pupils and light (Sofia)" (GPT, LD NESv34: say where it goes)  :: Start Lesson 2: Pupils and light (Sofia) ▶
+PASS  ...and reads it out: "Next, you could try Pupils and light (Sofia)."  :: ses, the board at school will look sharp again. | Lesson complete! Mia is heading home with a glasses prescription — soon the board will look sharp again. Next, you could try Pupils and light (Sofia).
+PASS  The "Back to the hospital" and "Play it again" buttons are still there
+PASS  A click on it goes straight into that lesson  :: {"id":"optic-2","type":"intro"}
+PASS  optic-2 plays to its ending
+PASS  ...which offers Lesson 3, Jada's pinkeye  :: Start Lesson 3: Jada's pinkeye ▶
+PASS  optic-3 plays to its ending
+PASS  With the department finished, the ending offers the next department on this floor (Ear, Nose & Throat)  :: Visit Ear, Nose & Throat ▶
+PASS  ...read out as "Next, you could visit Ear, Nose & Throat."
+PASS  A click on it closes the lesson and the yellow arrow shows the way there  :: {"x":35.5,"z":-1.3,"label":"Ear, Nose & Throat"}
+PASS  Replaying a lesson plays to its ending
+PASS  A replayed lesson is read out as "Lesson replayed!", not "Lesson complete!"  :: harp again. | Lesson replayed! Mia is heading home with a glasses prescription — soon the board will look sharp again. Next, you could visit Ear, Nose & Throat.
+PASS  The last unfinished lesson plays to its ending
+PASS  Its ending says every lesson is finished, with no Next button
+PASS  ...and the voice says so too
+PASS  36 of 36 lessons
+PASS  Phone: a new player is greeted by Kofi
+PASS  Phone: a tap on "Yes please, walk with me!" starts his walk  :: {"state":"lead","away":true,"x":4.47,"z":9.25,"path":3,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":4.5,"z":9.25}}
+PASS  Phone: walking after him, you reach Cardiology together  :: {"state":"arrive","away":true,"x":-3.29,"z":1.71,"path":0,"solid":false,"said":["💬","Great! Follow me.","❤️ To Cardiology!","In you go!"],"wait":[-3.3,1.7],"registering":0,"marker":{"x":4.5,"z":9.25}}
+PASS  Phone: by Zoe's bed the action button says "Meet Zoe"  :: ▶️ Meet ZoeSpace
+PASS  Phone: a tap opens Zoe's lesson in the room
+PASS  Phone: a finger on Zoe's wrist finds her pulse
+PASS  Phone: Zoe's lesson plays to its ending
+PASS  Phone: the ending offers "Start Lesson 1: The heart's electric signals (ECG)" beside "Back to the hospital"  :: Start Lesson 1: The heart's electric signals (ECG) ▶
+PASS  Phone: a tap on it opens the ECG activity (and only on that tap)  :: 🔊ECG machineStep 1 — stick on the sensors. Tap the 3 real sensor spots (right a
+PASS  A brand-new player is greeted by Kofi
+PASS  The save remembers it (welcomed: true, an optional added field)  :: {"shirt":"#2f80ed","look":{"skin":"#f6c9a3","hair":"#4a2f1c","style":"short"},"audio":{"music":false,"sfx":false,"mv":0.45,"sv":0.7},"welcomed":true}
+PASS  After a reload, before meeting Zoe, Kofi does not greet again (the arrow and hint still show the way)  :: {"with":null,"role":null,"line":"","opts":[],"guide":{"x":-6.1000000000000005,"z":-2.3,"label":"Zoe"}}
+PASS  ...and his chat still offers "Walk me to Zoe"
+PASS  A backup keeps "welcomed" (so a restored player is not greeted again)  :: {"ok":true,"lessons":0,"helped":0,"keys":["audio","look","shirt","welcomed"]}
+PASS  The original game's save is untouched
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 35 v22 checks

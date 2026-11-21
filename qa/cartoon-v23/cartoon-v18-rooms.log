@@ -1,0 +1,77 @@
+﻿PASS  Before Start the hospital's buttons are out of the way and the make-your-doctor panel is up
+PASS  Before Start the keys do not walk the doctor about behind the panel
+PASS  Each choice redraws the doctor at once (skin, hair, hair colour, scrubs)  :: {"skin":"#a86b45","hair":"#1d1410","style":"puffs","shirt":"#8e6fe0"}
+PASS  Typing a name is just typing (the C key does not switch the camera, M does not open the map)
+PASS  Start saves the doctor's look and a cleaned-up name (letters, digits, spaces; at most 14)  :: "Maya bRb"
+PASS  After Start the top bar is back and the start panel is gone
+PASS  A new player is sent to Zoe: a star chip in the top bar, a yellow arrow to her bed, a welcome by name  :: Hello, Dr. Maya bRb! I'm Nurse Kofi. Welcome to Riverbend Kids' Hospital! Your first patient, Zoe, is waiting for you in Cardiology. Shall I walk you there?
+PASS  A click on the floor in another room walks the doctor there, through the doorway  :: ended -4.60,-3.52 · crossed the wall line at x -4.55
+PASS  The keys take over from a tapped walk at once
+PASS  A click on the ground outside the building is ignored
+PASS  By Zoe's bed the big button offers "Meet Zoe"  :: ▶️ Meet ZoeSpace
+PASS  Space starts "Listening to Zoe's heart" as a scene in Cardiology: Zoe sits on the bed, Dr. Ada stands by her  :: {"zoe":{"x":-6.95,"y":0.26,"z":-1.6},"ada":{"x":-6.35,"z":-0.45}}
+PASS  Zoe looks worried and says her own words from the game in a speech bubble  :: “I'm here for my checkup, but my brother said you listen to your heart with a cold metal thing and it sounded kind of scary.”
+PASS  During the scene the walking controls are put away and the lesson is a sheet beside the picture  :: {"x":225,"y":0}
+PASS  The hospital's day waits while you are with Zoe
+PASS  Step 1 is done on Zoe herself: three spots (head, wrist, tummy) sit on her, on screen and apart  :: [{"label":"head","x":283,"y":176,"done":false,"hint":false,"lx":0.053},{"label":"wrist","x":374,"y":407,"done":false,"hint":false,"lx":0.351},{"label":"tummy","x":268,"y":412,"done":false,"hint":false,"lx":0}]
+PASS  A wrong spot: Zoe giggles (the game's lines), the sheet explains, and nothing is lost  :: That part feels fine!
+PASS  Help makes the right spot glow on Zoe
+PASS  The right spot: Zoe says the game's line, cheers up a little, and Next appears  :: Is that my heartbeat? It's going so fast!
+PASS  Step 2 (your call): "Think again" explains and lets you try again; a good choice lets you go on and Zoe smiles
+PASS  Leaving in the middle puts the hospital back (Dr. Ada where she was, the day running again) and keeps your place  :: {"ada":{"x":-0.53,"z":5.2},"was":{"x":-0.56,"z":5.2},"at":{"cardio-2":2}}
+PASS  …and you can walk again
+PASS  After closing and reopening the page, the doctor still looks the same and Zoe is still waiting
+PASS  The Cardiology station offers to continue the lesson at step 2
+PASS  Continue reopens the scene at step 2
+PASS  The lesson can be finished with Help and the glowing spots alone  :: done
+PASS  The ending happens in the room: Zoe is happy, wears her heart sticker and says her drawing's caption  :: “The cold metal thing wasn't scary!”
+PASS  The ending is short: what happened, the drawing and the sticker; the fact and the why wait under "Tell me more"
+PASS  It is saved: the lesson counts, the star chip shows 1, Zoe's drawing hangs above her bed, and the first-patient chip is gone  :: {"cardio-2":"2026-11-21"}
+PASS  Back in the hospital Zoe stays a moment to wave, then the bed is free again
+PASS  …and she is gone a few seconds later
+PASS  The thank-you wall in the lobby is somewhere you can walk up to
+PASS  …and it shows Zoe's drawing with her words
+PASS  The sticker wall shows 1 of 36 (v21: 36 lessons)
+PASS  Replaying it is staged again and never counts twice
+PASS  The original game's save was never touched
+PASS  When Zoe comes in as a patient, helping her opens the same scene and finishing it counts as helping  :: task43 · helped 1
+PASS  …and the stand-in is put away at once, because the real Zoe is on the bed
+PASS  After "Take me there" the camera keeps its distance and the doctor is in view (it used to press against the doctor's head)
+PASS  Against walls, in doorways and in corners the doctor is seen whole, centred and at the usual size from every side (32 views)
+PASS  Walking through a doorway never makes the camera jump (largest move in one frame while walking 4 m through it)  :: 0.053 m; ended at z -4.33
+PASS  The lobby task board shows its writing (its frame used to cover it)  :: {"n":2240,"dark":461,"colours":35}
+PASS  The top bar is short: Go to, stars, patients helped, (first patient), settings  :: bDir stars helped goal bSound
+PASS  Camera, zoom, map and the frame counter are not on screen until Settings is opened
+PASS  In Settings they still work: turn, close-up view, little map
+PASS  Done closes Settings; the keyboard shortcuts still work (C, M)
+PASS  This browser can read aloud, and it is off until asked for
+PASS  With read-aloud off nothing is spoken on its own
+PASS  A speaker button beside the words reads that line, even with read-aloud off  :: Ask Theo to “make a muscle.” Tap the muscle that bunches up 
+PASS  "Read to me" in the lesson switches it on, reads what happens next, and is remembered
+PASS  …and off again
+PASS  A save with progress loads (3 lessons + the ECG = 4 stars, 4 helped, own look, no first-patient chip)
+PASS  "Save a backup file" downloads a file holding exactly this progress  :: little-doctors-3d-hospital-backup-2026-11-21.json
+PASS  Files that are not a backup, are damaged, carry markup or come from a newer version change nothing and say so (7 kinds)
+PASS  A good backup is shown before anything changes: what is in it and what is on this device now  :: 🔊Restore this backup?In the backup file: 4 of 36 lessons finished, 4 patients helped, doctor’s name Sam (saved on 2026-11-21).On this device now: 0 lessons fin
+PASS  Cancel keeps the progress on this device exactly as it was
+PASS  Restore replaces the progress, reloads, and the hospital shows it (4 stars, 4 helped, the same doctor)  :: {"cardio-2":"2026-11-01","ent-1":"2026-11-02","neuro-2":"2026-11-03"}
+PASS  The progress that was replaced is kept once as a safety copy, and the original game's save is untouched
+PASS  On a phone the words never mention the keyboard: the hint, and the action button
+PASS  The settings button stays on screen in portrait, beside the first-patient chip
+PASS  A tap on the floor walks the doctor there  :: 0.48,2.68
+PASS  A tap on someone across the room walks over and starts talking to them  :: "Nurse Sam"
+PASS  A finger on "Back to the hospital" where the action button lies underneath closes the card, and it stays closed  :: {"open":true,"hit":{"x":274,"y":590.7421875}}
+PASS  A tap on the action button itself straight afterwards still opens the card
+PASS  The action button is big and under the right thumb, clear of the joystick  :: {"h":52,"right":16,"bottom":40,"left":221,"text":"▶️ Meet Zoe"}
+PASS  Portrait: the scene is above and the lesson sheet below, no wider than the screen  :: {"top":278.890625,"h":385.109375,"w":390,"bottom":0}
+PASS  Portrait: the three spots are on Zoe, above the sheet, and far enough apart for a finger  :: [{"label":"head","x":200,"y":31,"done":false,"hint":false,"lx":0.053},{"label":"wrist","x":254,"y":167,"done":false,"hint":false,"lx":0.351},{"label":"tummy","x":191,"y":170,"done":false,"hint":false,"lx":0}] sheet top 279
+PASS  A finger on the right spot works
+PASS  Landscape: the sheet moves to the right-hand side and the scene to the left  :: {"left":445.765625,"right":10,"bottom":380,"h":390}
+PASS  The lesson can be finished on the phone too
+PASS  The make-your-doctor panel fits a phone held sideways (667 x 375) with Start in view and no scrolling, and leaves room for the doctor  :: {"ok":true,"panel":278,"start":319,"left":261}
+PASS  The make-your-doctor panel fits a phone held sideways (844 x 340) with Start in view and no scrolling, and leaves room for the doctor  :: {"ok":true,"panel":278,"start":301,"left":438}
+PASS  With reduced motion the staged lesson still works from start to finish, without the shower of stars
+PASS  A v17 save still loads as it was (red scrubs, 2 lessons, 2 helped, a lesson waiting at step 2) and gets the default look
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+76/76 v18 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.

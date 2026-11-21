@@ -3,7 +3,7 @@
 // It serves cartoon-demo.html exactly the way tools/iphone-playtest/serve-iphone-playtest.ps1 does (the file at "/",
 // the site's _headers, Cache-Control: no-store, 404 for anything else), reached through this machine's NETWORK address
 // over plain http (not localhost), as an iPhone on home Wi-Fi would reach Jason's PC. It then runs the playtest journey
-// (the v17 journey A-E; PLAYTEST-IPHONE-V22.md is the current checklist) in Chromium's iPhone 13 emulation with real touch events.
+// (the v17 journey A-E; PLAYTEST-IPHONE-V23.md is the current checklist) in Chromium's iPhone 13 emulation with real touch events.
 // This is NOT Safari and NOT a real iPhone: it only shows the build is ready to be tried on one.
 //   node tests/iphone-playtest-preflight.js
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http'), os = require('node:os'), crypto = require('node:crypto');
@@ -38,7 +38,7 @@ const check = (name, ok, extra2) => { checks++; if (!ok) failed++; console.log((
   await new Promise((ok) => srv.listen(0, '0.0.0.0', ok));
   const ip = Object.values(os.networkInterfaces()).flat().find((a) => a && a.family === 'IPv4' && !a.internal);
   const url = 'http://' + (ip ? ip.address : '127.0.0.1') + ':' + srv.address().port + '/';
-  console.log('  serving the v22 build at ' + url + (ip ? ' (a network address, not localhost)' : ' (no network address found: localhost)'));
+  console.log('  serving the v23 build at ' + url + (ip ? ' (a network address, not localhost)' : ' (no network address found: localhost)'));
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const errors = [], csp = [];
   try {

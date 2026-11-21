@@ -1,0 +1,16 @@
+
+cartoon-v18-rooms EXIT 1 :: 57/62 v18 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v19-next EXIT 0 :: 32/32 v19 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v20-kofi EXIT 0 :: ALL PASSED: 38 v20 Kofi checks
+cartoon-v21-lessons EXIT 0 :: ALL PASSED: 21 v21 lesson checks
+cartoon-v22-next EXIT 0 :: ALL PASSED: 35 v22 checks
+cartoon-v17-hospital EXIT 0 :: 37/37 v17 hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v16-world EXIT 0 :: 52/52 v16 world checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v15-life EXIT 0 :: 32/32 living-hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v13-checks EXIT 0 :: 19/19 cartoon v13 checks passed (Chromium, fixed 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+iphone-playtest-preflight EXIT 1 :: 28/29 iPhone playtest pre-flight checks passed (Chromium iPhone 13 emulation over plain http on a network address; NOT Safari, NOT a real iPhone).
+cartoon-demo-smoke EXIT 0 :: 19 cartoon-demo smoke checks passed (structure + CSP + compile; no browser gameplay run).
+nes-demo-smoke EXIT 0 :: 24 nes-demo smoke checks passed (structure + CSP + compile; no browser gameplay run).
+backup-unit EXIT 0 :: 77 Little Doctors backup checks passed; 36 cases and 12 rooms preserved.
+progress-unit EXIT 0 :: 1055 actual-function checks passed: 158 steps, 56 decisions, 36 cases and 12 rooms. Browser/device evidence is separate.
+DONE

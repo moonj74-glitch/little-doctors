@@ -1,0 +1,33 @@
+﻿PASS  Other people (the crowd, the detailed characters and their outlines) are drawn with the open-up material; your doctor is not  :: {"open":0,"lite":true,"outline":true,"player":false,"music":false}
+PASS  On the start screen nobody opens up (the camera is looking at your doctor)
+PASS  In the hospital, people standing between the camera and your doctor open up
+PASS  In Zoe's lesson in the room, nobody opens up (the scene is framed on purpose)  :: {"open":0,"lite":true,"outline":true,"player":false,"music":false}
+PASS  The lesson header says "Step 1 of 5" without a stray "practice"  :: ❤️ Cardiology · Lesson 2 Listening to Zoe's heart Step 1 of 5
+PASS  After the lesson the hallway camera is back and people open up again
+PASS  A brand-new player sees the first-patient chip and no Next chip
+PASS  After the first patient there is a Next chip with something to do  :: {"shown":true,"text":"Cardiology","kind":"lesson","dept":"cardio"}
+PASS  With nobody waiting yet, it suggests the next lesson on this floor  :: {"shown":true,"text":"Cardiology","kind":"lesson","dept":"cardio"}
+PASS  Tapping it shows the way: the yellow arrow points at that department  :: {"x":-4.5,"z":-1.3,"label":"Cardiology"}
+PASS  In Cardiology's lesson card (Lesson 2 done) the highlight is on Lesson 1's Start, not on Play again  :: {"id":"cardio-1","text":"▶ Start"}
+PASS  Once a patient is waiting for help, the chip says "Help <name>" instead  :: {"shown":true,"text":"Help Kai","kind":"task","dept":"ortho"}
+PASS  Tapping it points the arrow at that patient (or at the lift, if they are upstairs)  :: {"x":5.3999999999999995,"z":-1.4000000000000001,"label":"Kai's X-ray"}
+PASS  On an upright phone the Next chip fits beside the settings button  :: {"gear":true,"next":true}
+PASS  Directory on an upright phone: in all 12 rows "Show the way" and "Take me there" sit side by side under the words, finger-sized  :: []
+PASS  Held sideways, the Next chip shows its whole label ("Next: ...") and the settings button stays on screen  :: {"gear":true,"next":true,"whole":true,"text":"⭐ Next: Cardiology ➜"}
+PASS  The stand-in voice is in place (the game sees a speaking device)  :: {"can":true,"on":false,"last":"","count":0,"pieces":0,"busy":false}
+PASS  Read to me off: opening a card says nothing  :: []
+PASS  A card has a speaker button, and the first button you land on is still the card's own
+PASS  The speaker button reads the card (its heading and words) even with Read to me off  :: ["My sticker wall. 1 of 36 stickers. One for every lesson you finish."]
+PASS  Read to me on: a card is read as it opens  :: ["Thank-you drawings. Drawings from the patients you have looked after:"]
+PASS  Every piece spoken is short (180 characters at most)  :: 69
+PASS  Closing the card stops the voice
+PASS  Long words are split into short pieces at the ends of sentences, with nothing lost  :: 113,163,179
+PASS  A conversation is read: who says what, then "You can say: ..."  :: ["Nurse Kofi says: Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way. You can say: How do appointments work?; Who needs help?; Where is…?"]
+PASS  While the voice speaks, the music is turned down  :: {"ducked":true,"audioStarted":true}
+PASS  …and the rest of it follows piece by piece ("You can say")  :: ["Nurse Kofi says: Hello, Doctor! I'm Nurse Kofi. I check patients in here and help everyone find their way. You can say: How do appointments work?; Who needs help?; Where is…?"]
+PASS  When the voice has finished, the music comes back up
+PASS  The conversation has its own speaker button
+PASS  A voice that never reports "finished" lets go after 14 seconds (the music does not stay down)
+PASS  No Content-Security-Policy violations
+PASS  No page errors
+32/32 v19 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.

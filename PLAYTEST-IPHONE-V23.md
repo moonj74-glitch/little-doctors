@@ -1,8 +1,10 @@
-# Little Doctors v22: real iPhone playtest
+# Little Doctors v23: real iPhone playtest
 
-**Build under test:** the v22 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v22` (SHA-256 `c92b1e39d28f04d205ef8e17e049555c9a267eb7b56e00a6715c0a52eb19cee7`; the commit is in `CURRENT_WORK.md`).
+**Build under test:** the v23 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v23` (SHA-256 `5064a291548bedd4f46fc9ab73aa69683b05a3fd919756b8cdb9b5c556cb78c9`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
 
-v22 is v21 with a Next step at the end of every lesson (below). v21 is v20 with a third lesson in every department (36 in all). v20 is v19 with Nurse Kofi's walk (below). v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
+**New in v23:** **every** case lesson (32 of the 36) is now played inside its own room, as Zoe's already was: the patient sits on the bed, that department's own doctor stands beside them, and the examine spots are on the patient's body (head, ears, chest, tummy, arm, knee, ankle, and so on). "Right" and "left" are the patient's own sides, so Raj's appendix spot is on his lower right. Gear → **Lessons in the room: on/off** puts every lesson back in the panel, so you can compare. (The other 4 lessons have no patient case and stay in the panel.)
+
+v23 is v22 with lessons in the rooms (above). v22 is v21 with a Next step at the end of every lesson (below). v21 is v20 with a third lesson in every department (36 in all). v20 is v19 with Nurse Kofi's walk (below). v19 is v18 with a few more changes (listed after this paragraph). v18 itself is v17 (three floors, 12 departments, 24 lessons) with these changes: one lesson is played inside the room (Zoe, in Cardiology); the walls turn see-through instead of the camera squeezing up to your doctor; you can tap where you want to go; the top bar is short; you make your own doctor at the start; finished lessons leave stickers and drawings on the lobby walls; read-aloud and a backup file are in Settings. The original game (`index.html`) is unchanged.
 
 **New in v19:** a **Next** chip in the top bar after your first patient (a patient who needs help, or else the next lesson; tap it for the arrow); people who stand between the camera and your doctor turn see-through like the walls; **Read to me** now also reads the pop-up cards and the conversations, in short pieces, with the music turned down while it talks, and cards and conversations have their own speaker button; the directory's buttons sit side by side on a phone; a department's lesson card highlights the lesson you haven't done.
 
@@ -18,14 +20,13 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Download.** On the computer, open github.com/moonj74-glitch/little-doctors. Pick the branch **claude/cartoon-rooms-v22** from the branch menu, then press **Code**, then **Download ZIP**.
-2. **Unzip.** Right-click the downloaded ZIP and choose **Extract All…**, then pick any folder you like (for example Desktop).
-3. **Start.** In the extracted folder, open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
+1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (v23 is not on GitHub, so there is nothing to download. The folder must be on the `claude/cartoon-rooms-v23` branch; the black window in step 2 checks that it is the right file.)
+2. **Start.** Open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
-   - A black window opens. It should say **Build check: OK (v22)** and show an address like `http://192.168.1.23:8765/`.
-4. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
-5. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
+   - A black window opens. It should say **Build check: OK (v23)** and show an address like `http://192.168.1.23:8765/`.
+3. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
+4. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
 
 Nothing is installed on the computer. Closing the window stops it completely.
 
@@ -54,7 +55,8 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The spots on Zoe are easy to hit with a finger. A wrong spot makes her giggle; the right one moves on.
 - [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
 - [ ] Try one of the new **Lesson 3**s (new in v21), for example Dermatology on Floor 2: does it make sense, and is it too long?
-- [ ] **Does this feel better than a lesson in a panel?** (Do one upstairs to compare, for example Optometry on Floor 2.)
+- [ ] Try two more lessons in other rooms (new in v23), for example Raj's tummy pain (Gastroenterology) and Kai's twisted ankle (Orthopedics): is the patient on the bed, the right doctor beside them, and are the spots where you'd expect on the body?
+- [ ] **Does a lesson in the room feel better than in a panel?** Gear → **Lessons in the room: off**, play one, then switch it back on.
 
 **B2. After Zoe**
 - [ ] At the end of Zoe's lesson there is a **Start Lesson 1** button (new in v22). Tap it: does the next activity start? Is it clear that **Back to the hospital** is the other choice?
@@ -94,6 +96,8 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` and `node tests/cartoon-v19-next.js` cover everything new in v18 and v19, including the phone layouts.
 
-Results: on 2026-11-15 the pre-flight passed **29/29** and the v19 checks **32/32** on this exact file (details and every other suite in `CURRENT_WORK.md`).
+`node tests/cartoon-v23-rooms.js` covers the lessons in the rooms.
+
+Results: on 2026-11-21 the pre-flight passed **29/29**, the v23 checks **18/18** and the v18 checks **76/76** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

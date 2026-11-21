@@ -4,6 +4,56 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: LD NESv37 "v23: EVERY CASE LESSON IN ITS ROOM" (Claude Code), 2026-11-21
+BRANCH: claude/cartoon-rooms-v23 (from claude/cartoon-rooms-v22 @ d83e7ab). LOCAL ONLY: committed on Jason's PC, NOT pushed,
+merged, published or deployed (portfolio instruction 2026-11-21: keep the candidate local).
+STATUS: CANDIDATE for Jason's playtest (headless Chromium only). v20-v22 are recorded in their commit messages (8ca2668, 8d6dfa6,
+0f397e6, d83e7ab) and in PLAYTEST-IPHONE-V23.md; they are on GitHub. The "hold" in the v19 note below (only Zoe staged until Jason
+has judged it) was lifted by Jason's instruction to build the planned features ("create planned features now"); if he meant to
+keep it, Settings -> "Lessons in the room: off" restores the v22 behaviour, or this branch can be set aside.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash), NEW tests/cartoon-v23-rooms.js, tests/cartoon-v18-rooms.js (see
+below), tests/iphone-playtest-preflight.js + tools/iphone-playtest/* (v23 fingerprint), PLAYTEST-IPHONE-V22.md -> V23.md.
+index.html untouched. Saves: one new OPTIONAL demo-save flag roomLessons (true/false; missing = on), accepted by backup restore.
+
+WHAT'S NEW
+1. Every case lesson (32 of 36; the other 4 have no patient case) is played inside its department's room, as Zoe's was since v18:
+   the patient on the bed, the department's own doctor beside it (Dr. Ada in Cardiology), the camera in, the sheet beside/below.
+   After the lesson the doctor goes back to work where they were. Code: STAGE.begin for any lesson with a case; LIFE.stageDoc.
+2. Examine spots are placed on the body from the case's own label words (top of the head, forehead, eyes, ears, lips/mouth, under
+   the jaw, chin, throat, face, shoulder, ribs, chest and its upper-right / lower-left sides, belly and its lower-right side, lower
+   tummy, upper arm, elbow, wrist, hand, knee, below the kneecap, ankle, foot, legs). Right/left are the PATIENT'S own sides.
+3. Spots that land close together on screen (knee/ankle, tummy/leg) are pushed apart to at least 50 px, so each is a finger's width.
+   (Found by the first v23 run: 4 lessons had spots 26-39 px apart.)
+4. Settings: "Lessons in the room: on/off" (saved; off = every lesson in the panel, as in v22).
+
+TESTS: all on the final cartoon-demo.html (SHA-256 5064a291..., MD5 03203f93...), headless Chromium + SwiftShader, fixed seed and
+60 fps clock, served with the _headers CSP, on Jason's PC under heavy load from other sessions; logs in qa/cartoon-v23/.
+- tests/cartoon-v23-rooms.js (NEW) 18/18: all 32 case lessons open in their room with the patient on the bed and the right doctor,
+  play to the end with Help and the glowing spots alone, every examine spot on the patient, on screen and >= 44 px apart, right/left
+  on the patient's own sides, the room put back after each, each lesson counted once; the setting shown, saved, off = panel and
+  still playable, kept by a backup; iPhone 13 emulation: Raj's lesson in the room, a finger on his lower right belly is right;
+  no page errors, no CSP violations. First run on the pre-fix file: 17/18 (the spacing check, item 3 above).
+- tests/cartoon-v18-rooms.js 76/76. It had been stopping part-way since v20 (58/62 on an untouched v22 copy, checked today): v20's
+  Nurse Kofi welcome opens a talk box at Start that the v18 test did not expect. The test now answers him "I'll find Zoe by myself"
+  and presses Bye, and reads the welcome by name from the talk box. And one v18 read-aloud check clicked panel spots only; ortho-2
+  is now played in the room, so it also clicks the room's spots (.stg-spot). The game was not changed for either.
+- cartoon-v22-next 35/35, cartoon-v21-lessons 21/21, cartoon-v20-kofi 38/38, cartoon-v19-next 32/32, cartoon-v17-hospital 37/37,
+  cartoon-v16-world 52/52, cartoon-v15-life 32/32, cartoon-v13-checks 19/19, cartoon-demo-smoke 19, nes-demo-smoke 24,
+  backup-unit 77, progress-unit 1055. iphone-playtest-preflight 29/29 (launcher fingerprint = this file). The first regression
+  pass (before the launcher was retargeted) had the pre-flight at 28/29: the fingerprint check, as expected.
+- NOT RUN: the camera sweep (60 min; v23 does not change the hallway camera, and the PC was at 85-100% CPU), cartoon-v15-soak,
+  Safari/WebKit, any real device, the Windows launcher itself (only its fingerprint line changed).
+- Reviews: ChatGPT's review of the v23 plan and Vibe's code review were NOT done (they never reached either service).
+
+NOT DONE / NOT TESTED
+- Real iPhone/iPad, Safari, real touch and GPU: NOT tested. Whether the spots feel right on real bodies and on a small phone, and
+  whether rooms beat the panel, is for Jason's playtest (PLAYTEST-IPHONE-V23.md).
+- Not clinician-reviewed; no medical content added or changed (only where existing spot labels are drawn on the body).
+NEXT STEP: Jason plays claude/cartoon-rooms-v23 on his iPhone (PLAYTEST-IPHONE-V23.md, launcher in this folder), and says whether to
+push it to GitHub.
+
+---
+
 LATEST: LD NESv22 "v19: SOMETHING TO DO NEXT, AND A VOICE FOR EVERY CARD" (Claude Code), 2026-11-15
 BRANCH: claude/cartoon-rooms-v19 (from claude/cartoon-rooms-v18 @ 9a707bb; v18 and every earlier branch, and main, unchanged).
 STATUS: CANDIDATE for Jason's playtest (headless Chromium only). Not merged, published or deployed. Jason (2026-11-15): "if you can
