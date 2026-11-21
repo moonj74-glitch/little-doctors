@@ -76,18 +76,18 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await H(p, 'travel', ['optic']); await pump(p, 3);
     await H(p, 'lessonOpen', ['optic-1']); await pump(p, 2);
     check('Optometry Lesson 1 plays to its ending', (await playCase(p)) === 'done');
-    check('The ending offers "Next: Lesson 2, Pupils and light (Sofia)"', /Next: Lesson 2, Pupils and light \(Sofia\)/.test(await nextBtn(p) || ''), await nextBtn(p));
+    check('The ending offers "Start Lesson 2: Pupils and light (Sofia)" (GPT, LD NESv34: say where it goes)', /Start Lesson 2: Pupils and light \(Sofia\)/.test(await nextBtn(p) || ''), await nextBtn(p));
     check('...and reads it out: "Next, you could try Pupils and light (Sofia)."', /Lesson complete! .*Next, you could try Pupils and light \(Sofia\)\./.test(await said(p)), (await said(p)).slice(-200));
     check('The "Back to the hospital" and "Play it again" buttons are still there', !!(await p.$('#lesson .lsn-done')) && !!(await p.$('#lesson .lsn-again')));
     await p.click('#lesson .lsn-next'); await pump(p, 2);
     let st = await H(p, 'lesson');
     check('A click on it goes straight into that lesson', st && st.id === 'optic-2', JSON.stringify(st && { id: st.id, type: st.type }));
     check('optic-2 plays to its ending', (await playCase(p)) === 'done');
-    check('...which offers Lesson 3, Jada\'s pinkeye', /Next: Lesson 3, Jada's pinkeye/.test(await nextBtn(p) || ''), await nextBtn(p));
+    check('...which offers Lesson 3, Jada\'s pinkeye', /Start Lesson 3: Jada.s pinkeye/.test(await nextBtn(p) || ''), await nextBtn(p));
     await p.click('#lesson .lsn-next'); await pump(p, 2);
     check('optic-3 plays to its ending', (await playCase(p)) === 'done');
     // ================= ...then another department on the same floor =================
-    check('With the department finished, the ending offers the next department on this floor (Ear, Nose & Throat)', /Next: Ear, Nose & Throat/.test(await nextBtn(p) || ''), await nextBtn(p));
+    check('With the department finished, the ending offers the next department on this floor (Ear, Nose & Throat)', /Visit Ear, Nose & Throat/.test(await nextBtn(p) || ''), await nextBtn(p));
     check('...read out as "Next, you could visit Ear, Nose & Throat."', /Next, you could visit Ear, Nose & Throat\./.test(await said(p)));
     await p.click('#lesson .lsn-next'); await pump(p, 4);
     const ts = await H(p, 'talkState');
@@ -107,6 +107,30 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('...and the voice says so too', /You have finished every lesson in the hospital!/.test(await said(p)));
     check('36 of 36 lessons', (await H(p, 'lessonCount')) === 36);
     await p.context().close();
+
+    // ================= GPT (LD NESv34): the whole first journey by touch on a phone =================
+    // Kofi -> Zoe -> her lesson in the room -> its ending -> Next, with taps (iPhone 13 emulation in Chromium, not Safari)
+    const phx = await browser.newContext(Object.assign({}, pw.devices['iPhone 13']));
+    p = await open(null, phx);
+    check('Phone: a new player is greeted by Kofi', (await H(p, 'talkState')).with === 'Nurse Kofi');
+    await p.tap('#talk .talkopt[data-i="0"]'); await p.waitForTimeout(600); await pump(p, 4);
+    let kk = await H(p, 'kofi');
+    check('Phone: a tap on "Yes please, walk with me!" starts his walk', kk.state === 'lead', JSON.stringify(kk));
+    for (let i = 0; i < 400 && kk.state === 'lead'; i++) { await H(p, 'teleport', [kk.x + 0.4, kk.z + 1.1]); await H(p, 'lifeAdvance', [0.2]); kk = await H(p, 'kofi'); }
+    check('Phone: walking after him, you reach Cardiology together', kk.state === 'arrive', JSON.stringify(kk));
+    const gz = (await H(p, 'talkState')).guide; await H(p, 'teleport', [gz.x, gz.z]); await pump(p, 10);
+    check('Phone: by Zoe\'s bed the action button says "Meet Zoe"', /Meet Zoe/.test(await p.textContent('#prompt')), await p.textContent('#prompt'));
+    await p.tap('#prompt'); await pump(p, 90);
+    check('Phone: a tap opens Zoe\'s lesson in the room', ((await H(p, 'lesson')) || {}).id === 'cardio-2' && (await H(p, 'stage')).on);
+    await p.tap('#lesson .lsn-go', { force: true }); await pump(p, 90);
+    await p.tap('#lesson .stg-spot[aria-label="wrist"]', { force: true }); await pump(p, 20);
+    check('Phone: a finger on Zoe\'s wrist finds her pulse', (await H(p, 'stage')).spots.some((x) => x.label === 'wrist' && x.done));
+    check('Phone: Zoe\'s lesson plays to its ending', (await playCase(p)) === 'done');
+    const zn = await nextBtn(p);
+    check('Phone: the ending offers "Start Lesson 1: The heart\'s electric signals (ECG)" beside "Back to the hospital"', /Start Lesson 1: The heart's electric signals \(ECG\)/.test(zn || '') && !!(await p.$('#lesson .lsn-done')), zn);
+    await p.tap('#lesson .lsn-next'); await pump(p, 6);
+    check('Phone: a tap on it opens the ECG activity (and only on that tap)', !(await H(p, 'lesson')) && /ECG/.test(await p.textContent('#card').catch(() => '')), (await p.textContent('#card').catch(() => '')).slice(0, 80));
+    await phx.close();
 
     // ================= Kofi's hello: once, on a genuinely new game =================
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 720 } });

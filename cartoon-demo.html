@@ -8196,7 +8196,7 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     // v22 (GPT, LD NESv28): a suggested next lesson: this department first, then this floor, then anywhere
     var dmN = doneMap(), fl = DEPTS[L.def.dept].floor, un = LESSONS.filter(function(l){ return !dmN[l.id]; });
     var nxt = un.filter(function(l){ return l.dept === L.def.dept; })[0] || un.filter(function(l){ return DEPTS[l.dept].floor === fl; })[0] || un[0] || null;
-    var nxtHere = !!nxt && nxt.dept === L.def.dept, nxtLabel = !nxt ? "" : nxtHere ? "Next: Lesson " + nxt.n + ", " + nxt.title : "Next: " + DEPTS[nxt.dept].name;
+    var nxtHere = !!nxt && nxt.dept === L.def.dept, nxtLabel = !nxt ? "" : nxtHere ? "Start Lesson " + nxt.n + ": " + nxt.title : "Visit " + DEPTS[nxt.dept].name;   // GPT (LD NESv34): say exactly where it goes
     header("Feedback", "");
     // v18: a short ending first; the fact, the why and what you learned are one tap away under "Tell me more"
     host.innerHTML = '<div class="card stepcard lsn-fb"><h3 tabindex="-1">' + (first ? "Lesson complete! " : "Lesson replayed! ") + '&#11088;</h3>' +

@@ -1,12 +1,12 @@
-# Little Doctors v21 cartoon hospital: iPhone playtest server for Windows (Windows PowerShell 5.1, built into Windows 10/11).
+# Little Doctors v22 cartoon hospital: iPhone playtest server for Windows (Windows PowerShell 5.1, built into Windows 10/11).
 # Serves this folder's cartoon-demo.html (unchanged) to phones on the same Wi-Fi, with the same security headers as the
 # site (_headers). Nothing is installed or changed on the computer. Stop it by closing this window (or Ctrl+C).
 # Start it with Start-iPhone-Playtest.cmd (double-click).
 param([int]$Port = 8765)
 $ErrorActionPreference = 'Stop'
 
-# The v21 build this playtest is for: branch claude/cartoon-rooms-v21 (see PLAYTEST-IPHONE-V21.md for the commit)
-$ExpectedSha256 = '8bfa15588bcc20e1138f6a8239d603700c7c6f2580ebeec654395110b6556763'
+# The v22 build this playtest is for: branch claude/cartoon-rooms-v22 (see PLAYTEST-IPHONE-V22.md for the commit)
+$ExpectedSha256 = 'c92b1e39d28f04d205ef8e17e049555c9a267eb7b56e00a6715c0a52eb19cee7'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)          # tools\iphone-playtest -> the project folder
 $page = Join-Path $root 'cartoon-demo.html'
@@ -22,7 +22,7 @@ $body = [System.IO.File]::ReadAllBytes($page)
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $hash = -join ($sha.ComputeHash($body) | ForEach-Object { $_.ToString('x2') })
 if ($hash -ne $ExpectedSha256) {
-  Write-Host 'This cartoon-demo.html is NOT the v21 build the playtest is for.' -ForegroundColor Red
+  Write-Host 'This cartoon-demo.html is NOT the v22 build the playtest is for.' -ForegroundColor Red
   Write-Host "  expected $ExpectedSha256"
   Write-Host "  found    $hash"
   exit 1
@@ -53,8 +53,8 @@ try { $listener.Start() } catch {
 }
 
 Write-Host ''
-Write-Host '  Little Doctors v21 - iPhone playtest' -ForegroundColor Cyan
-Write-Host '  Build check: OK (v21)' -ForegroundColor Green
+Write-Host '  Little Doctors v22 - iPhone playtest' -ForegroundColor Cyan
+Write-Host '  Build check: OK (v22)' -ForegroundColor Green
 Write-Host ''
 if ($addresses.Count -gt 0) {
   Write-Host '  On the iPhone (same Wi-Fi), open Safari and type:' -ForegroundColor Yellow
