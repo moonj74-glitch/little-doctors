@@ -1,0 +1,8 @@
+
+cartoon-v17-hospital EXIT 0 :: 37/37 v17 hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+cartoon-v22-next EXIT 0 :: ALL PASSED: 35 v22 checks
+cartoon-v21-lessons EXIT 0 :: ALL PASSED: 21 v21 lesson checks
+cartoon-v20-kofi EXIT 0 :: ALL PASSED: 38 v20 Kofi checks
+cartoon-v19-next EXIT 0 :: 32/32 v19 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari are separate.
+iphone-playtest-preflight EXIT 0 :: 29/29 iPhone playtest pre-flight checks passed (Chromium iPhone 13 emulation over plain http on a network address; NOT Safari, NOT a real iPhone).
+DONE

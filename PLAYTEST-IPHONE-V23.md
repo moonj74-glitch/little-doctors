@@ -1,6 +1,6 @@
 # Little Doctors v23: real iPhone playtest
 
-**Build under test:** the v23 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v23` (SHA-256 `5064a291548bedd4f46fc9ab73aa69683b05a3fd919756b8cdb9b5c556cb78c9`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
+**Build under test:** the v23 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v23` (SHA-256 `af0087767e9663b590dd83232dc48494c621be679cdf6d4c5a0dfbc9f8f9ef06`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
 
 **New in v23:** **every** case lesson (32 of the 36) is now played inside its own room, as Zoe's already was: the patient sits on the bed, that department's own doctor stands beside them, and the examine spots are on the patient's body (head, ears, chest, tummy, arm, knee, ankle, and so on). "Right" and "left" are the patient's own sides, so Raj's appendix spot is on his lower right. Gear → **Lessons in the room: on/off** puts every lesson back in the panel, so you can compare. (The other 4 lessons have no patient case and stay in the panel.)
 
@@ -55,7 +55,7 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The spots on Zoe are easy to hit with a finger. A wrong spot makes her giggle; the right one moves on.
 - [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
 - [ ] Try one of the new **Lesson 3**s (new in v21), for example Dermatology on Floor 2: does it make sense, and is it too long?
-- [ ] Try two more lessons in other rooms (new in v23), for example Raj's tummy pain (Gastroenterology) and Kai's twisted ankle (Orthopedics): is the patient on the bed, the right doctor beside them, and are the spots where you'd expect on the body?
+- [ ] Try two more lessons in other rooms (new in v23), for example Raj's tummy pain (Gastroenterology) and Kai's twisted ankle (Orthopedics): is the patient on the bed, the right doctor beside them (on one side) and your own doctor on the other side, and are the spots where you'd expect on the body?
 - [ ] **Does a lesson in the room feel better than in a panel?** Gear → **Lessons in the room: off**, play one, then switch it back on.
 
 **B2. After Zoe**
@@ -98,6 +98,6 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/cartoon-v23-rooms.js` covers the lessons in the rooms.
 
-Results: on 2026-11-21 the pre-flight passed **29/29**, the v23 checks **18/18** and the v18 checks **76/76** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
+Results: on 2026-11-22 the pre-flight passed **29/29**, the v23 checks **21/21** and the v18 checks **76/76** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

@@ -9,7 +9,7 @@ PASS  A click on the floor in another room walks the doctor there, through the d
 PASS  The keys take over from a tapped walk at once
 PASS  A click on the ground outside the building is ignored
 PASS  By Zoe's bed the big button offers "Meet Zoe"  :: ▶️ Meet ZoeSpace
-PASS  Space starts "Listening to Zoe's heart" as a scene in Cardiology: Zoe sits on the bed, Dr. Ada stands by her  :: {"zoe":{"x":-6.95,"y":0.26,"z":-1.6},"ada":{"x":-6.35,"z":-0.45}}
+PASS  Space starts "Listening to Zoe's heart" as a scene in Cardiology: Zoe sits on the bed, Dr. Ada stands by her  :: {"zoe":{"x":-6.95,"y":0.26,"z":-1.6},"ada":{"x":-6.5,"z":-0.9}}
 PASS  Zoe looks worried and says her own words from the game in a speech bubble  :: “I'm here for my checkup, but my brother said you listen to your heart with a cold metal thing and it sounded kind of scary.”
 PASS  During the scene the walking controls are put away and the lesson is a sheet beside the picture  :: {"x":225,"y":0}
 PASS  The hospital's day waits while you are with Zoe
@@ -18,7 +18,7 @@ PASS  A wrong spot: Zoe giggles (the game's lines), the sheet explains, and noth
 PASS  Help makes the right spot glow on Zoe
 PASS  The right spot: Zoe says the game's line, cheers up a little, and Next appears  :: Is that my heartbeat? It's going so fast!
 PASS  Step 2 (your call): "Think again" explains and lets you try again; a good choice lets you go on and Zoe smiles
-PASS  Leaving in the middle puts the hospital back (Dr. Ada where she was, the day running again) and keeps your place  :: {"ada":{"x":-0.53,"z":5.2},"was":{"x":-0.56,"z":5.2},"at":{"cardio-2":2}}
+PASS  Leaving in the middle puts the hospital back (Dr. Ada where she was, the day running again) and keeps your place  :: {"ada":{"x":-0.62,"z":5.2},"was":{"x":-0.64,"z":5.2},"at":{"cardio-2":2}}
 PASS  …and you can walk again
 PASS  After closing and reopening the page, the doctor still looks the same and Zoe is still waiting
 PASS  The Cardiology station offers to continue the lesson at step 2
@@ -26,7 +26,7 @@ PASS  Continue reopens the scene at step 2
 PASS  The lesson can be finished with Help and the glowing spots alone  :: done
 PASS  The ending happens in the room: Zoe is happy, wears her heart sticker and says her drawing's caption  :: “The cold metal thing wasn't scary!”
 PASS  The ending is short: what happened, the drawing and the sticker; the fact and the why wait under "Tell me more"
-PASS  It is saved: the lesson counts, the star chip shows 1, Zoe's drawing hangs above her bed, and the first-patient chip is gone  :: {"cardio-2":"2026-11-21"}
+PASS  It is saved: the lesson counts, the star chip shows 1, Zoe's drawing hangs above her bed, and the first-patient chip is gone  :: {"cardio-2":"2026-11-22"}
 PASS  Back in the hospital Zoe stays a moment to wave, then the bed is free again
 PASS  …and she is gone a few seconds later
 PASS  The thank-you wall in the lobby is somewhere you can walk up to
@@ -50,9 +50,9 @@ PASS  A speaker button beside the words reads that line, even with read-aloud of
 PASS  "Read to me" in the lesson switches it on, reads what happens next, and is remembered
 PASS  …and off again
 PASS  A save with progress loads (3 lessons + the ECG = 4 stars, 4 helped, own look, no first-patient chip)
-PASS  "Save a backup file" downloads a file holding exactly this progress  :: little-doctors-3d-hospital-backup-2026-11-21.json
+PASS  "Save a backup file" downloads a file holding exactly this progress  :: little-doctors-3d-hospital-backup-2026-11-22.json
 PASS  Files that are not a backup, are damaged, carry markup or come from a newer version change nothing and say so (7 kinds)
-PASS  A good backup is shown before anything changes: what is in it and what is on this device now  :: 🔊Restore this backup?In the backup file: 4 of 36 lessons finished, 4 patients helped, doctor’s name Sam (saved on 2026-11-21).On this device now: 0 lessons fin
+PASS  A good backup is shown before anything changes: what is in it and what is on this device now  :: 🔊Restore this backup?In the backup file: 4 of 36 lessons finished, 4 patients helped, doctor’s name Sam (saved on 2026-11-22).On this device now: 0 lessons fin
 PASS  Cancel keeps the progress on this device exactly as it was
 PASS  Restore replaces the progress, reloads, and the hospital shows it (4 stars, 4 helped, the same doctor)  :: {"cardio-2":"2026-11-01","ent-1":"2026-11-02","neuro-2":"2026-11-03"}
 PASS  The progress that was replaced is kept once as a safety copy, and the original game's save is untouched

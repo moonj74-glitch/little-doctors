@@ -4,6 +4,39 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v23 SECOND COMMIT "BOTH DOCTORS IN THE PICTURE; VIBE'S FIXES" (Claude Code), 2026-11-22. Same branch, local only.
+FOUND BY LOOKING (screenshots, desktop 1000x720 and iPhone 13 emulation): in every room lesson the department's doctor stood
+outside the picture (Dr. Ada at x = -105 px on desktop, -29 px on the phone; v18's Zoe lesson had the same placement), and the
+player's own doctor was a cropped shape at the bottom right, half under the lesson sheet (off-screen on the phone). The first
+v23 test only checked that the doctor had been placed, not that you could see them.
+CHANGED (cartoon-demo.html, _headers hash):
+1. Where they stand: the doctor 0.7 m to the bed's side and 0.45 m forward (was 1.15 / 0.6); the player 0.95 m to the other side,
+   level with the bed (was 1.2 m, 0.55 m toward the camera). Now on desktop and phone: doctor on the left, patient in the middle,
+   you on the right, all three in view (STAGE: DOC and ME). Applies to Zoe's v18 lesson too.
+2. Vibe's code review (LD NESv38 request, LD NESv39 reply): (a) a lesson opened while a room lesson is still open now closes the
+   first room first (STAGE.begin: if(on) end()); before, the first doctor could be left by the bed. The lesson-end "Start Lesson"
+   button already closed first, so this was a guard, not a seen bug. (b) a stale doctor reference is cleared when a lesson ends.
+   Not changed: Vibe's point that arm/leg spots ignore "left"/"right" words: no case's examine spot names a sided limb (checked:
+   the sided labels in the game are chest/belly ones, handled, and armpits / "left side", which are not examine spots on a patient).
+   Vibe's point about a fixed y = 0: every floor is at y = 0 (floors are side by side), so it holds.
+3. Test hooks: stage().docAt (where the doctor's figure actually is), stage().kept (doctors still held by a room lesson).
+TESTS on the final file (SHA-256 af008776..., MD5 47ca99b1...), logs in qa/cartoon-v23/:
+- cartoon-v23-rooms 21/21 (3 new: both doctors in the picture on desktop in all 32 rooms; the same on the phone, doctor x=58 and
+  you x=361 of 390; a lesson opened over a room lesson puts Dr. Ada back and leaves no doctor held). 32 min on the busy PC.
+- cartoon-v18-rooms 76/76. On the way it stopped twice at the same phone tap (the action button by the sticker wall): the button
+  was there, but Playwright's "is it still moving" wait needs animation frames, which these tests only run on demand. Every other
+  tap in the test already used force for this; the three action-button taps now do too, after a real "is it visible" wait.
+  Saying Bye now repeats until the talk box has closed (one Bye was sometimes too early on the busy PC).
+- cartoon-v17-hospital 37/37, cartoon-v22-next 35/35, cartoon-v21-lessons 21/21, cartoon-v20-kofi 38/38, cartoon-v19-next 32/32,
+  iphone-playtest-preflight 29/29 (launcher and PLAYTEST-IPHONE-V23.md retargeted to af008776...), cartoon-demo-smoke 19,
+  nes-demo-smoke 24, backup-unit 77, progress-unit 1055.
+- On the way: one regression pass stopped in every browser suite because an edit had broken the script (a PowerShell
+  replacement dropped two lines). Found with the smoke test, the lines restored, the whole diff re-read; all results above are
+  from after that, on the final file.
+- NOT RUN: camera sweep (hallway camera unchanged), soak, Safari, real devices.
+- ChatGPT planning request (LD NESv40) for the next step: sent; its answer came back empty and "Reload response" did not produce
+  one while the browser pane was hidden. No ChatGPT plan has been received for the step after v23.
+
 LATEST: LD NESv37 "v23: EVERY CASE LESSON IN ITS ROOM" (Claude Code), 2026-11-21
 BRANCH: claude/cartoon-rooms-v23 (from claude/cartoon-rooms-v22 @ d83e7ab). LOCAL ONLY: committed on Jason's PC, NOT pushed,
 merged, published or deployed (portfolio instruction 2026-11-21: keep the candidate local).

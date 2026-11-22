@@ -62,17 +62,22 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     }
     return 'stuck';
   }
+  // v23: are the doctor by the bed and the player's own doctor in the picture? (screen x of each, at standing chest height)
+  async function inView(p) { const st = await H(p, 'stage'), me = await H(p, 'pos'), w = p.viewportSize().width;
+    const d = st.docAt ? await H(p, 'screenOf', [st.docAt.x, 1.0, st.docAt.z]) : null, m = await H(p, 'screenOf', [me.x, 1.0, me.z]);
+    return { doc: !!d && d.x > 0 && d.x < w, me: m.x > 0 && m.x < w, txt: 'doctor x=' + (d ? Math.round(d.x) : 'none') + ', you x=' + Math.round(m.x) + ' of ' + w }; }
   try {
     const cases = LESSONS.filter((l) => l.case);
     check('32 case lessons to play in their rooms', cases.length === 32);
     let p = await open(null, JSON.stringify({ firstDone: true, welcomed: true, lessons: { 'cardio-2': '2026-11-14' } }));
     const vw = p.viewportSize();
-    const notStaged = [], noDoc = [], notDone = [], badSpots = [], wrongSide = [], panelSpots = [], notBack = [];
+    const notStaged = [], noDoc = [], outOfView = [], notDone = [], badSpots = [], wrongSide = [], panelSpots = [], notBack = [];
     for (const l of cases) {
       await H(p, 'lessonOpen', [l.id]); await pump(p, 90);
       const st0 = await H(p, 'stage');
       if (!st0.on || !st0.visible) notStaged.push(l.id);
       if (l.dept !== 'cardio' && !st0.doc) noDoc.push(l.id);
+      const iv = await inView(p); if (!iv.doc || !iv.me) outOfView.push(l.id + ' (' + iv.txt + ')');
       const seen = {}, r = await playCase(p, seen);
       if (r !== 'done') notDone.push(l.id + '(' + r + ')');
       for (const [i, sp] of Object.entries(seen)) {
@@ -87,12 +92,22 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     }
     check('Every case lesson opens in its room: the patient on the bed', notStaged.length === 0, notStaged.join(' '));
     check('In every room but Cardiology the department\'s own doctor stands by the bed (Dr. Ada does in Cardiology)', noDoc.length === 0, noDoc.join(' '));
+    check('The doctor by the bed and your own doctor are both in the picture (desktop)', outOfView.length === 0, outOfView.slice(0, 4).join(' | '));
     check('All 32 play to their ending in the room, with Help and the glowing spots alone', notDone.length === 0, notDone.join(' '));
     check('Every examine step\'s spots are on the patient: on screen and at least 44 px apart', badSpots.length === 0, badSpots.slice(0, 4).join(' | '));
     check('Every examine step is done on the patient (no spot set falls back to the picture)', panelSpots.length === 0, panelSpots.join(' '));
     check('"Right" and "left" spots are on the patient\'s own right and left (appendix lower right; pneumonia sides)', wrongSide.length === 0, wrongSide.join(' | '));
     check('After each lesson the room is put back: scene off, doctor back at work', notBack.length === 0, notBack.join(' '));
     check('All 32 case lessons count once (none twice)', (await H(p, 'lessonCount')) === 32, String(await H(p, 'lessonCount')));
+    // a lesson opened over a room lesson, with no close in between, puts the first room back first (Vibe, LD NESv39)
+    const ada0 = (await H(p, 'stage')).ada;
+    await H(p, 'lessonOpen', ['cardio-2']); await pump(p, 30);
+    await H(p, 'lessonOpen', ['derm-1']); await pump(p, 30);
+    const mid = await H(p, 'stage');
+    await p.click('#lesson .lsn-back', { force: true }).catch(() => {}); await pump(p, 4);
+    const aft = await H(p, 'stage');
+    check('A lesson opened over a room lesson: Dr. Ada goes back, only one doctor is held, and none after closing', mid.on && mid.kept === 1 && !aft.on && aft.kept === 0 && Math.hypot(aft.ada.x - ada0.x, aft.ada.z - ada0.z) < 0.3,
+      JSON.stringify({ ada0, ada: aft.ada, kept: [mid.kept, aft.kept] }));
     await p.context().close();
 
     // ================= the setting =================
@@ -116,6 +131,8 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await p.tap('#lesson .lsn-go', { force: true }); await pump(p, 90);
     let st = await H(p, 'stage'); const ls = await H(p, 'lesson');
     check('Phone: Raj\'s lesson is in the room and its first step has spots on him', st.on && ls.type === 'examine' && st.spots.length === 3, JSON.stringify(st.spots));
+    const ivp = await inView(p);
+    check('Phone: the doctor by the bed and your own doctor are both in the picture', ivp.doc && ivp.me, ivp.txt);
     const right = st.spots.find((a) => /lower right side/.test(a.label));
     if (right) await p.tap('#lesson .stg-spot[aria-label="' + right.label + '"]', { force: true }); await pump(p, 20);
     st = await H(p, 'stage');

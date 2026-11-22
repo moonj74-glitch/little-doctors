@@ -3472,8 +3472,9 @@ var LIFE = (function(){
       var dr = DEPT[k] && staff[DEPT[k].doctor]; if(!dr || !dr.p) return null;
       var g = dr.p.group, was = {x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y};
       dr.stageKeep = true; g.position.set(x, 0, z); g.rotation.y = ry; g.visible = true;
-      return function(){ dr.stageKeep = false; g.position.set(was.x, was.y, was.z); g.rotation.y = was.ry; };
+      var back = function(){ dr.stageKeep = false; g.position.set(was.x, was.y, was.z); g.rotation.y = was.ry; }; back.g = g; return back;
     },
+    stageKept: function(){ return people.filter(function(n){ return n.stageKeep; }).length; },   // v23 test hook: doctors still held by a lesson in the room
     stageHide: function(rect, on){ var cf = floorOf(playerPos.x);
       people.forEach(function(n){ n.stageHidden = !!(on && rect && !n.stageKeep && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = (floorOf(n.x) === cf || n.stageKeep) && !n.stageHidden; });
       if(on){ talkRing.visible = false; guideMark.visible = false; } },
@@ -3750,6 +3751,7 @@ var STAGE = (function(){
   var shotP = new T.Vector3(), shotL = new T.Vector3(), curP = new T.Vector3(), curL = new T.Vector3(), v = new T.Vector3(), off = {x: 0, y: 0}, sheet = null, sheetAt = 0;
   var A = {hop: 0, wig: 0, wave: 0, nod: 0, lookAda: 0, nodA: 0, tiltA: 0, pointA: 0, clapA: 0, reach: 0, cheerP: 0};
   function wpos(obj, x, y, z){ obj.updateWorldMatrix(true, false); return obj.localToWorld(new T.Vector3(x, y, z)); }
+  var DOC = {f: 0.45, s: 0.7}, ME = {f: -0.1, s: 0.95}, docG = null;   // v23: where the doctor and the player stand (bed forward, toward the camera side), so both are in the picture
   function anchorFor(label){                           // where on the patient a named spot is (the case's own label words)
     var d = zoe.dims, r = d.headR, n = S.near, t = String(label).toLowerCase(), legLen = d.hipY - 0.05;
     var arm = n > 0 ? zoe.armR : zoe.armL, leg = n > 0 ? zoe.legR : zoe.legL;
@@ -3793,6 +3795,7 @@ var STAGE = (function(){
   }
   function flash(){ var f = document.getElementById("fade"); if(!f || REDUCED) return; f.style.transition = "none"; f.style.opacity = "1"; void f.offsetWidth; f.style.transition = ""; f.style.opacity = "0"; }
   function begin(L, layerEl){
+    if(on) end();                                      // Vibe (LD NESv39): a lesson opened over a room lesson puts the first room back first
     var sp = LIFE.stageSpot(L.def.dept); if(!sp) return false;
     var f = {x: Math.sin(sp.bed.yaw), z: Math.cos(sp.bed.yaw)}, sx = f.z, sz = -f.x;
     if(((sp.rect.x1 + sp.rect.x2)/2 - sp.bed.x)*sx + ((sp.rect.z1 + sp.rect.z2)/2 - sp.bed.z)*sz < 0){ sx = -sx; sz = -sz; }   // the camera's side: toward the middle of the room
@@ -3807,14 +3810,14 @@ var STAGE = (function(){
     adaSave = null;
     if(L.def.dept === "cardio"){                       // Dr. Ada is the detailed character: stand her by the bed (put back afterwards)
       var g = roamer.group; adaSave = {x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y};
-      var ax = sp.bed.x + f.x*0.6 - sx*1.15, az = sp.bed.z + f.z*0.6 - sz*1.15;
-      g.position.set(ax, 0, az); g.rotation.y = Math.atan2(sp.bed.x - ax, sp.bed.z - az);
+      var ax = sp.bed.x + f.x*DOC.f - sx*DOC.s, az = sp.bed.z + f.z*DOC.f - sz*DOC.s;
+      g.position.set(ax, 0, az); g.rotation.y = Math.atan2(sp.bed.x - ax, sp.bed.z - az); docG = g;
       ["legL", "legR", "armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); });
     } else {                                           // v23: every other room's own doctor
-      var dx = sp.bed.x + f.x*0.6 - sx*1.15, dz = sp.bed.z + f.z*0.6 - sz*1.15;
-      docBack = LIFE.stageDoc(L.def.dept, dx, dz, Math.atan2(sp.bed.x - dx, sp.bed.z - dz));
+      var dx = sp.bed.x + f.x*DOC.f - sx*DOC.s, dz = sp.bed.z + f.z*DOC.f - sz*DOC.s;
+      docBack = LIFE.stageDoc(L.def.dept, dx, dz, Math.atan2(sp.bed.x - dx, sp.bed.z - dz)); docG = docBack ? docBack.g : null;
     }
-    var px = sp.bed.x + f.x*0.55 + sx*1.2, pz = sp.bed.z + f.z*0.55 + sz*1.2;
+    var px = sp.bed.x + f.x*ME.f + sx*ME.s, pz = sp.bed.z + f.z*ME.f + sz*ME.s;
     stopWalk(); LIFE.talkClose();
     playerPos.x = px; playerPos.z = pz; playerYaw = targetYaw = Math.atan2(sp.bed.x - px, sp.bed.z - pz); speedNow = 0; camSnap = true;
     ["legL", "legR", "armL", "armR"].forEach(function(q){ player[q].rotation.set(0, 0, 0); }); player.group.position.y = 0;
@@ -3827,7 +3830,7 @@ var STAGE = (function(){
     if(!on) return;
     on = false; document.body.classList.remove("staged");
     if(adaSave){ var g = roamer.group; g.position.set(adaSave.x, adaSave.y, adaSave.z); g.rotation.y = adaSave.ry; ["armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); }); adaSave = null; }
-    if(docBack){ docBack(); docBack = null; }
+    if(docBack){ docBack(); docBack = null; } docG = null;
     player.armR.rotation.set(0, 0, 0); player.group.position.y = 0;
     LIFE.stageHide(null, false);
     if(layer) layer.innerHTML = ""; spots = []; tool = null; bubble = null;
@@ -3936,7 +3939,7 @@ var STAGE = (function(){
   return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool,
     react: react, scene: scene2, step: step, mood: function(m){ if(zoe) zoe.setMood(m); },
     state: function(){ return {on: on, k: +k.toFixed(3), kind: kind, mood: zoe ? zoe.mood : null, visible: !!(zoe && zoe.group.visible), sticker: !!(zoe && zoe.sticker.visible), bubble: bubble ? bubble.textContent : null,
-      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint"), lx: +zoe.group.worldToLocal(sp.at().clone()).x.toFixed(3)}; }), doc: !!docBack,   // v23: lx < 0 = the patient's own right side
+      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint"), lx: +zoe.group.worldToLocal(sp.at().clone()).x.toFixed(3)}; }), doc: !!docBack, kept: LIFE.stageKept(), docAt: on && docG ? {x: +docG.position.x.toFixed(2), z: +docG.position.z.toFixed(2)} : null,   // v23: lx < 0 = the patient's own right side
       zoe: zoe ? {x: +zoe.group.position.x.toFixed(2), y: +zoe.group.position.y.toFixed(2), z: +zoe.group.position.z.toFixed(2)} : null, ada: {x: +roamer.group.position.x.toFixed(2), z: +roamer.group.position.z.toFixed(2)}, offset: {x: Math.round(off.x), y: Math.round(off.y)}}; }};
 })();
 
