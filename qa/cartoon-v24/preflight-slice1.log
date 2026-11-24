@@ -1,0 +1,22 @@
+PASS  The launcher checks for exactly this cartoon-demo.html (SHA-256 matches)  :: e997389b79da808b9aa9b0d59b86d83447052570076638077427c241d4f5bb33
+PASS  The launcher files are plain ASCII (Windows PowerShell 5.1 reads them correctly)
+PASS  Start-iPhone-Playtest.cmd has Windows line endings and runs the script for this window only (no system change)
+  serving the v24 build at http://192.168.0.198:63678/ (a network address, not localhost)
+PASS  A. Safari-style page load at the PC's address: the start screen appears
+PASS  A. Plain http on the home network (not a secure context) is enough: the game needs no https-only features
+PASS  A. A fresh start: no lessons finished yet in this separate test address
+PASS  A. The hospital is drawn  :: draw calls 60
+PASS  A. Touch movement: the joystick walks the player  :: 2.26 m
+page.waitForSelector: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#bRotL') to be visible[22m
+[2m    33 × locator resolved to hidden <button id="bRotL" class="btn" aria-label="Turn the view left">◀ Turn</button>[22m
+
+    at tap (C:\Users\jason\Claude-Plugin-Test\little-doctors\tests\iphone-playtest-preflight.js:69:42)
+    at C:\Users\jason\Claude-Plugin-Test\little-doctors\tests\iphone-playtest-preflight.js:105:90 {
+  log: [
+    "  - waiting for locator('#bRotL') to be visible",
+    '    33 × locator resolved to hidden <button id="bRotL" class="btn" aria-label="Turn the view left">◀ Turn</button>'
+  ],
+  name: 'TimeoutError'
+}

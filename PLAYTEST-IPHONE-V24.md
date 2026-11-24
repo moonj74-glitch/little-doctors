@@ -1,6 +1,10 @@
-# Little Doctors v23: real iPhone playtest
+# Little Doctors v24: real iPhone playtest
 
-**Build under test:** the v23 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v23` (SHA-256 `af0087767e9663b590dd83232dc48494c621be679cdf6d4c5a0dfbc9f8f9ef06`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
+**Build under test:** the v24 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v24` (SHA-256 `e997389b79da808b9aa9b0d59b86d83447052570076638077427c241d4f5bb33`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
+
+**New in v24:** the "cover every spot" steps are done on the patient too: Lucy's sunscreen (Dermatology Lesson 2) and Tess's washing routine (Endocrinology Lesson 3) have their spots on Lucy and Tess. (Kenji's EEG sensors keep their own head picture.)
+
+v24 is v23 with the additions above.
 
 **New in v23:** **every** case lesson (32 of the 36) is now played inside its own room, as Zoe's already was: the patient sits on the bed, that department's own doctor stands beside them, and the examine spots are on the patient's body (head, ears, chest, tummy, arm, knee, ankle, and so on). "Right" and "left" are the patient's own sides, so Raj's appendix spot is on his lower right. Gear → **Lessons in the room: on/off** puts every lesson back in the panel, so you can compare. (The other 4 lessons have no patient case and stay in the panel.)
 
@@ -20,11 +24,11 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (v23 is not on GitHub, so there is nothing to download. The folder must be on the `claude/cartoon-rooms-v23` branch; the black window in step 2 checks that it is the right file.)
+1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (v24 is not on GitHub, so there is nothing to download. The folder must be on the `claude/cartoon-rooms-v24` branch; the black window in step 2 checks that it is the right file.)
 2. **Start.** Open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
-   - A black window opens. It should say **Build check: OK (v23)** and show an address like `http://192.168.1.23:8765/`.
+   - A black window opens. It should say **Build check: OK (v24)** and show an address like `http://192.168.1.23:8765/`.
 3. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
 4. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
 
@@ -56,6 +60,7 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The ending: Zoe waves, stars fall, and "Back to the hospital" is visible without scrolling.
 - [ ] Try one of the new **Lesson 3**s (new in v21), for example Dermatology on Floor 2: does it make sense, and is it too long?
 - [ ] Try two more lessons in other rooms (new in v23), for example Raj's tummy pain (Gastroenterology) and Kai's twisted ankle (Orthopedics): is the patient on the bed, the right doctor beside them (on one side) and your own doctor on the other side, and are the spots where you'd expect on the body?
+- [ ] Sun safety with Lucy (Dermatology, Floor 2, Lesson 2; new in v24): at "Sunscreen practice", tap every spot on Lucy herself. Are the seven spots easy to hit with a finger, and is it clear which ones are done?
 - [ ] **Does a lesson in the room feel better than in a panel?** Gear → **Lessons in the room: off**, play one, then switch it back on.
 
 **B2. After Zoe**
@@ -96,8 +101,8 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/iphone-playtest-preflight.js` serves the game the way the launcher does (same file, same security headers, no caching), through this container's network address over plain http, not localhost. It then plays the v17 journey (start, touch walking, the directory, the lift, lessons by tapping, save and return) in Chromium's iPhone 13 emulation. `node tests/cartoon-v18-rooms.js` and `node tests/cartoon-v19-next.js` cover everything new in v18 and v19, including the phone layouts.
 
-`node tests/cartoon-v23-rooms.js` covers the lessons in the rooms.
+`node tests/cartoon-v23-rooms.js` covers the lessons in the rooms; `node tests/cartoon-v24-cover.js` covers the v24 "cover every spot" steps.
 
-Results: on 2026-11-22 the pre-flight passed **29/29**, the v23 checks **21/21** and the v18 checks **76/76** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
+Results: on 2026-11-23 the pre-flight passed **29/29**, the v24 cover checks **27/27** and the v23 checks **21/21** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

@@ -4,6 +4,36 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v24 SLICE 1 "COVER EVERY SPOT ON THE PATIENT" (Claude Code), 2026-11-23
+BRANCH: claude/cartoon-rooms-v24 (from claude/cartoon-rooms-v23 @ 80d6700). LOCAL ONLY: not pushed, merged, published or deployed.
+WHY: Jason's Nov 23 instruction (relayed by the portfolio coordinator): build the 3D hospital out through its planned layers up to
+the finale, one tested slice at a time, existing reviewed content only. The plan is FINISH-INVENTORY.md (committed first, c9ad073):
+what is built, partly built, not built and held, and the v24 build order.
+CHANGED: cartoon-demo.html, _headers (cartoon-demo script hash), NEW tests/cartoon-v24-cover.js, tools/iphone-playtest/* and
+tests/iphone-playtest-preflight.js (v24 fingerprint), PLAYTEST-IPHONE-V23.md -> V24.md. index.html untouched. Saves: no new fields.
+WHAT'S NEW
+1. The "cover every spot" steps whose picture is the patient are done on the patient in the room: Lucy's "Sunscreen practice"
+   (Dermatology Lesson 2, 7 spots) and Tess's "Fresh routine" (Endocrinology Lesson 3, 4 spots). Same zones, same order, same
+   words (each zone's line, Help naming the next spot, the step's closing words); tap them in any order. The camera comes in close
+   as for examine steps. The sheet keeps the instruction, "Tap each spot on Lucy." and one dot per spot.
+2. Kenji's EEG sensor step keeps its own head picture in the sheet (its spots are on a drawing of the head, not the body).
+3. Spot places for the new labels (STAGE.anchorFor): back of the neck, left/right armpit (the patient's own sides), "arms".
+   No examine spot moved (no examine label uses these words; "arms" did not match before and now does).
+TESTS (headless Chromium + SwiftShader, fixed seed, the _headers CSP, on Jason's busy PC; logs in qa/cartoon-v24/):
+- On the final file (SHA-256 e997389b...): tests/cartoon-v24-cover.js (NEW) 27/27: Lucy's and Tess's spots on them, in the
+  step's order, on screen and >= 44 px apart; Help names the next spot; any order works; the closing words and Next; Tess's
+  armpits on her own sides; Kenji's step stays in the sheet; all three play to the end and count once; iPhone 13: Lucy's seven
+  spots on screen and a finger apart, all tapped.
+- cartoon-v23-rooms 21/21 (all 32 room lessons, now with the two cover steps on the patient), cartoon-demo-smoke 19/19,
+  iphone-playtest-preflight 29/29 (launcher retargeted). The first pre-flight run stopped at the Settings "Turn" button tap
+  (untouched by this slice); the rerun passed, so it is recorded as a busy-PC timing failure.
+- Screenshots of Lucy's step on desktop and iPhone 13 emulation (qa/cartoon-v24/derm-2-coverage-*.png): the seven spots on Lucy,
+  the doctor and your own doctor in the picture.
+- NOT RUN: camera sweep, soak, the full regression (heavy slot not given), Safari, real devices.
+NOT DONE / NOT TESTED: real iPhone and Safari; not clinician-reviewed (no medical words added or changed).
+
+---
+
 LATEST: v23 SECOND COMMIT "BOTH DOCTORS IN THE PICTURE; VIBE'S FIXES" (Claude Code), 2026-11-22. Same branch, local only.
 FOUND BY LOOKING (screenshots, desktop 1000x720 and iPhone 13 emulation): in every room lesson the department's doctor stood
 outside the picture (Dr. Ada at x = -105 px on desktop, -29 px on the phone; v18's Zoe lesson had the same placement), and the

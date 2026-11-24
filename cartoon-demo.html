@@ -3765,9 +3765,11 @@ var STAGE = (function(){
     if(/lips|mouth/.test(t)) return H(0, -r*0.42, r*0.88);
     if(/under the jaw/.test(t)) return H(0, -r*0.92, r*0.5);
     if(/chin/.test(t)) return H(0, -r*0.72, r*0.72);
+    if(/back of the neck/.test(t)) return B(n*0.06, d.shoulderY + 0.06, -0.05);   // v24: cover-every-spot labels (Lucy, Tess)
     if(/throat|neck/.test(t)) return B(0, d.shoulderY + 0.05, 0.075);
     if(/face/.test(t)) return H(n*r*0.4, -r*0.18, r*0.88);
     if(/head/.test(t)) return H(0, 0.03, r*0.9);
+    if(/armpit/.test(t)) return B((/left/.test(t) ? 1 : /right/.test(t) ? -1 : n)*d.w*0.92, d.shoulderY - 0.13, 0.03);
     if(/shoulder/.test(t)) return B(n*d.w*0.95, d.shoulderY - 0.03, d.w*0.35);
     if(/upper right side of the chest/.test(t)) return B(-d.w*0.55, d.shoulderY - 0.13, d.w*1.0);
     if(/lower left side of the chest/.test(t)) return B(d.w*0.55, d.shoulderY - 0.3, d.w*1.05);
@@ -3780,7 +3782,7 @@ var STAGE = (function(){
     if(/elbow/.test(t)) return A(-d.armLen*0.48, -0.03);
     if(/wrist/.test(t)) return A(-(d.armLen - 0.08), 0.03);
     if(/hand/.test(t)) return A(-(d.armLen + 0.01), 0.04);
-    if(/\barm\b/.test(t)) return A(-d.armLen*0.32, 0.06);
+    if(/\barms?\b/.test(t)) return A(-d.armLen*0.32, 0.06);
     if(/below the kneecap/.test(t)) return G(-(legLen*0.5 + 0.07), 0.075);
     if(/knee/.test(t)) return G(-legLen*0.48, 0.08);
     if(/ankle/.test(t)) return G(-(legLen - 0.13), 0.07);
@@ -3935,7 +3937,7 @@ var STAGE = (function(){
     else if(what === "cheer"){ zoe.setMood("happy"); zoe.sticker.visible = true; A.wave = 7; A.hop = 1.8; A.clapA = 4.5; A.cheerP = 1.35; A.pointA = A.lookAda = 0; confetti(); AUDIO.sfx("success"); }
   }
   function scene2(kd){ kind = kd; }
-  function step(st, moodAt){ clearSpots(); hush(); A.pointA = A.lookAda = A.reach = 0; kind = st && st.type === "examine" ? "close" : "group"; if(moodAt) zoe.setMood(moodAt); sheet = null; }
+  function step(st, moodAt){ clearSpots(); hush(); A.pointA = A.lookAda = A.reach = 0; kind = st && (st.type === "examine" || st.type === "coverage") ? "close" : "group"; if(moodAt) zoe.setMood(moodAt); sheet = null; }
   return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool,
     react: react, scene: scene2, step: step, mood: function(m){ if(zoe) zoe.setMood(m); },
     state: function(){ return {on: on, k: +k.toFixed(3), kind: kind, mood: zoe ? zoe.mood : null, visible: !!(zoe && zoe.group.visible), sticker: !!(zoe && zoe.sticker.visible), bubble: bubble ? bubble.textContent : null,
@@ -8148,6 +8150,21 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     cardEl.addEventListener("click", function(e){ var b = e.target && e.target.closest ? e.target.closest(".choice") : null; if(b) STAGE.react(b.classList.contains("good") ? "good" : "think"); });
   };
   STAGED.journey = function(step, host){ STEP_RENDERERS.journey(step, host); STAGE.react("model"); };
+  STAGED.coverage = function(step, host){             // v24: "cover every spot" on the patient (same zones, words and order); Kenji's EEG head picture stays in the sheet
+    if(step.drawing !== "patient" || !STAGE.canSpot(step.zones)){ STEP_RENDERERS.coverage(step, host); return; }
+    var wrap = stepShell(step, step.title || "Cover every spot"), body = wrap.querySelector(".stepbody"), count = 0;
+    body.innerHTML = '<p class="toolhint" style="margin:0;">Tap each spot on ' + esc(activeCase.name) + '.</p><div class="stopdots">' + step.zones.map(function(){ return '<span></span>'; }).join("") + '</div>';
+    host.appendChild(wrap);
+    var dots = body.querySelectorAll(".stopdots span");
+    var els = STAGE.setSpots(step.zones, function(i, b){
+      if(b.classList.contains("done") || stepGone(wrap)) return;
+      b.classList.add("done"); b.classList.remove("hint"); b.setAttribute("aria-pressed", "true"); dots[i].className = "seen"; count++; Sound.tap(); STAGE.react("found");
+      if(count === step.zones.length){ STAGE.lockSpots(); finishStep(wrap, step.zones[i].say + " " + step.doneText); }
+      else setMsg(wrap, step.zones[i].say, "good");
+    });
+    els.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+    onHelp(wrap, function(){ for(var i = 0; i < els.length; i++) if(!els[i].classList.contains("done")){ els[i].classList.add("hint"); setMsg(wrap, helperName(step) + " points to a spot that still needs doing: " + step.zones[i].label + "."); return; } });
+  };
 
   // ---------- progress (the demo's own save; v15/v16 saves count what they already finished) ----------  // ---------- progress (the demo's own save; v15/v16 saves count what they already finished) ----------
   function save(){ return loadDemoSave(); }

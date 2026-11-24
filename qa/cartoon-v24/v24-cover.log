@@ -1,0 +1,28 @@
+PASS  The three cover-every-spot lessons are found (Lucy, Tess, Kenji)  :: derm-2 endo-3 neuro-2
+PASS  Lucy: the cover step is reached in the room  :: coverage close
+PASS  Lucy: its spots are on Lucy (the step's own zones, in order), not a picture in the sheet  :: nose and face, ears, back of the neck, shoulders, arms, legs, tops of the feet
+PASS  Lucy: every spot on screen and at least 44 px apart  :: nose and face@236,201 ears@186,197 back of the neck@252,276 shoulders@214,309 arms@182,348 legs@249,429 tops of the feet@272,473
+PASS  Lucy: the sheet says "Tap each spot on Lucy" and shows one dot per spot
+PASS  Lucy: Help makes the first spot glow and names it
+PASS  Lucy: tapping every spot (in any order) marks each one done
+PASS  Lucy: the last tap finishes the step with the step's own closing words, and Next appears
+PASS  Lucy: the lesson plays on to its ending
+PASS  Lucy: the room is put back afterwards
+PASS  Tess: the cover step is reached in the room  :: coverage close
+PASS  Tess: its spots are on Tess (the step's own zones, in order), not a picture in the sheet  :: face, left armpit, right armpit, feet
+PASS  Tess: every spot on screen and at least 44 px apart  :: face@317,203 left armpit@334,335 right armpit@230,331 feet@279,474
+PASS  Tess: the sheet says "Tap each spot on Tess" and shows one dot per spot
+PASS  Tess: Help makes the first spot glow and names it
+PASS  Tess: tapping every spot (in any order) marks each one done
+PASS  Tess: the last tap finishes the step with the step's own closing words, and Next appears
+PASS  Tess: the left armpit is on her own left and the right armpit on her own right  :: [{"label":"left armpit","x":335,"y":320,"done":true,"hint":false,"lx":0.193},{"label":"right armpit","x":228,"y":317,"done":true,"hint":false,"lx":-0.193}]
+PASS  Tess: the lesson plays on to its ending
+PASS  Tess: the room is put back afterwards
+PASS  Kenji: the EEG sensor step stays as its picture in the sheet (no spots on him)
+PASS  Kenji: the lesson still plays to its ending
+PASS  The three lessons each count once  :: 4
+PASS  Phone: Lucy's sunscreen spots are on her, on screen and a finger's width apart  :: nose and face@181,41 ears@131,39 back of the neck@198,88 shoulders@150,101 arms@130,147 legs@174,171 tops of the feet@200,213
+PASS  Phone: a finger on each spot covers them all and Next appears
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 27 v24 cover checks
