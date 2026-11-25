@@ -2,7 +2,7 @@
 
 **Build under test:** the v24 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v24` (SHA-256 `e997389b79da808b9aa9b0d59b86d83447052570076638077427c241d4f5bb33`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
 
-**New in v24:** **badges**: finish all three lessons of a department and you earn its badge (the original game's own, like "Heart & Blood Specialist"); the lesson's ending says so, and the sticker wall in the lobby shows all 12. Also, the "cover every spot" steps are done on the patient too: Lucy's sunscreen (Dermatology Lesson 2) and Tess's washing routine (Endocrinology Lesson 3) have their spots on Lucy and Tess. (Kenji's EEG sensors keep their own head picture.)
+**New in v24:** **the finale**: after the last lesson, a thank-you from every patient and the Riverbend Hospital Team Certificate. **Badges**: finish all three lessons of a department and you earn its badge (the original game's own, like "Heart & Blood Specialist"); the lesson's ending says so, and the sticker wall in the lobby shows all 12. Also, the "cover every spot" steps are done on the patient too: Lucy's sunscreen (Dermatology Lesson 2) and Tess's washing routine (Endocrinology Lesson 3) have their spots on Lucy and Tess. (Kenji's EEG sensors keep their own head picture.)
 
 v24 is v23 with the additions above.
 
@@ -80,6 +80,7 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 
 **D. Rewards, save and return**
 - [ ] The star count in the top bar goes up when a lesson is finished.
+- [ ] The finale (new in v24): after the very last lesson, **See your certificate** shows a thank-you from every patient and the Riverbend Hospital Team Certificate. (Once all 36 lessons are done it is also on the sticker wall.)
 - [ ] Finish a whole department (all three lessons): the ending says **New badge: ...!**, and the sticker wall shows it in gold (new in v24).
 - [ ] In the lobby, the back wall has a thank-you wall and a sticker wall; Zoe's crayon drawing hangs above her bed.
 - [ ] Close the Safari tab completely, open the address again and press Start: your doctor, stars and drawings are still there.
@@ -104,6 +105,6 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/cartoon-v23-rooms.js` covers the lessons in the rooms; `node tests/cartoon-v24-cover.js` covers the v24 "cover every spot" steps.
 
-Results: on 2026-11-23 the pre-flight passed **29/29**, the v24 cover checks **27/27**, the v24 badge checks **14/14**, the v22 checks **35/35** and the v23 checks **21/21** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
+Results: on 2026-11-23 the pre-flight passed **29/29**, the v24 cover checks **27/27**, the v24 badge checks **14/14**, the v24 finale checks **17/17**, the v22 checks **35/35** and the v23 checks **21/21** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

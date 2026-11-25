@@ -1,0 +1,18 @@
+PASS  The finale's words are the original game's own (found in index.html)
+PASS  35 of 36 done: the sticker wall has no certificate yet
+PASS  The last lesson plays to its ending
+PASS  Its ending says every lesson is finished and offers "See your certificate" (no "Visit ..." button)  :: Lesson complete! ⭐Priya's knee is clean and covered, and she's off to play (gently). 🔊🎉 You have finished every lesson in the hospital!🏆 See your certificate
+PASS  The lesson closes and the finale opens: "Thank you, Avery!"  :: 🔊🎉Thank you, Avery!Every patient at Riverbend Kids' Hospital has been cared fo
+PASS  It has the original ending's words, the certificate and its signature
+PASS  The certificate says Avery finished all 36 lessons
+PASS  The certificate lists all 12 department badges  :: Riverbend Hospital Team CertificateAvery finished all 36 lessons at Riverbend Kids' Hospital.❤️ Heart & Blood Specialist
+PASS  Every patient who drew a picture is there to say thanks, once each, without the crayon (32)  :: 🫀 🩸 💪 🏀
+PASS  Nothing new is saved for the finale
+PASS  "Back to the hospital" closes it
+PASS  Afterwards the sticker wall has "My certificate"
+PASS  ...which opens the certificate again
+PASS  No name: "Thank you, Our new team member!" (the original's own words)
+PASS  Phone: the certificate fits the screen's width and the close button can be reached  :: {"w":390,"h":664,"card":[0,390],"cert":[18,372],"btn":[565.859375,609.859375],"wide":false}
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 17 v24 finale checks

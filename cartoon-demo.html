@@ -8269,10 +8269,10 @@ function SpacerHands(layer, bar, step, wrap, ctx){
       '<p class="lsn-short">' + esc(c.ending) + ' ' + sayBtn(c.ending) + '</p>' +
       (t ? '<p><b>' + esc(t.name) + ' says thank you!</b> That counts as helping a patient.</p>' : '') +
       (nxt ? '' : '<p><b>&#127881; You have finished every lesson in the hospital!</b></p>') +
-      '<div class="row">' + (nxt ? '<button class="btn lsn-next" type="button">' + esc(nxtLabel) + ' &#9654;</button>' : '') + '<button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
+      '<div class="row">' + (nxt ? '<button class="btn lsn-next" type="button">' + esc(nxtLabel) + ' &#9654;</button>' : '<button class="btn lsn-cert" type="button">&#127942; See your certificate &#9654;</button>') + '<button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
       (c.drawing ? '<div class="drawingcard"><div class="art" aria-hidden="true">' + c.drawing.art + '</div><div><h4>A drawing from ' + esc(c.name) + '</h4><p class="caption">' + esc(c.drawing.caption) + '</p></div></div>' : '') +
       '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/' + deptCount(L.def.dept) + ' lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
-      (badgeNew ? '<p class="lsn-badge"><b>&#127941; New badge: ' + esc(d.badge) + '!</b></p>' : '') +
+      (badgeNew ? '<p class="lsn-badge"><b>&#127894;&#65039; New badge: ' + esc(d.badge) + '!</b></p>' : '') +
       '<details class="more"><summary>Tell me more</summary>' +
         (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
         (c.more ? '<p><b>Why it works:</b> ' + esc(c.more) + '</p>' : '') +
@@ -8282,6 +8282,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
       (c.simplified ? '<p>' + c.simplified.map(esc).join(" ") + '</p>' : '') + (c.fiction ? '<p>' + esc(c.fiction) + '</p>' : '') + '</details></div>';
     var done = host.querySelector(".lsn-done");
     done.addEventListener("click", close);
+    var cb = host.querySelector(".lsn-cert");           // v24: the finale, once every lesson is done
+    if(cb) cb.addEventListener("click", function(){ close(); openFinale(); });
     var nb = host.querySelector(".lsn-next");          // v22: straight into the next lesson here, or the arrow to the next department
     if(nb) nb.addEventListener("click", function(){ close(); if(nxtHere) open(nxt.id); else if(typeof dirGuide === "function") dirGuide(nxt.dept); });
     host.querySelector(".lsn-again").addEventListener("click", function(){ L.i = 0; L.task = null; renderIntro(); });
@@ -8519,7 +8521,7 @@ function drawRewardWalls(){
   g.fillStyle = "#fffdf2"; g.fillRect(0, 0, 512, 300);
   g.fillStyle = "#26445a"; g.font = "800 30px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText("MY STICKERS", 18, 40);
   g.fillStyle = "#a86a00"; g.font = "800 24px system-ui, sans-serif"; g.textAlign = "right"; g.fillText(n + " / " + all.length, 494, 38);
-  g.fillStyle = "#26445a"; g.font = "800 22px " + EM; g.textAlign = "center"; g.fillText("\uD83C\uDFC5 " + LESSON.badges().length + " / " + Object.keys(D).length, 318, 37);   // v24: badges
+  g.fillStyle = "#26445a"; g.font = "800 22px " + EM; g.textAlign = "center"; g.fillText("\uD83C\uDF96\uFE0F " + LESSON.badges().length + " / " + Object.keys(D).length, 318, 37);   // v24: badges
   all.forEach(function(l, i){ var cx = 32 + (i % 9)*56, cy = 86 + Math.floor(i/9)*56, got = dm[l.id];   // v21: 9 a row (36 stickers in 4 rows)
     g.beginPath(); g.arc(cx, cy, 24, 0, 7); g.fillStyle = got ? D[l.dept].col : "#e9eef1"; g.fill();
     g.beginPath(); g.arc(cx, cy, 19, 0, 7); g.fillStyle = got ? "#ffffff" : "#f6f8f9"; g.fill();
@@ -8542,7 +8544,7 @@ function drawRewardWalls(){
 }
 function badgesHtml(){                               // v24: one badge per department (the original game's own names), gold once all its lessons are done
   var D = LESSON.depts(), ks = Object.keys(D), got = LESSON.badges();
-  return '<h3 style="margin:12px 0 2px">&#127941; My badges</h3><p style="font-size:12px;color:#5d7a8c;margin:0 0 6px"><b>' + got.length + ' of ' + ks.length + '</b> badges. One for every department where you finish all its lessons.</p>' +
+  return '<h3 style="margin:12px 0 2px">&#127894;&#65039; My badges</h3><p style="font-size:12px;color:#5d7a8c;margin:0 0 6px"><b>' + got.length + ' of ' + ks.length + '</b> badges. One for every department where you finish all its lessons.</p>' +
     '<div class="badges" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px">' + ks.map(function(k){ var d = D[k], on = got.indexOf(k) >= 0;
       return '<div class="badge' + (on ? ' got' : '') + '" style="border-radius:18px;padding:6px 8px;text-align:center;font:700 12px system-ui;border:3px solid ' + (on ? '#e0a800' : '#d5dde2') + ';background:' + (on ? '#fff1b8' : '#eef2f4') + ';color:' + (on ? '#26445a' : '#7d8f9b') + '">' +
         '<span style="font-size:20px" aria-hidden="true">' + (on ? d.icon : '&#10067;') + '</span><br>' + LESSON.esc(d.badge) + '<br><span style="font-weight:600">' + LESSON.esc(d.name) + ': ' + LESSON.deptDone(k) + '/' + LESSON.deptCount(k) + '</span></div>'; }).join("") + '</div>';
@@ -8553,6 +8555,24 @@ function stickerBookHtml(){
     all.map(function(l){ var d = D[l.dept], got = dm[l.id]; return '<div style="border-radius:12px;padding:6px;font:700 12px system-ui;background:' + (got ? '#fff7d6' : '#eef2f4') + ';color:' + (got ? '#26445a' : '#9aaab5') + '">' +
       '<span style="font-size:20px">' + (got ? d.icon : '&#10067;') + '</span><br>' + l.title + (got ? '<br><span style="color:#2f8f5b">&#10003; ' + (got === "earlier" ? "done" : got) + '</span>' : '') + '</div>'; }).join("") + '</div>';
 }
+function openFinale(){                                 // v24: the finale: the original game's own ending and certificate (index.html renderCelebration), adapted to lessons
+  var D = LESSON.depts(), all = LESSON.list(), name = loadDemoSave().name || "Our new team member";
+  var arts = all.map(function(l){ var d = LESSON.drawingOf(l.id); return d ? d.art.replace(/^\uD83D\uDD8D\uFE0F?/, "") : ""; }).filter(Boolean).join(" ");   // each patient once (their drawing without its crayon)
+  var badges = LESSON.badges().map(function(k){ return D[k].icon + " " + LESSON.esc(D[k].badge); });
+  showCard('<div class="finale" style="text-align:center"><div style="font-size:44px" aria-hidden="true">&#127881;</div>' +
+    '<h2>Thank you, ' + LESSON.esc(name) + '!</h2>' +
+    '<p style="margin:0 0 8px">Every patient at Riverbend Kids\' Hospital has been cared for. They all came to say thanks!</p>' +
+    '<p style="font-size:24px;line-height:1.4;margin:0 0 10px;overflow-wrap:anywhere" aria-hidden="true">' + arts + '</p>' +
+    '<div class="certificate" style="border:3px double #d39e00;border-radius:16px;padding:12px;background:#fffbea;text-align:left">' +
+      '<h3 style="margin:0 0 6px;text-align:center">Riverbend Hospital Team Certificate</h3>' +
+      '<p style="margin:0 0 6px"><b>' + LESSON.esc(name) + '</b> finished all ' + all.length + ' lessons at Riverbend Kids\' Hospital.</p>' +
+      (badges.length ? '<p style="margin:0 0 6px;font-size:13px">' + badges.join(" &middot; ") + '</p>' : '') +
+      '<p style="margin:6px 0 0">Signed, Nurse Kofi &amp; Dr. Ada</p></div>' +
+    '<p style="margin:10px 0 0;color:#5d7a8c">You can visit any room to practise again.</p></div>' +
+    '<button class="btn stepbtn autofocus" id="fnClose">Back to the hospital &#9654;</button>');
+  bindBtn(el.card.querySelector("#fnClose"), hideCard);
+  AUDIO.sfx("success");
+}
 function openWall(kind){
   var dm = LESSON.doneMap(), all = LESSON.list(), html;
   if(kind === "stickers") html = '<h2>&#11088; My sticker wall</h2><p style="margin-top:-4px"><b>' + LESSON.countDone() + ' of ' + all.length + '</b> stickers. One for every lesson you finish.</p>' + stickerBookHtml() + badgesHtml();
@@ -8560,7 +8580,9 @@ function openWall(kind){
     html = '<h2>&#128396;&#65039; Thank-you drawings</h2>' + (got.length ? '<p style="margin-top:-4px">Drawings from the patients you have looked after:</p>' +
       got.map(function(l){ var d = LESSON.drawingOf(l.id); return '<div style="display:flex;gap:10px;align-items:center;background:#fff6f8;border:2px dashed #f0b7c6;border-radius:14px;padding:8px 10px;margin:6px 0"><span style="font-size:30px" aria-hidden="true">' + d.art + '</span><span><b>' + d.caption + '</b><br><span style="font-size:13px;color:#5d7a8c">from ' + d.name + '</span></span></div>'; }).join("")
       : '<p>No drawings yet. When you finish a lesson with a patient, they draw you a picture and it goes up here.</p>'); }
-  showCard(html + '<button class="btn stepbtn" id="wlClose">Back to the hospital &#9654;</button>');
+  var cert = kind === "stickers" && LESSON.countDone() === all.length;   // v24
+  showCard(html + (cert ? '<button class="btn stepbtn" id="wlCert">&#127942; My certificate</button>' : '') + '<button class="btn stepbtn" id="wlClose">Back to the hospital &#9654;</button>');
+  if(cert) bindBtn(el.card.querySelector("#wlCert"), openFinale);
   bindBtn(el.card.querySelector("#wlClose"), hideCard);
 }
 var zoeArt = null;
@@ -8806,7 +8828,7 @@ window.__NES_DEMO__ = {
   lifeInSolid:function(r){ return LIFE.inSolid(r); },
   audio:function(){ return AUDIO.state(); },
   mem:function(){ var c = 0; scene.traverse(function(){ c++; }); return {objects: c, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles}; },   // v16 (read-only)
-  lesson:function(){ return LESSON.state(); }, lessonsList:function(){ return LESSON.list().filter(function(l){ return !l.custom; }).map(function(l){ return l.id; }); }, closeLesson:function(){ LESSON.close(); return true; }, lessonOpen:function(id){ LESSON.open(id); return LESSON.state(); }, lessonsDone:function(){ return LESSON.doneMap(); }, lessonCount:function(){ return LESSON.countDone(); }, badges:function(){ return LESSON.badges(); }, wall:function(k){ openWall(k); return true; },
+  lesson:function(){ return LESSON.state(); }, lessonsList:function(){ return LESSON.list().filter(function(l){ return !l.custom; }).map(function(l){ return l.id; }); }, closeLesson:function(){ LESSON.close(); return true; }, lessonOpen:function(id){ LESSON.open(id); return LESSON.state(); }, lessonsDone:function(){ return LESSON.doneMap(); }, lessonCount:function(){ return LESSON.countDone(); }, badges:function(){ return LESSON.badges(); }, wall:function(k){ openWall(k); return true; }, finale:function(){ openFinale(); return true; },
   travel:function(k){ travelTo(k); return {x: playerPos.x, z: playerPos.z}; }, dept:function(k){ return LIFE.deptSpot(k); }, interactAt:function(id){ var t = interactables.filter(function(i){ return i.id === id || i.dept === id; }); return t.map(function(i){ return {id: i.id, x: i.x, z: i.z}; }); }, floor:function(){ return floorOf(playerPos.x); },
   kofi:function(){ return LIFE.kofiState(); },                                  // v20 (read-only)
   talkState:function(){ return LIFE.talkState(); }, talkTo:function(n){ return LIFE.talkTo(n); }, talkPick:function(i){ LIFE.talkPick(i); return LIFE.talkState(); },

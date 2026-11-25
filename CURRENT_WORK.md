@@ -4,6 +4,33 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v24 SLICE 3 "THE FINALE" (Claude Code), 2026-11-25. Same branch, local only.
+CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-finale.js, launcher fingerprint. Saves: no new fields.
+WHAT'S NEW
+1. When every lesson is done, the last lesson's ending offers "See your certificate" (in place of "Start Lesson ... / Visit ...").
+   It opens the finale: the original game's own ending (index.html renderCelebration): "Thank you, <name>!", "Every patient at
+   Riverbend Kids' Hospital has been cared for. They all came to say thanks!", the 32 patients' drawings (one each), the
+   "Riverbend Hospital Team Certificate" with the 12 badges, "Signed, Nurse Kofi & Dr. Ada", "You can visit any room to practise
+   again." Adapted line (interface wording, not medical): "<name> finished all 36 lessons at Riverbend Kids' Hospital." (the
+   original says "helped 36 patients as a nurse and as a doctor", and the 3D hospital has no such roles). No name: the original's
+   own "Our new team member".
+2. The sticker wall keeps it: "My certificate" once all 36 lessons are done.
+3. Found by looking at the screenshots: each drawing starts with a crayon, so the thank-you row showed 64 pictures; it now shows each
+   patient's picture once. And the top bar's "patients helped" chip uses the same medal as the new badges; the badges now use their
+   own medal (military medal emoji) on the ending line, the sticker wall and the lobby wall. The words are unchanged.
+4. Test hook: finale().
+TESTS (on the final file, SHA-256 e5df9514...; logs in qa/cartoon-v24/):
+- tests/cartoon-v24-finale.js (NEW) 17/17: the words are in index.html; no certificate at 35/36; the 36th lesson's ending offers it;
+  it opens with the name, the original words, "finished all 36 lessons", all 12 badges, 32 patients once each; nothing new saved;
+  closes; the sticker wall keeps it; no-name fallback; iPhone 13: fits and the close button can be reached.
+- cartoon-v24-badges 14/14 (after the icon change), cartoon-v22-next 35/35, cartoon-demo-smoke 19/19, iphone-playtest-preflight
+  29/29 (launcher retargeted; the first run stopped at the same Settings-gear tap as in slice 1, the rerun passed).
+- Screenshots: qa/cartoon-v24/finale-desktop.png and -phone.png.
+NOT RUN: camera sweep, soak, full regression, Safari, real devices. The doctor's titles (Medical Student ... Lead Doctor) are not
+on the certificate: held for Jason (FINISH-INVENTORY.md section 4).
+
+---
+
 LATEST: v24 SLICE 2 "DEPARTMENT BADGES" (Claude Code), 2026-11-23. Same branch, local only.
 CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-badges.js, launcher fingerprint. Saves: no new fields (badges come from
 the finished lessons).

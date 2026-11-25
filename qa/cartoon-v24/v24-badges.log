@@ -13,4 +13,3 @@ PASS  Phone: the badges sit inside the screen, none cut off  :: {"w":390,"l":18,
 PASS  No page errors
 PASS  No CSP violations
 ALL PASSED: 14 v24 badge checks
-exit=0
