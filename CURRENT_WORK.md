@@ -4,6 +4,14 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+HEAVY SLOT ON v24 (slices 1-3, commit 0d5a77e), 2026-11-25, granted by the portfolio coordinator. No source changes.
+- tests/cartoon-v18-rooms.js (full rerun, owed since slice 1's busy-PC phone tap): 76/76, about 18 min. Log: qa/cartoon-v24/v18-rooms-full.log.
+- tests/cartoon-camera-sweep.js: 896/896 camera views keep the player visible, on screen and near the centre; 0 small views. About 85 min.
+  Log: qa/cartoon-v24/camera-sweep.log.
+- No flakes, no reruns needed. Chromium only: real phones and Safari are separate (still Jason's playtest).
+
+---
+
 LATEST: v24 SLICE 3 "THE FINALE" (Claude Code), 2026-11-25. Same branch, local only.
 CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-finale.js, launcher fingerprint. Saves: no new fields.
 WHAT'S NEW
