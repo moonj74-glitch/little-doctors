@@ -1,0 +1,16 @@
+PASS  Procedures: every right tool appears beside the patient (Noah, Tomás, Omar, Raj, Isla)
+PASS  Procedures: a wrong tool does not appear, and the doctor tilts her head  :: shown:  no tilt: 
+PASS  Procedures: the tool is gone when the next step starts
+PASS  Procedures: all five lessons still play to their ending
+PASS  aisha-uti (lab step, in the room): a right answer makes the room's doctor nod (a visible bow)  :: lab nod=0.88 bow=0.058 moods ok>happy
+PASS  aisha-uti: the lesson still plays to its ending
+PASS  hana-plate (sort step, in the room): a right answer makes the room's doctor nod (a visible bow)  :: sort nod=0.88 bow=0.059 moods ok>happy
+PASS  hana-plate: the lesson still plays to its ending
+PASS  kai-ankle (compare step, in the room): a right answer makes the room's doctor nod (a visible bow)  :: compare nod=0.88 bow=0.058 moods happy>happy
+PASS  kai-ankle: the lesson still plays to its ending
+PASS  finn-reflex (stimulus step, in the room): a right answer makes the room's doctor nod (a visible bow)  :: stimulus nod=0.88 bow=0.040 moods happy>happy
+PASS  finn-reflex: the lesson still plays to its ending
+PASS  Lessons in the room off: Omar's lesson plays in the panel to its ending
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 15 v24 reaction checks

@@ -4,6 +4,41 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v24 SLICE 4 "THE ROOM REACTS" (Claude Code), 2026-11-25. Same branch, local only. Covers planned slices 4, 5 and 6.
+CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-react.js and tests/cartoon-v24-team.js, launcher fingerprint.
+Saves: no new fields. No new words (the team members' names are the original game's own).
+WHAT'S NEW
+1. In a lesson played in its room, every step answered in the sheet now gets the room's reaction (labs, sorting, sliders, comparing
+   two pictures, reflex tests, procedures): a right answer makes the doctor nod and the patient brighten, a "not yet" makes the
+   doctor tilt her head, the same reactions decisions already had. One shared line in setMsg, so every step kind gets it.
+   Found while building it: only Dr. Ada (Cardiology) ever moved. The other 11 rooms' doctors stood still for every reaction,
+   decisions included, since v23. Their heads are part of the body, so they now nod with a small bow from the hips and lean in
+   to think (reduced motion: no movement, as for Dr. Ada).
+2. Procedures (Noah's spacer, Tomás's filling, Omar's stitches, Raj's operation, Isla's vaccine): the right tool appears beside the
+   patient, using the step's own tool icon; a wrong tool never appears; it is gone when the next step starts.
+3. The original game's team members are people now: Physio Maya, Audiologist Ravi, EEG technician Sol, Dietitian Omari and Lab
+   scientist Bea (names from the game's own MENTORS table) stand by the bed, with their name over their head, for the 9 steps
+   they lead in 8 lessons (Theo, Nia, Kenji, Hana, Aisha, Ella x2, Kai, Ben). The rooms only have space in view for one grown-up
+   by the bed (a first try beside the doctor put Maya behind Dr. Ben and her name under the sheet), so the room's doctor steps
+   out of the picture for that step and is back for the next; the team member gets the same nod and lean. Their looks are new
+   (the original game has none): for Jason's playtest. They are not in the hospital's walking/talking list, so nobody bumps
+   into them or opens a chat with them. Optometrist Ines already runs Optometry; Radiographer Jun only appears in milo-arm,
+   one of the 4 held cases.
+   Found while building it: the first version looked the names up in a table the room code can't reach, which stopped Theo's
+   slider step from being drawn at all. The new test caught it (it hung on that step); it was never committed.
+4. Test hooks: stage() also reports tool, nod, tilt, lean, guest and docShown; lesson() reports the step's role.
+TESTS (on the final file, SHA-256 3623bb31...; logs in qa/cartoon-v24/):
+- tests/cartoon-v24-react.js (NEW) 15/15: the five procedures (right tool shown, wrong tool not shown + head tilt, gone at the next
+  step, each plays to its ending); a lab, sort, compare and stimulus step each make the room's grown-up bow and still play to the
+  end; with lessons in the room off, Omar's lesson plays in the panel.
+- tests/cartoon-v24-team.js (NEW) 12/12: the names are the original's; each team member by the bed for their own step with their
+  name; the doctor out of the picture for that step only; nobody extra for the other steps; gone after the lesson; all 8 lessons
+  play to the end; not in the people list; panel mode adds nobody. Screenshots: qa/cartoon-v24/team-<case>.png.
+- cartoon-demo-smoke 19/19, iphone-playtest-preflight 29/29 (launcher retargeted), cartoon-v23-rooms 21/21 (all 32 case lessons in their rooms, about 20 min).
+NOT RUN on this slice: camera sweep (last run 896/896 on slices 1-3), soak, full regression, Safari, real devices.
+
+---
+
 HEAVY SLOT ON v24 (slices 1-3, commit 0d5a77e), 2026-11-25, granted by the portfolio coordinator. No source changes.
 - tests/cartoon-v18-rooms.js (full rerun, owed since slice 1's busy-PC phone tap): 76/76, about 18 min. Log: qa/cartoon-v24/v18-rooms-full.log.
 - tests/cartoon-camera-sweep.js: 896/896 camera views keep the player visible, on screen and near the centre; 0 small views. About 85 min.

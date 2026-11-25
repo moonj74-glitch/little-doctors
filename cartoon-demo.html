@@ -617,6 +617,7 @@ body.staged .hud, body.staged #hint{display:none !important;}
 #lesson .stg-spot:focus-visible{outline:4px solid #ffc24b;outline-offset:2px;}
 #lesson .stg-bubble{position:absolute;left:0;top:0;background:#fff;border:3px solid #26445a;border-radius:18px;padding:8px 12px;font:800 15px system-ui,sans-serif;color:#26445a;width:max-content;max-width:min(290px, 72vw);text-align:center;line-height:1.25;}
 #lesson .stg-bubble::after{content:"";position:absolute;left:50%;bottom:-11px;width:16px;height:16px;background:#fff;border-right:3px solid #26445a;border-bottom:3px solid #26445a;transform:translateX(-50%) rotate(45deg);}
+#lesson .stg-name{position:absolute;left:0;top:0;background:rgba(255,255,255,.95);border:3px solid #4aa3e6;border-radius:14px;padding:2px 10px;font:800 13px system-ui,sans-serif;color:#2b3440;width:max-content;pointer-events:none;}
 #lesson .stg-tool{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;display:flex;align-items:center;justify-content:center;font-size:30px;pointer-events:none;}
 #lesson .stg-tool::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #ff7a5c;animation:stgpulse 1s ease-out infinite;}
 @keyframes stgpulse{0%{transform:scale(.6);opacity:.9;}100%{transform:scale(1.7);opacity:0;}}
@@ -2567,6 +2568,9 @@ function buildLite(o){
   root.userData.person = true;                         // v18: frame() tells people from the building
   return p;
 }
+function leanBody(p, rx, rz){                      // v24: a simple figure's head is part of its body, so a nod is a little bow from the hips
+  [p.body, p.outline].forEach(function(m){ if(m){ m.rotation.x = rx; m.rotation.z = rz; m.position.set(p.hipY*Math.sin(rz), p.hipY*(2 - Math.cos(rx) - Math.cos(rz)), -p.hipY*Math.sin(rx)); } });
+}
 function disposeTree(o){ o.traverse(function(n){ if(n.geometry) n.geometry.dispose(); if(n.material && n.material.map) n.material.map.dispose(); if(n.material && n.material !== liteMat && n.material !== outlineMat && n.material.dispose) n.material.dispose(); }); }
 
 // ---------- speech bubbles and subtitles ----------
@@ -3464,7 +3468,7 @@ var LIFE = (function(){
     kofiState: function(){ var k = staff.kofi; return {state: WALK.state, away: !!k.away, x: +k.x.toFixed(2), z: +k.z.toFixed(2), path: k.path.length, solid: !!k.away && blockedStatic(k.x, k.z, 0.12),
       said: log.filter(function(e){ return e.who === "Nurse Kofi"; }).map(function(e){ return e.text; }).slice(-12),
       wait: N[DEPT.cardio.wait], registering: patients().filter(function(p){ return p.state === "registering"; }).length, marker: guideMark.visible ? {x: +guideMark.position.x.toFixed(2), z: +guideMark.position.z.toFixed(2)} : null}; },
-    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); kofiStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden; }); },
+    update: function(dt){ if(!dt) return; step(Math.min(dt, 0.1)); talkStep(Math.min(dt, 0.1)); kofiStep(Math.min(dt, 0.1)); var cf = floorOf(playerPos.x); people.forEach(function(n){ n.p.group.visible = floorOf(n.x) === cf && !n.stageHidden && !n.stageOut; }); },
     // v18: a lesson staged in a room: where the bed is, and hiding (not removing) whoever is in that room meanwhile
     staffSay: function(key, text, secs){ var s2 = staff[key]; if(s2) say(s2, text, secs || 3.5); },
     stageSpot: function(k){ var D = DEPT[k]; if(!D || !D.bed) return null; return {bed: D.bed, seatY: D.seatY, rect: D.rect, floor: D.floor || 0, busy: !!(D.current && (D.current.state === "care" || D.current.state === "called"))}; },
@@ -3472,11 +3476,12 @@ var LIFE = (function(){
       var dr = DEPT[k] && staff[DEPT[k].doctor]; if(!dr || !dr.p) return null;
       var g = dr.p.group, was = {x: g.position.x, y: g.position.y, z: g.position.z, ry: g.rotation.y};
       dr.stageKeep = true; g.position.set(x, 0, z); g.rotation.y = ry; g.visible = true;
-      var back = function(){ dr.stageKeep = false; g.position.set(was.x, was.y, was.z); g.rotation.y = was.ry; }; back.g = g; return back;
+      var p = dr.p, lean = function(rx, rz){ back.rx = rx; back.rz = rz; leanBody(p, rx, rz); };
+      var back = function(){ lean(0, 0); dr.stageOut = false; dr.stageKeep = false; g.position.set(was.x, was.y, was.z); g.rotation.y = was.ry; }; back.g = g; back.lean = lean; back.rx = back.rz = 0; back.out = function(o){ dr.stageOut = !!o; g.visible = !o; }; return back;
     },
     stageKept: function(){ return people.filter(function(n){ return n.stageKeep; }).length; },   // v23 test hook: doctors still held by a lesson in the room
     stageHide: function(rect, on){ var cf = floorOf(playerPos.x);
-      people.forEach(function(n){ n.stageHidden = !!(on && rect && !n.stageKeep && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = (floorOf(n.x) === cf || n.stageKeep) && !n.stageHidden; });
+      people.forEach(function(n){ n.stageHidden = !!(on && rect && !n.stageKeep && n.x > rect.x1 - 0.3 && n.x < rect.x2 + 0.3 && n.z > rect.z1 - 0.3 && n.z < rect.z2 + 0.3); n.p.group.visible = (floorOf(n.x) === cf || n.stageKeep) && !n.stageHidden && !n.stageOut; });
       if(on){ talkRing.visible = false; guideMark.visible = false; } },
     talking: function(){ return !!TALK.with; }, talkingTo: function(key){ return !!(TALK.with && TALK.with.key === key); },
     talkOpen: talkOpen, talkPick: talkPick, talkClose: talkClose, nearPerson: nearPerson, personAt: personAt,
@@ -3830,7 +3835,7 @@ var STAGE = (function(){
   }
   function end(){
     if(!on) return;
-    on = false; document.body.classList.remove("staged");
+    on = false; document.body.classList.remove("staged"); setGuest(null);
     if(adaSave){ var g = roamer.group; g.position.set(adaSave.x, adaSave.y, adaSave.z); g.rotation.y = adaSave.ry; ["armL", "armR", "head"].forEach(function(q){ roamer[q].rotation.set(0, 0, 0); }); adaSave = null; }
     if(docBack){ docBack(); docBack = null; } docG = null;
     player.armR.rotation.set(0, 0, 0); player.group.position.y = 0;
@@ -3855,6 +3860,8 @@ var STAGE = (function(){
     }
     spots.forEach(function(sp){ sp.el.style.transform = "translate(" + sp.x.toFixed(1) + "px," + sp.y.toFixed(1) + "px)"; });
     if(tool){ var q2 = scr(tool.at()); tool.el.style.transform = "translate(" + q2.x.toFixed(1) + "px," + q2.y.toFixed(1) + "px)"; }
+    if(guest){ var q4 = scr(wpos(guest.g, 0, guest.top + 0.05, 0)), hw = guest.el.offsetWidth/2 + 8, rt = sheet && sheet.width < window.innerWidth*0.7 ? sheet.left : window.innerWidth;   // the name stays on screen even when a close-up cuts the person off
+      guest.el.style.transform = "translate(" + Math.max(hw, Math.min(rt - hw, q4.x)).toFixed(1) + "px," + Math.max(guest.el.offsetHeight + 6, q4.y).toFixed(1) + "px) translate(-50%,-100%)"; }
     if(bubble){ var q3 = scr(wpos(zoe.head, 0, zoe.dims.headR + 0.22, 0)), W = window.innerWidth, right = sheet && sheet.width < W*0.7 ? sheet.left : W;
       var bx = Math.max(150, Math.min(right - 150, q3.x)), by = Math.max(bubble.offsetHeight + 14, q3.y);
       bubble.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px) translate(-50%,-100%)"; }
@@ -3878,6 +3885,8 @@ var STAGE = (function(){
       var clap = A.clapA > 0 ? Math.abs(Math.sin(t*14)) : 0;
       a.armR.rotation.x += ((A.pointA > 0 ? -1.15 : A.clapA > 0 ? -1.2 : 0) - a.armR.rotation.x)*e; a.armL.rotation.x += ((A.clapA > 0 ? -1.2 : 0) - a.armL.rotation.x)*e;
       a.armR.rotation.z += ((A.clapA > 0 ? -0.35 - clap*0.25 : 0) - a.armR.rotation.z)*e; a.armL.rotation.z += ((A.clapA > 0 ? 0.35 + clap*0.25 : 0) - a.armL.rotation.z)*e; }
+    var w = on ? guest || docBack : null;              // v24: every other room's doctor (or the team member in their place) nods with a small bow and leans in to think, like Dr. Ada
+    if(w) w.lean(w.rx + ((A.nodA > 0 ? Math.max(0, Math.sin(t*11))*0.08 : 0) - w.rx)*e, w.rz + ((A.tiltA > 0 ? 0.07 : 0) - w.rz)*ease(6, dt));
     if(on){ player.armR.rotation.x += ((A.reach > 0 ? -1.2 : 0) - player.armR.rotation.x)*e;                  // the player reaches out to examine; hops at the end
       player.group.position.y = A.cheerP > 0 ? Math.abs(Math.sin(A.cheerP*Math.PI/0.45))*0.1 : 0; player.body.scale.y = 1 + Math.sin(t*2.2 + 2)*0.012; }
   }
@@ -3909,6 +3918,28 @@ var STAGE = (function(){
     bubble.textContent = text; bubbleT = secs || 0; AUDIO.sfx("pop");
   }
   function hush(){ if(bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble); bubble = null; }
+  // v24: the original game's team members (names as in MENTORS, which is out of reach here) stand by the bed for their own steps. Their looks are new (the
+  // original has none). Not in the hospital's people list, so nobody walks into them or can start a chat with them.
+  var GUESTS = {Physiotherapist: {name: "Physio Maya", age: 31, skin: "#d9a066", hair: "#2b1a10", hairStyle: "long", shirt: "#2a9d8f", pants: "#264653", shoes: "#ffffff", badge: true},
+    Audiologist: {name: "Audiologist Ravi", age: 40, skin: "#b07a4f", hair: "#1d1410", hairStyle: "short", shirt: "#a78bfa", pants: "#3d3a6b", shoes: "#2b3440", badge: true},
+    "EEG technician": {name: "EEG technician Sol", age: 27, skin: "#f3c9a0", hair: "#8b4a2b", hairStyle: "bun", shirt: "#f4a261", pants: "#6d4c41", shoes: "#ffffff", badge: true},
+    Dietitian: {name: "Dietitian Omari", age: 35, skin: "#7a4a2a", hair: "#1d1410", hairStyle: "bald", shirt: "#90be6d", pants: "#3a5a40", shoes: "#ffffff", badge: true},
+    "Lab scientist": {name: "Lab scientist Bea", age: 44, skin: "#f1d1b5", hair: "#9e9e9e", hairStyle: "bun", shirt: "#ffd166", pants: "#355070", shoes: "#2b3440", coat: true, badge: true}};
+  var guest = null;
+  function setGuest(role){
+    var name = on && GUESTS[role] ? GUESTS[role].name : null;
+    if(guest && guest.name === name) return;
+    if(guest){ scene.remove(guest.g); disposeTree(guest.g); if(guest.el.parentNode) guest.el.parentNode.removeChild(guest.el); guest = null; docOut(false); }
+    if(!name) return;
+    // the rooms only have space in view for one grown-up by the bed, so the team member takes the doctor's place for their step
+    var b = S.sp.bed, at = {x: b.x + S.f.x*DOC.f - S.s.x*DOC.s, z: b.z + S.f.z*DOC.f - S.s.z*DOC.s};
+    var p = buildLite(GUESTS[role]), e = document.createElement("div");
+    p.group.position.set(at.x, 0, at.z); p.group.rotation.y = Math.atan2(b.x - at.x, b.z - at.z); scene.add(p.group); docOut(true);
+    e.className = "stg-name"; e.setAttribute("aria-hidden", "true"); e.textContent = name; layer.appendChild(e);
+    guest = {g: p.group, top: p.top, el: e, name: name, x: +at.x.toFixed(2), z: +at.z.toFixed(2), rx: 0, rz: 0,
+      lean: function(rx, rz){ guest.rx = rx; guest.rz = rz; leanBody(p, rx, rz); }};
+  }
+  function docOut(out){ if(docBack) docBack.out(out); else if(adaSave) roamer.group.visible = !out; }   // the room's doctor steps out of the picture for a team member's step
   function clearSpots(){ spots.forEach(function(sp){ if(sp.el.parentNode) sp.el.parentNode.removeChild(sp.el); }); spots = []; if(tool && tool.el.parentNode) tool.el.parentNode.removeChild(tool.el); tool = null; }
   function setSpots(hs, pick){
     clearSpots();
@@ -3919,6 +3950,12 @@ var STAGE = (function(){
   }
   function canSpot(hs){ return !!zoe && hs.every(function(h){ return !!anchorFor(h.label); }); }
   function lockSpots(){ spots.forEach(function(sp){ sp.el.classList.add("off"); sp.el.tabIndex = -1; }); }
+  function prop(icon){                                // v24: a procedure's tool beside the patient (one at a time; gone at the next step)
+    if(!on || !layer || !icon || !zoe) return;
+    if(tool && tool.el.parentNode) tool.el.parentNode.removeChild(tool.el);
+    var e = document.createElement("div"), d = zoe.dims; e.className = "stg-tool"; e.setAttribute("aria-hidden", "true"); e.textContent = icon; layer.appendChild(e);
+    tool = {el: e, icon: icon, at: function(){ return wpos(zoe.body, S.near*d.w*1.5, d.shoulderY - 0.12, d.w*0.9); }}; if(k > 0) place();
+  }
   function placeTool(icon, i){ if(!spots[i]) return; var e = document.createElement("div"); e.className = "stg-tool"; e.setAttribute("aria-hidden", "true"); e.textContent = icon; layer.appendChild(e); tool = {el: e, at: spots[i].at}; }
   function confetti(){
     if(REDUCED || !layer) return;
@@ -3937,11 +3974,11 @@ var STAGE = (function(){
     else if(what === "cheer"){ zoe.setMood("happy"); zoe.sticker.visible = true; A.wave = 7; A.hop = 1.8; A.clapA = 4.5; A.cheerP = 1.35; A.pointA = A.lookAda = 0; confetti(); AUDIO.sfx("success"); }
   }
   function scene2(kd){ kind = kd; }
-  function step(st, moodAt){ clearSpots(); hush(); A.pointA = A.lookAda = A.reach = 0; kind = st && (st.type === "examine" || st.type === "coverage") ? "close" : "group"; if(moodAt) zoe.setMood(moodAt); sheet = null; }
-  return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool,
+  function step(st, moodAt){ clearSpots(); hush(); setGuest(st && st.role); A.pointA = A.lookAda = A.reach = 0; kind = st && (st.type === "examine" || st.type === "coverage") ? "close" : "group"; if(moodAt) zoe.setMood(moodAt); sheet = null; }
+  return {begin: begin, end: end, update: update, isOn: function(){ return on; }, say: say, hush: hush, setSpots: setSpots, canSpot: canSpot, lockSpots: lockSpots, placeTool: placeTool, prop: prop,
     react: react, scene: scene2, step: step, mood: function(m){ if(zoe) zoe.setMood(m); },
     state: function(){ return {on: on, k: +k.toFixed(3), kind: kind, mood: zoe ? zoe.mood : null, visible: !!(zoe && zoe.group.visible), sticker: !!(zoe && zoe.sticker.visible), bubble: bubble ? bubble.textContent : null,
-      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint"), lx: +zoe.group.worldToLocal(sp.at().clone()).x.toFixed(3)}; }), doc: !!docBack, kept: LIFE.stageKept(), docAt: on && docG ? {x: +docG.position.x.toFixed(2), z: +docG.position.z.toFixed(2)} : null,   // v23: lx < 0 = the patient's own right side
+      spots: spots.map(function(sp){ return {label: sp.label, x: Math.round(sp.x), y: Math.round(sp.y), done: sp.el.classList.contains("done"), hint: sp.el.classList.contains("hint"), lx: +zoe.group.worldToLocal(sp.at().clone()).x.toFixed(3)}; }), doc: !!docBack, kept: LIFE.stageKept(), tool: tool ? (tool.icon || tool.el.textContent) : null, nod: +A.nodA.toFixed(2), tilt: +A.tiltA.toFixed(2), lean: guest || docBack ? [+(guest || docBack).rx.toFixed(3), +(guest || docBack).rz.toFixed(3)] : null, docShown: docG ? docG.visible : null, guest: guest ? {name: guest.name, x: guest.x, z: guest.z, label: guest.el.parentNode ? guest.el.style.transform : null} : null, docAt: on && docG ? {x: +docG.position.x.toFixed(2), z: +docG.position.z.toFixed(2)} : null,   // v23: lx < 0 = the patient's own right side
       zoe: zoe ? {x: +zoe.group.position.x.toFixed(2), y: +zoe.group.position.y.toFixed(2), z: +zoe.group.position.z.toFixed(2)} : null, ada: {x: +roamer.group.position.x.toFixed(2), z: +roamer.group.position.z.toFixed(2)}, offset: {x: Math.round(off.x), y: Math.round(off.y)}}; }};
 })();
 
@@ -4973,6 +5010,7 @@ function stepShell(step, title){
 function stepGone(wrap){ return wrap.__view ? wrap.__view.gen !== viewGeneration : (!wrap.isConnected || wrap.offsetParent === null); }
 function setMsg(wrap, text, kind, quiet){
   if(stepGone(wrap)) return;
+  if(kind && STAGE.isOn()) STAGE.react(kind === "good" ? "good" : kind === "bad" ? "think" : "");   // v24: the room answers every step played in the sheet
   var m = wrap.querySelector(".stepmsg");
   m.className = "examine-msg stepmsg" + (kind ? " " + kind : "");
   m.textContent = text;
@@ -5454,6 +5492,7 @@ STEP_RENDERERS.procedure = function(step, host){
     if(stage >= step.stages.length) return;
     var st = step.stages[stage];
     if(id === st.correct){
+      if(STAGE.isOn()) STAGE.prop((st.tools.filter(function(t){ return t.id === id; })[0] || {}).icon);   // v24: the right tool appears beside the patient
       stage++;
       drawOpts = {};
       Sound.good();
@@ -8319,7 +8358,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     drawingOf: function(id){ var l = BY[id], c = l && l.case ? CASE[l.case] : null; return c && c.drawing ? {art: c.drawing.art, caption: c.drawing.caption, name: c.name} : null; },   // v18
     lookFor: function(name){ var c = CASES.filter(function(x){ return x.name === name; })[0]; return c ? c.look : null; },   // v18
     card: function(){ return box ? box.querySelector(".lsn-card") : null; }, box: function(){ return box; }, syncRead: function(){ var rb = box && box.querySelector(".lsn-read"); if(rb) rb.setAttribute("aria-pressed", SPEAK.isOn()); },
-    state: function(){ return L ? {id: L.def.id, i: L.i, of: L.flow.length, type: L.i > 0 && L.i <= L.flow.length ? L.flow[L.i - 1].type : (L.i === 0 ? "intro" : "feedback"), task: L.task ? L.task.name : null} : null; }};
+    state: function(){ return L ? {id: L.def.id, i: L.i, of: L.flow.length, type: L.i > 0 && L.i <= L.flow.length ? L.flow[L.i - 1].type : (L.i === 0 ? "intro" : "feedback"),
+      role: L.i > 0 && L.i <= L.flow.length ? L.flow[L.i - 1].role || null : null, task: L.task ? L.task.name : null} : null; }};
 })();
 
 // ==================== v17: hospital directory, quick travel, floors ====================
