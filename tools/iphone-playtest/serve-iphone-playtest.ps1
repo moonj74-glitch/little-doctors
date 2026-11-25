@@ -6,7 +6,7 @@ param([int]$Port = 8765)
 $ErrorActionPreference = 'Stop'
 
 # The v24 build this playtest is for: branch claude/cartoon-rooms-v24 (see PLAYTEST-IPHONE-V24.md for the commit)
-$ExpectedSha256 = 'e997389b79da808b9aa9b0d59b86d83447052570076638077427c241d4f5bb33'
+$ExpectedSha256 = 'bfdc4ba3756d0140296e5d124a2d60fa1dfd5fc15dd253995bdd0928dd5c6180'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)          # tools\iphone-playtest -> the project folder
 $page = Join-Path $root 'cartoon-demo.html'

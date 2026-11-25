@@ -4,6 +4,33 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v24 SLICE 2 "DEPARTMENT BADGES" (Claude Code), 2026-11-23. Same branch, local only.
+CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-badges.js, launcher fingerprint. Saves: no new fields (badges come from
+the finished lessons).
+WHAT'S NEW
+1. Each department has the original game's own badge (index.html SPECIALTIES[].badge, word for word: "Heart & Blood Specialist",
+   "Smile Specialist", ...), earned the first time all three of its lessons are finished.
+2. That lesson's ending says "New badge: <name>!" (the original's own line), and read-aloud says it too. A replay does not repeat it.
+3. The sticker wall (lobby) and the directory's sticker book show "My badges": all 12, gold with the icon once earned, each with
+   "<department>: n/3". The lobby's sticker-wall picture shows the badge count next to the title.
+4. Test hooks: badges(), wall(kind).
+FOUND ON THE WAY: the first version of the badge list called the lesson module's own escape function from outside it, so opening
+the sticker wall threw an error. The new test caught it before any commit; the lesson module now shares it (LESSON.esc).
+TESTS (logs in qa/cartoon-v24/):
+- On the final file (SHA-256 bfdc4ba3...): tests/cartoon-v24-badges.js (NEW) 14/14: the 12 names match index.html word for word;
+  none before a department is done; Cardiology's third lesson says "New badge: Heart & Blood Specialist!"; a replay does not; an
+  unfinished department has no badge line; the sticker wall shows 1 of 12 with only Cardiology gold at 3/3; a three-department save
+  shows three, with no new save field; iPhone 13: the badges fit the card.
+- cartoon-v22-next 35/35, iphone-playtest-preflight 29/29 (launcher retargeted), cartoon-demo-smoke 19/19.
+- cartoon-v18-rooms 61/62: it stopped at its phone tap on the action button by the sticker wall (Playwright's tap waited over
+  30 s). That tap opens the sticker wall, so it was checked on its own (three taps, iPhone 13 emulation): the wall opens with all
+  12 badges, no page errors, each tap taking 4.5-8 s; the slice-1 file took 6.5-16.5 s for the same tap, so the slowness is the
+  busy PC, not this change. A full v18 rerun is still owed (an earlier v18 run on this file was cut off at 39/39 by a session restart).
+- Screenshots: qa/cartoon-v24/badges-wall-desktop.png and -phone.png (three badges gold).
+NOT RUN: camera sweep, soak, full regression, Safari, real devices. Not clinician-reviewed (no medical words added).
+
+---
+
 LATEST: v24 SLICE 1 "COVER EVERY SPOT ON THE PATIENT" (Claude Code), 2026-11-23
 BRANCH: claude/cartoon-rooms-v24 (from claude/cartoon-rooms-v23 @ 80d6700). LOCAL ONLY: not pushed, merged, published or deployed.
 WHY: Jason's Nov 23 instruction (relayed by the portfolio coordinator): build the 3D hospital out through its planned layers up to
