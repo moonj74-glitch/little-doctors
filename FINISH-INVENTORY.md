@@ -83,7 +83,7 @@ side. What happens *on the patient* depends on the kind of step. Counts are over
 | --- | --- |
 | Real iPhone / Safari playtest of v23 and later (`PLAYTEST-IPHONE-V24.md`) | ⏸ never run |
 | Push of v23/v24 branches, merge, hosting (ChatGPT Sites), release | ⏸ not done; no push without Jason's go-ahead |
-| Camera sweep (60 min), soak, full regression | ⏸ run only when the coordinator gives the heavy slot |
+| Camera sweep (60 min), soak, full regression | ⏸ only in the heavy slot. Ran 2026-11-25 on slices 1–3 (0d5a77e): camera sweep 896/896, v18-rooms 76/76. Not yet rerun after slice 4. |
 
 ## 6. Build order for v24 (one slice at a time, each tested and committed locally)
 
