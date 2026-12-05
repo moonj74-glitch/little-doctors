@@ -98,8 +98,8 @@ const ALL = LESSONS.map((l) => l.id), LAST = LESSONS.find((l) => l.case === 'pri
     check('...and the ending claims what was earned: sticker, the department badge, the certificate, "finished every lesson"',
       !e.retry && !e.status && e.sticker && e.badge && e.cert && e.text.includes('You have finished every lesson'), JSON.stringify(e).slice(0, 200));
     check('...with focus back on the ending\'s heading', e.focus === 'H3 in ending', e.focus);
-    check('Credit is given exactly once: 36 of 36 lessons, 12 of 12 badges, "Hospital: 36/36" (after two failed tries)',
-      cnt0.lessons === 35 && cnt0.badges === 11 && (await H(p, 'lessonCount')) === 36 && ((await H(p, 'badges')).length) === 12 && e.text.includes('Hospital: 36/36'),
+    check('Credit is given exactly once: ' + ALL.length + ' of ' + ALL.length + ' lessons, 12 of 12 badges, "Hospital: ' + ALL.length + '/' + ALL.length + '" (after two failed tries)',
+      cnt0.lessons === ALL.length - 1 && cnt0.badges === 11 && (await H(p, 'lessonCount')) === ALL.length && ((await H(p, 'badges')).length) === 12 && e.text.includes('Hospital: ' + ALL.length + '/' + ALL.length),
       JSON.stringify(cnt0) + ' then ' + (await H(p, 'lessonCount')));
     await p.context().close();
 

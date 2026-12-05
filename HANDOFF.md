@@ -18,7 +18,7 @@ dependencies at run time):
 | File | What it is | Status |
 | --- | --- | --- |
 | `index.html` | **The original game**, v1.6. 12 specialties, 36 patient cases, its own save. | **Stable release. Never change it.** MD5 must stay `34077cf60a8c1626d8a2fc87e0fc8444`. |
-| `cartoon-demo.html` | **The 3D cartoon hospital** (three.js r158 inlined). The thing we are building. | v19 on branch `claude/cartoon-rooms-v19`: a candidate for Jason's playtest. |
+| `cartoon-demo.html` | **The 3D cartoon hospital** (three.js r158 inlined). The thing we are building. | Newest: v25 on branch `claude/little-doctors-dec5` (2026-12-05: 40 lessons and the Nurse/Doctor titles; browser suites not yet run on it). This table was written at v19; `CURRENT_WORK.md` has every build since. |
 | `nes-demo.html` | An earlier retro-style demo. | Kept as it is; its smoke test must keep passing. |
 
 **The 3D cartoon hospital, in short:** three floors and 12 departments (Cardiology, Orthopedics, Respiratory, Dentistry on the

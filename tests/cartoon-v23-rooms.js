@@ -68,7 +68,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     return { doc: !!d && d.x > 0 && d.x < w, me: m.x > 0 && m.x < w, txt: 'doctor x=' + (d ? Math.round(d.x) : 'none') + ', you x=' + Math.round(m.x) + ' of ' + w }; }
   try {
     const cases = LESSONS.filter((l) => l.case);
-    check('32 case lessons to play in their rooms', cases.length === 32);
+    check('36 case lessons to play in their rooms (v25)', cases.length === 36);
     let p = await open(null, JSON.stringify({ firstDone: true, welcomed: true, lessons: { 'cardio-2': '2026-11-14' } }));
     const vw = p.viewportSize();
     const notStaged = [], noDoc = [], outOfView = [], notDone = [], badSpots = [], wrongSide = [], panelSpots = [], notBack = [];
@@ -93,12 +93,12 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('Every case lesson opens in its room: the patient on the bed', notStaged.length === 0, notStaged.join(' '));
     check('In every room but Cardiology the department\'s own doctor stands by the bed (Dr. Ada does in Cardiology)', noDoc.length === 0, noDoc.join(' '));
     check('The doctor by the bed and your own doctor are both in the picture (desktop)', outOfView.length === 0, outOfView.slice(0, 4).join(' | '));
-    check('All 32 play to their ending in the room, with Help and the glowing spots alone', notDone.length === 0, notDone.join(' '));
+    check('All 36 play to their ending in the room, with Help and the glowing spots alone', notDone.length === 0, notDone.join(' '));
     check('Every examine step\'s spots are on the patient: on screen and at least 44 px apart', badSpots.length === 0, badSpots.slice(0, 4).join(' | '));
     check('Every examine step is done on the patient (no spot set falls back to the picture)', panelSpots.length === 0, panelSpots.join(' '));
     check('"Right" and "left" spots are on the patient\'s own right and left (appendix lower right; pneumonia sides)', wrongSide.length === 0, wrongSide.join(' | '));
     check('After each lesson the room is put back: scene off, doctor back at work', notBack.length === 0, notBack.join(' '));
-    check('All 32 case lessons count once (none twice)', (await H(p, 'lessonCount')) === 32, String(await H(p, 'lessonCount')));
+    check('All 36 case lessons count once (none twice)', (await H(p, 'lessonCount')) === 36, String(await H(p, 'lessonCount')));
     // a lesson opened over a room lesson, with no close in between, puts the first room back first (Vibe, LD NESv39)
     const ada0 = (await H(p, 'stage')).ada;
     await H(p, 'lessonOpen', ['cardio-2']); await pump(p, 30);

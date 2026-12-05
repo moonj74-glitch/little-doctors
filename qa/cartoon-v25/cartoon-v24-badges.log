@@ -1,0 +1,15 @@
+PASS  Each of the 12 departments carries the original game's own badge name, word for word  :: ["Heart & Blood Specialist","Bones & Movement Specialist","Breathing Specialist","Smile Specialist","Ear, Nose & Throat Specialist","Eye Specialist","Skin Specialist","Brain & Nerves Specialist","Digestion Specialist","Kidney Specialist","Germ Defense Specialist","Growth Specialist"]
+PASS  No badges before a department is finished
+PASS  Finishing Cardiology's last lesson plays to its ending
+PASS  The ending says "New badge: Heart & Blood Specialist!"  :: Lesson complete! ⭐Dev's heart is healthy and ready for his fun run — and now he knows why it pounds when he runs. 🔊Visit Orthopedics ▶Back to the hospital ▶Play it again🖍️🏃A drawing from Dev“My hea
+PASS  ...and the badge is earned
+PASS  Replaying the lesson does not announce the badge again  :: Lesson replayed! ⭐Dev's heart is healthy and ready for his fun run — and now he knows why it pounds when he runs. 🔊Visi
+PASS  A lesson that leaves its department unfinished has no badge line
+PASS  The sticker wall shows "1 of 12 badges" with all 12 badges listed  :: 12 🔊⭐ My sticker wall6 of 40 stickers. One for every lesson you finish.❤️The heart
+PASS  Only Cardiology's badge is gold, with its name and 4/4 (v25)  :: ["❤️Heart & Blood SpecialistCardiology: 4/4"]
+PASS  A save with three finished departments has their three badges (nothing new is saved)
+PASS  The sticker wall shows those three in gold
+PASS  Phone: the badges sit inside the screen, none cut off  :: {"w":390,"l":18,"r":372,"over":false}
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 14 v24 badge checks

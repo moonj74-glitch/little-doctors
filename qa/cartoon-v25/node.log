@@ -1,0 +1,29 @@
+PASS  All 36 of the original game's cases are in the 3D hospital, each a byte-for-byte copy  :: 36 
+PASS  40 lessons: four in each ground-floor department, three in each of the other eight
+PASS  Each Lesson 4 plays its department's remaining case whole, right after Lesson 3
+PASS  Each new lesson's description is the case's own goal, word for word
+PASS  Every lesson uses a case that exists, and every case is used by exactly one lesson
+PASS  The earlier 36 lessons are unchanged and in the same order
+PASS  Every step of all 40 lessons has its renderer, and every picture and model it names exists
+PASS  Every examine spot in the new lessons has a place on the patient (fingertip, forearm, chest, knee, ear, tummy)
+PASS  "fingertip" and "forearm" get their own new places, not the hand's or the arm's
+PASS  No spot in the earlier lessons moves (none of their labels says "finger" or "forearm")
+PASS  Radiographer Jun (the original game's name, MENTORS) stands by the bed for Milo's X-ray
+PASS  Amara's brushing (a picture of teeth, not the patient) stays in the sheet
+PASS  A new player starts as a Student Nurse and a Medical Student, 4 steps from the next title (the original's first rung)  :: [{"role":"Nurse","icon":"🩺","title":"Student Nurse","steps":0,"next":"Nurse","more":4},{"role":"Doctor","icon":"🥼","title":"Medical Student","steps":0,"next":"Junior Doctor","more":4}]
+PASS  The four cartoon activities have no nurse or doctor steps, so they add none
+PASS  Zoe's lesson counts its own steps by role (2 nurse, 3 doctor, as its five steps say)  :: [2,3]
+PASS  With every lesson done: Lead Nurse and Lead Doctor, "Top title reached"  :: 75/68
+PASS  ...and the team roles the player helped (radiographer, physio, lab scientist and the rest)
+PASS  The titles and thresholds are the original game's, word for word
+PASS  Finishing Dev's lesson says the new steps earned, in the original's words  :: New nurse steps earned: 2 — new title: Nurse! | New doctor steps earned: 2 — new title: Junior Doctor!
+PASS  ...and a new title when one is reached (2+2 then 4 doctor steps: Junior Doctor)  :: new title: Nurse! | new title: Junior Doctor!
+PASS  ...with the stickers counting out of 40 and Cardiology out of 4
+PASS  The lesson is saved as done once, and nothing new is saved
+PASS  A replay earns no new steps and no title
+PASS  Amara's lesson, the 40th, finishes the hospital: certificate button, Dentistry's badge, Hospital: 40/40
+PASS  A save from v24 with all 36 lessons now has 36 of 40, and the four ground-floor badges wait for Lesson 4
+PASS  The test hooks the browser checks use are all live code (not swallowed by a comment)
+PASS  The game files still parse
+PASS  The original game (index.html) is untouched (MD5 34077cf6...)
+ALL PASSED: 28 v25 Node checks (no browser)

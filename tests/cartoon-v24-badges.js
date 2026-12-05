@@ -70,11 +70,11 @@ const of = (dept) => LESSONS.filter((l) => l.dept === dept).map((l) => l.id);
   try {
     check('Each of the 12 departments carries the original game\'s own badge name, word for word',
       Object.keys(DEPTS).length === 12 && Object.keys(DEPTS).every((k) => ORIG[k] && DEPTS[k].badge === ORIG[k]), JSON.stringify(Object.keys(DEPTS).map((k) => DEPTS[k].badge)));
-    const [c1, c2, c3] = of('cardio'), [o1, o2] = of('ortho');
-    let p = await open(null, JSON.stringify({ firstDone: true, welcomed: true, lessons: done([c1, c2, o1]) }));
+    const [c1, c2, c3, c4] = of('cardio'), [o1, o2] = of('ortho');
+    let p = await open(null, JSON.stringify({ firstDone: true, welcomed: true, lessons: done([c1, c2, c3, o1]) }));
     check('No badges before a department is finished', (await H(p, 'badges')).length === 0);
-    // the third Cardiology lesson finishes the department
-    await H(p, 'lessonOpen', [c3]); await pump(p, 40);
+    // v25: the fourth Cardiology lesson finishes the department
+    await H(p, 'lessonOpen', [c4]); await pump(p, 40);
     check('Finishing Cardiology\'s last lesson plays to its ending', (await playToEnd(p)) === 'done');
     let t = await ending(p);
     check('The ending says "New badge: Heart & Blood Specialist!"', t.includes('New badge: ' + ORIG.cardio + '!'), t.slice(0, 200));
@@ -92,7 +92,7 @@ const of = (dept) => LESSONS.filter((l) => l.dept === dept).map((l) => l.id);
     await p.evaluate(() => __NES_DEMO__.wall('stickers')); await pump(p, 4);
     const card = await p.evaluate(() => { const c = document.querySelector('#card'); return { text: c.textContent, got: [...c.querySelectorAll('.badges .badge.got')].map((e) => e.textContent), n: c.querySelectorAll('.badges .badge').length }; });
     check('The sticker wall shows "1 of 12 badges" with all 12 badges listed', card.text.includes('1 of 12') && card.n === 12, card.n + ' ' + card.text.slice(0, 80));
-    check('Only Cardiology\'s badge is gold, with its name and 3/3', card.got.length === 1 && card.got[0].includes(ORIG.cardio) && card.got[0].includes('3/3'), JSON.stringify(card.got));
+    check('Only Cardiology\'s badge is gold, with its name and 4/4 (v25)', card.got.length === 1 && card.got[0].includes(ORIG.cardio) && card.got[0].includes('4/4'), JSON.stringify(card.got));
     await p.context().close();
 
     // a save with three whole departments: three badges, shown on the lobby wall too

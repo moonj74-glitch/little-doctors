@@ -1,0 +1,14 @@
+cartoon-v24-savecheck exit 0 :: ALL PASSED: 19 save-result checks
+cartoon-v25-lessons exit 0 :: ALL PASSED: 21 v25 lesson checks
+cartoon-demo-smoke exit 0 :: 19 cartoon-demo smoke checks passed (structure + CSP + compile; no browser gameplay run).
+cartoon-v24-badges exit 0 :: ALL PASSED: 14 v24 badge checks
+cartoon-v24-finale exit 0 :: ALL PASSED: 17 v24 finale checks
+cartoon-v21-lessons exit 1 :: FAILED 1 of 21 v21 lesson checks
+cartoon-v22-next exit 0 :: ALL PASSED: 35 v22 checks
+cartoon-v17-hospital exit 1 :: 33/37 v17 hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and 
+cartoon-v24-cover exit 0 :: ALL PASSED: 27 v24 cover checks
+cartoon-v24-react exit 0 :: ALL PASSED: 15 v24 reaction checks
+cartoon-v24-team exit 0 :: ALL PASSED: 12 v24 team checks
+cartoon-v18-rooms exit 1 :: 75/76 v18 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari ar
+cartoon-v23-rooms exit 0 :: ALL PASSED: 21 v23 room checks
+DONE

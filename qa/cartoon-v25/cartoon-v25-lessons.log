@@ -1,0 +1,22 @@
+PASS  Four new lessons, one per ground-floor department, 40 in all  :: cardio-4 ortho-4 resp-4 dental-4
+PASS  Each new lesson is played in its department's room (patient on the bed)
+PASS  Each new lesson plays to its ending with Help and the glowing controls alone
+PASS  Dev's fingertip spot is on the patient, further out along the arm than any hand spot would be  :: {"label":"fingertip","x":376,"y":442,"done":false,"hint":false,"lx":0.376}
+PASS  Milo's forearm spot is on the patient, between the shoulder and the hand  :: {"label":"forearm","x":180,"y":392,"done":false,"hint":false,"lx":-0.344}
+PASS  Radiographer Jun stands by the bed during Milo's lesson  :: ["Radiographer Jun"]
+PASS  Dev's ending says the steps earned in the original game's words  :: Lesson complete! ⭐Dev's heart is healthy and ready for his fun run — and now he knows why it pounds when he runs. 🔊Start Lesson 1: The heart's electric signals (ECG) ▶Back to the hospital ▶Play it ag
+PASS  ...and the stickers count out of 40
+PASS  Four lessons done count once each  :: 4
+PASS  The titles hook shows the steps the four lessons earned  :: [{"role":"Nurse","icon":"🩺","title":"Nurse","steps":8,"next":"Senior Nurse","more":4},{"role":"Doctor","icon":"🥼","title":"Junior Doctor","steps":8,"next":"Doctor","more":4}]
+PASS  The sticker wall shows "My titles" with the nurse and doctor lines  :: 🔊⭐ My sticker wall4 of 40 stickers. One for every lesson you finish.❓The heart's electric signals (ECG)❓Listening to Zoe's heart❓Ella's blood test❤️Dev's racin
+PASS  The directory shows "My titles" and "Lessons: 4/40"  :: Lessons: 4/40
+PASS  A new player is a Student Nurse and a Medical Student, 0/40
+PASS  The title names are the original game's own
+PASS  The certificate says Avery finished all 40 lessons
+PASS  ...with the top titles, Lead Nurse and Lead Doctor
+PASS  ...and "Also worked as" the team roles  :: Also worked as: 🔬 Lab scientist · 🥗 Dietitian · 🏃 Physiotherapist · 🩻 Radiographer · 🦷 Dentist · 🎧 Audiologist · 👓 Optometrist · 🧠 EEG technician · 🧤 
+PASS  A v24 save with all 36 loads as 36 of 40, nothing lost
+PASS  ...the eight upper-floor badges stay; the ground floor waits for Lesson 4  :: ["ent","optic","derm","neuro","gastro","kidney","immune","endo"]
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 21 v25 lesson checks

@@ -1,0 +1,4 @@
+cartoon-v18-rooms exit 0 :: 76/76 v18 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and
+cartoon-demo-smoke exit 0 :: 19 cartoon-demo smoke checks passed (structure + CSP + compile; no browser gameplay run).
+cartoon-v25-node exit 0 :: ALL PASSED: 28 v25 Node checks (no browser)
+preflight exit 0 :: 29/29 iPhone playtest pre-flight checks passed (Chromium iPh

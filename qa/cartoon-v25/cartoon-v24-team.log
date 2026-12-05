@@ -1,0 +1,21 @@
+PASS  The five names are the original game's own (its MENTORS table in index.html)
+  theo-muscles: done
+  nia-hearing: done
+  kenji-eeg: done
+  hana-plate: done
+  aisha-uti: done
+  ella-blood: done
+  kai-ankle: done
+  ben-strep: done
+PASS  Each team member stands by the bed for their own step (all 9 steps in 8 lessons)
+PASS  All five team members appear: Physio Maya, Audiologist Ravi, EEG technician Sol, Dietitian Omari, Lab scientist Bea  :: Physio Maya, Audiologist Ravi, EEG technician Sol, Dietitian Omari, Lab scientist Bea
+PASS  Each one has their name over their head, fully on screen
+PASS  The room's doctor steps out of the picture for that step (there is space by the bed for one grown-up)
+PASS  For the doctor's and nurse's own steps the doctor is there and no team member is
+PASS  They are gone once the lesson closes (no figure, no name left behind)
+PASS  All eight lessons still play to their ending
+PASS  No team member is in the hospital's people list (so nobody can walk into or chat with them)
+PASS  Lessons in the room off: Kai's lesson plays in the panel with nobody added
+PASS  No page errors
+PASS  No CSP violations
+ALL PASSED: 12 v24 team checks

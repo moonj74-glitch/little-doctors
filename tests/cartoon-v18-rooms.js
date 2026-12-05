@@ -180,7 +180,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await p.keyboard.press('Space'); await pump(p, 3);
     check('…and it shows Zoe\'s drawing with her words', /Thank-you drawings/.test(await p.textContent('#card')) && /wasn.t scary/.test(await p.textContent('#card')) && /Zoe/.test(await p.textContent('#card')));
     await act(p, '#wlClose'); await H(p, 'teleport', [2.25, 1.3]); await pump(p, 6); await p.keyboard.press('Space'); await pump(p, 3);
-    check("The sticker wall shows 1 of 36 (v21: 36 lessons)", /1 of 36/.test(await p.textContent('#card')));
+    check("The sticker wall shows 1 of 40 (v25: 40 lessons)", /1 of 40/.test(await p.textContent('#card')));
     await act(p, '#wlClose');
     // replay never counts twice; a replay from the station is staged too
     await H(p, 'teleport', [-4.5, -5.2]); await pump(p, 6); await p.keyboard.press('Space'); await pump(p, 4); await act(p, '#card [data-l="cardio-2"]'); await pump(p, 60);
@@ -289,7 +289,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await p.evaluate(() => { document.getElementById('fRestore').value = ''; });
     await p.setInputFiles('#fRestore', file); await p.waitForSelector('#bkYes', { state: 'visible', timeout: 8000 });
     const offer = await p.textContent('#card');
-    check('A good backup is shown before anything changes: what is in it and what is on this device now', /4 of 36 lessons/.test(offer) && /4 patients helped/.test(offer) && /Sam/.test(offer) && /0 lessons finished/.test(offer) && JSON.stringify(await save(p)) === before, offer.slice(0, 160));
+    check('A good backup is shown before anything changes: what is in it and what is on this device now', /4 of 40 lessons/.test(offer) && /4 patients helped/.test(offer) && /Sam/.test(offer) && /0 lessons finished/.test(offer) && JSON.stringify(await save(p)) === before, offer.slice(0, 160));
     await act(p, '#bkNo'); await pump(p, 2);
     check('Cancel keeps the progress on this device exactly as it was', JSON.stringify(await save(p)) === before && !(await shown(p, '#bkYes')));
     await p.evaluate(() => { document.getElementById('fRestore').value = ''; });

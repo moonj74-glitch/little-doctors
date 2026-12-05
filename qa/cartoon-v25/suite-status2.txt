@@ -1,0 +1,6 @@
+cartoon-v21-lessons exit 0 :: ALL PASSED: 21 v21 lesson checks
+cartoon-v17-hospital exit 0 :: 37/37 v17 hospital checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and 
+cartoon-v18-rooms exit 1 :: 75/76 v18 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari ar
+cartoon-v20-kofi exit 0 :: ALL PASSED: 38 v20 Kofi checks
+cartoon-v19-next exit 0 :: 32/32 v19 checks passed (Chromium, fixed seed and 60 fps clock, served with the _headers CSP). Real phones and Safari ar
+DONE
