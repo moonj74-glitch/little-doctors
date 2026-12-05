@@ -85,7 +85,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await act(p, '#bDir'); await pump(p, 2);
     let card = await p.textContent('#card');
     check('The hospital directory lists all 12 departments on three floors', ['Cardiology', 'Orthopedics', 'Respiratory', 'Dentistry', 'Ear, Nose & Throat', 'Optometry', 'Dermatology', 'Neurology', 'Gastroenterology', 'Nephrology & Urology', 'Immunology', 'Endocrinology'].every((n) => card.includes(n)) && /Floor 2/.test(card) && /Floor 3/.test(card));
-    check('The directory shows progress toward 36 lessons (v21: three per department), and a sticker book of all 36', /Lessons: 0\/36/.test(card) && (await p.$$('#card [data-t]')).length === 12 && (card.match(/❓/g) || []).length === 36, (card.match(/Lessons: \d+\/36/) || [''])[0]);
+    check('The directory shows progress toward 40 lessons (v25: four in each ground-floor department, three elsewhere), and a sticker book of all 40', /Lessons: 0\/40/.test(card) && (await p.$$('#card [data-t]')).length === 12 && (card.match(/❓/g) || []).length === 40, (card.match(/Lessons: \d+\/36/) || [''])[0]);
     await act(p, '#card [data-t="neuro"]'); await pump(p, 3);
     let pos = await H(p, 'pos'), dn = await H(p, 'dept', ['neuro']);
     check('"Take me there" goes straight to a department on another floor (Neurology, Floor 2)', (await H(p, 'floor')) === 1 && inRect(pos, dn.rect), JSON.stringify(pos));
@@ -143,15 +143,15 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
       }
     }
     const done = await H(p, 'lessonsDone'), count = await H(p, 'lessonCount');
-    check('All 36 lessons can be finished through the interface (3 per department, from each station)', notDone.length === 0 && count === 36, 'count ' + count + (notDone.length ? '; not finished: ' + notDone.join(', ') : ''));
+    check('All 40 lessons can be finished through the interface (v25: 4 in each ground-floor department, 3 elsewhere, from each station)', notDone.length === 0 && count === 40, 'count ' + count + (notDone.length ? '; not finished: ' + notDone.join(', ') : ''));
     await act(p, '#bDir'); await pump(p, 2); card = await p.textContent('#card');
-    check('The directory shows 36/36, every department 3/3, and the sticker book is full', /Lessons: 36\/36/.test(card) && /Departments complete: 12\/12/.test(card) && (card.match(/❓/g) || []).length === 0);
+    check('The directory shows 40/40, every department complete, and the sticker book is full', /Lessons: 40\/40/.test(card) && /Departments complete: 12\/12/.test(card) && (card.match(/❓/g) || []).length === 0);
     await act(p, '#dirClose');
     await H(p, 'travel', ['optic']); const sto = (await H(p, 'interactAt', ['optic']))[0]; await H(p, 'teleport', [sto.x, sto.z + 0.3]); await pump(p, 3);
     await p.keyboard.press('Space'); await pump(p, 2);
     check('A finished lesson can be played again from its station', /Play again/.test(await p.textContent('#card [data-l="optic-2"]')));
     await act(p, '#card [data-l="optic-2"]'); await pump(p, 2); const rr = await playCase(p);
-    check('Replaying never counts a lesson twice (still 36/36)', rr === 'done' && /Lesson replayed/.test(await p.textContent('#lesson .lsn-host')) && (await H(p, 'lessonCount')) === 36);
+    check('Replaying never counts a lesson twice (still 40/40)', rr === 'done' && /Lesson replayed/.test(await p.textContent('#lesson .lsn-host')) && (await H(p, 'lessonCount')) === 40);
     await act(p, '#lesson .lsn-done');
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('littleDoctors.cartoonDemo.v1')));
     check('Progress is saved in the demo\'s own save; the main game save is untouched', Object.keys(saved.lessons || {}).length >= 20 && (await p.evaluate(() => localStorage.getItem('littleDoctors.save.v3'))) === MAIN);
@@ -199,7 +199,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     await q.close();
     const old = await open('?seed=5', null, JSON.stringify({ shirt: '#2f80ed', ecg: true, xray: true, learned: { breath: true, teeth: true }, helped: 3, audio: { music: false, sfx: false } }));
     await act(old, '#bDir'); await pump(old, 2);
-    check('A v15/v16 save keeps what it finished: 4 lessons count (ECG, X-ray, breathing, tooth care)', (await H(old, 'lessonCount')) === 4 && /Lessons: 4\/36/.test(await old.textContent('#card')));
+    check('A v15/v16 save keeps what it finished: 4 lessons count (ECG, X-ray, breathing, tooth care)', (await H(old, 'lessonCount')) === 4 && /Lessons: 4\/40/.test(await old.textContent('#card')));
     await old.close();
     // ---- 10. an emulated iPhone: directory, quick travel, a lesson by touch; portrait and landscape ----
     const ph = await open('?seed=6', Object.assign({}, devices['iPhone 13']));

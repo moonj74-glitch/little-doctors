@@ -26,27 +26,27 @@ Legend: ✅ built · 🟡 partly built · ⬜ not built · ⏸ held for Jason (h
 All 36 lessons are built and playable (v17: 24; v21: the 12 Lesson 3s). The 32 case lessons use the original game's cases
 word for word; the 4 ground-floor Lesson 1s are the v15/v16 cartoon activities.
 
-| Department | Lesson 1 | Lesson 2 | Lesson 3 |
-| --- | --- | --- | --- |
-| Cardiology | ✅ ECG activity ⏸¹ | ✅ Zoe (zoe-heart) | ✅ Ella (ella-blood) |
-| Orthopedics | ✅ X-ray activity ⏸¹ | ✅ Theo (theo-muscles) | ✅ Kai (kai-ankle) |
-| Respiratory | ✅ Peak flow activity ⏸¹ | ✅ Noah (noah-asthma) | ✅ Grace (grace-pneumonia) |
-| Dentistry | ✅ Tooth care activity ⏸¹ | ✅ Tomás (tomas-cavity) | ✅ Maisie (maisie-teeth) |
-| ENT | ✅ Sam (sam-ear) | ✅ Nia (nia-hearing) | ✅ Ben (ben-strep) |
-| Optometry | ✅ Mia (mia-eyes) | ✅ Sofia (sofia-pupils) | ✅ Jada (jada-pinkeye) |
-| Dermatology | ✅ Omar (omar-stitches) | ✅ Lucy (lucy-sun) | ✅ Priya (priya-knee) |
-| Neurology | ✅ Finn (finn-reflex) | ✅ Kenji (kenji-eeg) | ✅ Rosa (rosa-concussion) |
-| Gastroenterology | ✅ Leo (leo-tummy) | ✅ Hana (hana-plate) | ✅ Raj (raj-appendix) |
-| Nephrology & Urology | ✅ Ivy (ivy-kidneys) | ✅ Aisha (aisha-uti) | ✅ Mateo (mateo-dehydration) |
-| Immunology | ✅ Jonah (jonah-germs) | ✅ Isla (isla-vaccine) | ✅ Olu (olu-allergy) |
-| Endocrinology | ✅ Eli (eli-growth) | ✅ Zara (zara-diabetes) | ✅ Tess (tess-growing) |
+| Department | Lesson 1 | Lesson 2 | Lesson 3 | Lesson 4 (v25, ground floor only) |
+| --- | --- | --- | --- | --- |
+| Cardiology | ✅ ECG activity ⏸¹ | ✅ Zoe (zoe-heart) | ✅ Ella (ella-blood) | ✅ Dev (dev-exercise) ⏸² |
+| Orthopedics | ✅ X-ray activity ⏸¹ | ✅ Theo (theo-muscles) | ✅ Kai (kai-ankle) | ✅ Milo (milo-arm) ⏸² |
+| Respiratory | ✅ Peak flow activity ⏸¹ | ✅ Noah (noah-asthma) | ✅ Grace (grace-pneumonia) | ✅ Ruby (ruby-breath) ⏸² |
+| Dentistry | ✅ Tooth care activity ⏸¹ | ✅ Tomás (tomas-cavity) | ✅ Maisie (maisie-teeth) | ✅ Amara (amara-brush) ⏸² |
+| ENT | ✅ Sam (sam-ear) | ✅ Nia (nia-hearing) | ✅ Ben (ben-strep) | — |
+| Optometry | ✅ Mia (mia-eyes) | ✅ Sofia (sofia-pupils) | ✅ Jada (jada-pinkeye) | — |
+| Dermatology | ✅ Omar (omar-stitches) | ✅ Lucy (lucy-sun) | ✅ Priya (priya-knee) | — |
+| Neurology | ✅ Finn (finn-reflex) | ✅ Kenji (kenji-eeg) | ✅ Rosa (rosa-concussion) | — |
+| Gastroenterology | ✅ Leo (leo-tummy) | ✅ Hana (hana-plate) | ✅ Raj (raj-appendix) | — |
+| Nephrology & Urology | ✅ Ivy (ivy-kidneys) | ✅ Aisha (aisha-uti) | ✅ Mateo (mateo-dehydration) | — |
+| Immunology | ✅ Jonah (jonah-germs) | ✅ Isla (isla-vaccine) | ✅ Olu (olu-allergy) | — |
+| Endocrinology | ✅ Eli (eli-growth) | ✅ Zara (zara-diabetes) | ✅ Tess (tess-growing) | — |
 
 ¹ The four cartoon activities' wording was written for the demo from the game's sourced facts: "needs medical review: yes"
 (`CURRICULUM-3D.md`). ⏸ Clinician review is Jason's; their words are not changed.
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| The original game's 4 remaining cases (dev-exercise, milo-arm, ruby-breath, amara-brush) | ⬜ ⏸ | Still only in the original game. Making them 3D lessons is a curriculum decision (v21's Lesson 3s needed ChatGPT's curriculum approval, LD NESv28). Not started; waits for Jason. |
+| The original game's 4 remaining cases (dev-exercise, milo-arm, ruby-breath, amara-brush) | ✅ **v25** ⏸² | Lesson 4 in each ground-floor department, cases copied byte for byte, descriptions are the case goals. ² Built under Jason's Dec 4 "anything we had planned, I want it written"; the curriculum OK (GPT, as for v21's Lesson 3s) and Jason's playtest are still open. Browser suites not yet run on it. |
 | Clinician review of all lesson wording (original game and 3D) | ⬜ ⏸ | Never done. Jason's. |
 
 ## 3. Lessons played inside the room (the v18 → v23 layer)
@@ -74,15 +74,15 @@ side. What happens *on the patient* depends on the kind of step. Counts are over
 | Thank-you wall, sticker wall, patients' drawings | ✅ | v18. |
 | Next chip and "Start Lesson 2 / Visit …" at the end of each lesson | ✅ | v19 / v22. |
 | Department badges (the game's 12 badges: "Heart & Blood Specialist", "Smile Specialist", …) for finishing a department | ✅ **v24 slice 2** | The original's own 12 badges and its "New badge: …!" line: at the department's last lesson, on the sticker wall and the lobby wall. |
-| The doctor's titles (Medical Student → Junior Doctor → Doctor → Specialist Doctor → Lead Doctor) | ⬜ ⏸ | The game's titles step up at 0 / 4 / 12 / 24 / 40 visits per role. The 3D hospital has 36 lessons and no nurse/doctor roles, so "Lead Doctor" could never be reached as written. How to map them is Jason's decision; not built. |
+| The doctor's titles (Medical Student → Junior Doctor → Doctor → Specialist Doctor → Lead Doctor), and the nurse's | ✅ **v25** | The original's thresholds 0 / 4 / 12 / 24 / 40 count nurse and doctor *steps* (as the original does), not visits: with every lesson done 75 nurse and 68 doctor steps, so both Lead titles are reachable. Shown at a lesson's end, on the sticker wall, in the directory and on the certificate. No save change. |
 | The finale: when every lesson is done, a celebration and the "Riverbend Hospital Team Certificate", signed Nurse Kofi & Dr. Ada | ✅ **v24 slice 3** | The original game's ending (`renderCelebration`), its own words, from "See your certificate" after the last lesson and on the sticker wall. The doctor's titles are not on it (held, above). |
 
 ## 5. Release-side items (all Jason's)
 
 | Item | Status |
 | --- | --- |
-| Real iPhone / Safari playtest of v23 and later (`PLAYTEST-IPHONE-V24.md`) | ⏸ never run |
-| Push of v23/v24 branches, merge, hosting (ChatGPT Sites), release | ⏸ not done; no push without Jason's go-ahead |
+| Real iPhone / Safari playtest of v23 and later (`PLAYTEST-IPHONE-V25.md`) | ⏸ never run |
+| Push of v23/v24 branches, merge, hosting (ChatGPT Sites), release | v24 and v25 branches pushed to GitHub (Jason, Dec 4: "please use GitHub"); merge, hosting and release ⏸ not done |
 | Camera sweep (60 min), soak, full regression | ⏸ only in the heavy slot. Ran 2026-11-25 on slices 1–3 (0d5a77e): camera sweep 896/896, v18-rooms 76/76. Not yet rerun after slice 4. |
 
 ## 6. Build order for v24 (one slice at a time, each tested and committed locally)
@@ -95,4 +95,6 @@ side. What happens *on the patient* depends on the kind of step. Counts are over
 5. ✅ (built with 4, one shared change) Reactions in the room for labs, sorting, sliders, comparing, reflex tests. — section 3
 6. ✅ (built with 4) The team members as people in their rooms. — section 1
 
-Held and not started: the 4 remaining original cases, the doctor's titles, clinician review, the playtest, any push or release.
+v25 (2026-12-05, branch claude/little-doctors-dec5, pushed): the 4 remaining cases and the titles are built (Node checks only; browser suites not yet run).
+
+Held and not started: clinician review, the playtest, any merge or release.

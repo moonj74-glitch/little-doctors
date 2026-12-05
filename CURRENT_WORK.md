@@ -4,6 +4,39 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v25 "LESSON 4 AND TITLES" (Claude Code, cloud session), 2026-12-05. Branch claude/little-doctors-dec5 (from aa90fa3),
+pushed to GitHub (repository little-doctors). Not merged into main, not published. Built under Jason's Dec 4 words: "Anything we
+had planned to program, I want it written."
+CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v25-node.js and tests/cartoon-v25-lessons.js, 7 older browser tests (counts
+36 to 40), launcher fingerprint and labels, PLAYTEST-IPHONE-V24.md renamed to PLAYTEST-IPHONE-V25.md. index.html unchanged.
+Saves: no new fields (titles are worked out from the lessons already saved).
+WHAT'S NEW
+1. The 4 held cases (Dev's exercise, Milo's arm, Ruby's breathing, Amara's brushing) are copied byte for byte from index.html and
+   taught as Lesson 4 in Cardiology, Orthopaedics, Respiratory and Dentistry, right after each Lesson 3. Each description is the
+   case's own goal, word for word. 40 lessons; all 36 original cases are now in the 3D hospital.
+2. The original game's Nurse and Doctor title tracks (Student Nurse to Lead Nurse, Medical Student to Lead Doctor, thresholds
+   0/4/12/24/40, word for word) are back. They count the nurse and doctor steps in finished case lessons (the original counted
+   steps too, not visits). With everything done: 75 nurse steps, 68 doctor steps, so both top titles are reachable. A first
+   completion's ending says "New nurse steps earned: N" / "New doctor steps earned: N", with "new title: X!" when one is reached;
+   replays earn nothing. "My titles" is on the sticker wall and in the directory; the certificate shows both titles and
+   "Also worked as: ..." (the team roles helped).
+3. Patient spots: "fingertip" (Dev's pulse oximeter) and "forearm" (Milo) get their own places; no older lesson's spot moves.
+4. Radiographer Jun (the original's MENTORS name) stands by the bed for Milo's X-ray step. His look is new: for Jason's playtest.
+5. Sticker wall 10 a row; thank-you wall 9 drawings a row (36 drawings).
+6. Bug caught before push: a "// v25" note had commented out the wall() and finale() test hooks. Fixed; a Node check now guards it.
+DESIGN CONSEQUENCES (for Jason): a ground-floor badge now needs that department's Lesson 4, so a v24 save with all 36 shows 36/40
+and 8 badges until the four new lessons are played. Older browser tests were updated to 40 lessons, as v21 did for 36.
+TESTS (cloud container, Node only, on SHA-256 14062e67...):
+- tests/cartoon-v25-node.js (NEW) 28/28: cases byte-identical, 40 lessons in order, renderers and models, new spots, Jun, titles,
+  lesson-ending lines, replay, 40th lesson finale, v24 save, hooks live, scripts parse, index.html MD5 unchanged.
+- tests/backup-unit.js 77/77, tests/progress-unit.js 1055/1055 (the original game, unaffected).
+NOT RUN: every browser suite (this container has no browser; downloads are blocked and were not worked around), including the
+NEW tests/cartoon-v25-lessons.js (WRITTEN, NOT YET RUN), the updated v17/v18/v21/v22/v23/v24 suites, the pre-flight, the camera
+sweep, Safari and real devices. Run them on Jason's PC (or Codex) before any playtest.
+NEEDS: GPT's and Jason's OK on the four Lesson 4s (v21's curriculum needed ChatGPT's approval); clinician review stays open.
+
+---
+
 LATEST: v24 SLICE 4 "THE ROOM REACTS" (Claude Code), 2026-11-25. Same branch, local only. Covers planned slices 4, 5 and 6.
 CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-react.js and tests/cartoon-v24-team.js, launcher fingerprint.
 Saves: no new fields. No new words (the team members' names are the original game's own).

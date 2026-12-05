@@ -71,7 +71,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     const sc = (await H(p, 'interactAt', ['cardio']).then((a) => a.concat([])))[0] || (await H(p, 'interactAt', ['ecg']))[0];
     await H(p, 'teleport', [sc.x, sc.z + (sc.z < 0 ? 0.3 : 0.1)]); await pump(p, 3); await p.keyboard.press('Space'); await pump(p, 2);
     const rows = await p.$$eval('#card .chrow', (r) => r.map((e) => e.className.replace('chrow ', '') + ':' + e.textContent.replace(/\s+/g, ' ').slice(0, 60)));
-    check('A department\'s lesson list shows three different states: done, "Try this next", and not yet (Cardiology after Zoe)', rows.length === 3 && /^next:Lesson 1/.test(rows[0]) && /Try this next/.test(rows[0]) && /^done:Lesson 2/.test(rows[1]) && /^todo:Lesson 3/.test(rows[2]), rows.join(' | '));
+    check('A department\'s lesson list shows three different states: done, "Try this next", and not yet (Cardiology after Zoe)', rows.length === 4 && /^next:Lesson 1/.test(rows[0]) && /Try this next/.test(rows[0]) && /^done:Lesson 2/.test(rows[1]) && /^todo:Lesson 3/.test(rows[2]) && /^todo:Lesson 4/.test(rows[3]), rows.join(' | '));
     await p.keyboard.press('Escape'); await pump(p, 2);
     await H(p, 'travel', ['optic']); await pump(p, 3);
     await H(p, 'lessonOpen', ['optic-1']); await pump(p, 2);
@@ -105,7 +105,7 @@ const check = (name, ok, extra) => { checks++; if (!ok) failed++; console.log((o
     check('The last unfinished lesson plays to its ending', (await playCase(p)) === 'done');
     check('Its ending says every lesson is finished, with no Next button', /You have finished every lesson in the hospital!/.test(await p.textContent('#lesson .lsn-host')) && !(await p.$('#lesson .lsn-next')));
     check('...and the voice says so too', /You have finished every lesson in the hospital!/.test(await said(p)));
-    check('36 of 36 lessons', (await H(p, 'lessonCount')) === 36);
+    check('40 of 40 lessons (v25)', (await H(p, 'lessonCount')) === 40);
     await p.context().close();
 
     // ================= GPT (LD NESv34): the whole first journey by touch on a phone =================

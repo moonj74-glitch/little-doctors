@@ -1,6 +1,10 @@
-# Little Doctors v24: real iPhone playtest
+# Little Doctors v25: real iPhone playtest
 
-**Build under test:** the v24 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v24` (SHA-256 `e997389b79da808b9aa9b0d59b86d83447052570076638077427c241d4f5bb33`; the commit is in `CURRENT_WORK.md`). This branch is **only on your computer** (not pushed to GitHub), in `C:\Users\jason\Claude-Plugin-Test\little-doctors`.
+**Build under test:** the v25 cartoon hospital, `cartoon-demo.html` on branch `claude/little-doctors-dec5` (SHA-256 `14062e676f6e00bd0708e40a2f27b5a13f6300cbf2be62545bb08f093a1a69b0`; the commit is in `CURRENT_WORK.md`). This branch is **on GitHub** (repository `little-doctors`), so the folder on your computer can be brought up to date with `git fetch` and `git checkout claude/little-doctors-dec5`.
+
+**New in v25 (built in the cloud on 2026-12-05; no browser test has run on it yet, so run the suites first):** the **four ground-floor departments now have a Lesson 4**, the original game's last four cases: **Dev's racing heart** (Cardiology, a pulse oximeter on his fingertip), **Milo's broken arm** (Orthopaedics, with **Radiographer Jun** by the bed for the X-ray), **How Ruby breathes** (Respiratory) and **Amara brushes every spot** (Dentistry). **40 lessons** in all. The original game's **Nurse and Doctor titles** are back: each lesson's ending says the nurse and doctor steps you earned (and a new title when you reach one), the sticker wall and the directory show **My titles**, and the certificate shows your titles and the team roles you worked as. The four ground-floor badges now need Lesson 4 too.
+
+v25 is v24 with the additions above.
 
 **New in v24:** **the room reacts** to every step you answer, a procedure's tool appears beside the patient, and **the team members** (Physio Maya, Lab scientist Bea and others) stand by the bed for their own steps. **The finale**: after the last lesson, a thank-you from every patient and the Riverbend Hospital Team Certificate. **Badges**: finish all three lessons of a department and you earn its badge (the original game's own, like "Heart & Blood Specialist"); the lesson's ending says so, and the sticker wall in the lobby shows all 12. Also, the "cover every spot" steps are done on the patient too: Lucy's sunscreen (Dermatology Lesson 2) and Tess's washing routine (Endocrinology Lesson 3) have their spots on Lucy and Tess. (Kenji's EEG sensors keep their own head picture.)
 
@@ -24,11 +28,11 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (v24 is not on GitHub, so there is nothing to download. The folder must be on the `claude/cartoon-rooms-v24` branch; the black window in step 2 checks that it is the right file.)
+1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (The folder must be on the `claude/little-doctors-dec5` branch; the black window in step 2 checks that it is the right file.)
 2. **Start.** Open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.
-   - A black window opens. It should say **Build check: OK (v24)** and show an address like `http://192.168.1.23:8765/`.
+   - A black window opens. It should say **Build check: OK (v25)** and show an address like `http://192.168.1.23:8765/`.
 3. **Play.** On the iPhone, open **Safari** in a normal tab (not Private) and type that address exactly, including `http://` and `:8765`. The Little Doctors start screen appears.
 4. **Keep the black window open** while you play. Use the same address every time, so your test progress is kept. Close the window when you're finished.
 
@@ -82,8 +86,10 @@ Tick what worked, and write a few words where something felt wrong. "Fine" is a 
 - [ ] The star count in the top bar goes up when a lesson is finished.
 - [ ] The room reacts (new in v24): in a lesson played in its room, a right answer in the sheet makes the doctor nod; in a procedure (Noah, Tomás, Omar, Raj, Isla) the right tool appears beside the patient.
 - [ ] The team members (new in v24): in Theo's lesson, Physio Maya stands by the bed (with her name) for her step. Do the five team members look right?
-- [ ] The finale (new in v24): after the very last lesson, **See your certificate** shows a thank-you from every patient and the Riverbend Hospital Team Certificate. (Once all 36 lessons are done it is also on the sticker wall.)
-- [ ] Finish a whole department (all three lessons): the ending says **New badge: ...!**, and the sticker wall shows it in gold (new in v24).
+- [ ] The finale (new in v24): after the very last lesson, **See your certificate** shows a thank-you from every patient and the Riverbend Hospital Team Certificate. (Once all 40 lessons are done it is also on the sticker wall.)
+- [ ] Lesson 4 (new in v25): play Dev's, Milo's, Ruby's and Amara's lessons in their rooms. Is Dev's fingertip spot on his fingertip, and Milo's forearm spot between his elbow and wrist? Does Radiographer Jun look right by Milo's bed?
+- [ ] Titles (new in v25): a lesson's ending says **New nurse steps earned** / **New doctor steps earned**, and **new title** when you reach one. The sticker wall and the directory show **My titles**.
+- [ ] Finish a whole department (all of its lessons: four on the ground floor, three upstairs): the ending says **New badge: ...!**, and the sticker wall shows it in gold (new in v24).
 - [ ] In the lobby, the back wall has a thank-you wall and a sticker wall; Zoe's crayon drawing hangs above her bed.
 - [ ] Close the Safari tab completely, open the address again and press Start: your doctor, stars and drawings are still there.
 - [ ] Gear → For grown-ups → **Save a backup file**: Safari offers to download it. (Restoring is the button beside it.)
@@ -107,6 +113,6 @@ Send your notes back as they are. They'll be kept as **real-device results**, se
 
 `node tests/cartoon-v23-rooms.js` covers the lessons in the rooms; `node tests/cartoon-v24-cover.js` covers the v24 "cover every spot" steps.
 
-Results: on 2026-11-23 the pre-flight passed **29/29**, the v24 cover checks **27/27**, the v24 badge checks **14/14**, the v24 finale checks **17/17**, the v24 reaction checks **15/15**, the v24 team checks **12/12**, the v22 checks **35/35** and the v23 checks **21/21** on this exact file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
+**v25 results: none yet.** v25 was built in a cloud container with no browser, so only its Node checks ran there (see `CURRENT_WORK.md`). Run the pre-flight, `node tests/cartoon-v25-lessons.js` and the older suites on your PC before the playtest. Earlier, for v24: on 2026-11-23 the pre-flight passed **29/29**, the v24 cover checks **27/27**, the v24 badge checks **14/14**, the v24 finale checks **17/17**, the v24 reaction checks **15/15**, the v24 team checks **12/12**, the v22 checks **35/35** and the v23 checks **21/21** on the v24 file, on Jason's PC (details and every other suite in `CURRENT_WORK.md`).
 
 **What this does NOT show:** Safari (WebKit isn't available here); a real iPhone's touch, speed, heat or battery; whether Safari's voice reads well; whether the backup download lands in Files; your home network and Windows Firewall. The launcher itself (`serve-iphone-playtest.ps1`) could not be run here, because this cloud container has no Windows PowerShell. It was checked by reading it, and the Node pre-flight copies what it sends. Frame rates in the cloud say nothing about a phone, so none are claimed.

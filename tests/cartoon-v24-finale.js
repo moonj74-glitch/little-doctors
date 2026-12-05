@@ -70,7 +70,7 @@ const ALL = LESSONS.map((l) => l.id), LAST = LESSONS.find((l) => l.case === 'pri
     check('The finale\'s words are the original game\'s own (found in index.html)', WORDS.every((w) => ORIGINAL.includes(w)), WORDS.filter((w) => !ORIGINAL.includes(w)).join(' | '));
     // one lesson left: finishing it brings the finale
     let p = await open(null, JSON.stringify({ firstDone: true, welcomed: true, name: 'Avery', lessons: done(ALL.filter((id) => id !== LAST)) }));
-    check('35 of 36 done: the sticker wall has no certificate yet', await p.evaluate(() => { __NES_DEMO__.wall('stickers'); return !document.querySelector('#wlCert'); }));
+    check('39 of 40 done: the sticker wall has no certificate yet', await p.evaluate(() => { __NES_DEMO__.wall('stickers'); return !document.querySelector('#wlCert'); }));
     await p.evaluate(() => __NES_DEMO__.closeOverlay()); await pump(p, 2);
     await H(p, 'lessonOpen', [LAST]); await pump(p, 40);
     check('The last lesson plays to its ending', (await playToEnd(p)) === 'done');
@@ -81,11 +81,11 @@ const ALL = LESSONS.map((l) => l.id), LAST = LESSONS.find((l) => l.case === 'pri
     let t = await cardText(p);
     check('The lesson closes and the finale opens: "Thank you, Avery!"', !(await H(p, 'lesson')) && t.includes('Thank you, Avery!'), t.slice(0, 80));
     check('It has the original ending\'s words, the certificate and its signature', SHOWN.every((w) => t.includes(w)), SHOWN.filter((w) => !t.includes(w)).join(' | '));
-    check('The certificate says Avery finished all 36 lessons', t.includes('Avery finished all 36 lessons at Riverbend Kids\' Hospital.'));
+    check('The certificate says Avery finished all 40 lessons', t.includes('Avery finished all 40 lessons at Riverbend Kids\' Hospital.'));
     const nb = await p.evaluate(() => document.querySelector('#card .certificate').textContent);
     check('The certificate lists all 12 department badges', ['Heart & Blood Specialist', 'Smile Specialist', 'Growth Specialist', 'Germ Defense Specialist'].every((b) => nb.includes(b)) && (nb.match(/Specialist/g) || []).length === 12, nb.slice(0, 120));
     const thanks = await p.evaluate(() => { const e = document.querySelector('#card .finale p[aria-hidden]'); return e ? e.textContent.trim().split(/\s+/) : []; });
-    check('Every patient who drew a picture is there to say thanks, once each, without the crayon (32)', thanks.length === 32 && thanks.every((x) => !x.includes('\u{1F58D}')), thanks.slice(0, 4).join(' '));
+    check('Every patient who drew a picture is there to say thanks, once each, without the crayon (36)', thanks.length === 36 && thanks.every((x) => !x.includes('\u{1F58D}')), thanks.slice(0, 4).join(' '));
     check('Nothing new is saved for the finale', Object.keys(JSON.parse(await p.evaluate((k) => localStorage.getItem(k), KEY))).every((k) => !/finale|cert/i.test(k)));
     await p.click('#fnClose', { force: true }); await pump(p, 2);
     check('"Back to the hospital" closes it', (await cardText(p)) === '');

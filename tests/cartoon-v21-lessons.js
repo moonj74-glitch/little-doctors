@@ -18,12 +18,12 @@ const THIRD = { cardio: 'ella-blood', ortho: 'kai-ankle', resp: 'grace-pneumonia
   derm: 'priya-knee', neuro: 'rosa-concussion', gastro: 'raj-appendix', kidney: 'mateo-dehydration', immune: 'olu-allergy', endo: 'tess-growing' };
 const inGame = [...src.matchAll(/^    id:"([a-z]+-[a-z]+)", specialty:"([a-z]+)"/gm)].map((m) => ({ id: m[1], sp: m[2] }));
 const differ = inGame.filter((c) => caseBlock(src, c.id) !== caseBlock(orig, c.id)).map((c) => c.id);
-check('All ' + inGame.length + ' cases in the 3D hospital are exact copies of the original game\'s cases (words, answers, sources)', inGame.length === 32 && differ.length === 0, differ.join(' '));
+check('All ' + inGame.length + ' cases in the 3D hospital are exact copies of the original game\'s cases (words, answers, sources)', inGame.length === 36 && differ.length === 0, differ.join(' '));
 const origOrder = [...orig.matchAll(/id:"([a-z]+-[a-z]+)", specialty:"([a-z]+)"/g)].map((m) => ({ id: m[1], sp: m[2] }));
 const LESSONS = JSON.parse(/var LESSONS = (\[.*?\]);/.exec(src)[1]);
 const usedBefore = LESSONS.filter((l) => l.n < 3 && l.case).map((l) => l.case);
 check('Each new case is the case of its specialty that no lesson used before (ground floor: the third; the first case\'s topic is the cartoon activity)', Object.entries(THIRD).every(([sp, id]) => { const mine = origOrder.filter((c) => c.sp === sp).map((c) => c.id), left = mine.filter((x) => !usedBefore.includes(x)); return !usedBefore.includes(id) && (left.length === 1 ? left[0] === id : mine[2] === id); }));
-check('36 lessons, three in every department', LESSONS.length === 36 && Object.keys(THIRD).every((k) => LESSONS.filter((l) => l.dept === k).length === 3));
+check('40 lessons (v25): four in each ground-floor department, three in every other', LESSONS.length === 40 && Object.keys(THIRD).every((k) => LESSONS.filter((l) => l.dept === k).length === (['cardio', 'ortho', 'resp', 'dental'].includes(k) ? 4 : 3)));
 const goal = (id) => /goal:"([^"]*)"/.exec(caseBlock(orig, id))[1];
 const l3 = LESSONS.filter((l) => l.n === 3);
 check('Every Lesson 3 plays its department\'s third case, whole (no steps left out)', l3.length === 12 && l3.every((l) => THIRD[l.dept] === l.case && !l.steps && !l.custom));
@@ -92,8 +92,8 @@ const OLD24 = {}; LESSONS.filter((l) => l.n < 3).forEach((l) => { OLD24[l.id] = 
     let p = await open(null, JSON.stringify({ firstDone: true, lessons: { 'cardio-2': '2026-11-14' } }));
     await act(p, '#bDir'); await pump(p, 2);
     let card = await p.textContent('#card');
-    check('The directory counts 36 lessons and shows every department out of 3', /Lessons: 1\/36/.test(card) && (card.match(/\d\/3 lessons/g) || []).length === 12 && /1\/3 lessons/.test(card), (card.match(/Lessons: \d+\/\d+/) || [''])[0]);
-    check('The sticker book has 36 stickers, one for every lesson', (card.match(/❓/g) || []).length === 35, String((card.match(/❓/g) || []).length));
+    check('The directory counts 40 lessons and shows every department out of its own count (v25: ground floor out of 4)', /Lessons: 1\/40/.test(card) && (card.match(/\d\/3 lessons/g) || []).length === 8 && (card.match(/\d\/4 lessons/g) || []).length === 4 && /1\/4 lessons/.test(card), (card.match(/Lessons: \d+\/\d+/) || [''])[0]);
+    check('The sticker book has 40 stickers, one for every lesson', (card.match(/❓/g) || []).length === 39, String((card.match(/❓/g) || []).length));
     await act(p, '#dirClose');
     const bad = [];
     for (const l of l3) {
@@ -102,7 +102,7 @@ const OLD24 = {}; LESSONS.filter((l) => l.n < 3).forEach((l) => { OLD24[l.id] = 
       await H(p, 'teleport', [st.x, st.z + (st.z < 0 ? 0.3 : 0.1)]); await pump(p, 3);
       await p.keyboard.press('Space'); await pump(p, 2);
       const ch = await p.textContent('#card').catch(() => '');
-      if (!new RegExp('Lesson 3: ' + l.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(ch) || !/\d\/3 done/.test(ch)) { bad.push(l.id + '(chooser: ' + ch.slice(0, 60) + ')'); await p.keyboard.press('Escape'); continue; }
+      if (!new RegExp('Lesson 3: ' + l.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(ch) || !/\d\/[34] done/.test(ch)) { bad.push(l.id + '(chooser: ' + ch.slice(0, 60) + ')'); await p.keyboard.press('Escape'); continue; }
       await act(p, '#card [data-l="' + l.id + '"]'); await pump(p, 2);
       const first = await H(p, 'lesson');
       const res = await playCase(p);
@@ -124,9 +124,9 @@ const OLD24 = {}; LESSONS.filter((l) => l.n < 3).forEach((l) => { OLD24[l.id] = 
 
     // ================= a v19 player who had finished all 24 =================
     p = await open(null, JSON.stringify({ firstDone: true, lessons: OLD24, helped: 4, audio: { music: false, sfx: false, mv: 0.45, sv: 0.7 } }));
-    check('A v19 save with all 24 lessons loads: 24 of 36 now, nothing lost', (await H(p, 'lessonCount')) === 24);
+    check('A v19 save with all 24 lessons loads: 24 of 40 now, nothing lost', (await H(p, 'lessonCount')) === 24);
     await act(p, '#bDir'); await pump(p, 2); card = await p.textContent('#card');
-    check('...the directory shows 24/36 and every department 2/3 (no department marked complete yet)', /Lessons: 24\/36/.test(card) && /Departments complete: 0\/12/.test(card) && (card.match(/2\/3 lessons/g) || []).length === 12);
+    check('...the directory shows 24/40, every department 2/3 or 2/4 (no department marked complete yet)', /Lessons: 24\/40/.test(card) && /Departments complete: 0\/12/.test(card) && (card.match(/2\/3 lessons/g) || []).length === 8 && (card.match(/2\/4 lessons/g) || []).length === 4);
     await act(p, '#dirClose'); await pump(p, 70);
     const nx = await H(p, 'next');
     check('The Next chip suggests one of the new lessons on this floor (only Lesson 3s are left)', nx && nx.shown && nx.kind === 'lesson' && ['cardio', 'ortho', 'resp', 'dental'].includes(nx.dept), JSON.stringify(nx));

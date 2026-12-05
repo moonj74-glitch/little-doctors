@@ -1,10 +1,12 @@
-# Little Doctors 3D hospital: curriculum map (LD NESv17; Lesson 3s added in v21, LD NESv31)
+# Little Doctors 3D hospital: curriculum map (LD NESv17; Lesson 3s added in v21, LD NESv31; Lesson 4s added in v25)
 
 Built from the original game (`index.html`, unchanged). The game has exactly 12 specialties (`SPECIALTIES`), 3 cases each (36). 
 Every specialty is a department in the 3D hospital with three lessons (two until v20). Case-based lessons play the original case (its own words, drawings, step logic and sources) as 
 SHOW (meet the patient; teaching models and journeys) -> PRACTICE (examine, labs, procedures, tests, sorting) -> APPLY (compare pictures, make the call) -> FEEDBACK 
 (what happened, why, what you learned, sources). Wrong answers lead to Help, an explanation and another try; nothing is punished. 
 The third case of each specialty is kept unchanged in the original game. **v21 (LD NESv31):** with ChatGPT's curriculum approval (LD NESv28), the case of each specialty that no 3D lesson used yet is now Lesson 3 of its department (36 lessons). On the ground floor that is the third case (the first case's topic is the cartoon activity); upstairs it is the one case left (Priya, Rosa and Mateo come before the third case in the original game's order). Four cases still live only in the original game: dev-exercise, milo-arm, ruby-breath and amara-brush, played in the panel, word for word; nothing new is staged in a room.
+
+**v25 (2026-12-05):** the original game's last four cases (dev-exercise, milo-arm, ruby-breath, amara-brush) are now Lesson 4 of the four ground-floor departments (40 lessons; all 36 cases are in the 3D hospital). The original's Nurse and Doctor titles count the nurse and doctor steps of finished case lessons.
 
 **v18 (LD NESv21):** one lesson, Cardiology Lesson 2 ("Listening to Zoe's heart"), is now played inside the room instead of in a panel: Zoe sits on the Cardiology bed as a cartoon character, Dr. Ada stands beside her, and the two examine steps are done on Zoe herself. 
 Its words, steps, order, answers, help and sources are the game's own and are unchanged. The other 23 lessons still use the panel. 
@@ -30,6 +32,11 @@ Original cases: zoe-heart (Zoe), dev-exercise (Dev), ella-blood (Ella).
   - Mechanics: Apply: make the call (explained, retry); Practice: sort into groups; Practice: run a test and read the result; Practice: sort into groups; Apply: make the call (explained, retry).
   - Sources (7, from the game): kidshealth.org/en/kids/blood.html, kidshealth.org/en/parents/blood.html, kidshealth.org/en/kids/word-cbc.html, kidshealth.org/en/parents/blood-tests.html, kidshealth.org/en/parents/ida.html, kidshealth.org/en/parents/iron.html, medlineplus.gov/druginfo/meds/a682778.html.
   - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v21-lessons.js`; not clinician-reviewed); only the lesson title is new.
+- **Lesson 4: Dev's racing heart** — case `dev-exercise` (v25, 2026-12-05; built under Jason's Dec 4 "anything we had planned, I want it written"; curriculum OK from GPT still open).
+  - Teaches: Use a pulse oximeter, read a resting pulse and oxygen level, and see why the heart speeds up during exercise.
+  - Mechanics: Practice: examine the patient with a tool; Practice: run a test and read the result; Show: move a teaching model; Apply: make the call (explained, retry).
+  - Sources (5, from the game): medlineplus.gov/lab-tests/pulse-oximetry, kidshealth.org/en/kids/heart.html, medlineplus.gov/ency/article/003399.htm, nhlbi.nih.gov/health/heart/heart-beats, cdc.gov/physical-activity-basics/guidelines/children.html.
+  - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v25-node.js`; not clinician-reviewed); only the lesson title is new.
 
 ## Orthopedics (Ground floor) — staff in the 3D hospital: Dr. Ben
 
@@ -49,6 +56,12 @@ Original cases: milo-arm (Milo), theo-muscles (Theo), kai-ankle (Kai).
   - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: compare two pictures, tap the difference; Apply: make the call (explained, retry); Apply: sort into groups.
   - Sources (6, from the game): kidshealth.org/en/parents/strains-sprains.html, kidshealth.org/en/teens/ankle-sprains.html, medlineplus.gov/ency/patientinstructions/000574.htm, kidshealth.org/en/parents/strains-sprains-sheet.html, kidshealth.org/en/kids/physical-therapy.html, kidshealth.org/en/parents/phys-therapy.html.
   - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v21-lessons.js`; not clinician-reviewed); only the lesson title is new.
+- **Lesson 4: Milo's broken arm** — case `milo-arm` (v25, 2026-12-05; built under Jason's Dec 4 "anything we had planned, I want it written"; curriculum OK from GPT still open).
+  - Teaches: Recognise signs of a broken forearm, meet the radius and ulna, and see how an X-ray and a cast help a bone heal.
+  - Mechanics: Practice: examine the patient with a tool; Apply: make the call (explained, retry); Apply: make the call (explained, retry); Practice: hand the right tool at each stage (supervised simulation); Apply: compare two pictures, tap the difference.
+  - Sources (6, from the game): kidshealth.org/en/parents/xray-forearm.html, kidshealth.org/en/parents/xrays.html, kidshealth.org/en/parents/broken-arm.html, kidshealth.org/en/parents/fractures-heal.html, kidshealth.org/en/parents/casts.html, kidshealth.org/en/kids/bones.html.
+  - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v25-node.js`; not clinician-reviewed); only the lesson title is new.
+  - Team member by the bed: Radiographer Jun, for the X-ray step (the original game's MENTORS name; his look is new).
 
 ## Respiratory (Ground floor) — staff in the 3D hospital: Dr. Noor
 
@@ -68,6 +81,11 @@ Original cases: ruby-breath (Ruby), noah-asthma (Noah), grace-pneumonia (Grace).
   - Mechanics: Practice: examine the patient with a tool; Practice: run a test and read the result; Apply: compare two pictures, tap the difference; Apply: make the call (explained, retry); Apply: sort into groups.
   - Sources (2, from the game): kidshealth.org/en/parents/pneumonia.html, medlineplus.gov/ency/article/007690.htm.
   - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v21-lessons.js`; not clinician-reviewed); only the lesson title is new.
+- **Lesson 4: How Ruby breathes** — case `ruby-breath` (v25, 2026-12-05; built under Jason's Dec 4 "anything we had planned, I want it written"; curriculum OK from GPT still open).
+  - Teaches: Listen to healthy lungs, see how the diaphragm moves air in and out, and follow air all the way to the air sacs.
+  - Mechanics: Practice: examine the patient with a tool; Show: move a teaching model; Show: follow a path through the body; Apply: make the call (explained, retry).
+  - Sources (2, from the game): kidshealth.org/en/kids/lungs.html, kidshealth.org/en/kids/work-it-out.html.
+  - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v25-node.js`; not clinician-reviewed); only the lesson title is new.
 
 ## Dentistry (Ground floor) — staff in the 3D hospital: Dr. Lena
 
@@ -87,6 +105,11 @@ Original cases: amara-brush (Amara), tomas-cavity (Tomás), maisie-teeth (Maisie
   - Mechanics: Practice: examine the patient with a tool; Show: move a teaching model; Practice: sort into groups; Apply: make the call (explained, retry).
   - Sources (3, from the game): kidshealth.org/en/kids/teeth.html, kidshealth.org/en/parents/tooth-sheet.html, kidshealth.org/en/teens/sport-safety.html.
   - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v21-lessons.js`; not clinician-reviewed); only the lesson title is new.
+- **Lesson 4: Amara brushes every spot** — case `amara-brush` (v25, 2026-12-05; built under Jason's Dec 4 "anything we had planned, I want it written"; curriculum OK from GPT still open).
+  - Teaches: Practise brushing every surface, learn the layers of a tooth, and make a daily tooth-care plan.
+  - Mechanics: Practice: cover every spot; Practice: sort into groups; Apply: make the call (explained, retry); Apply: make the call (explained, retry).
+  - Sources (3, from the game): kidshealth.org/en/kids/teeth.html, kidshealth.org/en/kids/teeth-care.html, nidcr.nih.gov/health-info/fluoride.
+  - Needs medical review: the case content is the game's, copied byte for byte (checked by `tests/cartoon-v25-node.js`; not clinician-reviewed); only the lesson title is new.
 
 ## Ear, Nose & Throat (Floor 2) — staff in the 3D hospital: Dr. Iqbal
 

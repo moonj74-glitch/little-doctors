@@ -105,6 +105,8 @@ if (LM) {
   SAVE = { lessons: Object.fromEntries(ids.filter((id) => !['cardio-4', 'ortho-4', 'resp-4', 'dental-4'].includes(id)).map((id) => [id, '2026-12-01'])) };
   check('A save from v24 with all 36 lessons now has 36 of 40, and the four ground-floor badges wait for Lesson 4', LM.countDone() === 36 && LM.badges().length === 8 && ['cardio', 'ortho', 'resp', 'dental'].every((k) => LM.deptDone(k) === 3 && LM.deptCount(k) === 4));
 }
+const hookLine = (name) => src.split('\n').some((l) => { const i = l.indexOf(name + ':function'); return i >= 0 && !l.slice(0, i).includes('//') && /__NES_DEMO__|^\s+[a-zA-Z]+:function/.test(l); });
+check('The test hooks the browser checks use are all live code (not swallowed by a comment)', ['lesson', 'lessonOpen', 'lessonCount', 'badges', 'titles', 'teamDone', 'wall', 'finale'].every(hookLine), ['lesson', 'lessonOpen', 'lessonCount', 'badges', 'titles', 'teamDone', 'wall', 'finale'].filter((n) => !hookLine(n)).join(' '));
 check('The game files still parse', (() => { try { [...src.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].forEach((m) => new vm.Script(m[1])); return true; } catch (e) { return false; } })());
 check('The original game (index.html) is untouched (MD5 34077cf6...)', require('node:crypto').createHash('md5').update(fs.readFileSync(path.join(root, 'index.html'))).digest('hex') === '34077cf60a8c1626d8a2fc87e0fc8444');
 console.log((failed ? 'FAILED ' + failed + ' of ' : 'ALL PASSED: ') + checks + ' v25 Node checks (no browser)');
