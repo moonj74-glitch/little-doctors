@@ -1,0 +1,32 @@
+PASS  The last lesson plays to its ending with saving blocked
+PASS  The ending says the progress could not be saved, as a status for screen readers  :: Your progress could not be saved. Retry saving before leaving this lesson.
+PASS  It offers "Retry saving" and still lets the player go back
+PASS  It claims nothing: no sticker, no badge, no certificate, no next lesson, no "finished every lesson"  :: {"text":"Lesson complete! ⭐Priya's knee is clean and covered, and she's off to play (gently). 🔊Your progress could not be saved. Retry saving before leaving this lesson.Retry savingBack to the hospit
+PASS  The save really does not have the lesson
+PASS  Retry from the keyboard while saving is still blocked: the same honest message, nothing claimed
+PASS  ...and keyboard focus is recovered on the ending (not lost to the page)  :: H3 in ending
+PASS  Once saving works, Retry saves the lesson
+PASS  ...and the ending claims what was earned: sticker, the department badge, the certificate, "finished every lesson"  :: {"text":"Lesson complete! ⭐Priya's knee is clean and covered, and she's off to play (gently). 🔊🎉 You have finished every lesson in the hospital!🏆 See your certificate ▶Back to the hospital ▶Play it
+PASS  ...with focus back on the ending's heading  :: H3 in ending
+PASS  Credit is given exactly once: 36 of 36 lessons, 12 of 12 badges, "Hospital: 36/36" (after two failed tries)  :: {"lessons":35,"badges":11} then 36
+PASS  With the save unreadable from the last step on, the lesson still plays to its ending  :: {"id":"derm-3","i":4,"of":4,"type":"journey","role":"Doctor","task":null}
+PASS  The ending says it could not save and claims nothing
+PASS  The unreadable save is left exactly as it was
+PASS  A normal lesson plays to its ending
+PASS  Saving works: no message or Retry, the sticker and the next lesson are there  :: {"text":"Lesson complete! ⭐Zoe's heart is healthy and strong — and she isn't scared of the stethoscope anymore. 🔊Start Lesson 1: The heart's electric signals (ECG) ▶Back to the hospital ▶Play it agai
+PASS  ...and the lesson is in the save
+FAIL  No page errors  :: THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Program Info Log: 
+
+ | THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false
+
+Program Info Log: 
+
+ | THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false
+
+Program Info Log: 
+
+
+PASS  No CSP violations
+FAILED 1 of 19 save-result checks

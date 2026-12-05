@@ -4,6 +4,32 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient (not started; waits for Jason to ask).
 
+LATEST: v25 "TRUTHFUL SAVE" (Claude Code, LD NESv45), 2026-12-04. Branch claude/cartoon-rooms-v25 from v24 aa90fa3.
+SOURCE: Jason asked to reconcile the separately tested candidate (Game Playtest Hub preview little-doctors-save-result-2d7abf65,
+built on v24 slice 3) into v24 if its protections were missing. Read-only comparison; ChatGPT agreed the scope (AGREE).
+CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-savecheck.js, launcher fingerprint. Saves: no new fields.
+WHAT'S NEW
+1. A lesson's ending tells the truth about saving. saveDemoSave reports whether the save worked; markDone re-reads the save and
+   will not write over one it cannot read. If saving fails, the ending says "Your progress could not be saved. Retry saving
+   before leaving this lesson." (a screen-reader status; the candidate's own interface words, not medical) with a "Retry saving"
+   button, and claims nothing: no sticker, badge, certificate, next lesson or patient-helped credit until the save works.
+2. Keyboard focus recovery was already in v24 (every redraw of the ending focuses its heading); now tested with Retry.
+NOT TAKEN from the candidate: its badge medal (the patients-helped icon again) and its finale row (a crayon per patient, 64
+pictures). Both were fixed in v24 slice 3.
+KNOWN, UNCHANGED (as in v23/v24 and the candidate): during a lesson, the place-keeping save (setPlace) replaces a save that
+can't be read, so the "left as it is" protection only holds when the save turns unreadable at the last step.
+TESTS (SHA-256 b76404c0...; logs in qa/cartoon-v24/):
+- tests/cartoon-v24-savecheck.js (NEW) 19/19 with disposable saves: saving blocked at the hospital's last lesson (honest
+  message, nothing claimed, not in the save); keyboard Retry while still blocked (same message, focus on the heading); Retry
+  once saving works (saved; badge, certificate, "finished every lesson"; credit exactly once: 36/36 lessons, 12/12 badges);
+  unreadable save at the last step left exactly as it was; a normal lesson unchanged. First run: one WebGL shader error from
+  the headless renderer on the busy PC (savecheck-run1-webgl.log); the rerun passed with no errors.
+- cartoon-demo-smoke 19/19, iphone-playtest-preflight 29/29 (launcher retargeted).
+NOT RUN: camera sweep (Jason: not now; the Nov 30 run on aa90fa3 never ran, its browser closed when that session ended), soak,
+full regression, Safari, real devices.
+
+---
+
 LATEST: v24 SLICE 4 "THE ROOM REACTS" (Claude Code), 2026-11-25. Same branch, local only. Covers planned slices 4, 5 and 6.
 CHANGED: cartoon-demo.html, _headers, NEW tests/cartoon-v24-react.js and tests/cartoon-v24-team.js, launcher fingerprint.
 Saves: no new fields. No new words (the team members' names are the original game's own).

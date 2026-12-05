@@ -1537,7 +1537,7 @@ var NO_TUNE = /[?&]fixedres\b/.test(location.search);   // ?fixedres keeps full 
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function loadDemoSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"); }catch(e){ return {}; } }
-function saveDemoSave(s){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }catch(e){} }
+function saveDemoSave(s){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- input ----------
@@ -8215,7 +8215,17 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     if(s.learned && s.learned.teeth) d["dental-1"] = d["dental-1"] || "earlier";
     return d;
   }
-  function markDone(id){ var s = save(); s.lessons = s.lessons || {}; if(!s.lessons[id]) s.lessons[id] = new Date().toISOString().slice(0, 10); if(s.lessonAt) delete s.lessonAt[id]; saveDemoSave(s); if(typeof refreshBoards === "function") refreshBoards(); }
+  function markDone(id){                             // true only once the lesson is really saved; a save that can't be read is left as it is
+    var s;
+    try { s = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch(e) { return false; }
+    if(!s || typeof s !== "object" || Array.isArray(s)) return false;
+    s.lessons = s.lessons || {};
+    if(!s.lessons[id]) s.lessons[id] = new Date().toISOString().slice(0, 10);
+    if(s.lessonAt) delete s.lessonAt[id];
+    if(!saveDemoSave(s)) return false;
+    if(typeof refreshBoards === "function") refreshBoards();
+    return true;
+  }
   function placeOf(id){ var s = save(); return s.lessonAt && s.lessonAt[id] || 0; }
   function setPlace(id, i){ var s = save(); s.lessonAt = s.lessonAt || {}; s.lessonAt[id] = i; saveDemoSave(s); }
   function countDone(){ var d = doneMap(); return LESSONS.filter(function(l){ return d[l.id]; }).length; }
@@ -8295,9 +8305,9 @@ function SpacerHands(layer, bar, step, wrap, ctx){
   function renderFeedback(){
     viewGeneration++;
     var c = L.c, d = DEPTS[L.def.dept], first = !doneMap()[L.def.id];
-    markDone(L.def.id);
-    var badgeNew = first && deptDone(L.def.dept) === deptCount(L.def.dept);   // v24: the department's badge (the original game's own), the first time all its lessons are done
-    var t = L.task ? lifeActivityDone(L.def.id) : null;
+    var saved = markDone(L.def.id);                    // LD NESv45: nothing is claimed (sticker, badge, next, a patient helped) until the save works
+    var badgeNew = saved && first && deptDone(L.def.dept) === deptCount(L.def.dept);   // v24: the department's badge (the original game's own), the first time all its lessons are done
+    var t = saved && L.task ? lifeActivityDone(L.def.id) : null;
     // v22 (GPT, LD NESv28): a suggested next lesson: this department first, then this floor, then anywhere
     var dmN = doneMap(), fl = DEPTS[L.def.dept].floor, un = LESSONS.filter(function(l){ return !dmN[l.id]; });
     var nxt = un.filter(function(l){ return l.dept === L.def.dept; })[0] || un.filter(function(l){ return DEPTS[l.dept].floor === fl; })[0] || un[0] || null;
@@ -8307,10 +8317,11 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     host.innerHTML = '<div class="card stepcard lsn-fb"><h3 tabindex="-1">' + (first ? "Lesson complete! " : "Lesson replayed! ") + '&#11088;</h3>' +
       '<p class="lsn-short">' + esc(c.ending) + ' ' + sayBtn(c.ending) + '</p>' +
       (t ? '<p><b>' + esc(t.name) + ' says thank you!</b> That counts as helping a patient.</p>' : '') +
-      (nxt ? '' : '<p><b>&#127881; You have finished every lesson in the hospital!</b></p>') +
-      '<div class="row">' + (nxt ? '<button class="btn lsn-next" type="button">' + esc(nxtLabel) + ' &#9654;</button>' : '<button class="btn lsn-cert" type="button">&#127942; See your certificate &#9654;</button>') + '<button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
+      (!saved ? '<p role="status">Your progress could not be saved. Retry saving before leaving this lesson.</p>' :
+        nxt ? '' : '<p><b>&#127881; You have finished every lesson in the hospital!</b></p>') +
+      '<div class="row">' + (!saved ? '<button class="btn lsn-retry-save" type="button">Retry saving</button>' : nxt ? '<button class="btn lsn-next" type="button">' + esc(nxtLabel) + ' &#9654;</button>' : '<button class="btn lsn-cert" type="button">&#127942; See your certificate &#9654;</button>') + '<button class="btn secondary lsn-done" type="button">Back to the hospital &#9654;</button><button class="btn ghost lsn-again" type="button">Play it again</button></div>' +
       (c.drawing ? '<div class="drawingcard"><div class="art" aria-hidden="true">' + c.drawing.art + '</div><div><h4>A drawing from ' + esc(c.name) + '</h4><p class="caption">' + esc(c.drawing.caption) + '</p></div></div>' : '') +
-      '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/' + deptCount(L.def.dept) + ' lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' +
+      (saved ? '<p class="lsn-sticker">' + d.icon + ' Sticker earned: <b>' + esc(L.def.title) + '</b>. ' + d.name + ': ' + deptDone(L.def.dept) + '/' + deptCount(L.def.dept) + ' lessons · Hospital: ' + countDone() + '/' + LESSONS.length + '</p>' : '') +
       (badgeNew ? '<p class="lsn-badge"><b>&#127894;&#65039; New badge: ' + esc(d.badge) + '!</b></p>' : '') +
       '<details class="more"><summary>Tell me more</summary>' +
         (c.fact ? '<p><b>' + esc(c.fact.title) + ':</b> ' + esc(c.fact.text) + '</p>' : '') +
@@ -8321,6 +8332,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
       (c.simplified ? '<p>' + c.simplified.map(esc).join(" ") + '</p>' : '') + (c.fiction ? '<p>' + esc(c.fiction) + '</p>' : '') + '</details></div>';
     var done = host.querySelector(".lsn-done");
     done.addEventListener("click", close);
+    var retry = host.querySelector(".lsn-retry-save");  // a retry draws the ending again (and afterStepRender puts focus back on its heading)
+    if(retry) retry.addEventListener("click", renderFeedback);
     var cb = host.querySelector(".lsn-cert");           // v24: the finale, once every lesson is done
     if(cb) cb.addEventListener("click", function(){ close(); openFinale(); });
     var nb = host.querySelector(".lsn-next");          // v22: straight into the next lesson here, or the arrow to the next department
@@ -8328,8 +8341,8 @@ function SpacerHands(layer, bar, step, wrap, ctx){
     host.querySelector(".lsn-again").addEventListener("click", function(){ L.i = 0; L.task = null; renderIntro(); });
     if(L.stage){ STAGE.step(null, "happy"); STAGE.react("cheer"); if(c.drawing) STAGE.say(c.drawing.caption, 8); }
     else { celebrate(); }
-    narrate((first ? "Lesson complete! " : "Lesson replayed! ") + c.ending + (badgeNew ? " New badge: " + d.badge + "!" : "") + (nxt ? (nxtHere ? " Next, you could try " + nxt.title + "." : " Next, you could visit " + DEPTS[nxt.dept].name + ".") : " You have finished every lesson in the hospital!"));   // v22
-    if(typeof lessonFinished === "function") lessonFinished(L.def.id, first);
+    narrate((first ? "Lesson complete! " : "Lesson replayed! ") + c.ending + (badgeNew ? " New badge: " + d.badge + "!" : "") + (!saved ? " Your progress could not be saved. Retry saving before leaving." : nxt ? (nxtHere ? " Next, you could try " + nxt.title + "." : " Next, you could visit " + DEPTS[nxt.dept].name + ".") : " You have finished every lesson in the hospital!"));   // v22
+    if(saved && typeof lessonFinished === "function") lessonFinished(L.def.id, first);
     afterStepRender();
   }
   function celebrate(){                                // v18: a little shower of stars over the panel (not with reduced motion)
