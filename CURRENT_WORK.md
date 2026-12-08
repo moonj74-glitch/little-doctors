@@ -4,7 +4,19 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient, and that was done in v20 (8ca2668, "Walk me to Zoe"; noted 2026-12-05).
 
-LATEST: v25 MERGED (Claude Code on Jason's PC, LD NESv46), 2026-12-05. Branch claude/cartoon-rooms-v25 = the truthful save (7cc16fe)
+LATEST: LD BETA v1 (Claude Code, cloud), 2026-12-08. Branch claude/little-doctors-beta-dec8 from claude/cartoon-rooms-v25 (9c74a62).
+Jason's Dec 8 ask: "get these games as ready as they can so we can put them out to test them" (GPT's six-project plan, item 1).
+RECONCILE: nothing newer than v25 on GitHub (36 branches checked); dec5 was already merged into v25. Work only on Jason's PC can't be seen.
+CHANGED: (1) damaged-save fix: a save that is "null", a list, a number or cut-off JSON crashed the start or was silently written over;
+now the game starts and the damaged text is kept once in littleDoctors.cartoonDemo.v1.unreadable. (2) a code comment no longer names Jason.
+(3) beta/ public-beta candidate + tools/build-beta.js. (4) review/: lesson and activity text exports, Claude's medical check (40 lessons:
+OK 22, CHECK 13, FIX 5), clinician checklist. (5) launcher/guide hash. No lesson, department, character or feature changed; index.html unchanged.
+TESTS (cloud, Node 22, no browser): beta-saves 48/48 (8 fail on v25 without the fix), beta-campaign 13/13, beta-build 13/13, v25-node 28/28,
+smoke 19, nes smoke 24, backup-unit 77, progress-unit 1055. NOT RUN: every browser suite, camera sweep, Safari, real devices.
+NEXT: run the browser suites on Jason's PC (headless) or Codex; GPT's independent medical review; clinician review; Jason's playtest.
+Do not publish until clinician review and Jason's release approval.
+
+PREVIOUS: v25 MERGED (Claude Code on Jason's PC, LD NESv46), 2026-12-05. Branch claude/cartoon-rooms-v25 = the truthful save (7cc16fe)
 + the cloud session's claude/little-doctors-dec5 (c18dd41: Lesson 4s, titles, AGENTS.md/CLAUDE.md/GPT-CLAUDE-LOG.md), merged, not redone.
 MERGE: both kept. A lesson ending whose save failed now also shows no "new steps earned" or "new title" line until Retry saves it
 (the titles count saved lessons). Launcher, guide and pre-flight now name claude/cartoon-rooms-v25.

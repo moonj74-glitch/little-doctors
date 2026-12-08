@@ -1536,8 +1536,13 @@ var SAVE_KEY = "littleDoctors.cartoonDemo.v1";   // separate from the NES demo a
 var NO_TUNE = /[?&]fixedres\b/.test(location.search);   // ?fixedres keeps full resolution (screenshots)
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function loadDemoSave(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"); }catch(e){ return {}; } }
-function saveDemoSave(s){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
+// Beta (LD BETA v1): a save that can't be read (damaged, or not an object) no longer stops the game from starting, and it is
+// copied once to littleDoctors.cartoonDemo.v1.unreadable before anything new is written over it, so it can still be recovered.
+function readableSave(raw){ try{ var o = JSON.parse(raw); return !!o && typeof o === "object" && !Array.isArray(o) ? o : null; }catch(e){ return null; } }
+function loadDemoSave(){ try{ var raw = localStorage.getItem(SAVE_KEY); return raw === null ? {} : (readableSave(raw) || {}); }catch(e){ return {}; } }
+function saveDemoSave(s){ try{ var old = localStorage.getItem(SAVE_KEY);
+  if(old !== null && !readableSave(old) && localStorage.getItem(SAVE_KEY + ".unreadable") === null) localStorage.setItem(SAVE_KEY + ".unreadable", old);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 
 // ---------- input ----------
@@ -2380,7 +2385,7 @@ function drawMapV15(){
 var AUDIO = (function(){
   var ctx = null, master, musicGain, sfxGain, murmurGain, noiseBuf, schedT = 0, step = 0, timer = 0, fileEl = null;
   var st = {music: true, sfx: true, mv: 0.45, sv: 0.7}, ducked = false;   // v19: ducked = read-aloud is speaking
-  // Music tracks. The built-in one is an original tune made here (no recordings). Jason can add his own files later:
+  // Music tracks. The built-in one is an original tune made here (no recordings). The game's owner can add music files later:
   // {id:"my-song", title:"My song", src:"music/my-song.mp3"} (same-origin file; the CSP's default-src 'self' allows it).
   var TRACKS = [{id: "morning-rounds", title: "Morning Rounds (original, built in)", bpm: 96,
     chords: [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59],[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,62]],

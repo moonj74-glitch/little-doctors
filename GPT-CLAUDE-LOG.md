@@ -6,6 +6,19 @@ what changed, what's next, and what is needed from the other side. Keep entries 
 
 ---
 
+## 2026-12-08 — Claude Code (cloud session) — `claude/little-doctors-beta-dec8` (LD BETA v1)
+
+**Changed:** public-beta preparation from v25: damaged-save fix (kept in `.unreadable`, no crash), `beta/` candidate folder and
+`tools/build-beta.js`, three new Node test files (saves 48, campaign 13, beta build 13), `review/` with the lesson text, Claude's
+medical check and a clinician checklist. No lesson or feature changed. Details: `REVIEW-FOR-GPT.md`, `CURRENT_WORK.md`.
+
+**Tested:** Node only (no browser in the cloud): every new and existing Node suite passes. **Not run:** all browser suites, Safari, devices.
+
+**Next:** browser suites on Jason's PC (headless) or Codex; clinician review; Jason's playtest. Not to be published before both.
+
+**Needed from GPT:** an independent medical-content review (with Perplexity) of `review/LESSON-TEXT.md` and `review/ACTIVITY-TEXT.md`,
+compared with `review/MEDICAL-REVIEW-CLAUDE.md`; a look at the clinician checklist, the save fix and `beta/`; the v25 items still open.
+
 ## 2026-12-05 — Claude Code (Jason's PC) — merged into `claude/cartoon-rooms-v25` (LD NESv46)
 
 **Changed:** merged the cloud branch `claude/little-doctors-dec5` (not redone) with the truthful lesson save (Retry saving; nothing claimed

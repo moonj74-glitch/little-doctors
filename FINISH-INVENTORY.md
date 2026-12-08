@@ -98,3 +98,13 @@ side. What happens *on the patient* depends on the kind of step. Counts are over
 v25 (2026-12-05, branch claude/little-doctors-dec5, pushed): the 4 remaining cases and the titles are built. Merged with the truthful save into claude/cartoon-rooms-v25 (2026-12-05, LD NESv46): every browser suite passes there (v25-lessons 21/21, v18 76/76, pre-flight 29/29); camera sweep not rerun.
 
 Held and not started: clinician review, the playtest, any merge or release.
+
+## 7. Public beta (LD BETA v1, 2026-12-08, branch claude/little-doctors-beta-dec8)
+
+| Item | Status |
+| --- | --- |
+| Beta candidate folder `beta/` (no personal data, no saves) | ✅ built, Node-checked; ⏸ hosting is Jason's |
+| Saves: synthetic profiles, restore, rejected files, damaged save kept | ✅ Node 48/48 (fix made) |
+| Whole campaign (40 lessons, badges, titles, finale) | ✅ Node 13/13; browser suites ⏸ to rerun on Jason's PC |
+| AI medical check + clinician checklist (`review/`) | ✅ written; clinician review ⬜ ⏸ |
+| GPT/Perplexity independent medical review | ⬜ GPT's |

@@ -1,6 +1,6 @@
 # Little Doctors v25: real iPhone playtest
 
-**Build under test:** the v25 cartoon hospital, `cartoon-demo.html` on branch `claude/cartoon-rooms-v25` (SHA-256 `8f7a70b92d8406e0d67998355861b67e71c8b97e849634e0df5d8982d21b837b`; the commit is in `CURRENT_WORK.md`). This branch is **on GitHub** (repository `little-doctors`), so the folder on your computer can be brought up to date with `git fetch` and `git checkout claude/cartoon-rooms-v25`.
+**Build under test:** the v25 cartoon hospital, `cartoon-demo.html` on branch `claude/little-doctors-beta-dec8` (LD BETA v1, SHA-256 `af262853dc75efb527ce3db0359d484fe5474c48a35dcbf2097306e4a2dc5000`; the commit is in `CURRENT_WORK.md`). This branch is **on GitHub** (repository `little-doctors`), so the folder on your computer can be brought up to date with `git fetch` and `git checkout claude/cartoon-rooms-v25`.
 
 **New in v25 (built in the cloud on 2026-12-05; no browser test has run on it yet, so run the suites first):** the **four ground-floor departments now have a Lesson 4**, the original game's last four cases: **Dev's racing heart** (Cardiology, a pulse oximeter on his fingertip), **Milo's broken arm** (Orthopaedics, with **Radiographer Jun** by the bed for the X-ray), **How Ruby breathes** (Respiratory) and **Amara brushes every spot** (Dentistry). **40 lessons** in all. The original game's **Nurse and Doctor titles** are back: each lesson's ending says the nurse and doctor steps you earned (and a new title when you reach one), the sticker wall and the directory show **My titles**, and the certificate shows your titles and the team roles you worked as. The four ground-floor badges now need Lesson 4 too.
 
@@ -28,7 +28,7 @@ Your Windows computer serves the game to your iPhone over your home Wi-Fi. This 
 
 You need your Windows computer and your iPhone on the **same home Wi-Fi**.
 
-1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (The folder must be on the `claude/cartoon-rooms-v25` branch; the black window in step 2 checks that it is the right file.)
+1. **Find the folder.** On the computer, open File Explorer at `C:\Users\jason\Claude-Plugin-Test\little-doctors`. (The folder must be on the `claude/little-doctors-beta-dec8` branch; the black window in step 2 checks that it is the right file.)
 2. **Start.** Open `tools`, then `iphone-playtest`, then double-click **Start-iPhone-Playtest.cmd**.
    - If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**.
    - If Windows Firewall asks about "Windows PowerShell", tick **Private networks** and press **Allow access**.

@@ -20,7 +20,8 @@ Read these first, in this order. They are the source of truth for scope, holds a
 - Before editing, `git fetch` and look for new commits or branches from GPT (or Codex). Build on them; never overwrite,
   revert or force-push work you did not make. If two changes clash, keep both and note it in `GPT-CLAUDE-LOG.md`.
 - Work on a `claude/...` branch. Push it to GitHub as you go so GPT can see it.
-- The newest combined branch is `claude/cartoon-rooms-v25` (2026-12-05): v24, the truthful lesson save and the cloud session's
+- The newest branch is `claude/little-doctors-beta-dec8` (2026-12-08, LD BETA v1: v25 + a save fix + the `beta/` folder and `review/`).
+  Before it, the newest combined branch was `claude/cartoon-rooms-v25` (2026-12-05): v24, the truthful lesson save and the cloud session's
   `claude/little-doctors-dec5` (Lesson 4s, titles) merged together. Start new work from it unless `GPT-CLAUDE-LOG.md` names a newer one.
 - Never merge into `main`, publish, deploy or open a pull request unless Jason asks.
 - `index.html` (the original game, v1.6) is never changed.
