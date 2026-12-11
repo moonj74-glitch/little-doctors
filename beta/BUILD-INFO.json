@@ -2,8 +2,8 @@
   "build": "LD BETA v1",
   "game": "3D hospital v25 + beta save fix + Dec 11 touch fixes",
   "source": "cartoon-demo.html",
-  "sourceCommitWhenBuilt": "013fdb1",
-  "sha256": "e5f8982aab191ba85c6a1dddacfcaebbf6edaf56a9c0e95879a9b9792de3244f",
+  "sourceCommitWhenBuilt": "cd3be8c",
+  "sha256": "1801489572a0b6cc49bfc0fad88b46de5c70cc856af172a732c66ea0a92a1742",
   "lessons": 40,
   "departments": 12,
   "status": "Public beta CANDIDATE. Not cleared for public release: clinician review, Jason's playtest and his release approval are still open."

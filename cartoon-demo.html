@@ -2512,6 +2512,9 @@ var SPEAK = (function(){
     return true;
   }
   function stop(){ token++; if(can){ try{ window.speechSynthesis.cancel(); }catch(e){} } setBusy(false); }
+  // LD Dec 11: leaving the page (another app, the lock button, another tab) stops the voice, as the music already pauses; it doesn't
+  // read on to nobody or come back mid-sentence. Read-aloud stays on, so the next card is read as usual.
+  if(can && document.addEventListener) document.addEventListener("visibilitychange", function(){ if(document.hidden) stop(); });
   function tick(dt){ if(busy && (busyT += dt) > 14) setBusy(false); }
   function set(v){ on = !!v && can; if(!on) stop(); var s = loadDemoSave(); s.readAloud = on; saveDemoSave(s); }
   return {can: can, isOn: function(){ return on; }, say: say, stop: stop, set: set, tick: tick, chunks: chunks, load: function(){ on = can && !!loadDemoSave().readAloud; },

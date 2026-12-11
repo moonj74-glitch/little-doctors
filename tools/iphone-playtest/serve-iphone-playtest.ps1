@@ -6,7 +6,7 @@ param([int]$Port = 8765)
 $ErrorActionPreference = 'Stop'
 
 # The v25 beta build this playtest is for: branch claude/little-doctors-dec10 (LD BETA v1 + the Dec 11 touch fixes)
-$ExpectedSha256 = 'e5f8982aab191ba85c6a1dddacfcaebbf6edaf56a9c0e95879a9b9792de3244f'
+$ExpectedSha256 = '1801489572a0b6cc49bfc0fad88b46de5c70cc856af172a732c66ea0a92a1742'
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)          # tools\iphone-playtest -> the project folder
 $page = Join-Path $root 'cartoon-demo.html'
