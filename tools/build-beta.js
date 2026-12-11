@@ -11,7 +11,7 @@ let commit = 'unknown'; try { commit = execSync('git rev-parse --short HEAD', { 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), game);
 fs.writeFileSync(path.join(out, '_headers'), headers);
-const info = { build: 'LD BETA v1', game: '3D hospital v25 + beta save fix', source: 'cartoon-demo.html', sourceCommitWhenBuilt: commit,
+const info = { build: 'LD BETA v1', game: '3D hospital v25 + beta save fix + Dec 11 touch fixes', source: 'cartoon-demo.html', sourceCommitWhenBuilt: commit,
   sha256: crypto.createHash('sha256').update(game).digest('hex'), lessons: 40, departments: 12,
   status: 'Public beta CANDIDATE. Not cleared for public release: clinician review, Jason\'s playtest and his release approval are still open.' };
 fs.writeFileSync(path.join(out, 'BUILD-INFO.json'), JSON.stringify(info, null, 2) + '\n');

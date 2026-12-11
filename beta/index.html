@@ -36,7 +36,7 @@
   #card{background:#ffffff;border-radius:22px;box-shadow:0 14px 40px rgba(20,50,70,.35);max-width:92%;width:440px;
     padding:18px;max-height:86%;overflow:auto;font:15px system-ui,-apple-system,sans-serif;color:#26445a;}
   #card h2{margin:0 0 8px;font-size:20px;}
-  #talk .talksay{float:right;min-width:40px;min-height:40px;margin:-6px -4px 0 6px;border:none;border-radius:12px;background:#eef6fb;font-size:18px;cursor:pointer;}
+  #talk .talksay{float:right;min-width:44px;min-height:44px;margin:-8px -6px -2px 6px;border:none;border-radius:12px;background:#eef6fb;font-size:18px;cursor:pointer;}
   #card .drow{background:#f6fbff;border-radius:12px;padding:6px 8px;margin:6px 0;} #card .dbtns{display:flex;gap:8px;margin-top:6px;} #card .dbtns .btn{flex:1 1 0;min-width:0;margin:0;padding-left:6px;padding-right:6px;font-size:15px;white-space:normal;}   /* v19 */
   #card .cardsay{float:right;min-width:44px;min-height:44px;margin:-6px -6px 4px 8px;border:none;border-radius:14px;background:#eef6fb;font-size:20px;cursor:pointer;}
   #card .stepbtn{display:block;width:100%;margin:8px 0;text-align:left;}
@@ -55,6 +55,8 @@
   @media (orientation:portrait){#start .panel{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-width:none;border-radius:24px 24px 0 0;max-height:64%;padding-bottom:max(14px, env(safe-area-inset-bottom));}
     #start .lead{display:none;}}
   @media (max-width:380px){#start .swatch{width:38px;height:38px;} #start .mkl{width:52px;}}
+  /* LD Dec 11: small swatches keep their look, but a tap in the 5px gap beside one still picks it (an invisible edge, half the gap wide, so neighbours never overlap) */
+  #start .swatch{position:relative;} #start .swatch::after{content:"";position:absolute;inset:-2px;border-radius:inherit;}
   #start .snd{display:flex;align-items:center;gap:8px;margin:2px 0;min-height:44px;}
   /* a phone held sideways is short: smaller swatches, name and sound on one line, so Start is always in view */
   @media (orientation:landscape) and (max-height:470px){#start .lead, #start .fine, #start .sub, #start .nml{display:none;} #start .panel{padding:8px 12px;} #start h2{font-size:18px;} #start .mk{margin:2px 0;}
@@ -334,7 +336,7 @@
 #lesson .examine-msg.bad,#lesson .journey-msg.bad{color:var(--ink-soft);}
 #lesson .topctl{display:flex;gap:6px;align-items:center;}
 #lesson .iconbtn{background:var(--panel);border:2px solid var(--line);border-radius:999px;
-  width:38px;height:38px;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+  width:44px;height:44px;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
 #lesson .iconbtn[aria-pressed="true"]{border-color:var(--teal);background:color-mix(in srgb, var(--teal) 16%, var(--panel));}
 #lesson .say{background:none;border:none;cursor:pointer;font-size:1rem;padding:0 4px;vertical-align:middle;line-height:1;}
 #lesson .hero .rank{display:inline-block;margin-top:8px;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800;}
@@ -468,7 +470,7 @@
 #lesson .handsart svg{width:100%;display:block;}
 #lesson .handsart .modelsvg{max-width:none;}
 #lesson .handlayer{position:absolute;inset:0;}
-#lesson .hand{position:absolute;transform:translate(-50%,-50%);width:15%;min-width:40px;aspect-ratio:1;border-radius:50%;
+#lesson .hand{position:absolute;transform:translate(-50%,-50%);width:15%;min-width:44px;aspect-ratio:1;border-radius:50%;
   border:2px dashed var(--teal);background:rgba(31,163,138,.16);font-size:1.2rem;line-height:1;
   display:flex;align-items:center;justify-content:center;padding:0;cursor:grab;touch-action:none;
   user-select:none;-webkit-user-select:none;color:inherit;}
@@ -503,7 +505,7 @@
 #lesson .walksaybtn{pointer-events:auto;min-height:36px;padding:2px 8px;}
 @media (max-width: 419px){#lesson .walkplace{display:none;}}
 #lesson .codecard{display:flex;flex-direction:column;gap:8px;}
-#lesson .say{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;margin:-10px 0;}
+#lesson .say{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;margin:-12px 0;}
 #lesson .hotspot,#lesson .zone{min-width:44px;min-height:44px;}
 #lesson .topctl .iconbtn{width:44px;height:44px;}
 #lesson .backupbtn,#lesson .stimbtn,#lesson .sortitem,#lesson .labopt,#lesson .followup button,#lesson .nameform input,#lesson .nameform button{min-height:44px;}

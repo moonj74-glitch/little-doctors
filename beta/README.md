@@ -8,7 +8,7 @@
 | File | What |
 | --- | --- |
 | `index.html` | The 3D hospital (Riverbend Kids' Hospital): 3 floors, 12 departments, 40 lessons, badges, titles and the Team Certificate. A byte-for-byte copy of `cartoon-demo.html`; one self-contained file, no server code, no outside services. |
-| `_headers` | The security headers (Content-Security-Policy with the script hashes, no outside connections, no camera/microphone/location). Netlify and Cloudflare Pages read this file. |
+| `_headers` | The security headers (Content-Security-Policy with the script hashes, no outside connections, no camera/microphone/location). Some static hosts read this file; GitHub Pages does not (see Hosting). |
 | `BUILD-INFO.json` | Which source and commit it was built from, and the file's SHA-256. |
 
 ## Privacy
@@ -21,6 +21,11 @@
 
 Any static host works: upload the three files. Open `index.html`. Rebuild with `node tools/build-beta.js` after any change to
 `cartoon-demo.html`, then run `node tests/beta-build-node.js`.
+
+Note (Dec 11, 2026): Jason's standing choice for free public hosting is **GitHub Pages**, which ignores `_headers`. Hosted there, the
+game still works and still makes no network requests, but the browser would not get the security headers above. Putting the policy
+into the page as a `<meta http-equiv="Content-Security-Policy">` tag is possible (frame-ancestors and X-Frame-Options can't be set that
+way); that is a hosting decision, left for Jason and GPT, and nothing was changed for it.
 
 ## Playtester notes
 
