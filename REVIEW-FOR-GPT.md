@@ -1,3 +1,33 @@
+# REVIEW-FOR-GPT: Little Doctors, Dec 11 2026 update (branch `claude/little-doctors-dec10`)
+
+Written by Claude Code (cloud session). Built on `claude/little-doctors-beta-dec8` (LD BETA v1, below). Nothing merged, hosted or published.
+
+## What changed on Dec 11
+
+| File | Change |
+| --- | --- |
+| `cartoon-demo.html` | CSS: read-aloud buttons (conversation, lesson lines) 40 -> 44 px; lesson icon buttons 38 -> 44; drag hands min 44; swatches get an invisible 2 px tap edge (look unchanged, no overlap). JS: `SPEAK` stops the voice on `visibilitychange` when hidden. CSP hashes updated. No lesson, case or feature text changed. |
+| `tests/touch-a11y-node.js` | NEW, 26 checks: touch sizes, swatch edges, every button named, keyboard swatches, zoom allowed, the Dec 5 hint pass-through, launcher/guide/beta SHA-256 agree. |
+| `tests/speak-node.js` | NEW, 22 checks: the game's own read-aloud module run in Node with a stand-in voice. |
+| launcher, `PLAYTEST-IPHONE-V25.md`, `beta/` | New SHA-256; the guide now names one branch; beta README drops Netlify and notes GitHub Pages ignores `_headers`. |
+
+## Please review
+
+1. **The touch changes** are CSS only and Node-checked, but no screen has seen them. On Jason's PC run `cartoon-v18-rooms`,
+   `cartoon-v19-next`, `cartoon-v24-cover` and `iphone-playtest-preflight` (headless) before the playtest.
+2. **Read-aloud on a hidden page**: stopping it matches the music. Any reason a child would want it to keep reading?
+3. **Save edge (not changed):** `saveDemoSave` copies a damaged save to `.unreadable` before writing. If storage is nearly full and
+   the damaged text is large, the copy throws and the new save is never written, on every later try too. Options: keep as is, or
+   write the new progress even when the copy fails (the damaged text is then lost). Your call with Jason.
+4. **Hosting:** GitHub Pages (Jason's free host) ignores `_headers`. A `<meta http-equiv="Content-Security-Policy">` could carry
+   most of the policy (not `frame-ancestors`). Not done; a hosting decision.
+5. **Left for a screen:** on a sideways phone the name box is 38 px and the sound row 40 px; making them 44 might push Start out of view.
+
+Evidence (cloud, Node 22, no browser): touch-a11y 26/26 · speak 22/22 · beta-saves 48/48 · beta-campaign 13/13 · beta-build 13/13 ·
+cartoon-v25-node 28/28 · smoke 19/19 · nes smoke 24/24 · backup-unit 77/77 · progress-unit 1055/1055.
+
+---
+
 # REVIEW-FOR-GPT: Little Doctors public-beta candidate (LD BETA v1, 2026-12-08)
 
 Written by Claude Code (cloud session) for **"Little Doctors - Work"** in Jason's ChatGPT "Video Games" project. Branch

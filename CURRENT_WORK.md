@@ -4,7 +4,33 @@ DECISION 2026-11-16 (Jason, LD NESv23 reply): "Use v19". claude/cartoon-rooms-v1
 claude/cartoon-kid-phone-v18 is kept, not merged and not deleted; the only thing still worth bringing over from it is Nurse Kofi
 walking the player to the first patient, and that was done in v20 (8ca2668, "Walk me to Zoe"; noted 2026-12-05).
 
-LATEST: LD BETA v1 (Claude Code, cloud), 2026-12-08. Branch claude/little-doctors-beta-dec8 from claude/cartoon-rooms-v25 (9c74a62).
+LATEST: LD Dec 11 touch and read-aloud fixes (Claude Code, cloud), 2026-12-11. Branch claude/little-doctors-dec10 from
+claude/little-doctors-beta-dec8 (013fdb1). Jason, Dec 11: build the programs as far as they can go while he is away.
+BASE: claude/cartoon-rooms-v25 (9c74a62) is already an ancestor of the beta branch; nothing to merge. Nothing newer on GitHub was used.
+CHANGED (cartoon-demo.html; no lesson, case, department or character text changed; index.html unchanged):
+1. Touch sizes (the candidates REVIEW-FOR-GPT listed on Dec 8): the conversation's read-aloud button and each lesson line's
+   read-aloud button 40 -> 44 px (their negative margins grow too, so lines are no taller); the lesson's round icon buttons 38 -> 44;
+   the drag hands in hands-on steps min 40 -> 44.
+2. Start-screen swatches: their look is unchanged (42 px, 38 on narrow phones, 34 on a sideways phone), but each has an invisible
+   2 px tap edge (half the 5 px gap, so two swatches never share a tap). Normal size now 46 px to tap; the smallest 38.
+3. Read-aloud stops when the page is hidden (lock button, another app or tab), as the music already pauses. It stays switched on.
+4. Launcher hash and PLAYTEST-IPHONE-V25.md point at this branch and the new SHA-256 (the guide used to name two branches);
+   beta/ rebuilt; beta/README.md no longer names Netlify and notes that GitHub Pages ignores _headers (a hosting decision, left open).
+NEW TESTS (Node, no browser): tests/touch-a11y-node.js 26 checks (touch sizes, swatch edges, every button named, keyboard swatches,
+pinch zoom allowed, the Dec 5 hint pass-through, launcher/guide/beta hashes agree; fails 9 of the first 24 on the Dec 8 file);
+tests/speak-node.js 22 checks (the game's own SPEAK module with a stand-in voice: pieces, emoji, one voice at a time, music ducking,
+watchdog, saved setting, hidden page, no speech engine).
+TESTS (cloud, Node 22): touch-a11y 26/26, speak 22/22, beta-saves 48/48, beta-campaign 13/13, beta-build 13/13, v25-node 28/28,
+smoke 19, nes smoke 24, backup-unit 77, progress-unit 1055.
+NOT RUN (no browser here; run on Jason's PC, headless): cartoon-v18-rooms (start screen, swatches, read-aloud), v19-next (conversation
+speaker), v23-rooms, v24-cover (drag hands), v24-savecheck, v25-lessons, iphone-playtest-preflight, and the rest of tests/*.js;
+camera sweep, soak, Safari, real devices.
+NOT CHANGED, ON PURPOSE: lesson and case wording (waits for a clinician Jason names); testing shortcuts; whether the beta includes the 2D
+game; the sideways-phone name box (38 px) and sound row (40 px), which would push Start down (needs a screen to judge).
+OPEN QUESTION FOR GPT: if a damaged save is large and storage is full, copying it to .unreadable can fail, and then every later save
+fails too (the Dec 8 order copies first). Should the new progress win over keeping the damaged text? Not changed.
+
+PREVIOUS: LD BETA v1 (Claude Code, cloud), 2026-12-08. Branch claude/little-doctors-beta-dec8 from claude/cartoon-rooms-v25 (9c74a62).
 Jason's Dec 8 ask: "get these games as ready as they can so we can put them out to test them" (GPT's six-project plan, item 1).
 RECONCILE: nothing newer than v25 on GitHub (36 branches checked); dec5 was already merged into v25. Work only on Jason's PC can't be seen.
 CHANGED: (1) damaged-save fix: a save that is "null", a list, a number or cut-off JSON crashed the start or was silently written over;

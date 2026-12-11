@@ -2,7 +2,7 @@
   "build": "LD BETA v1",
   "game": "3D hospital v25 + beta save fix + Dec 11 touch fixes",
   "source": "cartoon-demo.html",
-  "sourceCommitWhenBuilt": "cd3be8c",
+  "sourceCommitWhenBuilt": "23206ec",
   "sha256": "1801489572a0b6cc49bfc0fad88b46de5c70cc856af172a732c66ea0a92a1742",
   "lessons": 40,
   "departments": 12,

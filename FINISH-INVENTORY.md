@@ -108,3 +108,4 @@ Held and not started: clinician review, the playtest, any merge or release.
 | Whole campaign (40 lessons, badges, titles, finale) | ✅ Node 13/13; browser suites ⏸ to rerun on Jason's PC |
 | AI medical check + clinician checklist (`review/`) | ✅ written; clinician review ⬜ ⏸ |
 | GPT/Perplexity independent medical review | ⬜ GPT's |
+| Touch sizes and read-aloud on a hidden page (Dec 11, branch claude/little-doctors-dec10) | ✅ built, Node 26/26 + 22/22; browser suites ⏸ to run on Jason's PC |

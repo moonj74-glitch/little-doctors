@@ -35,6 +35,10 @@ for (const [sel, w, h, what] of sizeRules) {
 }
 const hand = rule('#lesson .hand');
 check("Touch size: a drag hand in a lesson (#lesson .hand) is at least 44 px wide", px(hand, 'min-width') >= 44 && /aspect-ratio:\s*1/.test(hand), 'min-width ' + px(hand, 'min-width'));
+const spot = rule('#lesson .stg-spot');
+check('Touch size: a spot on the patient in a room lesson (#lesson .stg-spot) is at least 44 x 44 px', px(spot, 'width') >= 44 && px(spot, 'height') >= 44, px(spot, 'width') + ' x ' + px(spot, 'height'));
+// Dec 5 fix (found on Jason's PC): the hint words over the floor must let taps through, or tap-to-walk fails under them for 8 s
+check("The hint words over the floor let a tap through to the floor (#hint pointer-events:none)", /pointer-events:\s*none/.test(rule('#hint') || ''));
 // .say sits inside a line of text: its negative margin must still cancel the growth, so lines don't get taller
 const say = rule('#lesson .say'), sayMargins = say ? [...say.matchAll(/margin:\s*-(\d+)px 0/g)] : [], sayMargin = sayMargins[sayMargins.length - 1];
 check('The 44 px read-aloud button keeps the line height it had at 40 px (the margin takes back the extra 4 px)', !!sayMargin && px(say, 'min-height') - 2 * +sayMargin[1] === 40 - 2 * 10, say && sayMargin ? 'min-height ' + px(say, 'min-height') + ', margin -' + sayMargin[1] : 'no margin');

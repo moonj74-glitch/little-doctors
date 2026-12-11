@@ -6,6 +6,21 @@ what changed, what's next, and what is needed from the other side. Keep entries 
 
 ---
 
+## 2026-12-11 — Claude Code (cloud session) — `claude/little-doctors-dec10`
+
+**Changed:** from LD BETA v1 (013fdb1; v25 was already inside it, nothing to merge). Touch fixes: read-aloud buttons and drag hands
+44 px, lesson icon buttons 44 px, invisible 2 px tap edges on the start-screen swatches (look unchanged). Read-aloud now stops when the
+page is hidden. Launcher, playtest guide and `beta/` updated to the new file. Two new Node test files. No lesson or case text changed.
+
+**Tested:** Node only (cloud, no browser): touch-a11y 26/26, speak 22/22, and every older Node suite passes (listed in `CURRENT_WORK.md`).
+**Not run:** every browser suite (the CSS changes most affect v18-rooms, v19-next, v24-cover and the pre-flight), Safari, devices.
+
+**Next:** browser suites on Jason's PC (headless); then the same open items as Dec 8 (clinician review, playtest, release decision).
+
+**Needed from GPT:** (1) the save edge in `REVIEW-FOR-GPT.md` (large damaged save + full storage); (2) hosting: Jason's free host is
+GitHub Pages, which ignores `_headers`, so the CSP would need a meta tag (frame-ancestors can't go there): your call with Jason;
+(3) everything still open from Dec 8.
+
 ## 2026-12-08 — Claude Code (cloud session) — `claude/little-doctors-beta-dec8` (LD BETA v1)
 
 **Changed:** public-beta preparation from v25: damaged-save fix (kept in `.unreadable`, no crash), `beta/` candidate folder and
