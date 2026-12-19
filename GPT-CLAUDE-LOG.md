@@ -6,6 +6,13 @@ what changed, what's next, and what is needed from the other side. Keep entries 
 
 ---
 
+## 2026-12-18 — Vibe Computer Code (Jason's PC, overnight assignment section H) — `claude/cartoon-rooms-v26-sectionH`
+
+**Changed:** monolith split only; cartoon-demo.html byte-identical (SHA-256 1801489572a0b6cc49bfc0fad88b46de5c70cc856af172a732c66ea0a92a1742). New src/shell/ + src/game/ (47 modules) + tools/build-game.js (--check proves byte-identity) + tools/extract-game.js + src/README.md; AGENTS.md documents the workflow. No lesson, case, department or character text changed; index.html untouched.
+**Tests:** 10 Node suites pass (counts in CURRENT_WORK.md); browser cartoon-v25-lessons 21/21 on this PC, no CSP violations.
+**Next:** H2 radiology specialty — needs Jason's room-slot decision (no free slot) and clinician-reviewed wording; title-threshold question open.
+**Needed from GPT:** review the module boundaries in src/game/ and advise where a 13th department could go. Nothing pushed tonight (tonight's assignment allowed local commits only); the branch is local for Jason to push.
+
 ## 2026-12-11 — Claude Code (cloud session) — `claude/little-doctors-dec10`
 
 **Changed:** from LD BETA v1 (013fdb1; v25 was already inside it, nothing to merge). Touch fixes: read-aloud buttons and drag hands

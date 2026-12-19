@@ -26,6 +26,7 @@ Read these first, in this order. They are the source of truth for scope, holds a
 - Never merge into `main`, publish, deploy or open a pull request unless Jason asks.
 - `index.html` (the original game, v1.6) is never changed.
 - After any change inside a `<script>` block of `cartoon-demo.html`, run `node tools/update-csp.js`.
+- Game code is authored in `src/game/` modules (with `src/shell/` for the head, inlined three.js and tail). Edit those, then run `node tools/build-game.js` and `node tools/build-game.js --check` (the byte-identity proof). Never hand-edit the generated `cartoon-demo.html`; run `node tools/update-csp.js` only when its SHA-256 actually changes. See `src/README.md`.
 - Be exact about evidence: say which tests ran, where (cloud, Jason's PC, Codex) and which did not.
 
 ## Jason's direction (Dec 4, 2026, his words)
