@@ -85,8 +85,32 @@ const uniqueSplits = [...splits].sort((a, b) => a - b);
 // ---- build module list ----
 const boundaries = [GAME_START, ...uniqueSplits.filter((s) => s > GAME_START), GAME_END];
 
+// Explicit filename overrides: the authoritative module names as committed in src/game/.
+// The auto-derived names above are close but were manually cleaned up after the first
+// extraction; this map makes re-running the extractor reproduce the committed names exactly.
+// Key: module index (0-based). Value: the name portion after the "NN-" prefix.
+const NAME_OVERRIDES = {
+  3:  'merged-geometry',
+  4:  'textures',
+  15: 'read-aloud',
+  20: 'app-shell-stand-ins',
+  26: 'shared-step-frame',
+  27: 'compare-pictures',
+  36: 'cases-07-12',
+  37: 'cases-13-18',
+  38: 'cases-19-24',
+  39: 'cases-25-30',
+  40: 'cases-31-36',
+  41: 'lessons',
+  42: 'v18-steps-on-patient',
+  45: 'thank-you-wall',
+};
+
 // Clean short name for each module, derived from its first line.
 function moduleName(idx, startLine, endLine) {
+  if (NAME_OVERRIDES[idx]) {
+    return String(idx).padStart(2, '0') + '-' + NAME_OVERRIDES[idx];
+  }
   const first = lines[startLine] || '';
   let name = '';
 

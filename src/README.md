@@ -46,6 +46,5 @@ updated via `tools/update-csp.js`).
 ## Reproducibility
 
 `tools/extract-game.js` is the one-time extractor that produced this directory from the
-original monolith. Re-running it regenerates `src/` from `cartoon-demo.html` and verifies
-byte-identity. (Module filenames may be manually cleaned up afterwards; only the file
-contents and their sort order matter for the build.)
+original monolith. Re-running it regenerates `src/` from `cartoon-demo.html` with the exact
+committed module filenames (via an explicit `NAME_OVERRIDES` map) and verifies byte-identity.
